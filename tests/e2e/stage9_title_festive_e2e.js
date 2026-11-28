@@ -290,7 +290,7 @@ let branchStore,mainStore;
 { // main（段階8f）で同じなぞり → 収穫量が同じ
   const ctx=await b.newContext({viewport:{width:1180,height:820}});const s=harvestSave();
   await ctx.addInitScript(x=>{if(!sessionStorage.getItem('__booted')){sessionStorage.setItem('__booted','1');localStorage.clear();localStorage.setItem('clockseed.save',x);}},JSON.stringify(s));
-  const pg=await ctx.newPage();await pg.goto('file://'+MAIN+'?debug=1');await pg.waitForTimeout(700);
+  const pg=await ctx.newPage();await pg.goto('file://'+MAIN+'?debug=1&intro=0');await pg.waitForTimeout(700);
   const before=(await st(pg)).storage;await swipe(pg,ORDER);await pg.waitForTimeout(200);const after=(await st(pg)).storage;
   mainStore=Object.fromEntries(Object.keys(after).map(k=>[k,after[k]-before[k]]).filter(([,v])=>v));
   const sb=await st(pg);

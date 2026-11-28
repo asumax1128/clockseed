@@ -112,6 +112,7 @@ for(const [w,h,name,key] of [[390,844,'390×844','a'],[360,740,'360×740','b']])
     await pg.locator('#specialBox').screenshot({path:O+'97_special_buttons_phone_'+key+'_'+tag+'.png'});await pg.context().close();}}
 // タブレットは main と同じ
 {const mainFile=path.join(os.tmpdir(),'clockseed_main_8e_index.html');
+ try{fs.copyFileSync('/home/user/clockseed/title-logo.webp',path.join(os.tmpdir(),'title-logo.webp'));}catch(e){}   // main のコピーを /tmp で開くので、ロゴ画像も隣に置く（読み込めないエラーを出さない）
  try{fs.writeFileSync(mainFile,cp.execSync('git show origin/main:index.html',{cwd:'/home/user/clockseed',maxBuffer:64e6}));}catch(e){log('main の index.html を用意できません',e.message);}
  const mainUrl='file://'+mainFile+'?debug=1&intro=0';
  for(const lv of [2,3,4]){for(const [w,h] of [[1180,820],[768,1024]]){

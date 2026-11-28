@@ -99,7 +99,7 @@ await tapFac('mill');log('[substitute] mill row:',(await pg.locator('.mrow',{has
 await pg.locator('.mrow',{hasText:'小麦粉'}).first().locator('button').click();s=await st();
 log('[substitute] after 1st flour: wheat',s.storage.wheat,'(0) v_sd01',s.storage.v_sd01,'(1) v_sd09',s.storage.v_sd09,'(2) job',s.buildings.mill.jobs[0].recipe);
 await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));s.buildings.mill.jobs[0].readyAt=s.buildings.mill.jobs[0].startedAt=Date.now()-1;localStorage.setItem('clockseed.save',JSON.stringify(s));});await pg.reload();await pg.waitForTimeout(300);
-await tapFac('mill');await pg.locator('#facBody .mact button',{hasText:'受け取る'}).click();await pg.locator('.mrow',{hasText:'小麦粉'}).first().locator('button').click();s=await st();
+await tapFac('mill');await pg.locator('#facBody button',{hasText:'受け取る'}).first().click();await pg.locator('.mrow',{hasText:'小麦粉'}).first().locator('button').click();s=await st();
 log('[substitute] 2nd flour: v_sd01',s.storage.v_sd01,'(0) v_sd09',s.storage.v_sd09,'(1) flour',s.storage.flour,'(1 normal product)');
 await pg.keyboard.press('Escape');
 

@@ -249,6 +249,7 @@ log('--- チュートリアル：タイトル画面から通し ---');
 
 // ===== ⑤ 収穫：なぞり収穫の演出・量は main と同じ =====
 log('--- 収穫の演出 ---');
+fs.copyFileSync('/home/user/clockseed/title-logo.webp','/tmp/title-logo.webp');
 const MAIN='/tmp/clockseed_main_stage9.html';fs.writeFileSync(MAIN,cp.execSync('git -C /home/user/clockseed show origin/main:index.html',{maxBuffer:64e6}));
 function harvestSave(){const s=save(3),T=Date.now();const crops=['wheat','carrot','potato','tomato','corn','wheat','carrot','potato','tomato','corn','wheat','carrot'];
   crops.forEach((c,i)=>{s.plots[i]={crop:c,plantedAt:T-9e6,readyAt:T-1000};});s.buffs.fert=1;s.buffs.double=1;return s;}

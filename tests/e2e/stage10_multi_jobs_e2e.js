@@ -264,11 +264,12 @@ log('--- 壊しテスト ---');
     p=await mk(base({mill:built({lv:3,jobs:[0,1,2].map(i=>({recipe:'flour',startedAt:T-1000,readyAt:T+900000+i*200000}))})},{drill:Object.assign(clone(FRESH.drill),{stock:3600})}));
     const b0=(await st(p)).buildings.mill.jobs;await openFac(p,'mill');await p.locator('#facSkip_1').click();await p.waitForTimeout(250);await p.locator('.srow[data-id="job:mill:1"] button',{hasText:'−10分'}).click();await p.waitForTimeout(200);
     const a0=(await st(p)).buildings.mill.jobs;r.skip=a0[0].readyAt===b0[0].readyAt&&a0[1].readyAt===b0[1].readyAt-600000&&a0[2].readyAt===b0[2].readyAt;await p.context().close();
-    p=await mk(base({mill:built({lv:3,jobs:[{recipe:'flour',startedAt:T-10000,readyAt:T+300000},{recipe:'flour',startedAt:T-40000,readyAt:T+80000},{recipe:'flour',startedAt:T-5000,readyAt:T+500000}]})}));await p.waitForTimeout(500);
-    const c=(await H(p,'chips')).find(x=>x.k==='mill'&&x.kind==='job');r.chip=!!c&&c.more===2&&Math.abs(c.frac-1/3)<.05;await p.context().close();
+    p=await mk(base({mill:built({lv:3,jobs:[{recipe:'flour',startedAt:T-10000,readyAt:T+300000},{recipe:'flour',startedAt:T-40000,readyAt:T+80000},{recipe:'flour',startedAt:T-5000,readyAt:T+500000}]})}));let c=null;for(let n=0;n<30&&!c;n++){await p.waitForTimeout(100);c=(await H(p,'chips')).find(x=>x.k==='mill'&&x.kind==='job');}
+    r.chip=!!c&&c.more===2&&Math.abs(c.frac-1/3)<.05;await p.context().close();
     const v14=clone(FRESH);v14.saveVersion=14;v14.tutorial.done=true;v14.tutorial.step=10;v14.townExp=LV[7];v14.buildings=none();v14.buildings.mill={startedAt:T-9e6,builtAt:T-8e6,job:{recipe:'flour',startedAt:T-30000,readyAt:T+90000},lv:1};
     p=await mk(v14);const m=(await st(p)).buildings.mill;r.migrate=!!m.jobs&&m.jobs.length===1&&m.jobs[0].readyAt===T+90000;await p.context().close();
     return r;}
+  fs.copyFileSync('/home/user/clockseed/title-logo.webp','/tmp/title-logo.webp');
   const real='/tmp/clockseed_stage10_real.html';fs.writeFileSync(real,SRC);
   const R0=await probe(real);ok(Object.values(R0).every(Boolean)&&Object.keys(R0).length===5,'[壊しテスト] 本物は5つの要点（枠の数・ジョブごとの時間・時短の対象・町の進み具合・v14の移行）すべて合格',JSON.stringify(R0));
   const MUT=[

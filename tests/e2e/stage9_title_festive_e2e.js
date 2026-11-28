@@ -187,7 +187,7 @@ log('--- 時短：時計塔の歯車と針 ---');
   ok(s9.spinLog.length===1&&s9.spinLog[0].ms===600000&&s9.spin&&s9.spin.p>0&&s9.spin.p<1,'[時短 −10分] 時計塔の歯車と針のアニメーションが動く（'+s9.spin.dur+'秒・長針 '+s9.spin.turns+'周）');
   ok(cls,'[時短] スキップのパネルの小さな時計（歯車と針）も回る');
   ok(diff(before,mid)>200,'[時短] 動いている最中は、時計塔の絵が変わる（歯車・光・早回しの針。差 '+diff(before,mid)+'バイト）');
-  ok(!s9b.spin&&diff(before,after)<diff(before,mid),'[時短] 終わると、いまの時刻を指す元の絵に戻る');
+  ok(!s9b.spin&&diff(before,after)<diff(before,mid)*0.6,'[時短] 終わると、いまの時刻を指す元の絵に戻る（動いている最中との差 '+diff(before,mid)+' → 終わったあとの差 '+diff(before,after)+'）');
   // 1回の時短で長針が回る周の数（−1分＝1周 … 最大4周）
   const g=await st(pg);ok(g.drill.stock===3600-600,'[時短] ストックの消費は従来どおり（'+(3600-g.drill.stock)+'秒）');
   await pg.context().close();

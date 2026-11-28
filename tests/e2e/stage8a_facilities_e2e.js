@@ -36,8 +36,8 @@ const sounds=async pg=>(await H(pg,'sound')).log.filter(x=>x.played).map(x=>x.na
   v13.plots[0]={crop:'wheat',plantedAt:T0()-1000,readyAt:T0()+119000};v13.gacha.pity={r:2,sr:9,ur:31};v13.settings={bgm:false,se:true};
   pg=await boot(v13);const s=await st(pg);const bk=await pg.evaluate(()=>localStorage.getItem('clockseed.save.v13.backup'));
   const same=k=>JSON.stringify(s[k])===JSON.stringify(v13[k]);
-  ok(s.saveVersion===14,'[移行] saveVersion 13 → 14',s.saveVersion);
-  ok(s.buildings.mill.lv===1&&s.buildings.kitchen.lv===1&&!s.buildings.mill.up&&JSON.stringify(s.buildings.mill.job)===JSON.stringify(v13.buildings.mill.job)&&s.buildings.kitchen.buildSkipMs===1000&&s.buildings.kitchen.builtAt===v13.buildings.kitchen.builtAt,'[移行] 施設は進化Lv1。加工中のジョブ・建設中の時刻と時短はそのまま');
+  ok(s.saveVersion===15,'[移行] saveVersion 13 → 15（段階10で15）',s.saveVersion);
+  ok(s.buildings.mill.lv===1&&s.buildings.kitchen.lv===1&&!s.buildings.mill.up&&JSON.stringify(s.buildings.mill.jobs[0])===JSON.stringify(v13.buildings.mill.job)&&s.buildings.kitchen.buildSkipMs===1000&&s.buildings.kitchen.builtAt===v13.buildings.kitchen.builtAt,'[移行] 施設は進化Lv1。加工中のジョブ・建設中の時刻と時短はそのまま');
   ok(['gold','townExp','storage','plots','gacha','tutorial','trade','settings','orders','drill'].every(same)&&!!bk&&JSON.parse(bk).saveVersion===13,'[移行] ゴールド・経験値・倉庫・畑・ガチャ・チュートリアル・交換・音の設定・注文・ドリルはそのまま／元のセーブを .v13.backup に退避',['gold','townExp','storage','plots','gacha','tutorial','trade','settings','orders','drill'].filter(k=>!same(k)).join(','));
   await pg.context().close();}
 
@@ -69,13 +69,13 @@ const sounds=async pg=>(await H(pg,'sound')).log.filter(x=>x.played).map(x=>x.na
   ok(await eb.isDisabled()&&(await eb.innerText()).includes('加工が終わるまで'),'[加工中] 加工の途中は進化を始められない',await eb.innerText());await pg.context().close();
   const durs=[];
   for(const L of [1,2,3]){pg=await boot(base({storage:Object.assign(clone(FRESH.storage),{wheat:40}),buildings:Object.assign(Object.fromEntries(BKEYS.map(k=>[k,null])),{mill:built({lv:L})})}));
-    await openFac(pg,'mill');await pg.locator('#facJob_flour').click();await pg.waitForTimeout(150);const j=(await st(pg)).buildings.mill.job;durs.push(j.readyAt-j.startedAt);await pg.context().close();}
+    await openFac(pg,'mill');await pg.locator('#facJob_flour').click();await pg.waitForTimeout(150);const j=(await st(pg)).buildings.mill.jobs[0];durs.push(j.readyAt-j.startedAt);await pg.context().close();}
   ok(JSON.stringify(durs)===JSON.stringify([120000,102000,84000]),'[短縮] 小麦粉 120秒 → Lv2 102秒 → Lv3 84秒',durs.map(x=>x/1000+'秒').join(' → '));
   // パン屋（ジャム工房と隣接）：×進化 → ×0.9（切り上げ）。パネルの表示も
   const bread=REC.bread.ms,expB={1:Math.ceil(bread*0.9),2:Math.ceil(bread*85/100*0.9),3:Math.ceil(bread*70/100*0.9)},gotB={};
   for(const L of [1,2,3]){pg=await boot(base({storage:Object.assign(clone(FRESH.storage),{flour:40}),buildings:Object.assign(Object.fromEntries(BKEYS.map(k=>[k,null])),{bakery:built({lv:L}),jam:built()})}));
     await openFac(pg,'bakery');const txt=(await pg.locator('.mrow',{hasText:'パン'}).first().innerText()).replace(/\s+/g,' ');
-    await pg.locator('#facJob_bread').click();await pg.waitForTimeout(150);const j=(await st(pg)).buildings.bakery.job;gotB[L]=j.readyAt-j.startedAt;if(L===3)log('   パネルの表示（Lv3・隣接）:',txt.slice(0,90));await pg.context().close();}
+    await pg.locator('#facJob_bread').click();await pg.waitForTimeout(150);const j=(await st(pg)).buildings.bakery.jobs[0];gotB[L]=j.readyAt-j.startedAt;if(L===3)log('   パネルの表示（Lv3・隣接）:',txt.slice(0,90));await pg.context().close();}
   ok(JSON.stringify(gotB)===JSON.stringify(expB),'[重なり] パン（'+bread/1000+'秒）＋隣接：Lv1 '+gotB[1]/1000+'秒・Lv2 '+gotB[2]/1000+'秒・Lv3 '+gotB[3]/1000+'秒（×0.85／×0.70 → ×0.9）',JSON.stringify(expB));
   // 見習いパン職人（時短効率+10%）も進化したパン屋でそのまま効く：ストック60秒で66秒縮む
   const g=clone(FRESH.gacha);g.items.hp03=1;g.dex.hp03=1;

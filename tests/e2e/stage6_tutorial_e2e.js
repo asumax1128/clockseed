@@ -55,7 +55,7 @@ await follow();await follow();t=await tut();log('   ['+t.step+'] '+t.text);
 s=await st();log('   stock left',s.drill.stock,'| mill built',s.buildings.mill.builtAt<=Date.now());
 for(let k=0;k<4&&!(await tut()).done;k++){await follow();}
 t=await tut();s=await st();
-log('[end] done',t.done,'| level',t.level,'| plots',t.plots,'| tickets',t.tickets,'| shards',t.shards,'| pity',JSON.stringify(t.pity),'| gacha total',t.total,'| flour job',s.buildings.mill.job&&s.buildings.mill.job.recipe,'| gold',s.gold,'| bar',await pg.isVisible('#tutBar'));
+log('[end] done',t.done,'| level',t.level,'| plots',t.plots,'| tickets',t.tickets,'| shards',t.shards,'| pity',JSON.stringify(t.pity),'| gacha total',t.total,'| flour job',s.buildings.mill.jobs[0]&&s.buildings.mill.jobs[0].recipe,'| gold',s.gold,'| bar',await pg.isVisible('#tutBar'));
 await close('facPanel');await pg.waitForTimeout(400);await pg.screenshot({path:O+'33_tutorial_finished_town.png'});
 // 通常プレイへ：ガチャはカケラで引ける・チケットはそのまま使える
 {const c=await pg.evaluate(()=>window.__clockseed.towerCenter());await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(200);

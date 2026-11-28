@@ -97,8 +97,8 @@ await load(base({storage:storage({wheat:1}),gacha:gacha({sd01:1,sd09:1}),buildin
 await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));s.storage.v_sd01=2;s.storage.v_sd09=2;localStorage.setItem('clockseed.save',JSON.stringify(s));});await pg.reload();await pg.waitForTimeout(300);
 await tapFac('mill');log('[substitute] mill row:',(await pg.locator('.mrow',{hasText:'小麦粉'}).first().innerText()).replace(/\s+/g,' '));
 await pg.locator('.mrow',{hasText:'小麦粉'}).first().locator('button').click();s=await st();
-log('[substitute] after 1st flour: wheat',s.storage.wheat,'(0) v_sd01',s.storage.v_sd01,'(1) v_sd09',s.storage.v_sd09,'(2) job',s.buildings.mill.job.recipe);
-await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));s.buildings.mill.job.readyAt=s.buildings.mill.job.startedAt=Date.now()-1;localStorage.setItem('clockseed.save',JSON.stringify(s));});await pg.reload();await pg.waitForTimeout(300);
+log('[substitute] after 1st flour: wheat',s.storage.wheat,'(0) v_sd01',s.storage.v_sd01,'(1) v_sd09',s.storage.v_sd09,'(2) job',s.buildings.mill.jobs[0].recipe);
+await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));s.buildings.mill.jobs[0].readyAt=s.buildings.mill.jobs[0].startedAt=Date.now()-1;localStorage.setItem('clockseed.save',JSON.stringify(s));});await pg.reload();await pg.waitForTimeout(300);
 await tapFac('mill');await pg.locator('#facBody .mact button',{hasText:'受け取る'}).click();await pg.locator('.mrow',{hasText:'小麦粉'}).first().locator('button').click();s=await st();
 log('[substitute] 2nd flour: v_sd01',s.storage.v_sd01,'(0) v_sd09',s.storage.v_sd09,'(1) flour',s.storage.flour,'(1 normal product)');
 await pg.keyboard.press('Escape');
@@ -123,13 +123,13 @@ log('[mod order] gold +',(await st()).gold-a.gold,'(ceil(150*4*1.3)=780; 無し�
 // ===== 4. お手伝い =====
 // 配達ねこ：リロード時と表示中
 await load(base({gacha:gacha({hp02:1}),buildings:blds(['mill','kitchen'],{mill:{startedAt:T-2e6,builtAt:T-1e6,job:{recipe:'flour',startedAt:T-2e5,readyAt:T-1000}}})}));
-s=await st();log('[cat on reload] flour',s.storage.flour,'(1) mill job',s.buildings.mill.job,'toast:',await toastTxt());
+s=await st();log('[cat on reload] flour',s.storage.flour,'(1) mill job',s.buildings.mill.jobs[0],'toast:',await toastTxt());
 await load(base({gacha:gacha({hp02:1}),buildings:blds(['mill'],{mill:{startedAt:T-2e6,builtAt:T-1e6,job:{recipe:'flour',startedAt:T-1000,readyAt:T+5000}}})}));
-s=await st();log('[cat open] before: flour',s.storage.flour,'job running',!!s.buildings.mill.job);
-await pg.clock.setFixedTime(T+7000);await pg.waitForTimeout(700);s=await st();log('[cat open] after 7s: flour',s.storage.flour,'(1) job',s.buildings.mill.job,'toast:',await toastTxt());
+s=await st();log('[cat open] before: flour',s.storage.flour,'job running',s.buildings.mill.jobs.length>0);
+await pg.clock.setFixedTime(T+7000);await pg.waitForTimeout(700);s=await st();log('[cat open] after 7s: flour',s.storage.flour,'(1) job',s.buildings.mill.jobs[0],'toast:',await toastTxt());
 await pg.clock.setFixedTime(T);
 await load(base({gacha:gacha({}),buildings:blds(['mill'],{mill:{startedAt:T-2e6,builtAt:T-1e6,job:{recipe:'flour',startedAt:T-2e5,readyAt:T-1000}}})}));
-s=await st();log('[no cat] flour',s.storage.flour,'(0) job kept',!!s.buildings.mill.job);
+s=await st();log('[no cat] flour',s.storage.flour,'(0) job kept',s.buildings.mill.jobs.length>0);
 // 見習いパン職人：ストック1秒＝1.1秒（追い込み区間は2倍消費と併用）
 for(const own of [false,true]){
   await load(base({gacha:gacha(own?{hp03:1}:{}),drill:drill({stock:3000}),buildings:blds(['bakery','mill'],{bakery:{startedAt:T-2e6,builtAt:T-1e6,job:{recipe:'bread',startedAt:T,readyAt:T+360000}},mill:{startedAt:T-2e6,builtAt:T-1e6,job:{recipe:'flour',startedAt:T,readyAt:T+120000}}})}));
@@ -137,7 +137,7 @@ for(const own of [false,true]){
   const lab=async(id,l)=>(await pg.locator('.srow[data-id="'+id+'"] button',{hasText:l}).innerText()).replace(/\s+/g,' ');
   log('[baker '+(own?'あり':'なし')+'] bread −1分:',await lab('job:bakery','−1分'),'| −10分(R=6:00, normal 4:30):',await lab('job:bakery','−10分'),'| mill −1分:',await lab('job:mill','−1分'));
   const a0=(await st()).drill.stock;await pg.locator('.srow[data-id="job:bakery"] button',{hasText:'−1分'}).click();const a1=await st();
-  log('   −1分 click: stock used',a0-a1.drill.stock,'s, bread readyAt shift',T+360000-a1.buildings.bakery.job.readyAt,'ms');
+  log('   −1分 click: stock used',a0-a1.drill.stock,'s, bread readyAt shift',T+360000-a1.buildings.bakery.jobs[0].readyAt,'ms');
   await pg.locator('#skipClose').click();
 }
 // 追い込み区間：bread R=60s（Dur360,25%=90s）→ 1分短縮は 120秒/1.1=109.09→110秒

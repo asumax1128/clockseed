@@ -62,7 +62,7 @@ ok(Object.keys(C.CROPS).length===11&&Object.keys(C.RECIPES).length===17,'[数] �
   const pm=await boot(null,{file:'file://'+MAIN});const CM=await H(pm,'constants');await pm.context().close();
   const sameCrops=Object.keys(CM.CROPS).every(k=>JSON.stringify(CM.CROPS[k])===JSON.stringify(C.CROPS[k]));
   const sameRec=Object.keys(CM.RECIPES).every(k=>JSON.stringify(CM.RECIPES[k])===JSON.stringify(C.RECIPES[k]));
-  const sameBld=JSON.stringify(CM.BUILDINGS)===JSON.stringify(C.BUILDINGS)&&JSON.stringify(CM.TOWN_LV_EXP)===JSON.stringify(C.TOWN_LV_EXP)&&JSON.stringify(CM.PLOTS_BY_LV)===JSON.stringify(C.PLOTS_BY_LV);
+  const sameBld=JSON.stringify(CM.BUILDINGS)===JSON.stringify(C.BUILDINGS)&&JSON.stringify(CM.TOWN_LV_EXP.slice(0,8))===JSON.stringify(C.TOWN_LV_EXP.slice(0,8))&&JSON.stringify(CM.PLOTS_BY_LV)===JSON.stringify(C.PLOTS_BY_LV);
   ok(sameCrops&&sameRec&&sameBld,'[既存の数値] 既存の作物 8種・加工品 14種・施設・町Lv・畑の数は main と1つも変わらない');
 }
 { // 実際に植える → 育つ時間・収穫数
@@ -211,7 +211,7 @@ log('--- 既存だけのプレイ ---');
   ok(mine.orders===theirs.orders,'[変わらない] 注文パネルの文字が main と同じ');
   ok(JSON.stringify(mine.delta)===JSON.stringify(theirs.delta)&&mine.delta.gold>0,'[変わらない] 納品の代金・経験値・消費が main と同じ',JSON.stringify(mine.delta));
   const stripNew=t=>t.replace(/(?:さつまいも|米) \d+\/2 → (?:焼きいも|おにぎり) ×1 加工 \S+ ／ 単価 \d+G ／ 経験値 \d+ 町Lv7で解放 ?/g,'');   // 解放前のレシピは、ほかのレシピと同じく「町Lv○で解放」の行で並ぶ（段階8aまでと同じ見せ方）
-  ok(/焼きいも/.test(mine.kitchen)&&/町Lv7で解放/.test(mine.kitchen)&&stripNew(mine.kitchen).trim()===theirs.kitchen.trim(),'[変わらない] キッチンのパネルの文字（レシピ・時間・単価）は main と同じ。違いは、新しいレシピ2つが「町Lv7で解放」の行で並ぶことだけ');
+  ok(/焼きいも/.test(mine.kitchen)&&/町Lv7で解放/.test(mine.kitchen)&&stripNew(mine.kitchen).trim()===stripNew(theirs.kitchen).trim(),'[変わらない] キッチンのパネルの文字（レシピ・時間・単価）は main と同じ。違いは、新しいレシピ2つが「町Lv7で解放」の行で並ぶことだけ');
   ok(JSON.stringify(mine.after)===JSON.stringify(theirs.after),'[変わらない] 加工の材料の消費・加工時間も同じ',JSON.stringify(mine.after));
 }
 

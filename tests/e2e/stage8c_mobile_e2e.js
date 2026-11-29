@@ -27,7 +27,8 @@ const KITCHEN_RECIPE=Object.keys(CONST.RECIPES).find(r=>CONST.RECIPES[r].buildin
 const T0=()=>Date.now();
 // 町Lv8・全施設・たっぷりの倉庫・育成中と収穫待ちの畑・納品できる注文（チュートリアルは終了）
 function rich(over={}){const s=clone(FRESH),T=T0();s.tutorial.done=true;s.tutorial.step=10;s.townExp=2800;s.gold=12345;
-  for(const k of Object.keys(s.storage))s.storage[k]=k.startsWith('pr_')?0:15;   // 拡張1：特上品（pr_…）は持っていない町（main と比べるため）
+  const NEWER=['sweetpotato','rice','melon','yakiimo','onigiri','melcake'];   // 拡張2：main にない新品目
+  for(const k of Object.keys(s.storage))s.storage[k]=(k.startsWith('pr_')||NEWER.includes(k))?0:15;   // 拡張1・2：特上品（pr_…）・新品目は持っていない町（main と比べるため）
   for(const k of BK)s.buildings[k]={startedAt:T-9e6,builtAt:T-8e6,job:null,lv:1};
   s.buildings.kitchen.jobs=[{recipe:KITCHEN_RECIPE,startedAt:T-1000,readyAt:T+90000}];
   s.drill.stock=5400;s.drill.shards=4000;s.drill.tickets=2;s.drill.day='';s.drill.dayCount=0;

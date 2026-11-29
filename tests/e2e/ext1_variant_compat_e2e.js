@@ -122,7 +122,7 @@ ok(JSON.stringify(WHEAT_V)==='["sd01","sd09"]','[前提] 小麦の変種は '+WH
 {
   // データ駆動：全レシピについて、変種・特上品を材料にすると特上／通常の材料だけなら通常
   const g=own(clone(FRESH.gacha),VKEYS);
-  const premiumForm=(ik,n)=>CROPS[ik]?{['v_'+VKEYS.find(sd=>VAR[sd].crop===ik)]:n}:(C.ITEMS['pr_'+ik]?{['pr_'+ik]:n}:{[ik]:n});   // 材料を「特上になる形」で用意（作物＝変種、加工品＝特上品、牛乳＝通常）
+  const premiumForm=(ik,n)=>CROPS[ik]?(VKEYS.find(sd=>VAR[sd].crop===ik)?{['v_'+VKEYS.find(sd=>VAR[sd].crop===ik)]:n}:{[ik]:n}):(C.ITEMS['pr_'+ik]?{['pr_'+ik]:n}:{[ik]:n});   // 材料を「特上になる形」で用意（作物＝変種、加工品＝特上品、牛乳＝通常）
   const isPremForm=o=>Object.keys(o).some(k=>k.startsWith('v_')||k.startsWith('pr_'));
   let nChecked=0,bad=[];
   for(const rk of Object.keys(REC)){

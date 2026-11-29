@@ -219,7 +219,7 @@ for(const [w,h,name,key] of SIZES){
  {const src=cp.execSync('git show origin/main:index.html',{cwd:'/home/user/clockseed',maxBuffer:64e6}).toString();
   fs.writeFileSync(renamed,src.replace('alt="">ときの種<span id="fastBadge">','alt=""><span id="titleText">みんなのときまきタウン</span><span id="fastBadge">').replace('</style>\n</head>','  #title #titleText{font-size:18px;letter-spacing:.06em}\n</style>\n</head>'));}
  const mainUrl='file://'+renamed+'?debug=1&intro=0';
- const sv=rich({townExp:1100});sv.tutorial={done:true,step:10,sets:0,mark:0,flags:{d1:true,pull:true},tickets:0,granted:true};
+ const sv=rich({townExp:600});sv.tutorial={done:true,step:10,sets:0,mark:0,flags:{d1:true,pull:true},tickets:0,granted:true};
  for(const [w,h] of [[1180,820],[1024,768],[1366,1024],[768,1024]]){
    const snap=async u=>{const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:1});await ctx.addInitScript(s=>{if(!sessionStorage.getItem('__booted')){sessionStorage.setItem('__booted','1');localStorage.clear();localStorage.setItem('clockseed.save',s);}},JSON.stringify(Object.assign({},sv,{seenAt:Date.now()})));
      const pg=await ctx.newPage();await pg.goto(u);await pg.waitForTimeout(900);

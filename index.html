@@ -504,6 +504,8 @@
   #titleLogo.img #titleLogoImg{display:block;margin:0 auto;width:55vw;max-width:calc(100vw - 32px);max-height:52vh;height:auto;object-fit:contain;filter:drop-shadow(0 6px 10px #0008);-webkit-user-drag:none;user-select:none}
   #titleLogo.img .tl1,#titleLogo.img .tl2,#titleScreen:has(#titleLogo.img) .tsub{display:none}
   #titleLogo.img{text-shadow:none}
+  .vok{color:#2f7a2a;font-size:.8em;font-weight:bold}.vsplit{color:#6a5a3a;font-size:.8em}
+  .orow .ovar{display:block;color:#2f7a2a;font-weight:bold}
   .slotbox{margin:6px 0;padding:6px 8px;border-radius:8px;background:#fff6e0;box-shadow:inset 0 0 0 2px #e8d2a4}
   .slotbox .slothd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:4px}
   .slotbox .slotfree{color:#2f7a2a;font-weight:bold}.slotbox .slotfull{color:#b8461e;font-weight:bold}.slotbox small{color:#8a6a4a}
@@ -2478,10 +2480,16 @@
   // 材料の所持数：作物は変種も数える（製品は通常品）
   const haveFor = k => state.storage[k] + (CROPS[k] ? variantsOf(k).reduce((a, sd) => a + state.storage['v_' + sd], 0) : 0);
   const canCraft = rk => Object.entries(RECIPES[rk].inputs).every(([k, n]) => haveFor(k) >= n);
-  function consumeInput(k, n) {                      // 通常種を優先し、足りない分を変種から（種の番号順に）充てる
-    const a = Math.min(n, state.storage[k]); state.storage[k] -= a; n -= a;
-    if (CROPS[k]) for (const sd of variantsOf(k)) { if (!n) break; const b = Math.min(n, state.storage['v_' + sd]); state.storage['v_' + sd] -= b; n -= b; }
+  // 変種の互換（拡張1）：変種は元作物が必要な場面（加工レシピの材料・町の注文の納品）で、元作物の代わりに使える。対応は既存の変種の定義（VARIANTS[sd].crop）から。
+  // 使う順番は、元作物が先・足りない分を変種から（種の番号順）。戻り値は [[品のキー, 個数], …]（足りないときは合計が n に届かない）
+  function planFor(k, n) {
+    const out = [], a = Math.min(n, state.storage[k]); if (a > 0) out.push([k, a]); n -= a;
+    if (CROPS[k]) for (const sd of variantsOf(k)) { if (!n) break; const key = 'v_' + sd, b = Math.min(n, state.storage[key]); if (b > 0) out.push([key, b]); n -= b; }
+    return out;
   }
+  function consumeInput(k, n) { for (const [key, m] of planFor(k, n)) state.storage[key] -= m; }
+  const variantStockOf = k => (CROPS[k] ? variantsOf(k).reduce((a, sd) => a + state.storage['v_' + sd], 0) : 0);   // 元作物 k の変種の所持数の合計
+  const variantKnown = k => !!CROPS[k] && variantsOf(k).some(sd => !!state.gacha.items[sd] || state.storage['v_' + sd] > 0);   // 表示用：この作物の変種を解放済み・持っている
   // ---------- 施設の進化（Lv1〜3） ----------
   // 費用：建設費×2（Lv2）／×4（Lv3）、10G単位に切り上げ。工事時間は建設時間と同じ。工事中は加工できず、加工の途中は進化を始められない。
   // 効果：加工時間 Lv2 ×0.85、Lv3 ×0.70（隣接の10%短縮とは掛け算。ジョブを始めた時点の Lv で確定）
@@ -2748,19 +2756,22 @@
   const unitPrice = k => Math.floor((ITEMS[k].price * (100 + priceBonus(k)) + 99) / 100);
   // チュートリアル中（町Lv1）のにんじんの注文は、納品すると町Lv2にちょうど届く経験値にする（2件目の納品でLv2）
   const tutExp = (o, exp) => (state.tutorial && !state.tutorial.done && o.crop === 'carrot' && townLevelOf(state.townExp) === 1 ? Math.max(exp, TOWN_LV_EXP[1] - state.townExp) : exp);
-  const orderReward = o => ({ gold: Math.floor((unitPrice(o.crop) * o.qty * 13 + 9) / 10), exp: tutExp(o, charmExp(ITEMS[o.crop].orderExp)) });   // 魅力 → ブーストの順
+  // 注文の代金＝納品する品ごとの単価の合計 × 1.3（切り上げ）。元作物だけなら従来と同じ（単価×個数×1.3）。変種を混ぜると、変種の分は変種の単価で数える。町の経験値は注文単位（元作物の注文のまま）
+  const orderItems = o => (haveFor(o.crop) >= o.qty ? planFor(o.crop, o.qty) : [[o.crop, o.qty]]);   // 納品できるときは、実際に使う品（元作物が先）。足りないときの表示は従来どおり元作物の単価
+  const orderGold = items => Math.floor((items.reduce((a, [k, n]) => a + unitPrice(k) * n, 0) * 13 + 9) / 10);
+  const orderReward = o => ({ gold: orderGold(orderItems(o)), exp: tutExp(o, charmExp(ITEMS[o.crop].orderExp)) });   // 魅力 → ブーストの順
   const BOOST_RATE = 1.5;                            // 注文ブースト券：次の納品1件だけ町経験値+50%（端数切り上げ）
   function useBoost(exp) { if (state.buffs.boost > 0) { state.buffs.boost -= 1; return { exp: Math.ceil(exp * BOOST_RATE), boosted: true }; } return { exp, boosted: false }; }
   function deliver(i) {
     const o = state.orders[i];
-    if (!o || state.storage[o.crop] < o.qty) return false;
-    const r = orderReward(o), b = useBoost(r.exp);
+    if (!o || haveFor(o.crop) < o.qty) return false;
+    const r = orderReward(o), b = useBoost(r.exp), used = planFor(o.crop, o.qty);   // 代金も消費も、元作物が先の同じ順番
     if (!state.tutorial.done && o.crop === 'wheat') state.tutorial.flags.d1 = true;   // チュートリアル：小麦の注文を納品した
-    state.storage[o.crop] -= o.qty;
+    for (const [key, m] of used) state.storage[key] -= m;
     state.gold += r.gold;
     gainExp(b.exp);                                  // 先に経験値を加算（Lvが上がれば新作物も注文に出る）
     state.orders[i] = takeOrder(state, townLevel()); state.orderIds[i] = newOrderId();
-    save(); return { gold: r.gold, exp: b.exp, boosted: b.boosted };
+    save(); return { gold: r.gold, exp: b.exp, boosted: b.boosted, used };
   }
   // 行商人：1日1回まで、注文パネルを開いたときに40%で特別注文（解放済みの生の作物を単価×1.5で買い取る。町経験値は2倍）
   const PEDDLER_RATE = 0.4;
@@ -2795,7 +2806,7 @@
   function crowCheck() {
     if (!ownsHelper('hp07')) return [];
     const H = state.helpers, P = peddlerOrder(), list = state.orders.map((o, i) => [o, state.orderIds[i]]).concat(P ? [[P, P.id]] : []);
-    const fresh = list.filter(([o, id]) => state.storage[o.crop] >= o.qty && !H.crowSeen.includes(id));
+    const fresh = list.filter(([o, id]) => (o === P ? state.storage[o.crop] : haveFor(o.crop)) >= o.qty && !H.crowSeen.includes(id));
     if (!fresh.length) return [];
     H.crowSeen = H.crowSeen.concat(fresh.map(([, id]) => id)).filter(id => list.some(([, x]) => x === id)).slice(-20);
     save(); return fresh.map(([o]) => ITEMS[o.crop].name + '×' + o.qty);
@@ -2980,7 +2991,7 @@
       if (t >= b.builtAt) out.push({ key: 'b' + k + ':' + b.startedAt, at: b.builtAt, kind: 'build', k, text: N + 'が完成した' });
       if (b.up && t >= b.up.readyAt) out.push({ key: 'e' + k + ':' + b.up.startedAt, at: b.up.readyAt, kind: 'evo', k, text: N + 'がLv' + b.up.lv + 'に進化した' });
       (b.jobs || []).forEach((j, i, a) => { if (t >= j.readyAt) out.push({ key: 'j' + k + ':' + j.startedAt + (a.slice(0, i).filter(x => x.startedAt === j.startedAt && x.recipe === j.recipe).length ? '#' + i : ''), at: j.readyAt, kind: 'job', k, text: N + 'で' + RECIPES[j.recipe].product.name + 'ができた' }); }); }
-    state.orders.forEach((o, i) => { if (o && state.storage[o.crop] >= o.qty) out.push({ key: 'o' + state.orderIds[i], at: t, kind: 'order', text: '注文の' + ITEMS[o.crop].name + '×' + o.qty + 'が納品できる' }); });
+    state.orders.forEach((o, i) => { if (o && haveFor(o.crop) >= o.qty) out.push({ key: 'o' + state.orderIds[i], at: t, kind: 'order', text: '注文の' + ITEMS[o.crop].name + '×' + o.qty + 'が納品できる' }); });
     return out;
   }
   let evSeen = null, evOwner = null;
@@ -4905,7 +4916,7 @@
     for (const o of objs) o.draw(ctx);
 
     // 納品できる注文があれば掲示板の上に「！」
-    if (state.orders.some(o => state.storage[o.crop] >= o.qty) || (peddlerOrder() && state.storage[peddlerOrder().crop] >= peddlerOrder().qty)) {
+    if (state.orders.some(o => haveFor(o.crop) >= o.qty) || (peddlerOrder() && state.storage[peddlerOrder().crop] >= peddlerOrder().qty)) {
       const bob = Math.round(Math.sin(ts * 4) * 1.5), bx = BOARD.cx - 4, by = BOARD.top - 14 + bob;
       px(ctx, bx, by, '#5a3a22', 9, 11); px(ctx, bx + 1, by + 1, '#fff6e0', 7, 9);
       px(ctx, bx + 4, by + 2, '#c8503a', 1, 4); px(ctx, bx + 4, by + 7, '#c8503a', 1, 1);
@@ -5146,14 +5157,16 @@
       row.appendChild(b); list.appendChild(row);
     }
     state.orders.forEach((o, i) => {
-      const have = state.storage[o.crop], r = orderReward(o), short = o.qty - have;
+      const have = haveFor(o.crop), r = orderReward(o), short = o.qty - have, vs = variantStockOf(o.crop);
+      const useV = short <= 0 ? planFor(o.crop, o.qty).filter(([k]) => k !== o.crop) : [];            // 変種を使うときの内訳
       const row = document.createElement('div'); row.className = 'orow'; row.dataset.crop = o.crop; row.dataset.i = i;
       row.innerHTML = '<div class="ocrop">' + iconImg(o.crop) + '<span>' + ITEMS[o.crop].name + ' ×' + o.qty +
-        '<small>倉庫に ' + have + '個</small></span></div>' +
+        '<small>倉庫に ' + have + '個' + (vs > 0 ? '（' + ITEMS[o.crop].name + ' ' + state.storage[o.crop] + '＋変種 ' + vs + '）' : '') + '</small>' +
+        (useV.length ? '<small class="ovar">変種を使います：' + useV.map(([k, m]) => ITEMS[k].name + '×' + m).join('・') + '（変種の単価で計算）</small>' : '') + '</span></div>' +
         '<div class="orew"><span>' + goldImg + r.gold + '</span><span class="xp">町経験値 +' + r.exp + '</span></div>';
       const b = document.createElement('button'); b.className = 'tool pix act';
       if (short > 0) { b.textContent = 'あと' + short + '個'; b.disabled = true; }
-      else { b.textContent = '納品'; b.onclick = () => { const x = deliver(i); if (x) { sfx('deliver'); if (x.boosted) toast('注文ブースト券：町経験値 +' + x.exp + '（+50%）'); renderOrders(); } }; }
+      else { b.textContent = useV.length ? '納品（変種を使う）' : '納品'; b.onclick = () => { const x = deliver(i); if (x) { sfx('deliver'); if (x.boosted) toast('注文ブースト券：町経験値 +' + x.exp + '（+50%）'); renderOrders(); } }; }
       row.appendChild(b);
       const rr = document.createElement('button'); rr.className = 'tool pix rrbtn';       // 注文リロール券で引き直す
       rr.textContent = '引き直す（券×' + ownedCount('cs03') + '）'; rr.disabled = ownedCount('cs03') < 1;
@@ -5261,8 +5274,10 @@
       for (const rk of facRecipes(k)) {
         const r = RECIPES[rk], pr = r.product, ok = canCraft(rk), busy = evo;
         const lockedR = (r.unlockLv || 1) > townLevel(), adj = facNeighbors(k, state.buildings, now()).length > 0;
-        const ins = !Object.keys(r.inputs).length ? '<span>材料なし</span>' : Object.entries(r.inputs).map(([ik, n]) => iconImg(ik) + ITEMS[ik].name + ' <span class="' +
-          (haveFor(ik) >= n ? '' : 'short') + '">' + haveFor(ik) + '/' + n + '</span>').join(' ＋ ');
+        const ins = !Object.keys(r.inputs).length ? '<span>材料なし</span>' : Object.entries(r.inputs).map(([ik, n]) => iconImg(ik) + ITEMS[ik].name +
+          (variantKnown(ik) ? '<span class="vok">（変種でも可）</span>' : '') + ' <span class="' +                       // 変種を解放済み・持っている作物は、変種でも作れることを出す
+          (haveFor(ik) >= n ? '' : 'short') + '">' + haveFor(ik) + '/' + n + '</span>' +
+          (variantStockOf(ik) > 0 ? '<span class="vsplit">（通常 ' + state.storage[ik] + '＋変種 ' + variantStockOf(ik) + '）</span>' : '')).join(' ＋ ');
         const row = document.createElement('div'); row.className = 'mrow';
         row.innerHTML = '<div class="recipe">' + ins + ' → ' + iconImg(pr.key) + '<span>' + pr.name + ' ×' + pr.qty +
           '<small>加工 ' + fmtDur(r.ms) + (L > 1 || adj ? '→' + fmtDur(jobMs(k, rk) * FAST) + '（' + [L > 1 ? '進化Lv' + L + ' ×' + (EVO_PCT[L] / 100).toFixed(2) : '', adj ? '隣接 −10%' : ''].filter(Boolean).join('・') + '）' : '') + ' ／ 単価 ' + pr.price + 'G ／ 経験値 ' + pr.orderExp + '</small></span></div>';
@@ -5781,7 +5796,7 @@
   const boardPt = () => ({ x: BOARD.cx, y: BOARD.top - 4 });
   const millPt = () => ({ x: FAC.mill.x, y: FAC.mill.top - 4, below: FAC.mill.y + 6 });   // 画面の上端に近いときは下から指す
   // 納品できる注文の「納品」ボタン（同じ作物の注文が2件あっても、いま納品できる方）
-  const deliverSel = c => { const i = state.orders.findIndex(o => o.crop === c && state.storage[c] >= o.qty); return '#orderList .orow[data-i="' + Math.max(0, i) + '"] .act'; };
+  const deliverSel = c => { const i = state.orders.findIndex(o => o.crop === c && haveFor(c) >= o.qty); return '#orderList .orow[data-i="' + Math.max(0, i) + '"] .act'; };
   // 植える案内：作物をえらぶ → 空いた区画
   const plantGuide = (c, text) => (selected !== c ? { text, dom: '#palette [data-crop="' + c + '"]' } : { text, world: plotPt(Math.max(0, firstPlot(p => !p))) });
   // ドリルの案内：時計塔 → 5問セットを始める
@@ -6685,7 +6700,7 @@
     tutorial: () => { const T = state.tutorial, g = tutActive() ? tutTick(now(), true) : null;
       return { done: T.done, step: T.step, sets: T.sets, tickets: T.tickets, flags: Object.assign({}, T.flags), text: g ? g.text : '', dom: g && g.dom || null, world: g && g.world ? scr(g.world.x, g.world.y) : null,
         level: townLevel(), plots: activePlots(), shards: state.drill.shards, pity: Object.assign({}, state.gacha.pity), total: state.gacha.total, gold: state.gold }; },
-    constants: () => JSON.parse(JSON.stringify({ CROPS, RECIPES, BUILDINGS, TOWN_LV_EXP, PLOTS_BY_LV, DRILL_REWARD, SPECIAL_REWARD, DRILL_STOCK_MAX, DRILL_DAY_SOFTCAP, SKIP_RUSH, ORDER_COUNT,
+    constants: () => JSON.parse(JSON.stringify({ CROPS, RECIPES, BUILDINGS, VARIANTS, VARIANT_KEYS, TOWN_LV_EXP, PLOTS_BY_LV, DRILL_REWARD, SPECIAL_REWARD, DRILL_STOCK_MAX, DRILL_DAY_SOFTCAP, SKIP_RUSH, ORDER_COUNT,
       ITEMS: Object.fromEntries(ITEM_KEYS.filter(k => !ITEMS[k].seed).map(k => [k, { price: ITEMS[k].price, orderExp: ITEMS[k].orderExp, orderQty: ITEMS[k].orderQty, recipe: ITEMS[k].recipe || null, unlockLv: ITEMS[k].unlockLv }])),
       GACHA_COST: GA.COST, ADJ_RATE })),
     trade: () => ({ visiting: !!visit, visit: visit ? visit.data : null, level: townLevel(), uid: state.trade.uid, stock: Object.assign({}, state.trade.stock), received: state.trade.received.slice(),

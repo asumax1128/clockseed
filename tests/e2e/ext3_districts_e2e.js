@@ -3,7 +3,7 @@
 //  ② Lv8 から 1つずつ Lv15 まで上げる：奇数Lvで区画が開く（東→南→北→東の奥）、偶数Lvで畑4・家1が増える。畑・家の数、レベルアップのパネルの一覧。Lv8 の祭りは Lv8 だけ
 //  ③ 区画の形：12区画分（Lv32 相当）について、畑・家・道が重ならない／畑は道に面する／道は広場からすべてつながる／区画の畑は川沿いでない
 //  ④ 新区画の畑で植える・収穫する（育つ時間は短縮なし）。住人（町の人）が新区画の道を歩いて広場へ（道の上だけ）
-//  ⑤ v15 のセーブ：Lv8 以下の町は今までと同じ形（区画は閉じたまま）・壊れない。v16 で新区画の畑の中身が残る
+//  ⑤ v15 のセーブ：Lv8 以下の町は今までと同じ形（区画は閉じたまま）・壊れない。Lv8 の上限を超えて町経験値が貯まっていた町は、町経験値が減らず、届いているレベル・区画がそのまま反映される。v16 で新区画の畑の中身が残る
 //  ⑥ 大きな地図（Lv15 相当）：最小ズームで地図全体が収まる・初期表示は今までどおり・端の区画でも操作できる。地図の大きさと最小ズームを出す
 //  ⑦ JS エラー 0
 const {chromium}=require('playwright');
@@ -147,16 +147,27 @@ log('--- 新区画の畑 ---');
 log('--- v15 のセーブ ---');
 {
   const T=Date.now();
-  for(const [exp,label] of [[2800,'町Lv8'],[1100,'町Lv6'],[9999,'町Lv8（Lv8 を超えてためていた町経験値）']]){
+  // 町経験値はそのまま残り、通常のレベル計算で届いているレベル・区画が反映される（Lv8 の上限を超えて貯めていた町も）
+  const CASES=[[1100,'町Lv6'],[2800,'町Lv8'],[3999,'町Lv8（Lv9 の1つ手前）'],[4000,'町Lv9（ちょうど）'],[9999,'上限超え：町Lv11'],[25100,'上限超え：町Lv15'],[200000,'上限超え：町Lv'+(()=>{let l=1;while(need(l+1)<=200000)l++;return l;})()]];
+  for(const [exp,label] of CASES){
     const v15=base(exp,{storage:{wheat:7}});v15.saveVersion=15;v15.plots=Array(24).fill(null);v15.plots[0]={crop:'wheat',plantedAt:T-1000,readyAt:T+100000};
     const pg=await boot(v15);const x=await X(pg),g=await st(pg),bk=await pg.evaluate(()=>localStorage.getItem('clockseed.save.v15.backup'));
-    const lv=exp>=need(9)?8:exp>=1800?7:exp>=1100?6:1;const wantLv=exp>=2800?8:6;
-    ok(g.saveVersion===16&&!!bk&&JSON.parse(bk).saveVersion===15,'['+label+'] saveVersion 15 → 16・元のセーブを退避');
-    ok(x.lv===wantLv&&x.open.length===0&&x.plots===plotsAt(wantLv)&&g.plots.length===24&&JSON.stringify(g.plots[0])===JSON.stringify(v15.plots[0])&&g.storage.wheat===7,'['+label+'] 町Lv'+x.lv+'・畑'+x.plots+'・新区画は閉じたまま・畑と倉庫はそのまま');
-    if(exp>need(9))ok(g.townExp===need(9)-1,'['+label+'] 町経験値 '+exp+' → '+g.townExp+'（Lv8 の形のまま始める：Lv9 の手前まで）');
-    const bd=await H(pg,'ext3');ok(JSON.stringify(bd.boundsTiles)===JSON.stringify(wantLv>=8?{x0:0,y0:-6,x1:32,y1:24}:{x0:0,y0:-6,x1:32,y1:24}),'['+label+'] 地図の範囲は今までと同じ');
+    let wantLv=1;while(need(wantLv+1)<=exp)wantLv++;const nOpen=wantLv<9?0:Math.floor((wantLv-9)/2)+1;
+    ok(g.saveVersion===16&&!!bk&&JSON.parse(bk).saveVersion===15&&JSON.parse(bk).townExp===exp,'['+label+'] saveVersion 15 → 16・元のセーブ（町経験値 '+exp+'）を退避');
+    ok(g.townExp===exp&&x.exp===exp,'['+label+'] 町経験値は減らない：'+exp+' → '+g.townExp);
+    ok(x.lv===wantLv&&x.open.length===nOpen&&x.plots===plotsAt(wantLv)&&g.plots.length>=x.plots&&JSON.stringify(g.plots[0])===JSON.stringify(v15.plots[0])&&g.storage.wheat===7,'['+label+'] 町Lv'+x.lv+'・開いた区画 '+x.open.length+'（'+x.open.map(d=>d.name).join('・')+'）・畑 '+x.plots+'・畑と倉庫はそのまま');
+    const t=await pg.innerText('#expText');ok(t===exp+'/'+need(wantLv+1)&&!/MAX/.test(t),'['+label+'] 上の帯「'+t+'」');
+    if(wantLv<9)ok(JSON.stringify(x.boundsTiles)===JSON.stringify(wantLv>=5?{x0:0,y0:-6,x1:32,y1:24}:{x0:0,y0:-6,x1:32,y1:24})&&x.open.length===0,'['+label+'] 地図の範囲は今までと同じ・新区画は閉じたまま');
+    if(wantLv>=9){ // 反映された新区画の畑で、そのまま植えられる
+      const last=x.open[x.open.length-1],idx=24+(x.open.length-1)*12;await H(pg,'camSet',(last.plots[0][0]+1)*16,(last.plots[0][1]+1)*16,1);await pg.waitForTimeout(250);
+      await pg.locator('#palette [data-crop="wheat"]').click();const c=await H(pg,'plotCenter',idx);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(150);const g2=await st(pg);
+      ok(g2.plots[idx]&&g2.plots[idx].crop==='wheat','['+label+'] 反映された新区画（'+last.name+'）の畑に、そのまま植えられる');
+      ok(g2.townExp===exp,'['+label+'] 保存し直したあとも町経験値は同じ（'+g2.townExp+'）');}
     await pg.context().close();
   }
+  // 読み込んだあと、さらに経験値が入ると、次のレベルへ（読み込み時の祝祭は出さなくてよい）
+  {const s2=base(9999);s2.saveVersion=15;s2.plots=Array(24).fill(null);const pg=await boot(s2);const a=await X(pg);await H(pg,'gainExp',need(12)-a.exp);await pg.waitForTimeout(500);const b2=await X(pg);
+   ok(a.lv===11&&b2.lv===12&&b2.exp===need(12)&&b2.plots===plotsAt(12),'[上限超え] 読み込んだあと、続けて町経験値が入ると Lv11 → Lv12（畑 '+a.plots+' → '+b2.plots+'）');await pg.context().close();}
   // v16：新区画の畑の中身が残る
   const s=base(need(11));s.plots=Array(44).fill(null);s.plots[40]={crop:'carrot',plantedAt:T-1000,readyAt:T+200000};
   const pg=await boot(s);await pg.reload();await pg.waitForTimeout(500);const g=await st(pg);

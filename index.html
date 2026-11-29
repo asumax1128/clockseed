@@ -2412,8 +2412,7 @@
       }
       const s = freshState();
       s.townExp = nat(d.townExp);
-      // 拡張3：version 15 以前は Lv8 が上限だった。Lv8 の町は今までと同じ形のまま始める（Lv9 のしきい値に届く分は、届く手前まで）。新区画は閉じた状態から
-      if (d.saveVersion < 16) s.townExp = Math.min(s.townExp, townExpNeed(DIST_FIRST_LV) - 1);
+      // 拡張3：version 15 以前は Lv8 が上限で、町経験値がそれを超えて貯まっていることがある。町経験値はそのまま残し、通常のレベル計算で届いているレベル・区画を反映する（Lv8 以下の町は今までと同じ形で、新区画は閉じたまま）
       s.gold = nat(d.gold);
       const lv = townLevelOf(s.townExp), open = plotsForLevel(lv);
       s.plots = Array(Math.max(MAX_PLOTS, open)).fill(null);   // 新区画の畑の分も   // version 6 以前の plots（9要素）はそのまま先頭に入る

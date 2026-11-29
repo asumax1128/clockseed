@@ -223,7 +223,7 @@ for(const [w,h,name,key] of SIZES){
  for(const [w,h] of [[1180,820],[1024,768],[1366,1024],[768,1024]]){
    const snap=async u=>{const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:1});await ctx.addInitScript(s=>{if(!sessionStorage.getItem('__booted')){sessionStorage.setItem('__booted','1');localStorage.clear();localStorage.setItem('clockseed.save',s);}},JSON.stringify(Object.assign({},sv,{seenAt:Date.now()})));
      const pg=await ctx.newPage();await pg.goto(u);await pg.waitForTimeout(900);
-     await pg.addStyleTag({content:'#roadHud{display:none!important}'});await pg.waitForTimeout(150);   // 拡張4：「道づくり」ボタンだけが main との違い（それを外して比べる）
+     await pg.addStyleTag({content:'#roadHud,#moveHud{display:none!important}'});await pg.waitForTimeout(150);   // 拡張4：「道づくり」「引越し」ボタンだけが main との違い（それを外して比べる）
      const rects=await pg.evaluate(()=>{const o={};for(const sel of ['#topBand','#botBand','#town','#gold','#warehouse','#drillHud','#dexHud','#tradeHud','#logLine','#bgmBtn','#seBtn','#palette','#zoomIn','#zoomOut','#world']){const e=document.querySelector(sel);if(!e){o[sel]=null;continue;}const r=e.getBoundingClientRect();o[sel]=[r.left,r.top,r.right,r.bottom].map(x=>Math.round(x*10)/10);}
        o.palBtns=[...document.querySelectorAll('#palette .tool')].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(x=>Math.round(x*10)/10);});return o;});
      const topR=rects['#topBand'],botR=rects['#botBand'];

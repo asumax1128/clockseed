@@ -504,6 +504,10 @@
   #titleLogo.img #titleLogoImg{display:block;margin:0 auto;width:55vw;max-width:calc(100vw - 32px);max-height:52vh;height:auto;object-fit:contain;filter:drop-shadow(0 6px 10px #0008);-webkit-user-drag:none;user-select:none}
   #titleLogo.img .tl1,#titleLogo.img .tl2,#titleScreen:has(#titleLogo.img) .tsub{display:none}
   #titleLogo.img{text-shadow:none}
+  img.px.prem{filter:drop-shadow(0 0 2px #f0c040) drop-shadow(0 0 1px #fff3a0)}
+  .ptag{display:inline-block;margin-right:4px;padding:0 5px;border-radius:4px;background:#c8961e;color:#fff;font-size:.75em;font-weight:bold;vertical-align:1px}
+  .ptag2{margin-left:6px;padding:0 5px;border-radius:4px;background:#c8503a;color:#fff;font-size:.8em}
+  .orow .oprem{color:#b8761e}.mrow .pnote{color:#b8761e;font-weight:bold}
   .vok{color:#2f7a2a;font-size:.8em;font-weight:bold}.vsplit{color:#6a5a3a;font-size:.8em}
   .orow .ovar{display:block;color:#2f7a2a;font-weight:bold}
   .slotbox{margin:6px 0;padding:6px 8px;border-radius:8px;background:#fff6e0;box-shadow:inset 0 0 0 2px #e8d2a4}
@@ -2224,6 +2228,15 @@
   // 品目別の価格修飾（所持しているだけで常時発動。売値と注文報酬の両方に効く。合計の上限は+15%）
   const PRICE_MODS = { tsauce: [['sd04', 10], ['sd15', 15]], fries: [['sd12', 10]], sjam: [['sd06', 15]], gjam: [['sd08', 15]], bread: [['sd09', 15]], jambread: [['sd09', 15]] };
   const GARDENER_MOD = 5, MOD_CAP = 15;              // 伝説の庭師（hp09）：全ての変種の生売り価格+5%（上限の計算に含める）
+  // 特上品（拡張1）：変種を材料に加工したもの、または材料に特上品を使ったものは、「特上」版の品になる（例：まる小麦 → 特上小麦粉、特上小麦粉 → 特上パン）。
+  // 特上版は加工品だけ（レシピのデータから全て作る）。作物そのもの・牛乳（材料なし）にはない。図鑑の項目ではない。注文には出ず、材料・納品にだけ使う
+  const PREMIUM_PRICE_PCT = 150, PREMIUM_EXP_PCT = 120;   // 特上品の単価＝通常品×1.5（切り上げ）／特上品を納品した注文の町経験値＋20%（切り上げ）
+  for (const r of Object.values(RECIPES)) {
+    const pr = r.product; if (pr.key === 'milk') continue;
+    ITEMS['pr_' + pr.key] = { name: '特上' + pr.name, icon: pr.icon, price: pr.price, orderExp: pr.orderExp, orderQty: pr.orderQty, unlockLv: 1, premium: pr.key };
+  }
+  const premiumOf = k => (ITEMS['pr_' + k] ? 'pr_' + k : null);                 // 通常品 k の特上版のキー（なければ null）
+  const jobProduct = j => { const pr = RECIPES[j.recipe].product; return j.premium ? Object.assign({}, pr, { key: 'pr_' + pr.key, name: '特上' + pr.name }) : pr; };   // ジョブの出来上がり（特上かどうかはジョブ開始時に決まって j.premium に入る）
   const ITEM_KEYS = Object.keys(ITEMS);
   const BUILDING_KEYS = Object.keys(BUILDINGS);
 
@@ -2246,6 +2259,7 @@
   // （材料までさかのぼって確かめるので、作れない品物の注文は出ない）
   function itemAvailable(k, lv, bs, gs) {
     const it = ITEMS[k];
+    if (it.premium) return false;                    // 特上品は注文に出ない（在庫があるときだけ倉庫に見える）
     if (it.seed) return !!(gs && gs.items && gs.items[it.seed]) && it.unlockLv <= lv;
     if (!it.recipe) return it.unlockLv <= lv;
     const r = RECIPES[it.recipe];
@@ -2350,6 +2364,7 @@
             if (j && RECIPES[j.recipe] && RECIPES[j.recipe].building === k && isFinite(j.startedAt) && isFinite(j.readyAt)) {
               const o = { recipe: j.recipe, startedAt: j.startedAt, readyAt: j.readyAt };
               if (isFinite(j.skipMs) && j.skipMs > 0) o.skipMs = j.skipMs;
+              if (j.premium === true) o.premium = true;       // 特上の加工（ジョブ開始時に決まる）
               jobs.push(o);
             }
           }
@@ -2478,15 +2493,18 @@
     save(); return true;
   }
   // 材料の所持数：作物は変種も数える（製品は通常品）
-  const haveFor = k => state.storage[k] + (CROPS[k] ? variantsOf(k).reduce((a, sd) => a + state.storage['v_' + sd], 0) : 0);
+  const haveFor = k => state.storage[k] + (CROPS[k] ? variantsOf(k).reduce((a, sd) => a + state.storage['v_' + sd], 0) : 0) + (premiumOf(k) ? state.storage[premiumOf(k)] : 0);   // 通常品＋変種（作物）＋特上品（加工品）の合計
   const canCraft = rk => Object.entries(RECIPES[rk].inputs).every(([k, n]) => haveFor(k) >= n);
   // 変種の互換（拡張1）：変種は元作物が必要な場面（加工レシピの材料・町の注文の納品）で、元作物の代わりに使える。対応は既存の変種の定義（VARIANTS[sd].crop）から。
   // 使う順番は、元作物が先・足りない分を変種から（種の番号順）。戻り値は [[品のキー, 個数], …]（足りないときは合計が n に届かない）
-  function planFor(k, n) {
-    const out = [], a = Math.min(n, state.storage[k]); if (a > 0) out.push([k, a]); n -= a;
-    if (CROPS[k]) for (const sd of variantsOf(k)) { if (!n) break; const key = 'v_' + sd, b = Math.min(n, state.storage[key]); if (b > 0) out.push([key, b]); n -= b; }
+  function planFor(k, n) {                           // 通常品が先 → 変種（作物）→ 特上品（加工品）の順
+    const out = [], take = key => { const a = Math.min(n, state.storage[key]); if (a > 0) out.push([key, a]); n -= a; };
+    take(k);
+    if (CROPS[k]) for (const sd of variantsOf(k)) { if (!n) break; take('v_' + sd); }
+    if (premiumOf(k) && n) take(premiumOf(k));
     return out;
   }
+  const premiumStockOf = k => (premiumOf(k) ? state.storage[premiumOf(k)] : 0);
   function consumeInput(k, n) { for (const [key, m] of planFor(k, n)) state.storage[key] -= m; }
   const variantStockOf = k => (CROPS[k] ? variantsOf(k).reduce((a, sd) => a + state.storage['v_' + sd], 0) : 0);   // 元作物 k の変種の所持数の合計
   const variantKnown = k => !!CROPS[k] && variantsOf(k).some(sd => !!state.gacha.items[sd] || state.storage['v_' + sd] > 0);   // 表示用：この作物の変種を解放済み・持っている
@@ -2535,8 +2553,10 @@
     const r = RECIPES[rk], b = state.buildings[key];
     if (!r || r.building !== key || bState(key) !== 'built' || !slotsFree(key) || evolving(key) || (r.unlockLv || 1) > townLevel() || !canCraft(rk)) return false;
     const t = now(), ms = jobMs(key, rk, t);
-    for (const [k, n] of Object.entries(r.inputs)) consumeInput(k, n);
-    b.jobs.push({ recipe: rk, startedAt: t, readyAt: t + ms });
+    const plans = Object.entries(r.inputs).map(([k, n]) => planFor(k, n));
+    const prem = r.product.key !== 'milk' && plans.some(pl => pl.some(([ik]) => ik.startsWith('v_') || ik.startsWith('pr_')));   // 変種か特上品が1つでも材料に使われたら、出来上がりは特上（ジョブ開始時に決める）
+    for (const pl of plans) for (const [ik, m] of pl) state.storage[ik] -= m;
+    b.jobs.push(prem ? { recipe: rk, startedAt: t, readyAt: t + ms, premium: true } : { recipe: rk, startedAt: t, readyAt: t + ms });
     save(); return true;
   }
   function collectJob(key, i) {                      // 完了した製品は施設に留まり、受け取ると倉庫へ（i：ジョブの番号。省略すると完了している最初の1件）
@@ -2545,8 +2565,8 @@
     if (i === undefined) i = b.jobs.findIndex(j => t >= j.readyAt);
     const j = b.jobs[i];
     if (!j || t < j.readyAt) return false;
-    const r = RECIPES[j.recipe];
-    state.storage[r.product.key] += r.product.qty;
+    const pr = jobProduct(j);
+    state.storage[pr.key] += pr.qty;
     b.jobs.splice(i, 1);
     save(); return true;
   }
@@ -2663,7 +2683,7 @@
         label: BUILDINGS[k].name + 'の進化（Lv' + b.up.lv + '）', icon: k + '_wip' });
       else b.jobs.forEach((j, i) => {                            // 加工はジョブごとに独立（時短もジョブごと）。id は 1枠目が 'job:施設'、2枠目以降は 'job:施設:番号'
         if (t >= j.readyAt) return;
-        const pr = RECIPES[j.recipe].product, multi = facLv(k, t) >= 2;
+        const pr = jobProduct(j), multi = facLv(k, t) >= 2;
         const eff = (k === 'bakery' && ownsHelper('hp03')) || (k === 'ranch' && ownsHelper('hp05')) ? HELPER_SKIP_EFF : 1;
         out.push({ id: 'job:' + k + (i ? ':' + i : ''), kind: 'job', ref: j, start: j.startedAt, ready: j.readyAt, skip: j.skipMs || 0,
           label: BUILDINGS[k].name + (multi ? '（枠' + (i + 1) + '）' : '') + '：' + pr.name, icon: pr.icon, eff });
@@ -2753,13 +2773,19 @@
     if (it.seed && g.hp09) mod += GARDENER_MOD;
     return (it.vBonus || 0) + Math.min(MOD_CAP, mod);
   }
-  const unitPrice = k => Math.floor((ITEMS[k].price * (100 + priceBonus(k)) + 99) / 100);
+  const baseUnitPrice = k => Math.floor((ITEMS[k].price * (100 + priceBonus(k)) + 99) / 100);
+  const unitPrice = k => (ITEMS[k].premium ? Math.floor((baseUnitPrice(ITEMS[k].premium) * PREMIUM_PRICE_PCT + 99) / 100) : baseUnitPrice(k));   // 特上品＝通常品の単価×1.5（切り上げ）
   // チュートリアル中（町Lv1）のにんじんの注文は、納品すると町Lv2にちょうど届く経験値にする（2件目の納品でLv2）
   const tutExp = (o, exp) => (state.tutorial && !state.tutorial.done && o.crop === 'carrot' && townLevelOf(state.townExp) === 1 ? Math.max(exp, TOWN_LV_EXP[1] - state.townExp) : exp);
   // 注文の代金＝納品する品ごとの単価の合計 × 1.3（切り上げ）。元作物だけなら従来と同じ（単価×個数×1.3）。変種を混ぜると、変種の分は変種の単価で数える。町の経験値は注文単位（元作物の注文のまま）
   const orderItems = o => (haveFor(o.crop) >= o.qty ? planFor(o.crop, o.qty) : [[o.crop, o.qty]]);   // 納品できるときは、実際に使う品（元作物が先）。足りないときの表示は従来どおり元作物の単価
   const orderGold = items => Math.floor((items.reduce((a, [k, n]) => a + unitPrice(k) * n, 0) * 13 + 9) / 10);
-  const orderReward = o => ({ gold: orderGold(orderItems(o)), exp: tutExp(o, charmExp(ITEMS[o.crop].orderExp)) });   // 魅力 → ブーストの順
+  // 特上品を1つでも納品した注文は、町の経験値 +20%（切り上げ）。魅力 → 特上 → ブーストの順
+  const premiumExp = exp => Math.ceil(exp * PREMIUM_EXP_PCT / 100 - 1e-9);
+  function orderReward(o) {
+    const items = orderItems(o), prem = items.some(([k]) => ITEMS[k].premium), e0 = tutExp(o, charmExp(ITEMS[o.crop].orderExp));
+    return { gold: orderGold(items), exp: prem ? premiumExp(e0) : e0, premium: prem };
+  }
   const BOOST_RATE = 1.5;                            // 注文ブースト券：次の納品1件だけ町経験値+50%（端数切り上げ）
   function useBoost(exp) { if (state.buffs.boost > 0) { state.buffs.boost -= 1; return { exp: Math.ceil(exp * BOOST_RATE), boosted: true }; } return { exp, boosted: false }; }
   function deliver(i) {
@@ -2769,9 +2795,10 @@
     if (!state.tutorial.done && o.crop === 'wheat') state.tutorial.flags.d1 = true;   // チュートリアル：小麦の注文を納品した
     for (const [key, m] of used) state.storage[key] -= m;
     state.gold += r.gold;
+    if (r.premium) logEvent('特上品に住人が喜んだ！（' + ITEMS[o.crop].name + '×' + o.qty + '：町経験値 +20%）');
     gainExp(b.exp);                                  // 先に経験値を加算（Lvが上がれば新作物も注文に出る）
     state.orders[i] = takeOrder(state, townLevel()); state.orderIds[i] = newOrderId();
-    save(); return { gold: r.gold, exp: b.exp, boosted: b.boosted, used };
+    save(); return { gold: r.gold, exp: b.exp, boosted: b.boosted, used, premium: r.premium };
   }
   // 行商人：1日1回まで、注文パネルを開いたときに40%で特別注文（解放済みの生の作物を単価×1.5で買い取る。町経験値は2倍）
   const PEDDLER_RATE = 0.4;
@@ -2799,7 +2826,7 @@
   function autoCollect() {
     if (!ownsHelper('hp02')) return [];
     const got = [];
-    for (const k of BUILDING_KEYS) { for (const j of doneJobs(k)) { const pr = RECIPES[j.recipe].product; if (collectJob(k, jobsOf(k).indexOf(j))) got.push(pr.name + '×' + pr.qty); } }
+    for (const k of BUILDING_KEYS) { for (const j of doneJobs(k)) { const pr = jobProduct(j); if (collectJob(k, jobsOf(k).indexOf(j))) got.push(pr.name + '×' + pr.qty); } }
     return got;
   }
   // 郵便カラス：納品できる注文が新しく生まれたら知らせる（同じ注文では1回だけ）
@@ -2990,7 +3017,7 @@
     for (const k of BUILDING_KEYS) { const b = state.buildings[k], N = BUILDINGS[k].name; if (!b) continue;
       if (t >= b.builtAt) out.push({ key: 'b' + k + ':' + b.startedAt, at: b.builtAt, kind: 'build', k, text: N + 'が完成した' });
       if (b.up && t >= b.up.readyAt) out.push({ key: 'e' + k + ':' + b.up.startedAt, at: b.up.readyAt, kind: 'evo', k, text: N + 'がLv' + b.up.lv + 'に進化した' });
-      (b.jobs || []).forEach((j, i, a) => { if (t >= j.readyAt) out.push({ key: 'j' + k + ':' + j.startedAt + (a.slice(0, i).filter(x => x.startedAt === j.startedAt && x.recipe === j.recipe).length ? '#' + i : ''), at: j.readyAt, kind: 'job', k, text: N + 'で' + RECIPES[j.recipe].product.name + 'ができた' }); }); }
+      (b.jobs || []).forEach((j, i, a) => { if (t >= j.readyAt) out.push({ key: 'j' + k + ':' + j.startedAt + (a.slice(0, i).filter(x => x.startedAt === j.startedAt && x.recipe === j.recipe).length ? '#' + i : ''), at: j.readyAt, kind: 'job', k, text: N + 'で' + jobProduct(j).name + 'ができた' }); }); }
     state.orders.forEach((o, i) => { if (o && haveFor(o.crop) >= o.qty) out.push({ key: 'o' + state.orderIds[i], at: t, kind: 'order', text: '注文の' + ITEMS[o.crop].name + '×' + o.qty + 'が納品できる' }); });
     return out;
   }
@@ -5018,8 +5045,8 @@
   for (const k of ITEM_KEYS) {
     const cap = k[0].toUpperCase() + k.slice(1), wrap = document.createElement('span');
     wrap.className = 'stock'; wrap.id = 'stock' + cap; wrap.title = ITEMS[k].name;
-    wrap.innerHTML = '<img class="px" src="' + iconURL(ITEMS[k].icon) + '" alt="' + ITEMS[k].name + '"><span id="s' + cap + '">0</span>';
-    $('stocks').appendChild(wrap); stockEls[k] = { wrap, num: wrap.lastChild, proc: !!ITEMS[k].recipe && k !== 'milk' };
+    wrap.innerHTML = '<img class="px' + (ITEMS[k].premium ? ' prem' : '') + '" src="' + iconURL(ITEMS[k].icon) + '" alt="' + ITEMS[k].name + '"><span id="s' + cap + '">0</span>';
+    $('stocks').appendChild(wrap); stockEls[k] = { wrap, num: wrap.lastChild, proc: (!!ITEMS[k].recipe || !!ITEMS[k].premium) && k !== 'milk' };
   }
   const procChip = document.createElement('span');
   procChip.className = 'stock'; procChip.id = 'stockProc'; procChip.title = '加工品（倉庫パネルで一覧）';
@@ -5083,7 +5110,7 @@
   // ---------- 作物パレット／作物選択ポップアップ ----------
   let selected = null, selectedV = null;              // selectedV：変種の種（null なら通常）
   const pal = $('palette');
-  const iconImg = k => `<img class="px" src="${iconURL(ITEMS[k].icon)}" alt="">`;
+  const iconImg = k => `<img class="px${ITEMS[k].premium ? ' prem' : ''}" src="${iconURL(ITEMS[k].icon)}" alt="">`;
   function cropBtn(k, onclick, isSel) {
     const c = CROPS[k], locked = c.unlockLv > townLevel();
     const b = document.createElement('button'); b.dataset.crop = k;
@@ -5157,16 +5184,19 @@
       row.appendChild(b); list.appendChild(row);
     }
     state.orders.forEach((o, i) => {
-      const have = haveFor(o.crop), r = orderReward(o), short = o.qty - have, vs = variantStockOf(o.crop);
-      const useV = short <= 0 ? planFor(o.crop, o.qty).filter(([k]) => k !== o.crop) : [];            // 変種を使うときの内訳
+      const have = haveFor(o.crop), r = orderReward(o), short = o.qty - have, vs = variantStockOf(o.crop), ps = premiumStockOf(o.crop);
+      const useAll = short <= 0 ? planFor(o.crop, o.qty).filter(([k]) => k !== o.crop) : [];            // 元作物（通常品）以外を使うときの内訳
+      const useV = useAll.filter(([k]) => k.startsWith('v_')), useP = useAll.filter(([k]) => ITEMS[k].premium);
       const row = document.createElement('div'); row.className = 'orow'; row.dataset.crop = o.crop; row.dataset.i = i;
       row.innerHTML = '<div class="ocrop">' + iconImg(o.crop) + '<span>' + ITEMS[o.crop].name + ' ×' + o.qty +
-        '<small>倉庫に ' + have + '個' + (vs > 0 ? '（' + ITEMS[o.crop].name + ' ' + state.storage[o.crop] + '＋変種 ' + vs + '）' : '') + '</small>' +
-        (useV.length ? '<small class="ovar">変種を使います：' + useV.map(([k, m]) => ITEMS[k].name + '×' + m).join('・') + '（変種の単価で計算）</small>' : '') + '</span></div>' +
-        '<div class="orew"><span>' + goldImg + r.gold + '</span><span class="xp">町経験値 +' + r.exp + '</span></div>';
+        '<small>倉庫に ' + have + '個' + (vs > 0 ? '（' + ITEMS[o.crop].name + ' ' + state.storage[o.crop] + '＋変種 ' + vs + '）' : '') +
+          (ps > 0 ? '（通常 ' + state.storage[o.crop] + '＋特上 ' + ps + '）' : '') + '</small>' +
+        (useV.length ? '<small class="ovar">変種を使います：' + useV.map(([k, m]) => ITEMS[k].name + '×' + m).join('・') + '（変種の単価で計算）</small>' : '') +
+        (useP.length ? '<small class="ovar oprem">特上品を使います：' + useP.map(([k, m]) => ITEMS[k].name + '×' + m).join('・') + '（住人が喜ぶ：町経験値 +20%・単価×1.5）</small>' : '') + '</span></div>' +
+        '<div class="orew"><span>' + goldImg + r.gold + '</span><span class="xp">町経験値 +' + r.exp + (r.premium ? '<b class="ptag2">特上+20%</b>' : '') + '</span></div>';
       const b = document.createElement('button'); b.className = 'tool pix act';
       if (short > 0) { b.textContent = 'あと' + short + '個'; b.disabled = true; }
-      else { b.textContent = useV.length ? '納品（変種を使う）' : '納品'; b.onclick = () => { const x = deliver(i); if (x) { sfx('deliver'); if (x.boosted) toast('注文ブースト券：町経験値 +' + x.exp + '（+50%）'); renderOrders(); } }; }
+      else { b.textContent = useAll.length ? '納品（' + [useV.length ? '変種' : '', useP.length ? '特上品' : ''].filter(Boolean).join('・') + 'を使う）' : '納品'; b.onclick = () => { const x = deliver(i); if (x) { sfx('deliver'); if (x.premium) toast('特上品に住人が喜んだ！ 町経験値 +' + x.exp + '（特上品で +20%）', 4500); else if (x.boosted) toast('注文ブースト券：町経験値 +' + x.exp + '（+50%）'); renderOrders(); } }; }
       row.appendChild(b);
       const rr = document.createElement('button'); rr.className = 'tool pix rrbtn';       // 注文リロール券で引き直す
       rr.textContent = '引き直す（券×' + ownedCount('cs03') + '）'; rr.disabled = ownedCount('cs03') < 1;
@@ -5194,7 +5224,7 @@
       const n = state.storage[k];
       const row = document.createElement('div'); row.className = 'wrow';
       const up = unitPrice(k), pb = priceBonus(k);
-      row.innerHTML = '<div class="nm">' + iconImg(k) + '<span>' + c.name + (c.seed ? '<b class="vtag">変種</b>' : '') + '<small>単価 ' + up + 'G' + (pb ? '（+' + pb + '%）' : '') + '</small></span></div>' +
+      row.innerHTML = '<div class="nm">' + iconImg(k) + '<span>' + (c.premium ? '<b class="ptag">特上</b>' : '') + c.name.replace(/^特上/, '') + (c.seed ? '<b class="vtag">変種</b>' : '') + '<small>単価 ' + up + 'G' + (c.premium ? '（通常品の1.5倍）' : pb ? '（+' + pb + '%）' : '') + '</small></span></div>' +
         '<div class="cnt">' + n + '個</div>';
       const b1 = document.createElement('button'); b1.className = 'tool pix small';
       b1.textContent = '1個売る +' + up + 'G'; b1.disabled = n < 1;
@@ -5261,7 +5291,7 @@
       sl.innerHTML = '<div class="slothd"><b>加工枠</b> <span id="slotUsed">' + jobs.length + '/' + slots + '</span>' +
         (evo ? '<small>進化の工事中は加工できません</small>' : free > 0 ? '<span class="slotfree" id="slotFree">あと' + free + '枠 作れる</span>' : '<span class="slotfull" id="slotFree">枠がいっぱい（Lv' + L + 'は同時に' + slots + 'つまで）</span>') + '</div>';
       jobs.forEach((j, i) => {
-        const r = RECIPES[j.recipe], pr = r.product, done = now() >= j.readyAt;
+        const r = RECIPES[j.recipe], pr = jobProduct(j), done = now() >= j.readyAt;
         const row = document.createElement('div'); row.className = 'jrow' + (done ? ' done' : ''); row.dataset.i = i;
         row.innerHTML = '<span class="jslot">' + (i + 1) + '</span>' + iconImg(pr.key) + '<span class="jname">' + pr.name + ' ×' + pr.qty + '</span>' +
           (done ? '<span class="jdone">完成！</span>' : '<span class="pgauge jg"><i class="jfill"></i></span><span class="jtime"></span>');
@@ -5275,12 +5305,16 @@
         const r = RECIPES[rk], pr = r.product, ok = canCraft(rk), busy = evo;
         const lockedR = (r.unlockLv || 1) > townLevel(), adj = facNeighbors(k, state.buildings, now()).length > 0;
         const ins = !Object.keys(r.inputs).length ? '<span>材料なし</span>' : Object.entries(r.inputs).map(([ik, n]) => iconImg(ik) + ITEMS[ik].name +
-          (variantKnown(ik) ? '<span class="vok">（変種でも可）</span>' : '') + ' <span class="' +                       // 変種を解放済み・持っている作物は、変種でも作れることを出す
+          (variantKnown(ik) ? '<span class="vok">（変種でも可）</span>' : '') + (premiumStockOf(ik) > 0 ? '<span class="vok">（特上でも可）</span>' : '') + ' <span class="' +   // 変種を解放済み・持っている作物／特上品を持っている加工品は、代わりに使えることを出す
           (haveFor(ik) >= n ? '' : 'short') + '">' + haveFor(ik) + '/' + n + '</span>' +
-          (variantStockOf(ik) > 0 ? '<span class="vsplit">（通常 ' + state.storage[ik] + '＋変種 ' + variantStockOf(ik) + '）</span>' : '')).join(' ＋ ');
+          (variantStockOf(ik) > 0 ? '<span class="vsplit">（通常 ' + state.storage[ik] + '＋変種 ' + variantStockOf(ik) + '）</span>' : '') +
+          (premiumStockOf(ik) > 0 ? '<span class="vsplit">（通常 ' + state.storage[ik] + '＋特上 ' + premiumStockOf(ik) + '）</span>' : '')).join(' ＋ ');
+        const willPrem = ok && pr.key !== 'milk' && Object.entries(r.inputs).some(([ik, n]) => planFor(ik, n).some(([x]) => x.startsWith('v_') || ITEMS[x].premium));   // いま始めると特上になるか
+        const outName = willPrem ? '特上' + pr.name : pr.name, outPrice = willPrem ? Math.floor((pr.price * PREMIUM_PRICE_PCT + 99) / 100) : pr.price;
         const row = document.createElement('div'); row.className = 'mrow';
-        row.innerHTML = '<div class="recipe">' + ins + ' → ' + iconImg(pr.key) + '<span>' + pr.name + ' ×' + pr.qty +
-          '<small>加工 ' + fmtDur(r.ms) + (L > 1 || adj ? '→' + fmtDur(jobMs(k, rk) * FAST) + '（' + [L > 1 ? '進化Lv' + L + ' ×' + (EVO_PCT[L] / 100).toFixed(2) : '', adj ? '隣接 −10%' : ''].filter(Boolean).join('・') + '）' : '') + ' ／ 単価 ' + pr.price + 'G ／ 経験値 ' + pr.orderExp + '</small></span></div>';
+        row.innerHTML = '<div class="recipe">' + ins + ' → ' + iconImg(willPrem ? 'pr_' + pr.key : pr.key) + '<span>' + (willPrem ? '<b class="ptag">特上</b>' : '') + pr.name + ' ×' + pr.qty +
+          '<small>加工 ' + fmtDur(r.ms) + (L > 1 || adj ? '→' + fmtDur(jobMs(k, rk) * FAST) + '（' + [L > 1 ? '進化Lv' + L + ' ×' + (EVO_PCT[L] / 100).toFixed(2) : '', adj ? '隣接 −10%' : ''].filter(Boolean).join('・') + '）' : '') + ' ／ 単価 ' + outPrice + 'G' + (willPrem ? '（特上 ×1.5）' : '') + ' ／ 経験値 ' + pr.orderExp + '</small>' +
+          (willPrem ? '<small class="pnote">変種か特上品を使うので、できる品は特上（住人が喜ぶ）</small>' : '') + '</span></div>';
         if (lockedR) { row.appendChild(mkBtn('町Lv' + r.unlockLv + 'で解放', true)); body.appendChild(row); continue; }
         // 枠がいっぱいのときは押せる形のまま、押すと「枠がいっぱい」と伝える（材料が足りないときは材料の案内が先）
         const btn = mkBtn(busy ? '進化の工事中' : !ok ? '材料が足りません' : full ? '枠がいっぱい' : '加工開始', busy || !ok, () => {

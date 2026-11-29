@@ -36,7 +36,7 @@ const sounds=async pg=>(await H(pg,'sound')).log.filter(x=>x.played).map(x=>x.na
   v13.plots[0]={crop:'wheat',plantedAt:T0()-1000,readyAt:T0()+119000};v13.gacha.pity={r:2,sr:9,ur:31};v13.settings={bgm:false,se:true};
   pg=await boot(v13);const s=await st(pg);const bk=await pg.evaluate(()=>localStorage.getItem('clockseed.save.v13.backup'));
   const same=k=>JSON.stringify(s[k])===JSON.stringify(v13[k]);
-  ok(s.saveVersion===15,'[移行] saveVersion 13 → 15（段階10で15）',s.saveVersion);
+  ok(s.saveVersion===FRESH.saveVersion&&s.saveVersion>=14,'[移行] saveVersion 13 → '+FRESH.saveVersion+'（段階8aで14・段階10で15・拡張3で16）',s.saveVersion);
   ok(s.buildings.mill.lv===1&&s.buildings.kitchen.lv===1&&!s.buildings.mill.up&&JSON.stringify(s.buildings.mill.jobs[0])===JSON.stringify(v13.buildings.mill.job)&&s.buildings.kitchen.buildSkipMs===1000&&s.buildings.kitchen.builtAt===v13.buildings.kitchen.builtAt,'[移行] 施設は進化Lv1。加工中のジョブ・建設中の時刻と時短はそのまま');
   ok(['gold','townExp','storage','plots','gacha','tutorial','trade','settings','orders','drill'].every(same)&&!!bk&&JSON.parse(bk).saveVersion===13,'[移行] ゴールド・経験値・倉庫・畑・ガチャ・チュートリアル・交換・音の設定・注文・ドリルはそのまま／元のセーブを .v13.backup に退避',['gold','townExp','storage','plots','gacha','tutorial','trade','settings','orders','drill'].filter(k=>!same(k)).join(','));
   await pg.context().close();}

@@ -257,6 +257,7 @@
   #roadHud,#moveHud{padding:6px 10px;font-size:13px}#roadHud[aria-pressed="true"],#moveHud[aria-pressed="true"]{background:#ffe9a8;box-shadow:inset 0 0 0 3px #e0a23a}#roadHud:disabled,#moveHud:disabled{opacity:.55}
   /* 道づくりモード（拡張4）：上に帯を出し、畑・作物ボタンは操作できない見た目に */
   #roadBar,#moveBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--topH,86px) + 6px);z-index:30;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 16px);padding:6px 8px 6px 14px;background:#fff1c8;color:#5a3a22;box-shadow:0 0 0 3px #e0a23a,0 4px 10px #0006;border-radius:10px}
+  #decorStoreList .drow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed #c8b290}#decorStoreList .drow img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}#decorStoreList .drow .dn{flex:1;font-weight:bold}#decorStoreList .drow .dn small{display:block;font-weight:normal;font-size:11px;color:#7a5a3a}#decorStoreList .dcnt{font-weight:bold;white-space:nowrap}#decorStoreList .dempty{padding:14px 6px;text-align:center;color:#7a5a3a}#decorStorePanel .box{max-height:80vh;overflow:auto;max-width:520px;width:100%}#decorStoreList .drow .dn{text-align:left}
   #roadBar .rbt,#moveBar .rbt{display:flex;flex-direction:column;gap:1px;min-width:0}#roadBar b,#moveBar b{font-size:15px;color:#a8541a}#roadBar small,#moveBar small{font-size:12px;line-height:1.3}
   #roadBar .rbg,#moveBar .rbg{flex:none;font-weight:bold;font-size:14px;white-space:nowrap}#roadBar button,#moveBar button{flex:none;min-height:44px;min-width:44px;padding:4px 12px;font-size:14px}
   body.roadmode #palette,body.roadmode #variantBar,body.movemode #palette,body.movemode #variantBar{opacity:.45;pointer-events:none}body.roadmode #world,body.movemode #world{cursor:crosshair}
@@ -642,6 +643,12 @@
   <div class="panelhd"><b>倉庫</b><button id="warehouseClose" aria-label="閉じる">×</button></div>
   <div id="warehouseList"></div>
   <div class="hint">生のまま売ると単価どおりのゴールドになります</div>
+  <div class="row" style="justify-content:center;margin-top:6px"><button class="tool pix decorStoreOpen">飾りの倉庫（未配置の飾り）</button></div>
+</div></div>
+<div id="decorStorePanel" class="overlay"><div class="box pix">
+  <div class="panelhd"><b>飾りの倉庫</b><button id="decorStoreClose" aria-label="閉じる">×</button></div>
+  <div id="decorStoreList"></div>
+  <div class="hint">町に置いていない飾りです。「置く」を押すと配置モードになり、町の空き地をタップして置けます（無料）。置いてある飾りは、引越しモードで動かす（1個10G）・しまう（無料）ができます。魅力は、持っている種類で数えます</div>
 </div></div>
 <div id="facPanel" class="overlay"><div class="box pix">
   <div class="panelhd"><b id="facTitle">製粉所</b><button id="facClose" aria-label="閉じる">×</button></div>
@@ -700,7 +707,7 @@
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="roadBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b>道づくりモード中</b><small id="roadBarTip">草地のマスをタップ（なぞる）で道を敷く（1マス10G）／自分で敷いた道をタップで取り除く（返金なし）／畑・施設の操作はできません</small></span><span id="roadBarGold" class="rbg"></span><button id="roadExit" class="tool pix act">道づくりを終わる</button></div>
-<div id="moveBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b>引越しモード中</b><small id="moveBarTip"></small></span><span id="moveBarGold" class="rbg"></span><button id="moveCancel" class="tool pix" style="display:none">やめる</button><button id="moveExit" class="tool pix act">引越しを終わる</button></div>
+<div id="moveBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b>引越しモード中</b><small id="moveBarTip"></small></span><span id="moveBarGold" class="rbg"></span><button id="moveStow" class="tool pix" style="display:none">しまう（無料）</button><button id="moveCancel" class="tool pix" style="display:none">やめる</button><button id="moveExit" class="tool pix act">引越しを終わる</button></div>
 <div id="toast" class="pix"></div>
 <div id="rotateNotice" role="alertdialog" aria-live="assertive" aria-label="スマホは縦画面で遊んでね">
   <div class="rn-box">
@@ -2139,7 +2146,7 @@
 (() => {
   'use strict';
   const SAVE_KEY = 'clockseed.save';
-  const SAVE_VERSION = 18;             // 15：施設の加工が job（1件）から jobs（進化Lvと同じ数まで同時）になった／16：町Lv9以降と新区画（畑の配列が24より長くなる）／17：自分で敷いた道（roads：[x,y] のマス）／18：施設の引越し（facPos・housePos・treePos：動かした施設・家・木の位置）
+  const SAVE_VERSION = 18;             // 15：施設の加工が job（1件）から jobs（進化Lvと同じ数まで同時）になった／16：町Lv9以降と新区画（畑の配列が24より長くなる）／17：自分で敷いた道（roads：[x,y] のマス）／18：施設の引越し（facPos・housePos・treePos・decorLay：動かした施設・家・木・飾りの位置）
   const MAX_PLOTS = 24;                // 区画の最大数（町Lv8で24）
   const ORDER_COUNT = 3;               // 同時に出る注文の数
   const ORDER_MIN = 3, ORDER_MAX = 9;  // 生の作物の注文の個数の範囲
@@ -2494,6 +2501,7 @@
         const src = d[fld]; if (!src || typeof src !== 'object' || Array.isArray(src)) continue;
         let n = 0; for (const id of Object.keys(src)) { const q = src[id]; if (n >= 200 || !re.test(id) || !q || !Number.isInteger(q.tx) || !Number.isInteger(q.ty) || Math.abs(q.tx) > 2000 || Math.abs(q.ty) > 2000) continue; s[fld][id] = { tx: q.tx, ty: q.ty }; n++; }
       }
+      if (d.decorLay && typeof d.decorLay === 'object' && !Array.isArray(d.decorLay) && Object.keys(d.decorLay).length) s.decorLay = d.decorLay;   // 空（飾りを何も持っていない町）は「無し」と同じ：持っている数から今までどおりに置いた姿で始める   // 拡張5：町に置いてある飾り。中身（種類・場所の番号・座標）は、最初に使うとき layOf が確かめる（飾りの表は後で作るため）
       if (d.decor && isFinite(d.decor.treeAt) && d.decor.treeAt > 0) s.decor.treeAt = d.decor.treeAt;
       else if (s.gacha.items.dc14) s.decor.treeAt = Date.now();
       // チュートリアル（version 11 以前には無い → すでに遊んでいるセーブなので「チュートリアル済み」として扱う。チケットは0枚）
@@ -5024,7 +5032,42 @@
   const treeStage = (t = now()) => { const d = treeDays(t); return d >= 30 ? 4 : d >= 23 ? 3 : d >= 15 ? 2 : d >= 7 ? 1 : 0; };
   const decorSprite = (id, t) => id === 'dc14' ? SPR['d_dc14_' + treeStage(t)] : id === 'dc06' || id === 'dc13' ? SPR['d_' + id + '_' + seasonNow(t)]
     : id === 'dc05' ? SPR[lampOn(t) ? 'd_dc05_on' : 'd_dc05'] : SPR['d_' + id];
-  const decorShown = id => Math.min(DECOR_MULTI[id] ? 3 : 1, (state.gacha.items[id] || 0), DECOR_SPOTS[id] ? DECOR_SPOTS[id].length : 1);   // 金の鐘は時計塔に1つ
+  // 飾りの置き場（拡張5）：state.decorLay[id]＝町に置いてある飾り（1個ずつ）。{ s：はじめの場所の番号 } か、動かした・倉庫から置いた { tx, ty }（左はしの足もとのマス）。
+  // 持っている数 − 置いてある数 ＝ 飾りの倉庫（未配置）。decorLay が無い（version 17 以前・見学）ときは、今までどおり所持数に応じて最大3か所に置いた姿から始める。金の鐘（dc08）は時計塔のものなので対象外
+  const decorLegacy = st => { const lay = {}; for (const id of Object.keys(DECOR_SPOTS)) { const c = st.gacha.items[id] || 0, n = Math.min(DECOR_MULTI[id] ? 3 : 1, c, DECOR_SPOTS[id].length); if (n > 0) lay[id] = Array.from({ length: n }, (_, k) => ({ s: k })); } return lay; };
+  let decorGen = 0, decorLayRef = null, liftedDecor = null;
+  const layChecked = new WeakSet();
+  function layOf() {
+    let l = state.decorLay;
+    if (!l) return (state.decorLay = decorLegacy(state));
+    if (!layChecked.has(l)) {                                // 読み込んだ保存の中身を確かめる：飾りの種類が正しく、初めの場所の番号か整数のマスの座標があるものだけ（種類ごとに最大50個）
+      for (const id of Object.keys(l)) {
+        if (!DECOR_SPOTS[id] || !Array.isArray(l[id])) { delete l[id]; continue; }
+        const out = [], used = new Set();
+        for (const q of l[id]) {
+          if (out.length >= 50 || !q || typeof q !== 'object') continue;
+          if (Number.isInteger(q.tx) && Number.isInteger(q.ty) && Math.abs(q.tx) <= 2000 && Math.abs(q.ty) <= 2000) out.push({ tx: q.tx, ty: q.ty });
+          else if (Number.isInteger(q.s) && q.s >= 0 && q.s < DECOR_SPOTS[id].length && !used.has(q.s)) { used.add(q.s); out.push({ s: q.s }); }
+        }
+        l[id] = out;
+      }
+      layChecked.add(l);
+    }
+    return l;
+  }
+  const decorPlaced = id => (layOf()[id] || []).length;
+  const decorStored = id => Math.max(0, (state.gacha.items[id] || 0) - decorPlaced(id));
+  const decorShown = id => (DECOR_SPOTS[id] ? decorPlaced(id) : Math.min(1, state.gacha.items[id] || 0));   // 置いてある数（金の鐘は時計塔に1つ）
+  const decorMaxSpr = id => (id === 'dc14' ? SPR.d_dc14_4 : id === 'dc06' ? SPR.d_dc06_spring : id === 'dc13' ? SPR.d_dc13_spring : SPR['d_' + id]);
+  const decorBaseN = id => Math.max(1, Math.ceil(decorMaxSpr(id).width / T));           // 足もとの横のマス数
+  const decorXY = (id, q) => (q.tx !== undefined ? [q.tx * T + decorBaseN(id) * T / 2, q.ty * T + 14] : DECOR_SPOTS[id][q.s]);
+  function decorList() { const out = [], lay = layOf(); for (const id of Object.keys(DECOR_SPOTS)) (lay[id] || []).forEach((q, k) => { const [x, y] = decorXY(id, q); out.push({ id, k, x, y, key: id + '#' + k }); }); return out; }
+  function reconcileDecor() {                               // ガチャで初めて手に入れた飾りは今までどおり自動で置く。2個目以降（被り）は置かずに飾りの倉庫へ（所持数だけ増える）
+    const lay = layOf(); let ch = state.decorLay !== decorLayRef;
+    for (const id of Object.keys(DECOR_SPOTS)) { const c = state.gacha.items[id] || 0;
+      if (lay[id] === undefined) { if (c >= 1) { lay[id] = [{ s: 0 }]; ch = true; } } else if (lay[id].length > c) { lay[id] = lay[id].slice(0, c); ch = true; } }
+    if (ch) { decorLayRef = state.decorLay; decorGen++; if (!visit) save(); }
+  }
   // 飾りの場所（最大の大きさ）に重なる木・草むらは置かない（固定シードの並びは変えない）
   const DECOR_ZONES = Object.entries(DECOR_SPOTS).flatMap(([id, list]) => list.map(([x, y]) => {
     const sp = id === 'dc14' ? SPR.d_dc14_4 : id === 'dc06' ? SPR.d_dc06_spring : id === 'dc13' ? SPR.d_dc13_spring : SPR['d_' + id];
@@ -5039,11 +5082,11 @@
   let gather = null;                                     // 町の人が広場に集まる（鐘・町のレベルアップ・チュートリアル完了）。飾りの鐘がなくても集まる（段階9）
   function ringBell() { bell = { t0: performance.now() / 1000 }; gather = { t0: bell.t0, why: 'bell' }; sfx('bell'); }
   function pushDecor(objs, ts, t) {
-    for (const id of Object.keys(DECOR_SPOTS)) {
-      const n = decorShown(id); if (!n || DECOR_FLAT[id]) continue;
+    for (const dq of decorList()) {
+      const id = dq.id; if (DECOR_FLAT[id]) continue;
       const sp = decorSprite(id, t);
-      for (const [x, y] of DECOR_SPOTS[id].slice(0, n)) {
-        const L = Math.round(x - sp.width / 2), Tp = y - sp.height;
+      {
+        const x = dq.x, y = dq.y, L = Math.round(x - sp.width / 2), Tp = y - sp.height;
         const sh = { dc07: [x + 1, y - 1, 15, 4], dc14: [x, y - 1, Math.max(4, sp.width * .35), 2.5], dc03: null, dc09: null, dc11: [x, y - 1, 4, 1.2], dc13: null }[id];
         objs.push({ y, shadow: sh === undefined ? [x, y - 1, Math.max(3, sp.width * .4), 1.6] : sh, draw: c => {
           if (id === 'dc14' && treeStage(t) === 4) {                         // 完成形：ほのかな金色の光
@@ -5062,6 +5105,7 @@
             px(c, sx - 1, sy, '#fff6c8', 3, 1); px(c, sx, sy - 1, '#fff6c8', 1, 3);
           }
         } });
+        if (liftedDecor === dq.key) { const ob = objs[objs.length - 1], d0 = ob.draw; ob.draw = c => { c.save(); c.globalAlpha = .4; d0(c); c.restore(); }; }   // 引越しで持ち上げ中の飾りは、元の場所でうすく見える
       }
     }
     if (decorShown('dc08')) {                                         // 時計塔の屋根の金の鐘
@@ -5090,13 +5134,13 @@
     }
   }
   function drawFlatDecor(c, t) {                                     // 地面に描く飾り（石の小道）
-    for (const id of Object.keys(DECOR_FLAT)) { const n = decorShown(id), sp = decorSprite(id, t);
-      for (const [x, y] of DECOR_SPOTS[id].slice(0, n)) c.drawImage(sp, Math.round(x - sp.width / 2), y - sp.height); }
+    for (const dq of decorList()) { if (!DECOR_FLAT[dq.id]) continue; const sp = decorSprite(dq.id, t);
+      if (liftedDecor === dq.key) c.globalAlpha = .4; c.drawImage(sp, Math.round(dq.x - sp.width / 2), dq.y - sp.height); c.globalAlpha = 1; }
   }
   function drawLampLight(c, ts, t) {                                  // 街灯の灯り（夜だけ）
     if (!lampOn(t)) return;
     c.globalCompositeOperation = 'lighter';
-    for (const [x, y] of DECOR_SPOTS.dc05.slice(0, decorShown('dc05'))) {
+    for (const { x, y } of decorList().filter(q => q.id === 'dc05')) {
       const cx = x, cy = y - 18, r = 22 + Math.sin(ts * 2 + x) * 1.5, g = c.createRadialGradient(cx, cy, 0, cx, cy, r);
       g.addColorStop(0, 'rgba(255,214,130,.55)'); g.addColorStop(.35, 'rgba(255,190,100,.22)'); g.addColorStop(1, 'rgba(255,180,90,0)');
       c.fillStyle = g; c.fillRect(cx - r, cy - r, r * 2, r * 2);
@@ -5133,6 +5177,7 @@
     const dt = Math.min(.1, (tms - lastT) / 1000); lastT = tms;
     const t = now(), ts = tms / 1000;
     if (state.roads !== ownRoadsRef) { syncOwnRoads(); roadsDirty = true; }      // 見学から戻った・セーブを読み直した
+    reconcileDecor();                                                              // 飾りの置き場（初めて手に入れた飾りを置く・持っている数より多い置き場を減らす）
     if (state.facPos !== facPosRef || state.housePos !== housePosRef || state.treePos !== treePosRef) { syncFacPos(); roadsDirty = true; }   // 引越し・見学・読み込みで施設・家・木の位置が変わった
     if (townLevel() !== builtLevel || roadsDirty) { roadsDirty = false; rebuildWorld(); }
     const AP = activePlots();
@@ -6046,7 +6091,7 @@
     return v;
   }
   function enterVisit(d) {
-    for (const id of ['tradePanel', 'popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'skipPanel', 'dexPanel']) $(id).style.display = 'none';
+    for (const id of ['tradePanel', 'popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'skipPanel', 'dexPanel', 'decorStorePanel']) $(id).style.display = 'none';
     setRoadMode(false); setMoveMode(false);
     ds = null; selected = null; selectedV = null; mode = null;
     visit = { real: state, data: d, cam: Object.assign({}, cam) };
@@ -6539,6 +6584,8 @@
     body.innerHTML = '<div class="dexhead"><span class="dexrate">収集率 ' + have + '/' + total + '（' + Math.floor(100 * have / total) + '%）</span>' +
       '<span class="dexbar"><i style="width:' + (100 * have / total).toFixed(1) + '%"></i></span><span>肥料 ' + ownedCount(GA.FERT_ID) + '個</span></div>' +
       '<div class="dexbuff" id="dexBuffs">予約中：肥料 ' + state.buffs.fert + '・肥料・改 ' + state.buffs.fertPlus + '・ダブル収穫 ' + state.buffs.double + '・注文ブースト ' + state.buffs.boost + '</div>';
+    { const stored = Object.keys(DECOR_SPOTS).reduce((a, id) => a + decorStored(id), 0), sb = document.createElement('button'); sb.className = 'tool pix decorStoreOpen'; sb.id = 'dexDecorStore'; sb.style.margin = '4px 0 6px';   // 拡張5：図鑑から飾りの倉庫を開く
+      sb.textContent = '飾りの倉庫（未配置 ' + stored + '個）'; sb.onclick = openDecorStore; body.appendChild(sb); }
     const tabs = document.createElement('div'); tabs.className = 'dextabs';
     for (const c of GA.CAT_ORDER) {
       const its = GA.ITEMS.filter(i => i.cat === c), n = its.filter(i => g.dex[i.id]).length;
@@ -6848,8 +6895,7 @@
     const F = LAYOUT.fence(8); add(F.x0 - 5, F.y0 - 9, F.x1 - F.x0 + 10, 14); add(F.x0 - 5, F.y1 - 9, F.x1 - F.x0 + 10, 14); add(F.x0 - 5, F.y0 - 9, 10, F.y1 - F.y0 + 18); add(F.x1 - 5, F.y0 - 9, 10, F.y1 - F.y0 + 18);   // 畑の柵
     const P = LAYOUT.pasture; add(P.x0 - 5, P.y0 - 9, P.x1 - P.x0 + 10, P.y1 - P.y0 + 18);                                                                 // 牧場（柵と牛）
     for (const o of roadStatics()) if (o.nat) add(o.fx - 6, o.fy - 8, 12, 8);                                                                                 // 木・草むら
-    for (const id of Object.keys(DECOR_SPOTS)) { const n = decorShown(id); if (!n) continue; const sp = id === 'dc14' ? SPR.d_dc14_4 : id === 'dc06' ? SPR.d_dc06_spring : id === 'dc13' ? SPR.d_dc13_spring : SPR['d_' + id];
-      for (const [x, y] of DECOR_SPOTS[id].slice(0, n)) add(x - sp.width / 2, DECOR_FLAT[id] ? y - sp.height : y - 8, sp.width, DECOR_FLAT[id] ? sp.height : 12); }   // 飾り
+    for (const dq of decorList()) { const sp = decorMaxSpr(dq.id); add(dq.x - sp.width / 2, DECOR_FLAT[dq.id] ? dq.y - sp.height : dq.y - 8, sp.width, DECOR_FLAT[dq.id] ? sp.height : 12); }   // 飾り
     return out;
   }
   const inOpenArea = (tx, ty, lv) => { const b = BOUNDS0(Math.min(8, lv)); if (tx >= b.x0 && tx < b.x1 && ty >= b.y0 && ty < b.y1) return true; return openDistricts(lv).some(D => tx >= D.rect.x0 && tx < D.rect.x1 && ty >= D.rect.y0 && ty < D.rect.y1); };
@@ -6863,7 +6909,7 @@
     for (const r of blk || roadBlockers()) if (x0 < r.x + r.w && x0 + T > r.x && y0 < r.y + r.h && y0 + T > r.y) return '畑・施設・家・木や飾りのある場所には敷けません';
     return '';
   }
-  const roadOkKey = () => builtLevel + '|' + moveGen + '|' + OWNR.size + '|' + visStatics.length + '|' + Object.keys(DECOR_SPOTS).map(decorShown).join('');
+  const roadOkKey = () => builtLevel + '|' + moveGen + '|' + OWNR.size + '|' + visStatics.length + '|' + decorGen;
   let roadOk = null, roadOkK = '';
   function roadOkSet() {                                    // いま敷けるマス（表示用に、開いている範囲を一度だけ調べて覚える）
     const k = roadOkKey(); if (roadOk && roadOkK === k) return roadOk;
@@ -6922,7 +6968,7 @@
   // ---------- 引越しモード（拡張5） ----------
   // 加工施設（製粉所〜ケーキ屋）・住人の家・木（oak と pine）を、開いている土地の空き地へ引越しできる。対象をタップして持ち上げ、移動先のマス（左上になるマス）をタップして置く。
   // 費用は置く場所を確定した時点で払う：施設＝建設費の50%（10G単位で切り上げ）／家＝一律100G／木＝1本10G。やめる（キャンセル）なら払わない。時計塔・広場・畑・看板類は動かせない。
-  const MOVE_RATE = 0.5, MOVE_COST_HOUSE = 100, MOVE_COST_TREE = 10;
+  const MOVE_RATE = 0.5, MOVE_COST_HOUSE = 100, MOVE_COST_TREE = 10, MOVE_COST_DECOR = 10;
   const facMoveCost = k => Math.ceil(BUILDINGS[k].cost * MOVE_RATE / 10) * 10;
   let moveMode = false, moveBtnOff = false, moveSel = null, moveHover = null, moveHoverObj = null;   // moveSel：持ち上げ中 { t:'fac'|'house'|'tree', id, o?（家・木の描く物） }、moveHover：置き場所 { tx, ty }
   const moveLog = [];                                       // 検品用：持ち上げた・置いた・やめた・断った記録
@@ -6930,19 +6976,27 @@
   const hitRect = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
   const rectOf = (tx, ty, w, h) => ({ x: tx * T, y: ty * T, w: w * T, h: h * T });
   const pastureAt = (tx, ty) => { const dx = (tx - FACILITY_HOME.ranch.tx) * T, dy = (ty - FACILITY_HOME.ranch.ty) * T, P = PASTURE_HOME; return { x: P.x0 + dx, y: P.y0 + dy, w: P.x1 - P.x0, h: P.y1 - P.y0 }; };
-  const selKey = s => s.t + ':' + s.id;
+  const selKey = s => (s.t === 'decor' ? 'decor:' + s.id + '#' + s.k : s.t + ':' + s.id);
   const SEL_NAME = { house: '家', tree: '木' };
-  const selName = s => (s.t === 'fac' ? BUILDINGS[s.id].name : SEL_NAME[s.t]);
-  const selCost = s => (s.t === 'fac' ? facMoveCost(s.id) : s.t === 'house' ? MOVE_COST_HOUSE : MOVE_COST_TREE);
-  const selTile = s => (s.t === 'fac' ? { tx: FACILITY_TILES[s.id].tx, ty: FACILITY_TILES[s.id].ty } : s.t === 'house' ? { tx: s.o.hd.tx, ty: s.o.hd.ty } : { tx: Math.floor(s.o.fx / T), ty: Math.floor((s.o.fy - 2) / T) });
-  const selFoot = s => (s.t === 'fac' ? [2, 2] : s.t === 'house' ? [2, 1] : [1, 1]);                  // 敷地のマス数（横×縦）
+  const decorName = id => GA.byId[id].name;
+  const selName = s => (s.t === 'fac' ? BUILDINGS[s.id].name : s.t === 'decor' ? decorName(s.id) : SEL_NAME[s.t]);
+  const selCost = s => (s.t === 'fac' ? facMoveCost(s.id) : s.t === 'house' ? MOVE_COST_HOUSE : s.t === 'decor' ? (s.k >= 0 ? MOVE_COST_DECOR : 0) : MOVE_COST_TREE);   // 飾りは動かすなら1個10G・倉庫から置くのは無料
+  const decorInst = (id, k) => (layOf()[id] || [])[k];                                   // 無ければ undefined（しまった・動かしたあとの古い指定）
+  const decorTile = (id, q) => (q.tx !== undefined ? { tx: q.tx, ty: q.ty } : (([x, y]) => ({ tx: Math.floor((x - decorBaseN(id) * T / 2) / T), ty: Math.floor((y - 2) / T) }))(DECOR_SPOTS[id][q.s]));
+  const selTile = s => (s.t === 'decor' ? (s.k >= 0 && decorInst(s.id, s.k) ? decorTile(s.id, decorInst(s.id, s.k)) : { tx: -9999, ty: -9999 }) : s.t === 'fac' ? { tx: FACILITY_TILES[s.id].tx, ty: FACILITY_TILES[s.id].ty } : s.t === 'house' ? { tx: s.o.hd.tx, ty: s.o.hd.ty } : { tx: Math.floor(s.o.fx / T), ty: Math.floor((s.o.fy - 2) / T) });
+  const selFoot = s => (s.t === 'fac' ? [2, 2] : s.t === 'house' ? [2, 1] : s.t === 'decor' ? [decorBaseN(s.id), 1] : [1, 1]);                  // 敷地のマス数（横×縦）
   function selSpriteRect(s, tx, ty) {                         // 置いたとき、絵が覆う範囲（木は根元のマスだけで見る）
     if (s.t === 'fac') { const W = SPR[s.id].width, H = SPR[s.id].height; return { x: (tx + 1) * T - (W >> 1), y: (ty + 2) * T - 2 - H, w: W, h: H + 2 }; }
     if (s.t === 'house') return { x: (tx + 1) * T - (s.o.w >> 1), y: (ty + 1) * T - 1 - s.o.h, w: s.o.w, h: s.o.h };
+    if (s.t === 'decor') { const sp = decorMaxSpr(s.id); return { x: tx * T + decorBaseN(s.id) * T / 2 - sp.width / 2, y: ty * T + 6, w: sp.width, h: 8 }; }   // 飾り：足もとの幅
     return { x: tx * T + 8 - (s.o.w >> 1), y: ty * T + 6, w: s.o.w, h: 8 };            // 木：根元の幅（左右の枝が畑・家にかかる場所は避ける）
   }
-  function selSprite(s) { return s.t === 'fac' ? SPR[s.id] : s.o.spr; }
-  function selGhostPos(s, tx, ty) { const sp = selSprite(s); return s.t === 'fac' ? [(tx + 1) * T - (sp.width >> 1), (ty + 2) * T - 2 - sp.height] : s.t === 'house' ? [(tx + 1) * T - (sp.width >> 1), (ty + 1) * T - 1 - sp.height] : [tx * T + 8 - (sp.width >> 1), ty * T + 14 - sp.height]; }
+  function selOrig(s) {                                      // 持ち上げたものの、いまの場所の四角（倉庫から置くときは無し）
+    if (s.t === 'decor') { if (s.k < 0 || !decorInst(s.id, s.k)) return null; const sp = decorMaxSpr(s.id), [x, y] = decorXY(s.id, decorInst(s.id, s.k)); return { x: x - sp.width / 2, y: y - sp.height, w: sp.width, h: sp.height }; }
+    const c = selTile(s), [w, h] = selFoot(s); return rectOf(c.tx, c.ty, w, h);
+  }
+  function selSprite(s) { return s.t === 'fac' ? SPR[s.id] : s.t === 'decor' ? decorSprite(s.id, now()) : s.o.spr; }
+  function selGhostPos(s, tx, ty) { const sp = selSprite(s); if (s.t === 'decor') return [tx * T + decorBaseN(s.id) * T / 2 - sp.width / 2, ty * T + 14 - sp.height]; return s.t === 'fac' ? [(tx + 1) * T - (sp.width >> 1), (ty + 2) * T - 2 - sp.height] : s.t === 'house' ? [(tx + 1) * T - (sp.width >> 1), (ty + 1) * T - 1 - sp.height] : [tx * T + 8 - (sp.width >> 1), ty * T + 14 - sp.height]; }
   function placeBlockers(sel) {                             // 置けない場所の四角（ドット座標）。foot＝敷地だけで見る／そうでなければ絵が覆う範囲で見る。持ち上げ中のもの自身の古い場所は含めない
     const lv = townLevel(), me = selKey(sel), out = [], add = (own, kind, foot, x, y, w, h) => { if (own !== me) out.push({ kind, foot, x, y, w, h }); };
     for (const [tx, ty] of PLOT_TILES) add('', '畑', false, tx * T, ty * T, PLOT_PX, PLOT_PX);                          // 畑（これから開く分も）
@@ -6958,8 +7012,7 @@
     const F8 = LAYOUT.fence(8); add('', '畑の柵', false, F8.x0 - 5, F8.y0 - 9, F8.x1 - F8.x0 + 10, 14); add('', '畑の柵', false, F8.x0 - 5, F8.y1 - 9, F8.x1 - F8.x0 + 10, 14); add('', '畑の柵', false, F8.x0 - 5, F8.y0 - 9, 10, F8.y1 - F8.y0 + 18); add('', '畑の柵', false, F8.x1 - 5, F8.y0 - 9, 10, F8.y1 - F8.y0 + 18);
     if (!(sel.t === 'fac' && sel.id === 'ranch')) { const P = LAYOUT.pasture; add('', '牧場の柵', true, P.x0 - 5, P.y0 - 9, P.x1 - P.x0 + 10, P.y1 - P.y0 + 18); }   // 牧場（柵と牛）。牧場そのものを動かすときは、新しい場所の柵で調べる
     for (const o of roadStatics()) if (o.nat) add('tree:' + o.id, '木や飾り', true, o.fx - 6, o.fy - 8, 12, 8);          // 木・草むら（持ち上げ中の木自身は除く）
-    for (const id of Object.keys(DECOR_SPOTS)) { const n = decorShown(id); if (!n) continue; const sp = id === 'dc14' ? SPR.d_dc14_4 : id === 'dc06' ? SPR.d_dc06_spring : id === 'dc13' ? SPR.d_dc13_spring : SPR['d_' + id];
-      for (const [x, y] of DECOR_SPOTS[id].slice(0, n)) add('', '木や飾り', true, x - sp.width / 2, DECOR_FLAT[id] ? y - sp.height : y - 8, sp.width, DECOR_FLAT[id] ? sp.height : 12); }
+    for (const dq of decorList()) { const sp = decorMaxSpr(dq.id); add('decor:' + dq.key, '木や飾り', true, dq.x - sp.width / 2, DECOR_FLAT[dq.id] ? dq.y - sp.height : dq.y - 8, sp.width, DECOR_FLAT[dq.id] ? sp.height : 12); }   // 飾り（持ち上げ中の飾り自身は除く）
     return out;
   }
   const RELOC_TILE_WHY = { [TILE.FIELD]: '畑の上には置けません', [TILE.WATER]: '川の上には置けません', [TILE.BRIDGE]: '橋の上には置けません', [TILE.PLAZA]: '広場の上には置けません', [TILE.FEST]: '広場の上には置けません',
@@ -6971,13 +7024,13 @@
     return '';
   }
   let placeBlkCache = null, placeBlkKey = '';
-  const placeKey = sel => selKey(sel) + '|' + builtLevel + '|' + OWNR.size + '|' + visStatics.length + '|' + moveGen + '|' + Object.keys(DECOR_SPOTS).map(decorShown).join('');
+  const placeKey = sel => selKey(sel) + '|' + builtLevel + '|' + OWNR.size + '|' + visStatics.length + '|' + moveGen + '|' + decorGen;
   const placeBlk = sel => { const key = placeKey(sel); if (placeBlkKey !== key) { placeBlkCache = placeBlockers(sel); placeBlkKey = key; } return placeBlkCache; };
   function relocWhy(sel, tx, ty) {                          // sel の左上を (tx,ty) に置けない理由（置けるなら ''）
     const [fw, fh] = selFoot(sel);
     for (let dy = 0; dy < fh; dy++) for (let dx = 0; dx < fw; dx++) { const w = relocTileWhy(tx + dx, ty + dy); if (w) return w; }
     const blk = placeBlk(sel), fr = rectOf(tx, ty, fw, fh), sr = selSpriteRect(sel, tx, ty);
-    if (sel.t !== 'tree') for (const [qx, qy] of [[sr.x, sr.y], [sr.x + sr.w - 1, sr.y], [sr.x + (sr.w >> 1), sr.y]]) if (!inOpenArea(Math.floor(qx / T), Math.floor(qy / T), townLevel())) return '上の部分が、地図の外（まだ開いていない土地）にはみ出すので置けません';
+    if (sel.t === 'fac' || sel.t === 'house') for (const [qx, qy] of [[sr.x, sr.y], [sr.x + sr.w - 1, sr.y], [sr.x + (sr.w >> 1), sr.y]]) if (!inOpenArea(Math.floor(qx / T), Math.floor(qy / T), townLevel())) return '上の部分が、地図の外（まだ開いていない土地）にはみ出すので置けません';
     for (const b of blk) if (hitRect(b.foot ? fr : sr, b)) return b.foot ? (b.kind === '木や飾り' ? '木や飾りのある場所には置けません' : b.kind + 'の上には置けません') : b.kind + 'にかかるので置けません';
     if (sel.t === 'fac' && sel.id === 'ranch') {            // 牧場は柵と牛も一緒に動くので、柵の場所も空いていること
       const pa = pastureAt(tx, ty);
@@ -6998,20 +7051,21 @@
   function moveBarUpdate() {
     const s = moveSel;
     $('moveBarTip').textContent = s
-      ? selName(s) + 'を持ち上げ中：引越し費 ' + selCost(s) + 'G（置いた時に払います）／置きたい場所のマスをタップ（そのマスが左上になります）／やめるなら「やめる」'
-      : '動かしたい加工施設・家・木をタップして持ち上げます（引越し費：' + costTip() + '）／時計塔・広場・畑などは動かせません';
-    $('moveCancel').style.display = s ? '' : 'none'; $('moveBarGold').textContent = state.gold + 'G';
+      ? (s.t === 'decor' && s.k < 0 ? selName(s) + '（飾りの倉庫から）を置きます：無料／置きたい場所のマスをタップ（そのマスが左はしになります）／やめるなら「やめる」'
+        : selName(s) + 'を持ち上げ中：引越し費 ' + selCost(s) + 'G（置いた時に払います）／置きたい場所のマスをタップ（そのマスが左上になります）／' + (s.t === 'decor' ? 'しまうなら「しまう」（無料）／' : '') + 'やめるなら「やめる」')
+      : '動かしたい加工施設・家・木・飾りをタップして持ち上げます（引越し費：' + costTip() + '・飾りは1個' + MOVE_COST_DECOR + 'G。飾りは「しまう」ことも無料でできます）／時計塔・広場・畑などは動かせません';
+    $('moveCancel').style.display = s ? '' : 'none'; $('moveStow').style.display = s && s.t === 'decor' && s.k >= 0 ? '' : 'none'; $('moveBarGold').textContent = state.gold + 'G';
   }
   function setMoveMode(on) {
     on = !!on && !visit && !tutActive();
     if (on === moveMode) return moveMode;
     if (on) setRoadMode(false);
-    moveMode = on; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null;
+    moveMode = on; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null; liftedDecor = null;
     document.body.classList.toggle('movemode', on); $('moveBar').style.display = on ? 'flex' : 'none'; $('moveHud').setAttribute('aria-pressed', String(on));
     if (on) {
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'skipPanel', 'dexPanel', 'tradePanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
-      toast('引越しモード：動かしたい加工施設・家・木をタップしてください', 3600);
+      toast('引越しモード：動かしたい加工施設・家・木・飾りをタップしてください', 3600);
     } else toast('引越しモードを終わりました', 1800);
     moveBarUpdate(); return on;
   }
@@ -7022,50 +7076,82 @@
       if (!(o.house || o.tree)) continue;
       if (w.x >= o.fx - (o.w >> 1) && w.x < o.fx + (o.w >> 1) + 1 && w.y >= o.fy - o.h && w.y < o.fy + 3 && (!best || o.fy > best.fy)) best = o;   // 手前（足もとが下）のものを優先
     }
+    let dbest = null;
+    for (const dq of decorList()) { const sp = decorMaxSpr(dq.id); if (w.x >= dq.x - sp.width / 2 && w.x < dq.x + sp.width / 2 && w.y >= dq.y - sp.height && w.y < dq.y + 3 && (!dbest || dq.y > dbest.y)) dbest = dq; }   // 飾り
+    if (dbest && (!best || dbest.y >= best.fy)) return { t: 'decor', id: dbest.id, k: dbest.k };
     return best ? { t: best.house ? 'house' : 'tree', id: best.id, o: best } : null;
   }
   function moveSelect(sel) {                                // 持ち上げる（持ち上げられないときは理由を伝える）。sel は hitMove の結果、または施設のキー
     if (typeof sel === 'string') sel = { t: 'fac', id: sel };
     if (sel.t === 'fac' && !movable(sel.id)) { const why = bState(sel.id) === 'building' ? 'まだ建設中なので、引越しできません' : 'まだ建てていない施設は、引越しできません'; moveLog.push({ did: 'refused', t: 'fac', id: sel.id, why: 'unbuilt' }); toast(why, 2600); return false; }
-    moveSel = sel; moveHover = null; liftedStatic = sel.o || null;
-    moveLog.push({ did: 'lift', t: sel.t, id: sel.id, cost: selCost(sel), gold: state.gold }); sfx('pop'); moveBarUpdate();
-    toast(selName(sel) + 'を持ち上げました。引越し費は ' + selCost(sel) + 'G（置いた時に払います）', 3400); return true;
+    moveSel = sel; moveHover = null; liftedStatic = sel.o || null; liftedDecor = sel.t === 'decor' && sel.k >= 0 ? sel.id + '#' + sel.k : null;
+    moveLog.push({ did: 'lift', t: sel.t, id: sel.id, k: sel.k, cost: selCost(sel), gold: state.gold }); sfx('pop'); moveBarUpdate();
+    toast(sel.t === 'decor' && sel.k < 0 ? selName(sel) + 'を倉庫から出しました。置きたい場所をタップ（無料）' : selName(sel) + 'を持ち上げました。引越し費は ' + selCost(sel) + 'G（置いた時に払います）', 3400); return true;
   }
   function moveCancel() {
     if (!moveSel) return false;
-    const s = moveSel; moveSel = null; moveHover = null; liftedStatic = null; moveLog.push({ did: 'cancel', t: s.t, id: s.id, gold: state.gold }); moveBarUpdate();
-    toast(selName(s) + 'は元の場所のままです（お金は払っていません）', 2600); return true;
+    const s = moveSel; moveSel = null; moveHover = null; liftedStatic = null; liftedDecor = null; moveLog.push({ did: 'cancel', t: s.t, id: s.id, gold: state.gold }); moveBarUpdate();
+    toast(s.t === 'decor' && s.k < 0 ? selName(s) + 'は倉庫のままです' : selName(s) + 'は元の場所のままです（お金は払っていません）', 2600); return true;
   }
   function movePlace(tx, ty) {                              // 持ち上げ中のものを (tx,ty)（左上のマス）に置く。戻り値：'moved' | 'refused'
     const s = moveSel; if (!s) return 'refused';
     const cost = selCost(s), cur = selTile(s), say = (m, why) => { moveLog.push({ did: 'refused', t: s.t, id: s.id, why, tx, ty }); toast(m, 3000); return 'refused'; };
-    if (cur.tx === tx && cur.ty === ty) return say('今の場所です。別のマスを選ぶか、「やめる」を押してください', 'same');
+    if (s.t !== 'decor' || s.k >= 0) if (cur.tx === tx && cur.ty === ty) return say('今の場所です。別のマスを選ぶか、「やめる」を押してください', 'same');
     const why = relocWhy(s, tx, ty); if (why) return say(why + '（持ち上げたまま、ほかの場所を選べます）', 'where:' + why);
     if (state.gold < cost) return say('ゴールドが足りません（' + selName(s) + 'の引越しは ' + cost + 'G・いま ' + state.gold + 'G）', 'gold');
     state.gold -= cost;
     if (s.t === 'fac') state.facPos = Object.assign({}, state.facPos, { [s.id]: { tx, ty } });          // 新しいオブジェクトにして、描き直し・保存の印にする
     else if (s.t === 'house') state.housePos = Object.assign({}, state.housePos, { [s.id]: { tx, ty } });
-    else state.treePos = Object.assign({}, state.treePos, { [s.id]: { tx, ty } });
-    syncFacPos(); roadsDirty = true; moveSel = null; moveHover = null; liftedStatic = null; hudSig = '';
+    else if (s.t === 'decor') {                             // 飾り：動かす（元の位置を新しい位置に）／倉庫から置く（新しく1個ふやす）
+      const lay = layOf(), arr = (lay[s.id] || []).slice(), q = { tx, ty };
+      if (s.k >= 0) arr[s.k] = q; else arr.push(q);
+      state.decorLay = Object.assign({}, lay, { [s.id]: arr }); decorLayRef = state.decorLay; decorGen++; moveGen++;
+    } else state.treePos = Object.assign({}, state.treePos, { [s.id]: { tx, ty } });
+    syncFacPos(); roadsDirty = true; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null; liftedDecor = null; hudSig = '';
     moveLog.push({ did: 'moved', t: s.t, id: s.id, from: cur, to: { tx, ty }, cost, gold: state.gold }); save(); sfx('plant'); moveBarUpdate();
-    toast(selName(s) + 'を引越ししました（−' + cost + 'G）', 3000); return 'moved';
+    toast(s.t === 'decor' && s.k < 0 ? selName(s) + 'を置きました（無料）' : selName(s) + 'を引越ししました（−' + cost + 'G）', 3000); return 'moved';
   }
+  function moveStow() {                                     // 置いてある飾りを倉庫にしまう（無料）
+    const s = moveSel; if (!s || s.t !== 'decor' || s.k < 0) return false;
+    const lay = layOf(); state.decorLay = Object.assign({}, lay, { [s.id]: (lay[s.id] || []).filter((_, i) => i !== s.k) }); decorLayRef = state.decorLay; decorGen++; moveGen++;
+    moveSel = null; moveHover = null; moveHoverObj = null; liftedDecor = null; roadsDirty = true;
+    moveLog.push({ did: 'stow', t: 'decor', id: s.id, k: s.k, gold: state.gold, stored: decorStored(s.id) }); save(); sfx('pop'); moveBarUpdate();
+    toast(selName(s) + 'を飾りの倉庫にしまいました（無料・倉庫に ' + decorStored(s.id) + '個）', 3000); return true;
+  }
+  // 飾りの倉庫（未配置の飾りの一覧）：持っている数 − 置いてある数。「置く」で配置モード（無料）
+  function renderDecorStore() {
+    const list = $('decorStoreList'); list.innerHTML = '';
+    const rows = GA.ITEMS.filter(it => it.cat === 'decor' && DECOR_SPOTS[it.id] && decorStored(it.id) > 0);
+    if (!rows.length) { list.innerHTML = '<div class="dempty">未配置の飾りはありません</div>'; return; }
+    for (const it of rows) {
+      const n = decorStored(it.id), row = document.createElement('div'); row.className = 'drow'; row.dataset.id = it.id;
+      let src = ''; try { src = decorMaxSpr(it.id).toDataURL(); } catch (e) {}
+      row.innerHTML = (src ? '<img alt="" src="' + src + '">' : '') + '<span class="dn">' + it.name + '<small>置いてある ' + decorPlaced(it.id) + '個</small></span><span class="dcnt">×' + n + '</span>';
+      const b = document.createElement('button'); b.className = 'tool pix act small'; b.textContent = '置く'; b.id = 'decorPlace_' + it.id;
+      b.onclick = () => { $('decorStorePanel').style.display = 'none'; if (setMoveMode(true) || moveMode) moveSelect({ t: 'decor', id: it.id, k: -1 }); };
+      row.appendChild(b); list.appendChild(row);
+    }
+  }
+  function openDecorStore() { if (visit || tutActive()) return; for (const id of ['warehousePanel', 'dexPanel']) $(id).style.display = 'none'; renderDecorStore(); $('decorStorePanel').style.display = 'flex'; }
+  $('decorStoreClose').onclick = () => { $('decorStorePanel').style.display = 'none'; };
+  document.querySelectorAll('.decorStoreOpen').forEach(b => { b.onclick = openDecorStore; });
   $('moveHud').onclick = () => setMoveMode(!moveMode);
   $('moveExit').onclick = () => setMoveMode(false);
   $('moveCancel').onclick = () => moveCancel();
+  $('moveStow').onclick = () => moveStow();
   function drawMoveOverlay(t) {                             // 持ち上げ中の目印（ワールド座標）：元の場所の枠、置ける場所、置こうとしている場所（緑＝置ける・赤＝置けない）
     if (!moveMode) return;
     const ts = performance.now() / 1000;
     if (!moveSel) {                                          // 持ち上げる前：マウスの下の対象を枠で示す
-      if (moveHoverObj) { const s = moveHoverObj, c = selTile(s), [w, h] = selFoot(s); ctx.save(); ctx.strokeStyle = 'rgba(255,214,90,.98)'; ctx.lineWidth = 1.5; ctx.strokeRect(c.tx * T + .75, c.ty * T + .75, w * T - 1.5, h * T - 1.5); ctx.restore(); }
+      if (moveHoverObj) { const r = selOrig(moveHoverObj); if (r) { ctx.save(); ctx.strokeStyle = 'rgba(255,214,90,.98)'; ctx.lineWidth = 1.5; ctx.strokeRect(r.x + .75, r.y + .75, r.w - 1.5, r.h - 1.5); ctx.restore(); } }
       return;
     }
-    const s = moveSel, cur = selTile(s), [fw, fh] = selFoot(s), a = toWorld(0, 0), b = toWorld(VW, VH), ok = moveOkSet(s);
+    const s = moveSel, cur = selOrig(s), [fw, fh] = selFoot(s), a = toWorld(0, 0), b = toWorld(VW, VH), ok = moveOkSet(s);
     const x0 = Math.floor(a.x / T) - 1, x1 = Math.ceil(b.x / T) + 1, y0 = Math.floor(a.y / T) - 1, y1 = Math.ceil(b.y / T) + 1;
     ctx.save();
     ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.strokeStyle = 'rgba(40,150,60,.9)'; ctx.lineWidth = 1;
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (ok.has(tkey(x, y))) { ctx.fillRect(x * T + 5, y * T + 5, T - 10, T - 10); ctx.strokeRect(x * T + 5.5, y * T + 5.5, T - 11, T - 11); }
-    ctx.strokeStyle = 'rgba(255,214,90,.98)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.lineDashOffset = -ts * 10; ctx.strokeRect(cur.tx * T + .75, cur.ty * T + .75, fw * T - 1.5, fh * T - 1.5); ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(255,214,90,.98)'; ctx.lineWidth = 1.5; if (cur) { ctx.setLineDash([4, 3]); ctx.lineDashOffset = -ts * 10; ctx.strokeRect(cur.x + .75, cur.y + .75, cur.w - 1.5, cur.h - 1.5); ctx.setLineDash([]); }
     if (moveHover) {
       const h = moveHover, good = !relocWhy(s, h.tx, h.ty), sp = selSprite(s), g = selGhostPos(s, h.tx, h.ty);
       ctx.fillStyle = good ? 'rgba(80,220,100,.38)' : 'rgba(235,70,60,.38)'; ctx.fillRect(h.tx * T, h.ty * T, fw * T, fh * T);
@@ -7083,11 +7169,12 @@
     else {
       for (const k of BUILDING_KEYS) if (movable(k)) list.push({ t: 'fac', id: k });
       for (const o of visStatics) if (o.house) list.push({ t: 'house', id: o.id, o });
-      if (moveHoverObj && moveHoverObj.t === 'tree') list.push(moveHoverObj);
+      if (moveHoverObj && (moveHoverObj.t === 'tree' || moveHoverObj.t === 'decor')) list.push(moveHoverObj);
     }
     for (const s of list) {
-      const cost = selCost(s), wp = s.t === 'fac' ? { x: FAC[s.id].x, y: FAC[s.id].y + 3 } : { x: s.o.fx, y: s.o.fy + 3 }, p = toScreen(wp.x, wp.y);
-      const txt = (moveSel ? '持ち上げ中 ' : '引越し ') + cost + 'G', w = c.measureText(txt).width + 12, x = p.x - w / 2, y = p.y;
+      const cost = selCost(s), wp = s.t === 'fac' ? { x: FAC[s.id].x, y: FAC[s.id].y + 3 } : s.t === 'decor' ? (s.k >= 0 && decorInst(s.id, s.k) ? (([x, y]) => ({ x, y: y + 3 }))(decorXY(s.id, decorInst(s.id, s.k))) : null) : { x: s.o.fx, y: s.o.fy + 3 };
+      if (!wp) continue;                                     // 倉庫から置くときは町にまだ無いので札なし
+      const p = toScreen(wp.x, wp.y), txt = (moveSel ? '持ち上げ中 ' : '引越し ') + cost + 'G', w = c.measureText(txt).width + 12, x = p.x - w / 2, y = p.y;
       if (x > VW || x + w < 0 || y > VH || y < -20) continue;
       const afford = state.gold >= cost;
       rrect(c, x - 1, y - 1, w + 2, 20, 6); c.fillStyle = '#3a2414'; c.fill();
@@ -7264,11 +7351,13 @@
       return { lv, exp: state.townExp, need: townExpNeed(lv + 1), plots: activePlots(), plotsArr: state.plots.length, open: Array.from({ length: n }, (_, d) => dinfo(district(d))), next: dinfo(district(n)),
         boundsTiles: b, mapPx: { w: (b.x1 - b.x0) * T, h: (b.y1 - b.y0) * T }, zoom: cam.zoom, zoomMin: zoomMin(), base: BASE, view: { w: VW, h: VH }, tag: districtTagInfo,
         houses: visStatics.filter(o => o.house).length, districtHouses: visStatics.filter(o => o.house && o.district !== undefined).length, names: Array.from({ length: activePlots() }, (_, i) => plotName(i)) }; },
-    reloc: { mode: () => moveMode, set: on => setMoveMode(on), sel: () => (moveSel ? { t: moveSel.t, id: moveSel.id } : null), select: (t, id) => moveSelect(typeof t === 'string' && id === undefined ? t : { t, id, o: t === 'fac' ? undefined : statics.find(o => o.id === id) }), cancel: () => moveCancel(),
-      cost: (t, id) => selCost({ t, id }), why: (t, id, tx, ty) => relocWhy({ t, id, o: t === 'fac' ? undefined : statics.find(o => o.id === id) }, tx, ty), ok: (t, id) => [...moveOkSet({ t, id, o: t === 'fac' ? undefined : statics.find(o => o.id === id) })],
+    reloc: { mode: () => moveMode, set: on => setMoveMode(on), sel: () => (moveSel ? { t: moveSel.t, id: moveSel.id } : null), select: (t, id, k) => moveSelect(typeof t === 'string' && id === undefined ? t : { t, id, k, o: (t === 'fac' || t === 'decor') ? undefined : statics.find(o => o.id === id) }), cancel: () => moveCancel(),
+      cost: (t, id, k) => selCost({ t, id, k }), why: (t, id, tx, ty, k) => relocWhy({ t, id, k, o: (t === 'fac' || t === 'decor') ? undefined : statics.find(o => o.id === id) }, tx, ty), ok: (t, id, k) => [...moveOkSet({ t, id, k, o: (t === 'fac' || t === 'decor') ? undefined : statics.find(o => o.id === id) })],
       tile: k => ({ tx: FACILITY_TILES[k].tx, ty: FACILITY_TILES[k].ty }), tiles: () => JSON.parse(JSON.stringify(FACILITY_TILES)), home: () => JSON.parse(JSON.stringify(FACILITY_HOME)), pasture: () => Object.assign({}, LAYOUT.pasture), facPos: () => JSON.parse(JSON.stringify(state.facPos || {})),
       houses: () => statics.filter(o => o.house).map(o => ({ id: o.id, tx: o.hd.tx, ty: o.hd.ty, home: Object.assign({}, o.hd.home0), lv: o.minLv, shown: visStatics.includes(o), fx: o.fx, fy: o.fy, w: o.w, h: o.h })),
       trees: () => statics.filter(o => o.tree).map(o => ({ id: o.id, tx: Math.floor(o.fx / T), ty: Math.floor((o.fy - 2) / T), fx: o.fx, fy: o.fy, shown: visStatics.includes(o), w: o.w, h: o.h })),
+      decor: () => ({ lay: JSON.parse(JSON.stringify(layOf())), list: decorList(), placed: Object.fromEntries(Object.keys(DECOR_SPOTS).map(id => [id, decorPlaced(id)])), stored: Object.fromEntries(Object.keys(DECOR_SPOTS).map(id => [id, decorStored(id)])), gen: decorGen }),
+      decorScreen: key => { const q = decorList().find(d => d.key === key), sp = decorMaxSpr(q.id); return scr(q.x, q.y - (sp.height >> 1)); }, stow: () => moveStow(), openStore: () => openDecorStore(),
       pos: () => ({ house: JSON.parse(JSON.stringify(state.housePos || {})), tree: JSON.parse(JSON.stringify(state.treePos || {})) }),
       log: () => moveLog.slice(), clearLog: () => { moveLog.length = 0; }, tileScreen: (tx, ty) => scr(tx * T + T / 2, ty * T + T / 2), facScreen: k => scr(FAC[k].x, FAC[k].y - 14), objScreen: id => { const o = statics.find(q => q.id === id); return scr(o.fx, o.fy - (o.h >> 1)); }, movable: k => movable(k),
       info: () => ({ mode: moveMode, sel: moveSel && { t: moveSel.t, id: moveSel.id }, bar: $('moveBar').style.display, tip: $('moveBarTip').textContent, cancelShown: $('moveCancel').style.display !== 'none', btn: { pressed: $('moveHud').getAttribute('aria-pressed'), disabled: $('moveHud').disabled }, palette: getComputedStyle($('palette')).pointerEvents }) },

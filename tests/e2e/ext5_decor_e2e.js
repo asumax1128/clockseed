@@ -17,6 +17,7 @@ async function boot(save,{vp={width:1180,height:820},dsf=1,url=URLQ}={}){
   if(save)await ctx.addInitScript(s=>{if(localStorage.getItem('__seeded')!=='1'){localStorage.clear();localStorage.setItem('clockseed.save',s);localStorage.setItem('__seeded','1');}},JSON.stringify(save));   // 再読み込みで種を入れ直さない目印（sessionStorage だとたまに消えるため localStorage に置く）
   const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
   await pg.goto(url);await pg.waitForTimeout(600);return pg;}
+const reloadPg=async pg=>{const raw=await pg.evaluate(()=>localStorage.getItem('clockseed.save'));await pg.context().addInitScript(r=>{try{localStorage.setItem('clockseed.save',r);}catch(e){}},raw);await pg.reload();await pg.waitForTimeout(700);};   // 再読み込み：直前の保存を確実に読ませる（再読み込みで種の目印が消えて、種を入れ直されるのを防ぐ）
 const H=(pg,f,...a)=>pg.evaluate(([f,a])=>window.__clockseed[f](...a),[f,a]);
 const R=(pg,f,...a)=>pg.evaluate(([f,a])=>window.__clockseed.reloc[f](...a),[f,a]);
 const st=pg=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')));
@@ -91,7 +92,7 @@ log('--- しまう ---');
   await liftDecor(pg,'dc04#0');await pg.locator('#moveStow').click();await pg.waitForTimeout(120);
   d=await decor(pg);ok(d.placed.dc04===0&&d.stored.dc04===1&&await charm(pg)===c0,'[魅力] 風見鶏つき看板（1個）をしまって置いている数が0でも、魅力は同じ');
   // 再読み込み：しまったものは勝手に戻らない
-  const preLay=JSON.stringify((await st(pg)).decorLay);await pg.reload();await pg.waitForTimeout(700);d=await decor(pg);const postLay=JSON.stringify((await st(pg)).decorLay);
+  const preLay=JSON.stringify((await st(pg)).decorLay);await reloadPg(pg);d=await decor(pg);const postLay=JSON.stringify((await st(pg)).decorLay);
   ok(d.placed.dc01===2&&d.placed.dc04===0&&d.stored.dc01===1&&d.stored.dc04===1&&await charm(pg)===c0,'[保存] 再読み込みしても、しまった飾りは倉庫のまま（自動で置き直されない）',preLay+' → '+postLay);
   await pg.context().close();
 }
@@ -110,7 +111,7 @@ log('--- ガチャの被り ---');
   ok(s.gacha.items.dc01===2&&d.placed.dc01===1&&d.stored.dc01===1&&d.list.filter(q=>q.id==='dc01').length===1,'[被り] ベンチが被ったら自動では置かない：持っている数 1 → '+s.gacha.items.dc01+'・町に置いてある '+d.placed.dc01+'個・飾りの倉庫に '+d.stored.dc01+'個（今までなら2か所に置かれていた）');
   ok(await charm(pg)===c0,'[魅力] 被っても魅力は変わらない（持っている種類で数える：'+c0+'点）');
   ok(await pg.evaluate(()=>window.__clockseed.decorInfo().shown.dc01)===1,'[表示] 町に見えているベンチは1個のまま');
-  await pg.reload();await pg.waitForTimeout(700);d=await decor(pg);ok(d.placed.dc01===1&&d.stored.dc01===1,'[保存] 再読み込みしても、倉庫に入ったまま');
+  await reloadPg(pg);d=await decor(pg);ok(d.placed.dc01===1&&d.stored.dc01===1,'[保存] 再読み込みしても、倉庫に入ったまま');
   await pg.context().close();
   // 初めて出た飾りは今までどおり自動で置く
   const p2=await boot(base({gold:500,decor:{dc01:1},shards:200}));const v2=await find(p2,'dc02');const cc0=await charm(p2);
@@ -167,7 +168,7 @@ log('--- 飾りの倉庫 ---');
   await pg.locator('#decorPlace_dc05').click();await pg.waitForTimeout(200);await pg.locator('#moveCancel').click();await pg.waitForTimeout(120);
   d=await decor(pg);ok(d.stored.dc05===1&&d.placed.dc05===1&&!(await R(pg,'sel'))&&(await st(pg)).gold===g0,'[やめる] 配置をやめると、倉庫のまま・何も変わらない');
   // 保存・再読み込み
-  await pg.reload();await pg.waitForTimeout(700);const d2=await decor(pg),s2=await st(pg);
+  await reloadPg(pg);const d2=await decor(pg),s2=await st(pg);
   ok(d2.list.some(q=>q.id==='dc01'&&q.x===dest[0]*16+8&&q.y===dest[1]*16+14)&&d2.placed.dc01===2&&d2.stored.dc01===1&&await charm(pg)===c0,'[保存] 再読み込みしても、倉庫から置いた飾りは町にある・倉庫の数も同じ・魅力も同じ');
   // 全部置くと一覧は空
   await pg.evaluate(()=>{});

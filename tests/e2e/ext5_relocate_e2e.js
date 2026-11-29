@@ -21,6 +21,7 @@ async function boot(save,{vp={width:1180,height:820},dsf=1,touch=false}={}){
   if(save)await ctx.addInitScript(s=>{if(!sessionStorage.getItem('__booted')){sessionStorage.setItem('__booted','1');localStorage.clear();localStorage.setItem('clockseed.save',s);}},JSON.stringify(save));
   const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
   await pg.goto(URLQ);await pg.waitForTimeout(600);return pg;}
+const reloadPg=async pg=>{const raw=await pg.evaluate(()=>localStorage.getItem('clockseed.save'));await pg.context().addInitScript(r=>{try{localStorage.setItem('clockseed.save',r);}catch(e){}},raw);await pg.reload();await pg.waitForTimeout(700);};   // 再読み込み：直前の保存を確実に読ませる（再読み込みで種の目印が消えて、種を入れ直されるのを防ぐ）
 const H=(pg,f,...a)=>pg.evaluate(([f,a])=>window.__clockseed[f](...a),[f,a]);
 const R=(pg,f,...a)=>pg.evaluate(([f,a])=>window.__clockseed.reloc[f](...a),[f,a]);
 const st=pg=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')));
@@ -299,7 +300,7 @@ log('--- セーブ ---');
   const before=await st(p2),pas0=await R(p2,'pasture');
   const want={kitchen:dK,h0:dH,[tr.id]:dT,ranch:dR};
   ok(before.saveVersion===18&&before.facPos.kitchen.tx===dK[0]&&before.facPos.ranch.tx===dR[0]&&before.housePos.h0.tx===dH[0]&&before.treePos[tr.id].tx===dT[0]&&before.gold===5000-80-100-10-200,'[保存] キッチン・牧場・家・木を動かした位置が、そのまま保存される（'+before.gold+'G ＝ 5000 − 80 − 100 − 10 − 200）');
-  await p2.reload();await p2.waitForTimeout(700);
+  await reloadPg(p2);
   const after=await st(p2),k2=await R(p2,'tile','kitchen'),r2=await R(p2,'tile','ranch'),h2=(await R(p2,'houses')).find(x=>x.id==='h0'),t2=(await R(p2,'trees')).find(x=>x.id===tr.id),pas1=await R(p2,'pasture');
   ok(k2.tx===dK[0]&&k2.ty===dK[1]&&r2.tx===dR[0]&&r2.ty===dR[1]&&h2.tx===dH[0]&&h2.ty===dH[1]&&t2.tx===dT[0]&&t2.ty===dT[1]&&JSON.stringify(pas0)===JSON.stringify(pas1)&&after.gold===before.gold,'[再読み込み] 再読み込みしても、施設・牧場（柵も）・家・木の位置が残る・ゴールドも同じ');
   const fp=await H(p2,'facPos','kitchen');ok(fp.x===(dK[0]+1)*16&&fp.y===(dK[1]+2)*16-2,'[再読み込み] 絵・タップ判定も新しい場所（足もと '+fp.x+','+fp.y+'）');

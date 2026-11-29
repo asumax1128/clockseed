@@ -163,7 +163,7 @@ log('[keeper] next day enabled',await kb(1).isEnabled(),(await kb(1).innerText()
 await pg.locator('#skipClose').click();await pg.clock.setFixedTime(T);
 // 行商人
 await load(base({townExp:2800,gacha:gacha({hp06:1}),storage:storage({pumpkin:9,wheat:9,carrot:9,potato:9,tomato:9,corn:9,strawberry:9,grape:9})}));
-await pg.evaluate(()=>{let k=0;const seq=[0.1,0.75,0.6];Math.random=()=>seq[Math.min(k++,seq.length-1)];});
+await pg.evaluate(()=>{let k=0;const seq=[0.1,0.6,0.6];Math.random=()=>seq[Math.min(k++,seq.length-1)];});
 await openBoard();s=await st();
 const Pd=s.helpers.peddler;log('[peddler] appeared',!!Pd,JSON.stringify(Pd),'peddlerDay',s.helpers.peddlerDay,'row:',(await pg.locator('#peddlerRow').innerText()).replace(/\s+/g,' '),'toast:',await toastTxt());
 const PRICE={wheat:10,carrot:16,potato:30,tomato:28,corn:26,strawberry:55,pumpkin:130,grape:100},OEXP={wheat:10,carrot:10,potato:14,tomato:11,corn:11,strawberry:12,pumpkin:14,grape:13};

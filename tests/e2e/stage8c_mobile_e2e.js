@@ -27,7 +27,8 @@ const KITCHEN_RECIPE=Object.keys(CONST.RECIPES).find(r=>CONST.RECIPES[r].buildin
 const T0=()=>Date.now();
 // 町Lv8・全施設・たっぷりの倉庫・育成中と収穫待ちの畑・納品できる注文（チュートリアルは終了）
 function rich(over={}){const s=clone(FRESH),T=T0();s.tutorial.done=true;s.tutorial.step=10;s.townExp=2800;s.gold=12345;
-  for(const k of Object.keys(s.storage))s.storage[k]=k.startsWith('pr_')?0:15;   // 拡張1：特上品（pr_…）は持っていない町（main と比べるため）
+  const NEWER=['sweetpotato','rice','melon','yakiimo','onigiri','melcake'];   // 拡張2：main にない新品目
+  for(const k of Object.keys(s.storage))s.storage[k]=(k.startsWith('pr_')||NEWER.includes(k))?0:15;   // 拡張1・2：特上品（pr_…）・新品目は持っていない町（main と比べるため）
   for(const k of BK)s.buildings[k]={startedAt:T-9e6,builtAt:T-8e6,job:null,lv:1};
   s.buildings.kitchen.jobs=[{recipe:KITCHEN_RECIPE,startedAt:T-1000,readyAt:T+90000}];
   s.drill.stock=5400;s.drill.shards=4000;s.drill.tickets=2;s.drill.day='';s.drill.dayCount=0;
@@ -218,7 +219,7 @@ for(const [w,h,name,key] of SIZES){
  {const src=cp.execSync('git show origin/main:index.html',{cwd:'/home/user/clockseed',maxBuffer:64e6}).toString();
   fs.writeFileSync(renamed,src.replace('alt="">ときの種<span id="fastBadge">','alt=""><span id="titleText">みんなのときまきタウン</span><span id="fastBadge">').replace('</style>\n</head>','  #title #titleText{font-size:18px;letter-spacing:.06em}\n</style>\n</head>'));}
  const mainUrl='file://'+renamed+'?debug=1&intro=0';
- const sv=rich({townExp:1100});sv.tutorial={done:true,step:10,sets:0,mark:0,flags:{d1:true,pull:true},tickets:0,granted:true};
+ const sv=rich({townExp:600});sv.tutorial={done:true,step:10,sets:0,mark:0,flags:{d1:true,pull:true},tickets:0,granted:true};
  for(const [w,h] of [[1180,820],[1024,768],[1366,1024],[768,1024]]){
    const snap=async u=>{const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:1});await ctx.addInitScript(s=>{if(!sessionStorage.getItem('__booted')){sessionStorage.setItem('__booted','1');localStorage.clear();localStorage.setItem('clockseed.save',s);}},JSON.stringify(Object.assign({},sv,{seenAt:Date.now()})));
      const pg=await ctx.newPage();await pg.goto(u);await pg.waitForTimeout(900);

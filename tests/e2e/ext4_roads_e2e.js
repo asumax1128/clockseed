@@ -245,9 +245,9 @@ log('--- 見た目 ---');
   const roads=[];for(let x=0;x<=5;x++)roads.push([x,9]);for(let y=10;y<=13;y++)roads.push([3,y]);for(let x=4;x<=8;x++)roads.push([x,13]);for(let y=14;y<=17;y++)roads.push([8,y]);   // 広場の下から南東へ：交差・角のある道
   roads.push([4,11],[5,11],[2,11],[1,11]);   // 交差
   const s=base(LV[7],{gold:1000,roads});
-  const pg=await boot(s,{dsf:2});await pg.waitForTimeout(500);await pg.screenshot({path:O+'160_own_roads_town.png'});
-  await pg.locator('#roadHud').click();await pg.waitForTimeout(400);await pg.screenshot({path:O+'161_road_mode_tablet.png'});await pg.context().close();
-  const pp=await boot(s,{vp:{width:390,height:844},dsf:2,touch:true});await pp.waitForTimeout(500);await pp.locator('#roadHud').tap();await pp.waitForTimeout(400);
+  const pg=await boot(s,{dsf:2});await H(pg,'camSet',5*16,13*16,1.6);await pg.waitForTimeout(700);await pg.screenshot({path:O+'160_own_roads_town.png'});
+  await pg.locator('#roadHud').click();await H(pg,'camSet',5*16,13*16,1.6);await pg.waitForTimeout(500);await pg.screenshot({path:O+'161_road_mode_tablet.png'});await pg.context().close();
+  const pp=await boot(s,{vp:{width:390,height:844},dsf:2,touch:true});await pp.waitForTimeout(500);await pp.locator('#roadHud').tap();await H(pp,'camSet',4*16,12*16,1.6);await pp.waitForTimeout(500);
   const bar=await pp.evaluate(()=>{const r=document.getElementById('roadBar').getBoundingClientRect();return {l:r.left,r:r.right,t:r.top,b:r.bottom,W:innerWidth,H:innerHeight,sw:document.documentElement.scrollWidth};});
   ok(bar.l>=0&&bar.r<=bar.W&&bar.sw<=bar.W&&bar.b<bar.H,'[スマホ縦] 道づくりの帯が画面に収まる・ページが横にはみ出さない',JSON.stringify(bar));
   const hud=await pp.evaluate(()=>{const r=document.getElementById('roadHud').getBoundingClientRect();return {w:r.width,h:r.height,l:r.left,r:r.right,W:innerWidth};});

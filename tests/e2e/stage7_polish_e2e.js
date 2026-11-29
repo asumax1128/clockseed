@@ -33,7 +33,7 @@ await fresh();
   v12.gacha.items.sd01=1;v12.gacha.dex.sd01=1;v12.gacha.firstUsed=true;v12.gacha.pity={r:3,sr:12,ur:40};v12.gacha.total=55;v12.tutorial={done:true,step:10,sets:3,mark:2,flags:{d1:true,pull:true},tickets:1,granted:true};
   v12.trade.stock={sd02:2};v12.buildings.mill={startedAt:Date.now()-5e6,builtAt:Date.now()-4e6,job:null};
   await load(v12);const s=await st();const bk=await pg.evaluate(()=>localStorage.getItem('clockseed.save.v12.backup'));
-  const strip=b=>JSON.parse(JSON.stringify(b,(k,v)=>k==='lv'&&v===1?undefined:v));   // 段階8a：施設に進化Lv1（lv:1）が付く
+  const strip=b=>JSON.parse(JSON.stringify(b,(k,v)=>k==='lv'&&v===1?undefined:v),(k,v)=>(v&&typeof v==='object'&&Array.isArray(v.jobs)&&!v.jobs.length?(delete v.jobs,Object.assign(v,{job:null})):v));   // 段階8a：施設に進化Lv1（lv:1）が付く／段階10：job:null は jobs:[] に（空の加工）
   const keep=k=>JSON.stringify(k==='buildings'?strip(s[k]):s[k])===JSON.stringify(v12[k]);
   ok(s.saveVersion>=13,'[移行] saveVersion 12 → 13 以上（段階8aで14）',s.saveVersion);
   ok(s.settings&&s.settings.bgm===true&&s.settings.se===true,'[移行] 音の設定は BGM・効果音ともオン',JSON.stringify(s.settings));

@@ -504,6 +504,17 @@
   #titleLogo.img #titleLogoImg{display:block;margin:0 auto;width:55vw;max-width:calc(100vw - 32px);max-height:52vh;height:auto;object-fit:contain;filter:drop-shadow(0 6px 10px #0008);-webkit-user-drag:none;user-select:none}
   #titleLogo.img .tl1,#titleLogo.img .tl2,#titleScreen:has(#titleLogo.img) .tsub{display:none}
   #titleLogo.img{text-shadow:none}
+  .slotbox{margin:6px 0;padding:6px 8px;border-radius:8px;background:#fff6e0;box-shadow:inset 0 0 0 2px #e8d2a4}
+  .slotbox .slothd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:4px}
+  .slotbox .slotfree{color:#2f7a2a;font-weight:bold}.slotbox .slotfull{color:#b8461e;font-weight:bold}.slotbox small{color:#8a6a4a}
+  .jrow{display:flex;align-items:center;gap:6px;padding:4px 2px;border-top:1px dashed #e0c898}
+  .jrow .jslot{flex:none;width:20px;height:20px;border-radius:50%;background:#8a5a20;color:#fff;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center}
+  .jrow img.px{width:22px;height:22px;flex:none}
+  .jrow .jname{flex:1 1 auto;min-width:0;font-size:14px;text-align:left}
+  .jrow .jg{flex:0 0 70px;margin:0;min-width:0;height:14px;padding:2px}.jrow .jtime{flex:none;min-width:58px;font-size:13px;text-align:right}.jrow .jdone{flex:none;color:#c0392b;font-weight:bold}
+  .jrow .jact{flex:none}.jrow .jact button{min-height:34px;padding:2px 10px;font-size:13px}
+  .mrow button.full{opacity:.6}
+  @media (max-width:600px){.jrow{flex-wrap:wrap}.jrow .jname{flex-basis:calc(100% - 140px)}.jrow .jg{flex:1 1 90px}.jrow .jact button{min-height:44px;min-width:44px}.mrow button.full{opacity:.7}}
   @media (max-width:600px){#titleScreen .tbox{padding:18px 8px 16px}#titleLogo.img #titleLogoImg{width:calc(100vw - 48px)}}
   #titleScreen .tsub{margin-top:10px;color:#fff;font-weight:bold;font-size:clamp(14px,3.6vw,22px);letter-spacing:.12em;text-shadow:0 2px 0 #3e2a1a,0 0 8px #000a;animation:tfade 1.2s .5s both}
   #titleScreen .tstart{display:inline-block;margin-top:clamp(22px,6vh,48px);padding:10px 26px;border-radius:999px;background:#fff6e0;color:#5a3a22;font-weight:bold;font-size:clamp(16px,4.4vw,22px);box-shadow:0 0 0 3px #8a4a1e,0 6px 0 #3e2a1a;animation:tfade .8s .9s both,tblink 1.6s 1.7s ease-in-out infinite}
@@ -2110,7 +2121,7 @@
 (() => {
   'use strict';
   const SAVE_KEY = 'clockseed.save';
-  const SAVE_VERSION = 14;
+  const SAVE_VERSION = 15;             // 15：施設の加工が job（1件）から jobs（進化Lvと同じ数まで同時）になった
   const MAX_PLOTS = 24;                // 区画の最大数（町Lv8で24）
   const ORDER_COUNT = 3;               // 同時に出る注文の数
   const ORDER_MIN = 3, ORDER_MAX = 9;  // 生の作物の注文の個数の範囲
@@ -2330,11 +2341,18 @@
       for (const k of BUILDING_KEYS) {                // 施設：建設と加工は終了時刻（timestamp）で持つ
         const b = d.buildings && d.buildings[k];
         if (b && isFinite(b.startedAt) && isFinite(b.builtAt)) {
-          const j = b.job, okJob = j && RECIPES[j.recipe] && RECIPES[j.recipe].building === k && isFinite(j.startedAt) && isFinite(j.readyAt);
-          s.buildings[k] = { startedAt: b.startedAt, builtAt: b.builtAt,
-                             job: okJob ? { recipe: j.recipe, startedAt: j.startedAt, readyAt: j.readyAt } : null };
+          // 加工：version 15 から jobs（配列）。version 14 以前の job（1件）は、そのまま1枠目のジョブとして引き継ぐ（残り時間・対象の品はそのまま）
+          const src = Array.isArray(b.jobs) ? b.jobs : (b.job ? [b.job] : []), jobs = [], cap = Math.min(EVO_MAX, Math.max(1, nat(b.lv) || 1));   // 同時に持てるのは進化Lvと同じ数まで
+          for (const j of src) {
+            if (jobs.length >= cap) break;
+            if (j && RECIPES[j.recipe] && RECIPES[j.recipe].building === k && isFinite(j.startedAt) && isFinite(j.readyAt)) {
+              const o = { recipe: j.recipe, startedAt: j.startedAt, readyAt: j.readyAt };
+              if (isFinite(j.skipMs) && j.skipMs > 0) o.skipMs = j.skipMs;
+              jobs.push(o);
+            }
+          }
+          s.buildings[k] = { startedAt: b.startedAt, builtAt: b.builtAt, jobs };
           if (isFinite(b.buildSkipMs) && b.buildSkipMs > 0) s.buildings[k].buildSkipMs = b.buildSkipMs;
-          if (okJob && isFinite(j.skipMs) && j.skipMs > 0) s.buildings[k].job.skipMs = j.skipMs;
           // 進化（version 13 以前には無い → Lv1）。進化の工事 up＝{ lv：進化先, startedAt, readyAt, skipMs }
           const L = Math.min(EVO_MAX, Math.max(1, nat(b.lv) || 1)), u = b.up;
           s.buildings[k].lv = L;
@@ -2454,7 +2472,7 @@
     if (!B || townLevel() < B.unlockLv || state.buildings[key] || state.gold < B.cost) return false;
     const t = now();
     state.gold -= B.cost;
-    state.buildings[key] = { startedAt: t, builtAt: t + B.buildMs / FAST, job: null, lv: 1 };
+    state.buildings[key] = { startedAt: t, builtAt: t + B.buildMs / FAST, jobs: [], lv: 1 };
     save(); return true;
   }
   // 材料の所持数：作物は変種も数える（製品は通常品）
@@ -2474,7 +2492,13 @@
     return b.up && t >= b.up.readyAt ? b.up.lv : (b.lv || 1);
   }
   const evolving = (k, t = now()) => { const b = state.buildings[k]; return !!(b && b.up && t < b.up.readyAt); };
-  const jobRunning = (k, t = now()) => { const b = state.buildings[k]; return !!(b && b.job && t < b.job.readyAt); };
+  // 加工枠（段階10）：1つの施設で同時に加工できる数は、進化Lvと同じ（Lv1＝1つ、Lv2＝2つ、Lv3＝3つ）。完成して受け取る前のジョブも枠を使う
+  const jobsOf = k => { const b = state.buildings[k]; return b && b.jobs ? b.jobs : []; };
+  const slotsOf = (k, t = now()) => facLv(k, t);
+  const slotsFree = (k, t = now()) => Math.max(0, slotsOf(k, t) - jobsOf(k).length);
+  const jobRunning = (k, t = now()) => jobsOf(k).some(j => t < j.readyAt);
+  const runningJobs = (k, t = now()) => jobsOf(k).filter(j => t < j.readyAt).sort((a, b) => a.readyAt - b.readyAt);   // 動いているジョブ（早く終わる順）
+  const doneJobs = (k, t = now()) => jobsOf(k).filter(j => t >= j.readyAt);
   function evoBlock(k, t = now()) {                           // 進化できない理由（できるなら ''）
     const L = facLv(k, t);
     if (!L) return '建設が終わってから';
@@ -2499,20 +2523,23 @@
     if (facNeighbors(key, state.buildings, t).length) ms = shorten(ms);   // 隣接ルール：他の施設と隣り合うと加工時間10%短縮（建設には効かない）
     return ms;
   }
-  function startJob(key, rk) {                       // 加工は1施設につき同時に1件。材料は開始時に消費
+  function startJob(key, rk) {                       // 加工は進化Lvと同じ数まで同時に。材料は開始時に消費。時間はジョブごとに計算（進化・隣接）
     const r = RECIPES[rk], b = state.buildings[key];
-    if (!r || r.building !== key || bState(key) !== 'built' || b.job || evolving(key) || (r.unlockLv || 1) > townLevel() || !canCraft(rk)) return false;
+    if (!r || r.building !== key || bState(key) !== 'built' || !slotsFree(key) || evolving(key) || (r.unlockLv || 1) > townLevel() || !canCraft(rk)) return false;
     const t = now(), ms = jobMs(key, rk, t);
     for (const [k, n] of Object.entries(r.inputs)) consumeInput(k, n);
-    b.job = { recipe: rk, startedAt: t, readyAt: t + ms };
+    b.jobs.push({ recipe: rk, startedAt: t, readyAt: t + ms });
     save(); return true;
   }
-  function collectJob(key) {                         // 完了した製品は施設に留まり、受け取ると倉庫へ
-    const b = state.buildings[key];
-    if (!b || !b.job || now() < b.job.readyAt) return false;
-    const r = RECIPES[b.job.recipe];
+  function collectJob(key, i) {                      // 完了した製品は施設に留まり、受け取ると倉庫へ（i：ジョブの番号。省略すると完了している最初の1件）
+    const b = state.buildings[key], t = now();
+    if (!b || !b.jobs) return false;
+    if (i === undefined) i = b.jobs.findIndex(j => t >= j.readyAt);
+    const j = b.jobs[i];
+    if (!j || t < j.readyAt) return false;
+    const r = RECIPES[j.recipe];
     state.storage[r.product.key] += r.product.qty;
-    b.job = null;
+    b.jobs.splice(i, 1);
     save(); return true;
   }
 
@@ -2626,12 +2653,13 @@
         label: BUILDINGS[k].name + 'の建設', icon: k + '_wip' });
       else if (b.up && t < b.up.readyAt) out.push({ id: 'evo:' + k, kind: 'evo', ref: b.up, start: b.up.startedAt, ready: b.up.readyAt, skip: b.up.skipMs || 0,
         label: BUILDINGS[k].name + 'の進化（Lv' + b.up.lv + '）', icon: k + '_wip' });
-      else if (b.job && t < b.job.readyAt) {
-        const pr = RECIPES[b.job.recipe].product;
+      else b.jobs.forEach((j, i) => {                            // 加工はジョブごとに独立（時短もジョブごと）。id は 1枠目が 'job:施設'、2枠目以降は 'job:施設:番号'
+        if (t >= j.readyAt) return;
+        const pr = RECIPES[j.recipe].product, multi = facLv(k, t) >= 2;
         const eff = (k === 'bakery' && ownsHelper('hp03')) || (k === 'ranch' && ownsHelper('hp05')) ? HELPER_SKIP_EFF : 1;
-        out.push({ id: 'job:' + k, kind: 'job', ref: b.job, start: b.job.startedAt, ready: b.job.readyAt, skip: b.job.skipMs || 0,
-          label: BUILDINGS[k].name + '：' + pr.name, icon: pr.icon, eff });
-      }
+        out.push({ id: 'job:' + k + (i ? ':' + i : ''), kind: 'job', ref: j, start: j.startedAt, ready: j.readyAt, skip: j.skipMs || 0,
+          label: BUILDINGS[k].name + (multi ? '（枠' + (i + 1) + '）' : '') + '：' + pr.name, icon: pr.icon, eff });
+      });
     }
     return out.sort((a, b) => a.ready - b.ready);
   }
@@ -2760,7 +2788,7 @@
   function autoCollect() {
     if (!ownsHelper('hp02')) return [];
     const got = [];
-    for (const k of BUILDING_KEYS) { const b = state.buildings[k]; if (b && b.job && now() >= b.job.readyAt) { const pr = RECIPES[b.job.recipe].product; if (collectJob(k)) got.push(pr.name + '×' + pr.qty); } }
+    for (const k of BUILDING_KEYS) { for (const j of doneJobs(k)) { const pr = RECIPES[j.recipe].product; if (collectJob(k, jobsOf(k).indexOf(j))) got.push(pr.name + '×' + pr.qty); } }
     return got;
   }
   // 郵便カラス：納品できる注文が新しく生まれたら知らせる（同じ注文では1回だけ）
@@ -2951,7 +2979,7 @@
     for (const k of BUILDING_KEYS) { const b = state.buildings[k], N = BUILDINGS[k].name; if (!b) continue;
       if (t >= b.builtAt) out.push({ key: 'b' + k + ':' + b.startedAt, at: b.builtAt, kind: 'build', k, text: N + 'が完成した' });
       if (b.up && t >= b.up.readyAt) out.push({ key: 'e' + k + ':' + b.up.startedAt, at: b.up.readyAt, kind: 'evo', k, text: N + 'がLv' + b.up.lv + 'に進化した' });
-      if (b.job && t >= b.job.readyAt) out.push({ key: 'j' + k + ':' + b.job.startedAt, at: b.job.readyAt, kind: 'job', k, text: N + 'で' + RECIPES[b.job.recipe].product.name + 'ができた' }); }
+      (b.jobs || []).forEach((j, i, a) => { if (t >= j.readyAt) out.push({ key: 'j' + k + ':' + j.startedAt + (a.slice(0, i).filter(x => x.startedAt === j.startedAt && x.recipe === j.recipe).length ? '#' + i : ''), at: j.readyAt, kind: 'job', k, text: N + 'で' + RECIPES[j.recipe].product.name + 'ができた' }); }); }
     state.orders.forEach((o, i) => { if (o && state.storage[o.crop] >= o.qty) out.push({ key: 'o' + state.orderIds[i], at: t, kind: 'order', text: '注文の' + ITEMS[o.crop].name + '×' + o.qty + 'が納品できる' }); });
     return out;
   }
@@ -4511,7 +4539,7 @@
   const CHIMNEY = { kitchen: { x: 27, y: 2 }, bakery: { x: 27, y: 2 }, restaurant: { x: 27, y: 2 }, cake: { x: 27, y: 2 }, dairy: { x: 27, y: 2 }, jam: { x: 27, y: 2 } };
   let millAngle = 0;
   const facUnlocked = k => townLevel() >= BUILDINGS[k].unlockLv;
-  const facRunning = (k, t) => { const b = state.buildings[k]; return !!(b && t >= b.builtAt && b.job && t < b.job.readyAt); };
+  const facRunning = (k, t) => { const b = state.buildings[k]; return !!(b && t >= b.builtAt && jobRunning(k, t)); };
   function facRect(k) {            // タップ判定（ワールド座標）
     const f = FAC[k];
     return bState(k) === 'none' ? { x: f.left - 2, y: f.y - 32, w: 40, h: 36 } : { x: f.left - 2, y: f.top - 2, w: 40, h: f.y - f.top + 6 };
@@ -4606,15 +4634,19 @@
         gaugeBar(f.x - 14, f.y + 4, 28, (t - b.startedAt) / (b.builtAt - b.startedAt));
       } else if (evolving(k, t)) {
         gaugeBar(f.x - 14, f.y + 4, 28, (t - b.up.startedAt) / (b.up.readyAt - b.up.startedAt));
-      } else if (b.job) {
-        if (t >= b.job.readyAt) {                                // 完成品が待っている：製品アイコンの吹き出し
+      } else if (jobsOf(k).length) {
+        const dn = doneJobs(k, t), rn = runningJobs(k, t);
+        if (dn.length) {                                         // 完成品が待っている：製品アイコンの吹き出し（複数なら個数も）
           const bx = f.bubble > 0 ? f.x + 15 : f.x - 31, by = f.y - 36 + bob;
           px(ctx, bx, by, '#5a3a22', 16, 16); px(ctx, bx + 1, by + 1, '#fff6e0', 14, 14);
-          ctx.drawImage(SPR[RECIPES[b.job.recipe].product.icon], bx + 2, by + 2);
+          ctx.drawImage(SPR[RECIPES[dn[0].recipe].product.icon], bx + 2, by + 2);
           const tx = f.bubble > 0 ? bx + 2 : bx + 10;
           px(ctx, tx, by + 16, '#5a3a22', 4, 1); px(ctx, tx + 1, by + 17, '#5a3a22', 2, 1);
-        } else {
-          gaugeBar(f.x - 14, f.y + 4, 28, (t - b.job.startedAt) / (b.job.readyAt - b.job.startedAt));
+          if (dn.length > 1) { px(ctx, bx + 11, by + 10, '#c8503a', 6, 7); px(ctx, bx + 12, by + 11, '#fff6e0', 1, 5); px(ctx, bx + 14, by + 11, '#fff6e0', 2, 1); px(ctx, bx + 14, by + 13, '#fff6e0', 2, 1); px(ctx, bx + 14, by + 15, '#fff6e0', 2, 1); }
+        }
+        if (rn.length) {                                         // 動いているジョブ：一番早く終わるものの進み具合。ほかにも動いているジョブは点で（1つ＝1点）
+          gaugeBar(f.x - 14, f.y + 4, 28, (t - rn[0].startedAt) / (rn[0].readyAt - rn[0].startedAt));
+          for (let i = 1; i < rn.length; i++) { px(ctx, f.x - 14 + (i - 1) * 4, f.y + 8, '#3a2414', 3, 3); px(ctx, f.x - 13 + (i - 1) * 4, f.y + 9, '#7fc24a', 1, 1); }
           if (CHIMNEY[k]) drawSmoke(f.left + CHIMNEY[k].x, f.top + CHIMNEY[k].y, ts);
         }
       }
@@ -4639,15 +4671,16 @@
           chipInfo.push({ k, kind: 'lv', text: txt, x: p.x, y: p.y, w, h: 14 });
         }
       }
-      let kind = null, from = 0, to = 0, icon = null, tag = '';
+      let kind = null, from = 0, to = 0, icon = null, tag = '', more = 0;
       if (st === 'building') { kind = 'build'; from = b.startedAt; to = b.builtAt; tag = '建設'; }
       else if (st === 'built' && b.up && t < b.up.readyAt) { kind = 'evo'; from = b.up.startedAt; to = b.up.readyAt; tag = 'Lv' + b.up.lv + 'へ'; }
-      else if (st === 'built' && b.job && t < b.job.readyAt) { kind = 'job'; from = b.job.startedAt; to = b.job.readyAt; icon = RECIPES[b.job.recipe].product.icon; }
+      else if (st === 'built' && jobRunning(k, t)) { const rn = runningJobs(k, t); kind = 'job'; from = rn[0].startedAt; to = rn[0].readyAt; icon = RECIPES[rn[0].recipe].product.icon; more = rn.length - 1; }   // 一番早く終わるジョブ。ほかにも動いていれば「＋N」
       if (!kind) continue;
       const frac = Math.min(1, Math.max(0, (t - from) / (to - from))), txt = fmtTime(to - t);
       const a = toScreen(f.x, f.y + 3), H = 22;
       c.font = 'bold 12px system-ui,sans-serif';
-      const tw = Math.ceil(c.measureText(txt).width), lead = icon ? 18 : Math.ceil(c.measureText(tag).width) + 4, W = 6 + lead + 4 + 40 + 5 + tw + 6;
+      const mtxt = more > 0 ? '+' + more : '', mw = more > 0 ? Math.ceil(c.measureText(mtxt).width) + 8 : 0;
+      const tw = Math.ceil(c.measureText(txt).width), lead = icon ? 18 : Math.ceil(c.measureText(tag).width) + 4, W = 6 + lead + 4 + 40 + 5 + tw + 6 + (mw ? mw + 2 : 0);
       const x = Math.round(a.x - W / 2), y = Math.round(a.y + 2);
       if (x > VW || x + W < 0 || y > VH || y + H < 0) continue;
       rrect(c, x - 1, y - 1, W + 2, H + 2, 6); c.fillStyle = 'rgba(58,36,20,.9)'; c.fill();
@@ -4659,7 +4692,11 @@
       c.fillStyle = '#7a5a3a'; c.fillRect(cx, y + 8, 40, 6); c.fillStyle = kind === 'job' ? '#7fc24a' : '#f2b84a'; c.fillRect(cx, y + 8, Math.round(40 * frac), 6);
       c.strokeStyle = '#3a2414'; c.lineWidth = 1; c.strokeRect(cx - .5, y + 7.5, 41, 7);
       cx += 45; c.fillStyle = '#3a2414'; c.textBaseline = 'middle'; c.fillText(txt, cx, y + H / 2 + .5);
-      chipInfo.push({ k, kind, text: txt, icon, tag, frac, x, y, w: W, h: H });
+      if (more > 0) {                                           // ほかにも動いているジョブがある：「＋N」の小さな丸
+        const bx = x + W - mw - 5; rrect(c, bx, y + 4, mw, 14, 7); c.fillStyle = '#3f86bd'; c.fill();
+        c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(mtxt, bx + mw / 2, y + H / 2 + .5); c.textAlign = 'start';
+      }
+      chipInfo.push({ k, kind, text: txt, icon, tag, frac, x, y, w: W, h: H, more });
     }
     c.restore();
   }
@@ -5165,8 +5202,8 @@
   let curFac = 'mill', facRenderedSig = '';
   function facSig(k) {
     const st = bState(k), b = state.buildings[k], t = now();
-    const job = b && b.job ? (t >= b.job.readyAt ? 'done' : 'run') : 'none';
-    return [k, st, job, state.gold >= BUILDINGS[k].cost, facRecipes(k).map(canCraft).join(), townLevel(), facNeighbors(k, state.buildings, t).join(), facLv(k, t), evolving(k, t), evoBlock(k, t)].join('|');
+    const job = jobsOf(k).map(j => (t >= j.readyAt ? 'd' : 'r') + j.recipe + j.startedAt).join(',') || 'none';
+    return [k, st, job, state.gold >= BUILDINGS[k].cost, facRecipes(k).map(canCraft).join(), townLevel(), facNeighbors(k, state.buildings, t).join(), facLv(k, t), evolving(k, t), evoBlock(k, t), slotsFree(k, t)].join('|');
   }
   function mkBtn(label, disabled, onclick) {
     const b = document.createElement('button'); b.className = 'tool pix act'; b.textContent = label; b.disabled = disabled;
@@ -5205,14 +5242,24 @@
         const why = evoBlock(k);
         ev.appendChild(Object.assign(mkBtn(why ? why : 'Lv' + (L + 1) + 'に進化する', !!why, () => { if (startEvo(k)) { sfx('coin'); renderFac(); } }), { id: 'evoBtn' }));
       }
-      if (b.job) {
-        const r = RECIPES[b.job.recipe], pr = r.product, done = now() >= b.job.readyAt;
-        add((done ? '完成！ ' : '加工中： ') + iconImg(pr.key) + ' ' + pr.name + ' ×' + pr.qty);
-        if (done) add('', 'mact').appendChild(mkBtn('受け取る', false, () => { if (collectJob(k)) renderFac(); }));
-        else if (!evo) { add(gauge, 'mline'); add('', 'mact').appendChild(mkBtn('時短を使う', false, () => { $('facPanel').style.display = 'none'; openSkip(); })); }
-      }
+      // 加工枠（段階10）：進化Lvと同じ数まで同時に加工できる。動いているジョブを1行ずつ（品名・進み具合・残り時間）、空き枠は「あと○枠 作れる」
+      const jobs = jobsOf(k), free = slotsFree(k), slots = slotsOf(k);
+      const sl = add('', 'slotbox'); sl.id = 'slotBox';
+      sl.innerHTML = '<div class="slothd"><b>加工枠</b> <span id="slotUsed">' + jobs.length + '/' + slots + '</span>' +
+        (evo ? '<small>進化の工事中は加工できません</small>' : free > 0 ? '<span class="slotfree" id="slotFree">あと' + free + '枠 作れる</span>' : '<span class="slotfull" id="slotFree">枠がいっぱい（Lv' + L + 'は同時に' + slots + 'つまで）</span>') + '</div>';
+      jobs.forEach((j, i) => {
+        const r = RECIPES[j.recipe], pr = r.product, done = now() >= j.readyAt;
+        const row = document.createElement('div'); row.className = 'jrow' + (done ? ' done' : ''); row.dataset.i = i;
+        row.innerHTML = '<span class="jslot">' + (i + 1) + '</span>' + iconImg(pr.key) + '<span class="jname">' + pr.name + ' ×' + pr.qty + '</span>' +
+          (done ? '<span class="jdone">完成！</span>' : '<span class="pgauge jg"><i class="jfill"></i></span><span class="jtime"></span>');
+        const act = document.createElement('span'); act.className = 'jact';
+        if (done) act.appendChild(Object.assign(mkBtn('受け取る', false, () => { if (collectJob(k, i)) renderFac(); }), { id: 'facCollect_' + i }));
+        else if (!evo) act.appendChild(Object.assign(mkBtn('時短を使う', false, () => { $('facPanel').style.display = 'none'; openSkip(); }), { id: 'facSkip_' + i }));
+        row.appendChild(act); sl.appendChild(row);
+      });
+      const full = !free;
       for (const rk of facRecipes(k)) {
-        const r = RECIPES[rk], pr = r.product, ok = canCraft(rk), busy = !!b.job || evo;
+        const r = RECIPES[rk], pr = r.product, ok = canCraft(rk), busy = evo;
         const lockedR = (r.unlockLv || 1) > townLevel(), adj = facNeighbors(k, state.buildings, now()).length > 0;
         const ins = !Object.keys(r.inputs).length ? '<span>材料なし</span>' : Object.entries(r.inputs).map(([ik, n]) => iconImg(ik) + ITEMS[ik].name + ' <span class="' +
           (haveFor(ik) >= n ? '' : 'short') + '">' + haveFor(ik) + '/' + n + '</span>').join(' ＋ ');
@@ -5220,7 +5267,13 @@
         row.innerHTML = '<div class="recipe">' + ins + ' → ' + iconImg(pr.key) + '<span>' + pr.name + ' ×' + pr.qty +
           '<small>加工 ' + fmtDur(r.ms) + (L > 1 || adj ? '→' + fmtDur(jobMs(k, rk) * FAST) + '（' + [L > 1 ? '進化Lv' + L + ' ×' + (EVO_PCT[L] / 100).toFixed(2) : '', adj ? '隣接 −10%' : ''].filter(Boolean).join('・') + '）' : '') + ' ／ 単価 ' + pr.price + 'G ／ 経験値 ' + pr.orderExp + '</small></span></div>';
         if (lockedR) { row.appendChild(mkBtn('町Lv' + r.unlockLv + 'で解放', true)); body.appendChild(row); continue; }
-        row.appendChild(Object.assign(mkBtn(busy ? (evo ? '進化の工事中' : now() >= b.job.readyAt ? '受け取り待ち' : '加工中') : ok ? '加工開始' : '材料が足りません', busy || !ok, () => { if (startJob(k, rk)) renderFac(); }), { id: 'facJob_' + rk }));
+        // 枠がいっぱいのときは押せる形のまま、押すと「枠がいっぱい」と伝える（材料が足りないときは材料の案内が先）
+        const btn = mkBtn(busy ? '進化の工事中' : !ok ? '材料が足りません' : full ? '枠がいっぱい' : '加工開始', busy || !ok, () => {
+          if (full) { const m = '枠がいっぱいです（' + B.name + 'Lv' + L + 'は同時に' + slots + 'つまで）。完成を受け取るか、終わるのを待ってね'; toast(m, 3800); const f = $('slotFree'); if (f) { f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); } return; }
+          if (startJob(k, rk)) renderFac();
+        });
+        if (full && ok && !busy) btn.classList.add('full');
+        row.appendChild(Object.assign(btn, { id: 'facJob_' + rk }));
         body.appendChild(row);
       }
     }
@@ -5229,12 +5282,18 @@
   function tickFac(force) {             // パネルの表示だけを更新（状態は時刻との差分で計算）
     if ($('facPanel').style.display !== 'flex') return;
     if (!force && facSig(curFac) !== facRenderedSig) { renderFac(); return; }
-    const b = state.buildings[curFac], t = now(), f = $('mFill');
-    if (!f || !b) return;
+    const b = state.buildings[curFac], t = now();
+    if (!b) return;
+    for (const row of $('facBody').querySelectorAll('.jrow:not(.done)')) {          // ジョブごとの進み具合と残り時間
+      const j = (b.jobs || [])[+row.dataset.i]; if (!j) continue;
+      row.querySelector('.jfill').style.width = (100 * Math.min(1, Math.max(0, (t - j.startedAt) / (j.readyAt - j.startedAt)))).toFixed(1) + '%';
+      row.querySelector('.jtime').textContent = 'あと ' + fmtTime(j.readyAt - t);
+    }
+    const f = $('mFill');
+    if (!f) return;
     let from, to;
     if (t < b.builtAt) { from = b.startedAt; to = b.builtAt; }
     else if (b.up && t < b.up.readyAt) { from = b.up.startedAt; to = b.up.readyAt; }
-    else if (b.job && t < b.job.readyAt) { from = b.job.startedAt; to = b.job.readyAt; }
     else return;
     f.style.width = (100 * Math.min(1, (t - from) / (to - from))).toFixed(1) + '%';
     $('mTime').textContent = 'あと ' + fmtTime(to - t);
@@ -5771,7 +5830,7 @@
       case 6: return townLevel() >= 2;
       case 7: return !!b;
       case 8: return T.sets >= T.mark + 1;
-      case 9: return !!(b && b.job && b.job.recipe === 'flour') || st.flour > 0;
+      case 9: return !!(b && (b.jobs || []).some(j => j.recipe === 'flour')) || st.flour > 0;
     }
     return true;
   }
@@ -6594,7 +6653,7 @@
     log: () => LOG.map(e => ({ text: e.text, at: e.at, away: e.away })),
     logLine: () => $('logText').textContent,
     plotNames: () => PLOT_NAMES.slice(),
-    facInfo: k => { const b = state.buildings[k]; return { lv: facLv(k), evolving: evolving(k), block: evoBlock(k), cost2: evoCost(k, 2), cost3: evoCost(k, 3), up: b && b.up ? Object.assign({}, b.up) : null, job: b && b.job ? Object.assign({}, b.job) : null, pop: facPop[k] != null }; },
+    facInfo: k => { const b = state.buildings[k]; return { lv: facLv(k), evolving: evolving(k), block: evoBlock(k), cost2: evoCost(k, 2), cost3: evoCost(k, 3), up: b && b.up ? Object.assign({}, b.up) : null, jobs: jobsOf(k).map(j => Object.assign({}, j)), slots: slotsOf(k), free: slotsFree(k), pop: facPop[k] != null }; },
     chips: () => chipInfo.map(c => Object.assign({}, c, { y: c.y + CY0 })),
     jobMs: (k, rk) => jobMs(k, rk),
     zoomInfo: () => ({ zoom: cam.zoom, min: zoomMin(), max: ZOOM_MAX }),

@@ -183,11 +183,15 @@ log('--- 時短：時計塔の歯車と針 ---');
   const s9=await S9(pg),mid=await shot();
   await pg.screenshot({path:O+'113_timeskip_gears_tablet.png'});
   await pg.clock.runFor(2500);await pg.waitForTimeout(60);const after=await shot(),s9b=await S9(pg);
-  const diff=(A,B)=>{let n=0;for(let i=0;i<A.length;i++)if(A[i]!==B[i])n++;return n;};
+  const pixDiff=async(A,B)=>pg.evaluate(async([a,b])=>{const load=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u;});
+    const [x,y]=await Promise.all([load('data:image/png;base64,'+a),load('data:image/png;base64,'+b)]);const cv=document.createElement('canvas');cv.width=x.width;cv.height=x.height;const c=cv.getContext('2d');
+    c.drawImage(x,0,0);const d1=c.getImageData(0,0,cv.width,cv.height).data;c.clearRect(0,0,cv.width,cv.height);c.drawImage(y,0,0);const d2=c.getImageData(0,0,cv.width,cv.height).data;
+    let n=0;for(let i=0;i<d1.length;i+=4)if(Math.abs(d1[i]-d2[i])+Math.abs(d1[i+1]-d2[i+1])+Math.abs(d1[i+2]-d2[i+2])>30)n++;return n;},[A.toString('base64'),B.toString('base64')]);
+  const dMid=await pixDiff(before,mid),dAfter=await pixDiff(before,after);
   ok(s9.spinLog.length===1&&s9.spinLog[0].ms===600000&&s9.spin&&s9.spin.p>0&&s9.spin.p<1,'[時短 −10分] 時計塔の歯車と針のアニメーションが動く（'+s9.spin.dur+'秒・長針 '+s9.spin.turns+'周）');
   ok(cls,'[時短] スキップのパネルの小さな時計（歯車と針）も回る');
-  ok(diff(before,mid)>200,'[時短] 動いている最中は、時計塔の絵が変わる（歯車・光・早回しの針。差 '+diff(before,mid)+'バイト）');
-  ok(!s9b.spin&&diff(before,after)<diff(before,mid),'[時短] 終わると、いまの時刻を指す元の絵に戻る');
+  ok(dMid>200,'[時短] 動いている最中は、時計塔の絵が変わる（歯車・光・早回しの針。違う画素 '+dMid+'個）');
+  ok(!s9b.spin&&dAfter<dMid*0.2,'[時短] 終わると、いまの時刻を指す元の絵に戻る（動いている最中は違う画素 '+dMid+'個 → 終わったあとは '+dAfter+'個）');
   // 1回の時短で長針が回る周の数（−1分＝1周 … 最大4周）
   const g=await st(pg);ok(g.drill.stock===3600-600,'[時短] ストックの消費は従来どおり（'+(3600-g.drill.stock)+'秒）');
   await pg.context().close();
@@ -249,6 +253,7 @@ log('--- チュートリアル：タイトル画面から通し ---');
 
 // ===== ⑤ 収穫：なぞり収穫の演出・量は main と同じ =====
 log('--- 収穫の演出 ---');
+fs.copyFileSync('/home/user/clockseed/title-logo.webp','/tmp/title-logo.webp');
 const MAIN='/tmp/clockseed_main_stage9.html';fs.writeFileSync(MAIN,cp.execSync('git -C /home/user/clockseed show origin/main:index.html',{maxBuffer:64e6}));
 function harvestSave(){const s=save(3),T=Date.now();const crops=['wheat','carrot','potato','tomato','corn','wheat','carrot','potato','tomato','corn','wheat','carrot'];
   crops.forEach((c,i)=>{s.plots[i]={crop:c,plantedAt:T-9e6,readyAt:T-1000};});s.buffs.fert=1;s.buffs.double=1;return s;}
@@ -289,7 +294,7 @@ let branchStore,mainStore;
 { // main（段階8f）で同じなぞり → 収穫量が同じ
   const ctx=await b.newContext({viewport:{width:1180,height:820}});const s=harvestSave();
   await ctx.addInitScript(x=>{if(!sessionStorage.getItem('__booted')){sessionStorage.setItem('__booted','1');localStorage.clear();localStorage.setItem('clockseed.save',x);}},JSON.stringify(s));
-  const pg=await ctx.newPage();await pg.goto('file://'+MAIN+'?debug=1');await pg.waitForTimeout(700);
+  const pg=await ctx.newPage();await pg.goto('file://'+MAIN+'?debug=1&intro=0');await pg.waitForTimeout(700);
   const before=(await st(pg)).storage;await swipe(pg,ORDER);await pg.waitForTimeout(200);const after=(await st(pg)).storage;
   mainStore=Object.fromEntries(Object.keys(after).map(k=>[k,after[k]-before[k]]).filter(([,v])=>v));
   const sb=await st(pg);

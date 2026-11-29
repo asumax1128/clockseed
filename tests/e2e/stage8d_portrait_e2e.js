@@ -129,6 +129,7 @@ const notice=pg=>pg.evaluate(()=>{const n=document.getElementById('rotateNotice'
 // ===== ③ タブレットのドリルメニューは main と同じ =====
 {log('--- タブレットのドリルメニュー（main と比較）---');
  const mainFile=path.join(os.tmpdir(),'clockseed_main_8d_index.html');
+ try{fs.copyFileSync('/home/user/clockseed/title-logo.webp',path.join(os.tmpdir(),'title-logo.webp'));}catch(e){}   // main のコピーを /tmp で開くので、ロゴ画像も隣に置く（読み込めないエラーを出さない）
  try{fs.writeFileSync(mainFile,cp.execSync('git show origin/main:index.html',{cwd:'/home/user/clockseed',maxBuffer:64e6}));}catch(e){log('main の index.html を用意できません',e.message);}
  const mainUrl='file://'+mainFile+'?debug=1&intro=0';
  for(const [w,h] of [[1180,820],[1024,768],[768,1024]]){

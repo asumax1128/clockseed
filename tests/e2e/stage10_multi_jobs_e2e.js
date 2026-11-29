@@ -274,7 +274,7 @@ log('--- 壊しテスト ---');
   const R0=await probe(real);ok(Object.values(R0).every(Boolean)&&Object.keys(R0).length===5,'[壊しテスト] 本物は5つの要点（枠の数・ジョブごとの時間・時短の対象・町の進み具合・v14の移行）すべて合格',JSON.stringify(R0));
   const MUT=[
     ['枠が進化Lvに関係なく1つだけ','const slotsOf = (k, t = now()) => facLv(k, t);','const slotsOf = (k, t = now()) => Math.min(1, facLv(k, t));','slots'],
-    ['2つ目以降のジョブに進化の時間短縮が効かない','b.jobs.push({ recipe: rk, startedAt: t, readyAt: t + ms });','b.jobs.push({ recipe: rk, startedAt: t, readyAt: t + (b.jobs.length ? RECIPES[rk].ms / FAST : ms) });','dur'],
+    ['2つ目以降のジョブに進化の時間短縮が効かない','b.jobs.push(prem ? { recipe: rk, startedAt: t, readyAt: t + ms, premium: true } : { recipe: rk, startedAt: t, readyAt: t + ms });','b.jobs.push({ recipe: rk, startedAt: t, readyAt: t + (b.jobs.length ? RECIPES[rk].ms / FAST : ms) });','dur'],
     ['時短が1つ目のジョブに効いてしまう','kind: \'job\', ref: j,','kind: \'job\', ref: b.jobs[0],','skip'],
     ['町の進み具合が一番遅く終わるジョブになる','.sort((a, b) => a.readyAt - b.readyAt);   // 動いているジョブ','.sort((a, b) => b.readyAt - a.readyAt);   // 動いているジョブ','chip'],
     ['v14 の加工中ジョブが引き継がれず消える','(b.job ? [b.job] : [])','[]','migrate'],

@@ -204,7 +204,7 @@ log('--- 移行 v14 → v15 ---');
   // 保存し直しても壊れない：音の設定を切り替えて保存 → 再読み込み → 同じ
   await pg.locator('#seBtn').click();await pg.waitForTimeout(150);await pg.locator('#seBtn').click();await pg.waitForTimeout(150);
   const s2=await st(pg);await pg.reload();await pg.waitForTimeout(500);const s3=await st(pg);
-  ok(JSON.stringify(s2.buildings)===JSON.stringify(s3.buildings)&&s3.saveVersion===FRESH.saveVersion&&s3.buildings.mill.jobs.length===2&&s3.buildings.kitchen.jobs.length===1,'[移行] 保存し直して再読み込みしても、ジョブは同じ（壊れない・版は今の版のまま）');
+  ok(JSON.stringify(s2.buildings)===JSON.stringify(s3.buildings)&&s3.saveVersion===FRESH.saveVersion&&s3.buildings.mill.jobs.length===2&&s3.buildings.kitchen.jobs.length===1,'[移行] 保存し直して再読み込みしても、ジョブは同じ（壊れない・版は今の版のまま）',JSON.stringify({v2:s2.saveVersion,v3:s3.saveVersion,m2:s2.buildings.mill.jobs.length,m3:s3.buildings.mill.jobs.length,k3:s3.buildings.kitchen.jobs.length,same:JSON.stringify(s2.buildings)===JSON.stringify(s3.buildings)}));
   const bk2=await pg.evaluate(()=>localStorage.getItem('clockseed.save.v14.backup'));ok(bk2===bk,'[移行] 再読み込みでバックアップは書き換わらない');
   // 受け取り：完了済みの引き継ぎジョブ
   await openFac(pg,'kitchen');await pg.locator('#facCollect_0').click();await pg.waitForTimeout(150);

@@ -189,7 +189,7 @@ log('--- 移行 v14 → v15 ---');
   v14.buildings.bakery={startedAt:T-9e6,builtAt:T-8e6,job:null,lv:3};                                                                   // 加工なし
   const pg=await boot(v14);
   let s=await st(pg);const m=s.buildings.mill,k=s.buildings.kitchen;
-  ok(s.saveVersion===15,'[移行] saveVersion 14 → 15',s.saveVersion);
+  ok(s.saveVersion===FRESH.saveVersion&&s.saveVersion>=15,'[移行] saveVersion 14 → '+FRESH.saveVersion+'（段階10で15、拡張3で16）',s.saveVersion);
   ok(m.jobs.length===1&&JSON.stringify(m.jobs[0])===JSON.stringify({recipe:'flour',startedAt:T-30000,readyAt:T+90000,skipMs:7000})&&m.job===undefined,'[移行] 加工中のジョブが1枠目のジョブとして、そのまま引き継がれる（品・開始・終了・時短の量が同じ。古い job は消える）');
   ok(k.jobs.length===1&&k.jobs[0].recipe==='juice'&&k.jobs[0].readyAt===T-100000&&s.buildings.bakery.jobs.length===0,'[移行] 完了済み（受け取り前）のジョブも引き継ぐ／加工なしの施設は空');
   const bk=await pg.evaluate(()=>localStorage.getItem('clockseed.save.v14.backup'));
@@ -204,7 +204,7 @@ log('--- 移行 v14 → v15 ---');
   // 保存し直しても壊れない：音の設定を切り替えて保存 → 再読み込み → 同じ
   await pg.locator('#seBtn').click();await pg.waitForTimeout(150);await pg.locator('#seBtn').click();await pg.waitForTimeout(150);
   const s2=await st(pg);await pg.reload();await pg.waitForTimeout(500);const s3=await st(pg);
-  ok(JSON.stringify(s2.buildings)===JSON.stringify(s3.buildings)&&s3.saveVersion===15&&s3.buildings.mill.jobs.length===2&&s3.buildings.kitchen.jobs.length===1,'[移行] 保存し直して再読み込みしても、ジョブは同じ（壊れない・版は15のまま）');
+  ok(JSON.stringify(s2.buildings)===JSON.stringify(s3.buildings)&&s3.saveVersion===FRESH.saveVersion&&s3.buildings.mill.jobs.length===2&&s3.buildings.kitchen.jobs.length===1,'[移行] 保存し直して再読み込みしても、ジョブは同じ（壊れない・版は今の版のまま）');
   const bk2=await pg.evaluate(()=>localStorage.getItem('clockseed.save.v14.backup'));ok(bk2===bk,'[移行] 再読み込みでバックアップは書き換わらない');
   // 受け取り：完了済みの引き継ぎジョブ
   await openFac(pg,'kitchen');await pg.locator('#facCollect_0').click();await pg.waitForTimeout(150);

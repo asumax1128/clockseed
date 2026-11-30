@@ -65,6 +65,9 @@
   #mineGrid .mcell.open{background:#e8f3d8}
   #mineGrid .mcell.stairs{background:#fdf3c8}
   #minePanel .box{max-height:calc(100dvh - 24px);overflow-y:auto}
+  .frow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:2px dotted #c9a86a;padding:8px 2px}
+  .frow .fname{font-weight:bold;min-width:5.5em}
+  #fishPanel .box{max-height:calc(100dvh - 24px);overflow-y:auto}
   .vbtn{padding:3px 10px 3px 6px;font-size:14px;gap:5px}
   .vbtn img{width:24px;height:24px}
   .vbtn small{display:block;font-size:10px;opacity:.8}
@@ -688,6 +691,10 @@
   <div class="panelhd"><b id="mineTitle">鉱山</b><button id="mineClose" aria-label="閉じる">×</button></div>
   <div id="mineBody"></div>
 </div></div>
+<div id="fishPanel" class="overlay"><div class="box pix">
+  <div class="panelhd"><b>釣り</b><button id="fishClose" aria-label="閉じる">×</button></div>
+  <div id="fishBody"></div>
+</div></div>
 <div id="growPanel" class="overlay"><div class="box pix">
   <div class="panelhd"><b id="growTitle">育成中</b><button id="growClose" aria-label="閉じる">×</button></div>
   <div id="growBody"></div>
@@ -749,7 +756,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.18</div>
+  <div class="tver">Ver. 1.19</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
@@ -2477,6 +2484,13 @@
                 product: { key: 'iron_tools', name: '鉄の道具セット', icon: 'ic_tools', qty: 1, price: 1500, orderExp: 50, orderQty: [1, 2] } },
     gold_ornament: { building: 'furnace', unlockLv: 9, inputs: { gold_bar: 1, gem: 1 }, ms: 2 * 60 * 60 * 1000,
                 product: { key: 'gold_ornament', name: '金の置物', icon: 'ic_ornament', qty: 1, price: 5000, orderExp: 60, orderQty: [1, 2] } },
+    // 魚料理（拡張19）：釣った魚の加工の出口。魚は素材（注文に出ない）
+    shioyaki: { building: 'kitchen', unlockLv: 5, inputs: { ayu: 1 }, ms: 25 * 60 * 1000,
+                product: { key: 'shioyaki', name: '魚の塩焼き', icon: 'ic_shioyaki', qty: 1, price: 240, orderExp: 25, orderQty: [1, 3] } },
+    kanroni:  { building: 'kitchen', unlockLv: 5, inputs: { funa: 2 }, ms: 30 * 60 * 1000,
+                product: { key: 'kanroni', name: 'フナの甘露煮', icon: 'ic_kanroni', qty: 1, price: 170, orderExp: 25, orderQty: [1, 3] } },
+    meuniere: { building: 'kitchen', unlockLv: 6, inputs: { nijimasu: 1 }, ms: 40 * 60 * 1000,
+                product: { key: 'meuniere', name: 'ニジマスのムニエル', icon: 'ic_meuniere', qty: 1, price: 420, orderExp: 30, orderQty: [1, 3] } },
   };
   // 倉庫に入るもの全て（作物＋加工品）
   const ITEMS = {};
@@ -2521,6 +2535,20 @@
     gem:        { name: '宝石',   icon: 'ic_gem',   price: 1200 },
   };
   for (const [k, m] of Object.entries(MATERIALS)) ITEMS[k] = Object.assign({ noOrder: true, material: true, unlockLv: 6, orderQty: [1, 1], orderExp: 0 }, m);
+  // 魚（拡張19）：釣りで手に入る素材。注文には出ない（noOrder）。ヌシ（金のコイ）は品目にせず記録制（FISH_NUSHI）
+  const FISH_ITEMS = {
+    dojou:    { name: 'ドジョウ',     icon: 'ic_dojou',    price: 30 },
+    oikawa:   { name: 'オイカワ',     icon: 'ic_oikawa',   price: 50 },
+    funa:     { name: 'フナ',         icon: 'ic_funa',     price: 40 },
+    wakasagi: { name: 'ワカサギ',     icon: 'ic_wakasagi', price: 60 },
+    koi:      { name: 'コイ',         icon: 'ic_koi',      price: 80 },
+    ayu:      { name: 'アユ',         icon: 'ic_ayu',      price: 120 },
+    namazu:   { name: 'ナマズ',       icon: 'ic_namazu',   price: 150 },
+    bass:     { name: 'ブラックバス', icon: 'ic_bass',     price: 180 },
+    nijimasu: { name: 'ニジマス',     icon: 'ic_nijimasu', price: 200 },
+    unagi:    { name: 'ウナギ',       icon: 'ic_unagi',    price: 400 },
+  };
+  for (const [k, m] of Object.entries(FISH_ITEMS)) ITEMS[k] = Object.assign({ noOrder: true, material: true, unlockLv: 5, orderQty: [1, 1], orderExp: 0 }, m);
   const ITEM_KEYS = Object.keys(ITEMS);
   const BUILDING_KEYS = Object.keys(BUILDINGS);
 
@@ -2702,12 +2730,64 @@
   const stairsOpen = M => { const cells = M.floors[M.cur]; return !!cells && cells.some(c => c.r === 'stairs' && c.s === 2); };
   const mineCheckpoints = M => { const a = [1]; for (let f = 6; f <= M.deepest; f += 5) a.push(f); return a; };
 
+  // ---------- 釣り（拡張19） ----------
+  // スポットは川の北岸に3つ。釣果は「仕掛けた時点」の季節・時間帯・天気で決まる。天気は日替わりシード（この先の清掃フェーズでも使う）
+  const FISH_UNLOCK_LV = 5, FISH_MS = 30 * 60 * 1000;
+  const FISH_SPOTS = [{ name: '西の川辺' }, { name: '橋のそば' }, { name: '東の川辺' }];
+  const seasonOf = t => { const m = new Date(t).getMonth() + 1; return m >= 3 && m <= 5 ? '春' : m >= 6 && m <= 8 ? '夏' : m >= 9 && m <= 11 ? '秋' : '冬'; };
+  const bandOf = t => { const h = new Date(t).getHours(); return h >= 5 && h < 10 ? '朝' : h >= 10 && h < 16 ? '昼' : h >= 16 && h < 19 ? '夕' : '夜'; };
+  const weatherOf = t => { const d = localDay(t); let h = 0; for (let i = 0; i < d.length; i++) h = (h * 31 + d.charCodeAt(i)) >>> 0; const x = (h % 100) / 100; return x < .5 ? '晴れ' : x < .8 ? 'くもり' : '雨'; };
+  // spots: そのスポットだけ（null=どこでも）／seasons・bands・weathers: その条件だけ（null=いつでも）／w: 重み
+  const FISH_TABLE = {
+    dojou:    { spots: null, seasons: null, bands: null, weathers: null, w: 30 },
+    funa:     { spots: null, seasons: null, bands: null, weathers: null, w: 30 },
+    oikawa:   { spots: null, seasons: null, bands: ['朝', '昼'], weathers: null, w: 22 },
+    wakasagi: { spots: null, seasons: ['冬'], bands: null, weathers: null, w: 26 },
+    koi:      { spots: null, seasons: null, bands: ['昼', '夕'], weathers: null, w: 20 },
+    ayu:      { spots: null, seasons: ['夏'], bands: ['朝', '昼'], weathers: null, w: 20 },
+    namazu:   { spots: null, seasons: null, bands: ['夜'], weathers: null, w: 18 },
+    bass:     { spots: [2], seasons: ['夏', '秋'], bands: null, weathers: null, w: 16 },
+    nijimasu: { spots: [0], seasons: null, bands: null, weathers: ['くもり', '雨'], w: 16 },
+    unagi:    { spots: null, seasons: ['夏'], bands: ['夜'], weathers: null, w: 10 },
+    goldkoi:  { spots: null, seasons: null, bands: null, weathers: ['雨'], w: 2 },   // ヌシ：雨の日だけ・低確率
+  };
+  const FISH_NUSHI = { goldkoi: { name: '金のコイ', icon: 'ic_goldkoi' } };
+  const fishCandidates = (spot, t) => {
+    const se = seasonOf(t), ba = bandOf(t), we = weatherOf(t);
+    return Object.keys(FISH_TABLE).filter(k => { const f = FISH_TABLE[k];
+      return (!f.spots || f.spots.includes(spot)) && (!f.seasons || f.seasons.includes(se)) && (!f.bands || f.bands.includes(ba)) && (!f.weathers || f.weathers.includes(we)); });
+  };
+  function fishRoll(spot, t) {
+    const cs = fishCandidates(spot, t); let sum = 0; for (const k of cs) sum += FISH_TABLE[k].w;
+    let x = Math.random() * sum; for (const k of cs) { if ((x -= FISH_TABLE[k].w) < 0) return k; } return cs[0];
+  }
+  const freshFish = () => ({ spots: [null, null, null], nushi: {} });
+  function setRod(st, i, t) {
+    if (st.fish.spots[i]) return 'busy';
+    st.fish.spots[i] = { at: t + FISH_MS, res: fishRoll(i, t) };
+    return 'ok';
+  }
+  function collectFish(st, i, t) {
+    const s = st.fish.spots[i];
+    if (!s) return 'empty';
+    if (t < s.at) return 'wait';
+    st.fish.spots[i] = null;
+    if (FISH_NUSHI[s.res]) {
+      const n = st.fish.nushi[s.res] || (st.fish.nushi[s.res] = { first: localDay(t), count: 0 });
+      n.count++;
+      return 'nushi:' + s.res;
+    }
+    st.storage[s.res] = (st.storage[s.res] || 0) + 1;
+    return 'fish:' + s.res;
+  }
+
   function freshState() {
     const st = { saveVersion: SAVE_VERSION, plots: Array(MAX_PLOTS).fill(null),
                  storage: {}, gold: 0, townExp: 0, orders: [], orderIds: [], nextOrder: null, buildings: {}, drill: freshDrill(), gacha: window.ClockseedGacha.freshState(),
                  buffs: freshBuffs(), helpers: freshHelpers(), decor: { treeAt: 0 }, roads: [], facPos: {}, housePos: {}, treePos: {}, plotPos: {}, fences: null,
                  trade: { uid: window.ClockseedCode.randomId(6), stock: {}, received: [] },
                  mine: freshMine(),
+                 fish: freshFish(),
                  tutorial: freshTutorial(), settings: { bgm: true, se: true }, seenAt: Date.now() };
     for (const k of ITEM_KEYS) st.storage[k] = 0;
     for (const k of BUILDING_KEYS) st.buildings[k] = null;
@@ -2846,6 +2926,19 @@
           const n = mineSize(f) * mineSize(f); if (cells.length !== n) continue;
           M.floors[f] = cells.map(c => (c && (MATERIALS[c.r] || c.r === 'empty' || c.r === 'stairs') && (c.s === 0 || c.s === 1 || c.s === 2))
             ? { r: c.r, s: c.s, at: isFinite(c.at) ? +c.at : 0 } : { r: 'empty', s: 0, at: 0 });
+        }
+      }
+      // 釣り（拡張19。古いセーブには無い → 初期値のまま）
+      const df = d.fish;
+      if (df && typeof df === 'object') {
+        const F = s.fish;
+        if (Array.isArray(df.spots)) for (let i = 0; i < 3; i++) {
+          const sp = df.spots[i];
+          if (sp && isFinite(sp.at) && (FISH_ITEMS[sp.res] || FISH_NUSHI[sp.res])) F.spots[i] = { at: +sp.at, res: sp.res };
+        }
+        if (df.nushi && typeof df.nushi === 'object') for (const k of Object.keys(FISH_NUSHI)) {
+          const n = df.nushi[k];
+          if (n && typeof n.first === 'string') F.nushi[k] = { first: n.first, count: Math.max(1, Math.min(9999, nat(n.count) || 1)) };
         }
       }
       // 消耗品の予約・お手伝いの記録（version 7 以前には無い → 初期値）
@@ -4408,6 +4501,16 @@
   SPR_SRC.ic_gem = ['............', '.....ii.....', '....iAAi....', '...iAAAAi...', '..iAAiiAAi..', '..iAAAAAi...', '...iAAAi....', '....iAi.....', '.....i......', '............', '............', '............'];
   SPR_SRC.ic_tools = ['............', '..~~~~......', '.~vvvv~.W...', '..~~~~.WW...', '......WW....', '.....WW.....', '....WW..~~..', '...WW..~XX~.', '........~~..', '............', '............', '............'];
   SPR_SRC.ic_ornament = ['............', '.....zz.....', '....z88z....', '...z8zz8z...', '...z8zz8z...', '....z88z....', '.....zz.....', '....XXXX....', '..XXXXXXXX..', '............', '............', '............'];
+  // 魚のアイコン（拡張19）：同じ魚の形に種ごとの色。料理は別絵
+  const fishIc = (B, F) => ['............', '............', '..' + F + '.........', '.' + F + F + F + '..' + B + B + B + B + '..', '..' + F + B + B + B + B + B + B + B + B + '.', '.' + B + B + B + B + B + B + B + B + B + 'v' + B, '..' + F + B + B + B + B + B + B + B + B + '.', '.' + F + F + F + '..' + B + B + B + B + '..', '..' + F + '.........', '............', '............', '............'];
+  SPR_SRC.ic_dojou = fishIc('W', 'X'); SPR_SRC.ic_oikawa = fishIc('L', '~'); SPR_SRC.ic_funa = fishIc('~', 'v'); SPR_SRC.ic_wakasagi = fishIc('i', 'L');
+  SPR_SRC.ic_koi = fishIc('%', '&'); SPR_SRC.ic_ayu = fishIc('e', 'A'); SPR_SRC.ic_namazu = fishIc('v', '0'); SPR_SRC.ic_bass = fishIc('E', 'e');
+  SPR_SRC.ic_nijimasu = fishIc('Q', 'Z'); SPR_SRC.ic_unagi = fishIc('X', '0'); SPR_SRC.ic_goldkoi = fishIc('z', '8');
+  SPR_SRC.ic_shioyaki = ['............', '............', '....~~~~....', '..~~WWWW~~..', '.~WXWWXWW~..', '.~~WWWWWW~~.', '..~~~~~~~~..', '............', '............', '............', '............', '............'];
+  SPR_SRC.ic_kanroni = ['............', '............', '...XXXXXX...', '..XWWWWWWX..', '..XWXWWXWX..', '..XXXXXXXX..', '...X....X...', '..XXXXXXXX..', '............', '............', '............', '............'];
+  SPR_SRC.ic_meuniere = ['............', '......zz....', '.....zzzz...', '..e.........', '.eee..eeee..', '..eeeeeeeee.', '.eeeeeeeeev.', '..eeeeeeee..', '............', '............', '............', '............'];
+  // 釣りスポットの標識（20×18）：魚の絵の木の看板
+  SPR_SRC.fishspot = ['....................', '..WWWWWWWWWWWWWW....', '.WAAAAAAAAAAAAAAW...', '.WA..AA....AA...W...', '.WAAAAA..AAAAAA.W...', '.WA..AA....AA...W...', '.WAAAAAAAAAAAAAAW...', '..WWWWWWWWWWWWWW....', '.......XX...........', '.......XX...........', '.......XX...........', '.......XX...........', '......XXXX..........', '....................', '....................', '....................', '....................', '....................'];
   // 鉱山の入口（40×44）：岩山に開いた洞口＋木の支柱＋ランタン
   SPR_SRC.mine = ['........................................', '........................................', '.................~~v~~~.................', '................~~~~~~~~................', '................~~~~~~~~................', '...............~~~~~~~~~~...............', '..............~~~~~~~~~~~~..............', '..............~~v~~~~~~~~~..............', '.............~~~~~~~~~~~~~~.............', '.............~~~~~~~~~~~~~~.............', '.............~~~~~~~~~~~v~~.............', '............~~~~~~~~~~~~~~~~............', '............~~vW00000000W~~~............', '...........~~~WW00000000WW~~~...........', '...........~~~WW00000000WW~~~...........', '...........~~~WW00000000WW~~~...........', '..........~~~~WW00000000WW~~~~..........', '..........~~vzWW00000000WW~v~~..........', '.........~~~zzz0000000000WW~~~~.........', '.........~~~~zW0000000000WW~~~~.........', '.........~~~~WW0000000000WW~~~~.........', '........~~~~~WW0000000000WW~~~~~........', '........~~v~~WW0000000000WW~~~~~........', '........~~~~~WW0000000000WW~~~~~........', '.......~~~~~WW000000000000WW~~v~~.......', '.......~~~~~WW000000000000WW~~~~~.......', '.......~~~~~WW000000000000WW~~~~~.......', '.......~~v~~WW000000000000WW~~~~~.......', '......~~~~~~WW000000000000WW~~~~~~......', '......~~~~~~WW000000000000WW~~~~~~......', '......~~~~~WW00000000000000WW~~~~~......', '.....~~~~~~WW00000000000000WW~~~v~~.....', '.....~~v~~~WW00000000000000WW~~~~~~.....', '.....~~~~~~WW00000000000000WW~~~~~~.....', '....~~~~~~~WW00000000000000WW~~~~~~~....', '....~~~~~~~WW00000000000000WW~~~~~~~....', '....~~~~~~WW0000000000000000WW~~~~~~....', '....~~v~~~WW0000000000000000WW~~~~~~....', '...~~~~~~~WW0000000000000000WW~~~~v~~...', '...~~~~~~~WW0000000000000000WW~~~~~~~...', '...~~~~~~~WW0000000000000000WW~~~~~~~...', '..~~~~~~~WW000000000000000000WW~~~~~~~..', '........................................', '........................................'];
   // 特産品のアイコン（拡張17）：詰め合わせの箱・パンの籠・重箱・2段ケーキ
@@ -4964,6 +5067,16 @@
     const s = SPR.mine, x = LAYOUT.mine.x - (s.width >> 1), y = LAYOUT.mine.y - s.height;
     statics.push({ y: LAYOUT.mine.y, shadow: [LAYOUT.mine.x, LAYOUT.mine.y - 1, 20, 4], draw: c => c.drawImage(s, x, y) });
   }
+  // 釣りスポット（川の北岸に3つ。釣れたら「！」を出す。拡張19）
+  const FISH_PX = [104, 264, 424];
+  FISH_PX.forEach((cx, i) => {
+    const s = SPR.fishspot, x = cx - (s.width >> 1), y = 336 - s.height;
+    statics.push({ y: 336, shadow: [cx, 335, 10, 3], draw: c => {
+      c.drawImage(s, x, y);
+      const sp = state.fish && state.fish.spots[i];
+      if (sp && Date.now() >= sp.at) { px(c, cx - 1, y - 10, '#ffd84a', 2, 6); px(c, cx - 1, y - 2, '#ffd84a', 2, 2); }
+    } });
+  });
   // 注文掲示板
   const BOARD = (() => {
     const sp = SPR.board, B = LAYOUT.board, x = B.x - (sp.width >> 1), y = B.y - sp.height;
@@ -5784,6 +5897,7 @@
     updateHud();
     tickFac();
     tickMine();
+    tickFish();
     tickSkip();
     tickGrow();
     requestAnimationFrame(frame);
@@ -7808,6 +7922,62 @@
     renderMine();
   }
 
+  // ---------- 釣りパネル（拡張19） ----------
+  let fishOpenFlag = false, fishMsg = '';
+  function openFish() {
+    if (townLevel() < FISH_UNLOCK_LV) { toast('釣りは町Lv' + FISH_UNLOCK_LV + 'で川が開いてからです', 2600); return; }
+    fishOpenFlag = true;
+    renderFish();
+    $('fishPanel').style.display = 'flex';
+  }
+  function closeFish() { fishOpenFlag = false; $('fishPanel').style.display = 'none'; }
+  $('fishClose').onclick = closeFish;
+  function renderFish() {
+    const F = state.fish, t = now();
+    const body = $('fishBody'); body.innerHTML = '';
+    const cond = document.createElement('div'); cond.className = 'tnote';
+    cond.textContent = '季節：' + seasonOf(t) + '／時間帯：' + bandOf(t) + '／今日の天気：' + weatherOf(t) + '（天気は日替わり）。釣果は仕掛けた時点の条件で決まります';
+    body.appendChild(cond);
+    if (fishMsg) { const m = document.createElement('div'); m.className = 'tnote'; m.innerHTML = fishMsg; body.appendChild(m); }
+    FISH_SPOTS.forEach((sp, i) => {
+      const row = document.createElement('div'); row.className = 'frow';
+      const nm = document.createElement('span'); nm.className = 'fname'; nm.textContent = sp.name; row.appendChild(nm);
+      const s = F.spots[i];
+      if (!s) {
+        const b = mkBtn('竿を仕掛ける（30分）', false, () => { if (setRod(state, i, now()) === 'ok') { fishMsg = ''; save(); renderFish(); } });
+        b.id = 'fishSet_' + i; row.appendChild(b);
+        const hint = document.createElement('span'); hint.className = 'tnote';
+        hint.textContent = 'いま釣れそう：' + fishCandidates(i, t).map(k => FISH_NUSHI[k] ? FISH_NUSHI[k].name + '（ヌシ）' : ITEMS[k].name).join('・');
+        row.appendChild(hint);
+      } else if (t < s.at) {
+        const w = document.createElement('span'); w.textContent = '仕掛け中… あと ' + fmtTime(s.at - t); row.appendChild(w);
+      } else {
+        const b = mkBtn('引き上げる', false, () => {
+          const r = collectFish(state, i, now());
+          if (r.startsWith('nushi:')) { const k = r.slice(6); fishMsg = 'やった！ ヌシ「' + FISH_NUSHI[k].name + '」を釣り上げました！（記録しました）'; sfx('fest'); }
+          else if (r.startsWith('fish:')) { fishMsg = ITEMS[r.slice(5)].name + ' が釣れました（倉庫に入りました）'; sfx('coin'); }
+          save(); renderFish();
+        });
+        b.id = 'fishGet_' + i; row.appendChild(b);
+        const w = document.createElement('span'); w.textContent = '何か掛かっています！'; row.appendChild(w);
+      }
+      body.appendChild(row);
+    });
+    const nu = document.createElement('div'); nu.className = 'tnote';
+    nu.textContent = 'ヌシの記録：' + Object.keys(FISH_NUSHI).map(k => { const n = F.nushi[k];
+      return n ? FISH_NUSHI[k].name + '（' + n.count + '回・初めては ' + n.first + '）' : FISH_NUSHI[k].name + '（まだ釣れていない。雨の日に川のどこかで…）'; }).join('／');
+    body.appendChild(nu);
+  }
+  let fishSig = '';
+  function tickFish() {
+    if (!fishOpenFlag) return;
+    const F = state.fish, t = now();
+    const sig = F.spots.map(s => !s ? '-' : t < s.at ? 'w' + Math.ceil((s.at - t) / 1000) : 'r').join(',') + '|' + fishMsg;
+    if (sig === fishSig) return;
+    fishSig = sig;
+    renderFish();
+  }
+
   function hitObj(sx, sy) {                               // 拡張15：通常時のタップ判定（家・木・飾りだけ。施設は専用パネルがある）
     const w = toWorld(sx, sy); let best = null;
     for (const o of visStatics) {
@@ -7966,6 +8136,10 @@
     const w = toWorld(sx, sy), x0 = LAYOUT.mine.x - 22, y0 = LAYOUT.mine.y - SPR.mine.height - 3;
     return w.x >= x0 && w.x < x0 + 44 && w.y >= y0 && w.y < LAYOUT.mine.y + 2;
   }
+  function hitFish(sx, sy) {         // 釣りスポット（タップで釣りパネル。拡張19）
+    const w = toWorld(sx, sy);
+    return FISH_PX.some(cx => w.x >= cx - 15 && w.x < cx + 15 && w.y >= 336 - SPR.fishspot.height - 4 && w.y < 338);
+  }
   function hitFac(sx, sy) {         // タップした施設のキー（なければ null）
     const w = toWorld(sx, sy);
     for (const k of BUILDING_KEYS) {
@@ -8012,7 +8186,7 @@
     }
     const i = plotAt(ex(e), ey(e));
     if (i < 0) {
-      let tag = hitBoard(ex(e), ey(e)) ? 'board' : hitBell(ex(e), ey(e)) ? 'bell' : (hitFac(ex(e), ey(e)) ? 'fac:' + hitFac(ex(e), ey(e)) : hitTower(ex(e), ey(e)) ? 'tower' : hitMine(ex(e), ey(e)) ? 'mine' : false);
+      let tag = hitBoard(ex(e), ey(e)) ? 'board' : hitBell(ex(e), ey(e)) ? 'bell' : (hitFac(ex(e), ey(e)) ? 'fac:' + hitFac(ex(e), ey(e)) : hitTower(ex(e), ey(e)) ? 'tower' : hitMine(ex(e), ey(e)) ? 'mine' : hitFish(ex(e), ey(e)) ? 'fish' : false);
       if (!tag && !tutActive()) { const os = hitObj(ex(e), ey(e)); if (os) { objTapSel = os; tag = 'obj'; } }   // 拡張15：家・木・飾りのタップで小さなパネル
       startPan(ex(e), ey(e), tag); return;
     }   // 区画の外 → カメラ（掲示板の上のタップは注文パネル）
@@ -8056,7 +8230,7 @@
       const tapped = e.type === 'pointerup' && gesture === 'pan' && pan && pan.tap && pan.moved < 8 ? pan.tap : null;
       gesture = null; mode = null; touched = new Set(); canvas.classList.remove('grabbing');
       if (tapped === 'mv') toast('引越しできるのは加工施設・家・木・飾り・畑・柵だけです（時計塔・広場などは動かせません）', 2600);
-      else if (tapped === 'board') openOrders(); else if (tapped === 'bell') ringBell(); else if (tapped === 'tower') openDrill(); else if (tapped === 'mine') openMine(); else if (tapped && tapped.startsWith('fac:')) openFac(tapped.slice(4)); else if (tapped === 'obj' && objTapSel) openObjPanel(objTapSel);
+      else if (tapped === 'board') openOrders(); else if (tapped === 'bell') ringBell(); else if (tapped === 'tower') openDrill(); else if (tapped === 'mine') openMine(); else if (tapped === 'fish') openFish(); else if (tapped && tapped.startsWith('fac:')) openFac(tapped.slice(4)); else if (tapped === 'obj' && objTapSel) openObjPanel(objTapSel);
     }
     else if (gesture === 'pinch' && ptrs.size === 1) { const [q] = ptrs.values(); startPan(q.x, q.y); }
   };
@@ -8102,6 +8276,10 @@
     facCenter: k => scr(FAC[k].x, FAC[k].y - (bState(k) === 'none' ? 8 : 20)),
     mineCenter: () => scr(LAYOUT.mine.x, LAYOUT.mine.y - 22),
     mine: () => JSON.parse(JSON.stringify(state.mine)),
+    fishCenter: () => scr(264, 322),
+    fish: () => JSON.parse(JSON.stringify(state.fish)),
+    fishCond: t => ({ season: seasonOf(t || now()), band: bandOf(t || now()), weather: weatherOf(t || now()) }),
+    fishCand: (i, t) => fishCandidates(i, t || now()),
     avail: k => itemAvailable(k, townLevel(), state.buildings, state.gacha),
     millCenter: () => window.__clockseed.facCenter('mill'),
     kitchenCenter: () => window.__clockseed.facCenter('kitchen'),

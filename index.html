@@ -58,6 +58,13 @@
 
   #palette{display:flex;gap:4px 10px;flex-wrap:wrap;justify-content:center}
   #variantPop{position:fixed;z-index:66;display:none;gap:6px;flex-wrap:wrap;max-width:94vw;background:#fff6e0;border:3px solid #8a4a1e;border-radius:12px;padding:8px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+  #mineGrid{display:grid;gap:6px;justify-content:center;margin:10px 0}
+  #mineGrid .mcell{width:56px;height:56px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px;line-height:1.15}
+  #mineGrid .mcell span{white-space:nowrap}
+  #mineGrid .mcell img{width:24px;height:24px}
+  #mineGrid .mcell.open{background:#e8f3d8}
+  #mineGrid .mcell.stairs{background:#fdf3c8}
+  #minePanel .box{max-height:calc(100dvh - 24px);overflow-y:auto}
   .vbtn{padding:3px 10px 3px 6px;font-size:14px;gap:5px}
   .vbtn img{width:24px;height:24px}
   .vbtn small{display:block;font-size:10px;opacity:.8}
@@ -677,6 +684,10 @@
   <div class="panelhd"><b id="objTitle">家</b><button id="objClose" aria-label="閉じる">×</button></div>
   <div id="objBody"></div>
 </div></div>
+<div id="minePanel" class="overlay"><div class="box pix">
+  <div class="panelhd"><b id="mineTitle">鉱山</b><button id="mineClose" aria-label="閉じる">×</button></div>
+  <div id="mineBody"></div>
+</div></div>
 <div id="growPanel" class="overlay"><div class="box pix">
   <div class="panelhd"><b id="growTitle">育成中</b><button id="growClose" aria-label="閉じる">×</button></div>
   <div id="growBody"></div>
@@ -738,7 +749,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.17</div>
+  <div class="tver">Ver. 1.18</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
@@ -2402,6 +2413,7 @@
     jam:        { name: 'ジャム工房', unlockLv: 5, cost: 800,  buildMs: 30 * 60 * 1000,  buildText: '大鍋を据えています…' },
     restaurant: { name: 'レストラン', unlockLv: 6, cost: 1500, buildMs: 60 * 60 * 1000,  buildText: 'テーブルを並べています…' },
     cake:       { name: 'ケーキ屋',   unlockLv: 7, cost: 2500, buildMs: 120 * 60 * 1000, buildText: 'ショーケースを磨いています…' },
+    furnace:    { name: 'かまど',     unlockLv: 6, cost: 1200, buildMs: 45 * 60 * 1000,   buildText: '窯を築いています…' },
   };
   // 施設の進化（段階8a）：最大Lv3。加工時間の割合（%）と、進化の費用（建設費×2／×4、10G単位に切り上げ）
   const EVO_MAX = 3, EVO_PCT = { 1: 100, 2: 85, 3: 70 };
@@ -2452,6 +2464,19 @@
                 product: { key: 'lunchset', name: '特産ランチセット', icon: 'ic_lunchset', qty: 1, price: 1100, orderExp: 70, orderQty: [1, 2] } },
     cakeset:  { building: 'cake', unlockLv: 9, inputs: { gcake: 1, melcake: 1 }, ms: 4 * 60 * 60 * 1000,
                 product: { key: 'cakeset', name: '特産ケーキセット', icon: 'ic_cakeset', qty: 1, price: 2600, orderExp: 80, orderQty: [1, 2] } },
+    // 鉱物（拡張18）：鉱山の素材を加工する。素材も加工品も注文には出ない（itemAvailable の noOrder と材料チェックで鉱物ライン全体が注文外）
+    copper_bar: { building: 'furnace', unlockLv: 6, inputs: { copper_ore: 2 }, ms: 20 * 60 * 1000,
+                product: { key: 'copper_bar', name: '銅の延べ棒', icon: 'ic_cubar', qty: 1, price: 260, orderExp: 30, orderQty: [1, 2] } },
+    iron_bar:   { building: 'furnace', unlockLv: 6, inputs: { iron_ore: 2 }, ms: 30 * 60 * 1000,
+                product: { key: 'iron_bar', name: '鉄の延べ棒', icon: 'ic_febar', qty: 1, price: 520, orderExp: 35, orderQty: [1, 2] } },
+    silver_bar: { building: 'furnace', unlockLv: 7, inputs: { silver_ore: 2 }, ms: 40 * 60 * 1000,
+                product: { key: 'silver_bar', name: '銀の延べ棒', icon: 'ic_agbar', qty: 1, price: 1100, orderExp: 40, orderQty: [1, 2] } },
+    gold_bar:   { building: 'furnace', unlockLv: 8, inputs: { gold_ore: 2 }, ms: 60 * 60 * 1000,
+                product: { key: 'gold_bar', name: '金の延べ棒', icon: 'ic_aubar', qty: 1, price: 2200, orderExp: 45, orderQty: [1, 2] } },
+    iron_tools: { building: 'furnace', unlockLv: 7, inputs: { iron_bar: 2 }, ms: 60 * 60 * 1000,
+                product: { key: 'iron_tools', name: '鉄の道具セット', icon: 'ic_tools', qty: 1, price: 1500, orderExp: 50, orderQty: [1, 2] } },
+    gold_ornament: { building: 'furnace', unlockLv: 9, inputs: { gold_bar: 1, gem: 1 }, ms: 2 * 60 * 60 * 1000,
+                product: { key: 'gold_ornament', name: '金の置物', icon: 'ic_ornament', qty: 1, price: 5000, orderExp: 60, orderQty: [1, 2] } },
   };
   // 倉庫に入るもの全て（作物＋加工品）
   const ITEMS = {};
@@ -2486,6 +2511,16 @@
   }
   const premiumOf = k => (ITEMS['pr_' + k] ? 'pr_' + k : null);                 // 通常品 k の特上版のキー（なければ null）
   const jobProduct = j => { const pr = RECIPES[j.recipe].product; return j.premium ? Object.assign({}, pr, { key: 'pr_' + pr.key, name: '特上' + pr.name }) : pr; };   // ジョブの出来上がり（特上かどうかはジョブ開始時に決まって j.premium に入る）
+  // 素材（拡張18）：鉱山で掘れるもの。作物でも加工品でもないので専用テーブルから登録する。注文には出ない（noOrder）
+  const MATERIALS = {
+    stone:      { name: '石',     icon: 'ic_stone', price: 10 },
+    copper_ore: { name: '銅鉱石', icon: 'ic_cuore', price: 60 },
+    iron_ore:   { name: '鉄鉱石', icon: 'ic_feore', price: 120 },
+    silver_ore: { name: '銀鉱石', icon: 'ic_agore', price: 250 },
+    gold_ore:   { name: '金鉱石', icon: 'ic_auore', price: 500 },
+    gem:        { name: '宝石',   icon: 'ic_gem',   price: 1200 },
+  };
+  for (const [k, m] of Object.entries(MATERIALS)) ITEMS[k] = Object.assign({ noOrder: true, material: true, unlockLv: 6, orderQty: [1, 1], orderExp: 0 }, m);
   const ITEM_KEYS = Object.keys(ITEMS);
   const BUILDING_KEYS = Object.keys(BUILDINGS);
 
@@ -2517,6 +2552,7 @@
   // （材料までさかのぼって確かめるので、作れない品物の注文は出ない）
   function itemAvailable(k, lv, bs, gs) {
     const it = ITEMS[k];
+    if (it.noOrder) return false;                     // 素材（鉱石・宝石）は注文に出ない（拡張18）
     if (it.premium) return false;                    // 特上品は注文に出ない（在庫があるときだけ倉庫に見える）
     if (it.seed) return !!(gs && gs.items && gs.items[it.seed]) && it.unlockLv <= lv;
     if (!it.recipe) return it.unlockLv <= lv;
@@ -2588,7 +2624,7 @@
   const plotName = i => (i < PLOT_NAMES.length ? PLOT_NAMES[i] : district(Math.floor((i - 24) / 12)).label + ((i - 24) % 12 + 1));   // 新区画の畑は「東1」〜「東12」「南の奥3」など
   // 施設の敷地（2×2タイルの左上）
   const FACILITY_TILES = { mill: { tx: 15, ty: 2 }, kitchen: { tx: 12, ty: 2 }, bakery: { tx: 22, ty: 4 }, jam: { tx: 24, ty: 4 },
-                           restaurant: { tx: 22, ty: 9 }, cake: { tx: 27, ty: 9 }, ranch: { tx: 9, ty: -5 }, dairy: { tx: 13, ty: -5 } };
+                           restaurant: { tx: 22, ty: 9 }, cake: { tx: 27, ty: 9 }, ranch: { tx: 9, ty: -5 }, dairy: { tx: 13, ty: -5 }, furnace: { tx: 18, ty: 2 } };
   const FACILITY_HOME = JSON.parse(JSON.stringify(FACILITY_TILES));   // 拡張5：施設の引越し前の位置。動かした位置は state.facPos（FACILITY_TILES はそれを写して使う）
   // ---------- 隣接ルール（10%短縮）----------
   // 所要時間 × 0.9。ミリ秒未満は切り上げ（＝短縮は10%を超えない）。例：120000 → 108000、?fast=7 の 17142.86 → 15429
@@ -2624,11 +2660,54 @@
   // mark＝手順8に入ったときの sets、flags＝順番に関係なく満たした条件（小麦の納品・チケットでのガチャ）、tickets＝チュートリアルチケット（終了後も残る）
   const freshTutorial = () => ({ done: false, step: 1, sets: 0, mark: 0, flags: { d1: false, pull: false }, tickets: 0, granted: false });
   const freshHelpers = () => ({ keeperDay: '', peddlerDay: '', peddler: null, crowSeen: [] });
+  // ---------- 採掘（拡張18） ----------
+  // 階の広さと1日の掘削上限は深さの帯で変わる：帯1（1〜5階）3×3・15回／帯2（6〜10階）4×4・20回／帯3（11〜15階）5×5・25回／帯4（16階〜）5×5・25回
+  const MINE_UNLOCK_LV = 6, DIG_MS = 10 * 60 * 1000, DIG_PARALLEL = 3;
+  const mineBand = f => f <= 5 ? 1 : f <= 10 ? 2 : f <= 15 ? 3 : 4;
+  const mineSize = f => [0, 3, 4, 5, 5][mineBand(f)];
+  const digCap = f => [0, 15, 20, 25, 25][mineBand(f)];
+  const MINE_TABLE = {
+    1: [['stone', .30], ['copper_ore', .35], ['iron_ore', .10], ['empty', .25]],
+    2: [['stone', .20], ['copper_ore', .25], ['iron_ore', .35], ['silver_ore', .08], ['empty', .12]],
+    3: [['iron_ore', .25], ['silver_ore', .30], ['gold_ore', .15], ['gem', .06], ['stone', .10], ['empty', .14]],
+    4: [['silver_ore', .25], ['gold_ore', .30], ['gem', .12], ['iron_ore', .15], ['stone', .08], ['empty', .10]],
+  };
+  const freshMine = () => ({ deepest: 1, cur: 1, day: '', digs: 0, floors: {} });
+  function mineRoll(f) { const t = MINE_TABLE[mineBand(f)]; let x = Math.random(); for (const [k, p] of t) { if ((x -= p) < 0) return k; } return 'empty'; }
+  function ensureFloor(M, f) {
+    if (M.floors[f]) return M.floors[f];
+    const n = mineSize(f) * mineSize(f), cells = [];
+    const stairsAt = Math.floor(Math.random() * Math.ceil(n * 0.6));   // 階段は手前60%のどこか（深掘りの足止めにしない）
+    for (let i = 0; i < n; i++) cells.push({ r: i === stairsAt ? 'stairs' : mineRoll(f), s: 0, at: 0 });
+    return M.floors[f] = cells;
+  }
+  function mineToday(M, t) { const d = localDay(t); if (M.day !== d) { M.day = d; M.digs = 0; } }
+  // 掘り終わったマスを開ける（素材は倉庫へ）。開けた結果の一覧を返す
+  function settleMine(st, t) {
+    const got = [];
+    for (const cells of Object.values(st.mine.floors)) for (const c of cells) {
+      if (c.s === 1 && t >= c.at) { c.s = 2; if (MATERIALS[c.r]) { st.storage[c.r] = (st.storage[c.r] || 0) + 1; got.push(c.r); } }
+    }
+    return got;
+  }
+  function startDig(st, i, t) {
+    const M = st.mine; mineToday(M, t);
+    const cells = ensureFloor(M, M.cur), c = cells[i];
+    if (!c || c.s !== 0) return 'closed';
+    if (cells.filter(x => x.s === 1).length >= DIG_PARALLEL) return 'parallel';
+    if (M.digs >= digCap(M.cur)) return 'cap';
+    c.s = 1; c.at = t + DIG_MS; M.digs++;
+    return 'ok';
+  }
+  const stairsOpen = M => { const cells = M.floors[M.cur]; return !!cells && cells.some(c => c.r === 'stairs' && c.s === 2); };
+  const mineCheckpoints = M => { const a = [1]; for (let f = 6; f <= M.deepest; f += 5) a.push(f); return a; };
+
   function freshState() {
     const st = { saveVersion: SAVE_VERSION, plots: Array(MAX_PLOTS).fill(null),
                  storage: {}, gold: 0, townExp: 0, orders: [], orderIds: [], nextOrder: null, buildings: {}, drill: freshDrill(), gacha: window.ClockseedGacha.freshState(),
                  buffs: freshBuffs(), helpers: freshHelpers(), decor: { treeAt: 0 }, roads: [], facPos: {}, housePos: {}, treePos: {}, plotPos: {}, fences: null,
                  trade: { uid: window.ClockseedCode.randomId(6), stock: {}, received: [] },
+                 mine: freshMine(),
                  tutorial: freshTutorial(), settings: { bgm: true, se: true }, seenAt: Date.now() };
     for (const k of ITEM_KEYS) st.storage[k] = 0;
     for (const k of BUILDING_KEYS) st.buildings[k] = null;
@@ -2756,6 +2835,19 @@
       if (typeof dt.uid === 'string' && /^[0-9A-Z]{6}$/.test(dt.uid)) s.trade.uid = dt.uid;
       if (dt.stock && typeof dt.stock === 'object') for (const sd of VARIANT_KEYS) { const n = nat(dt.stock[sd]); if (n) s.trade.stock[sd] = Math.min(999, n); }
       s.trade.received = Array.isArray(dt.received) ? dt.received.filter(x => typeof x === 'string' && /^[0-9A-Z]{8}$/.test(x)).slice(-GIFT_KEEP) : [];
+      // 鉱山（拡張18。古いセーブには無い → 初期値のまま）
+      const dm = d.mine;
+      if (dm && typeof dm === 'object') {
+        const M = s.mine;
+        M.deepest = Math.max(1, Math.min(999, nat(dm.deepest) || 1)); M.cur = Math.max(1, Math.min(M.deepest, nat(dm.cur) || 1));
+        M.day = typeof dm.day === 'string' ? dm.day : ''; M.digs = Math.min(99, nat(dm.digs) || 0);
+        if (dm.floors && typeof dm.floors === 'object') for (const [fs, cells] of Object.entries(dm.floors)) {
+          const f = parseInt(fs, 10); if (!Number.isInteger(f) || f < 1 || f > 999 || !Array.isArray(cells)) continue;
+          const n = mineSize(f) * mineSize(f); if (cells.length !== n) continue;
+          M.floors[f] = cells.map(c => (c && (MATERIALS[c.r] || c.r === 'empty' || c.r === 'stairs') && (c.s === 0 || c.s === 1 || c.s === 2))
+            ? { r: c.r, s: c.s, at: isFinite(c.at) ? +c.at : 0 } : { r: 'empty', s: 0, at: 0 });
+        }
+      }
       // 消耗品の予約・お手伝いの記録（version 7 以前には無い → 初期値）
       if (d.buffs) for (const k of Object.keys(s.buffs)) s.buffs[k] = nat(d.buffs[k]);
       const dh = d.helpers || {}, isDay = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
@@ -3498,6 +3590,7 @@
     hill: { y0: -6, y1: -1, stairsX: 7, lv: 4 },       // 北の丘（y=-1 は崖、stairsX に石段）
     bridge: { x: 15, w: 2 },
     tower: { x: 56, y: 118 },                          // 時計塔の足元（ドット座標）
+    mine: { x: 264, y: -32 },                          // 鉱山の入口の足元（ドット座標。北の丘の東寄り、拡張18）
     board: { x: 82, y: 138 },                          // 注文掲示板の足元（ドット座標）
     facBubble: { kitchen: -1, bakery: -1 },            // 完成品の吹き出しを出す側（既定は右）
     fence: lv => ({ x0: 136, x1: lv >= 3 ? 328 : 280, y0: 76, y1: lv >= 4 ? 268 : lv >= 2 ? 220 : 172, gates: { w: [108, 140], e: lv >= 3 ? [108, 140] : null } }),
@@ -3511,7 +3604,7 @@
   const PASTURE_HOME = Object.assign({}, LAYOUT.pasture);
   // 木を置かない範囲（タイル）：広場・道・畑・川沿いの畑・施設・家のまわり
   LAYOUT.keepClear = [{ x: 0, y: 4, w: 7, h: 6 }, { x: 6, y: 0, w: 3, h: 9 }, { x: 7, y: 4, w: 15, h: 14 }, { x: 0, y: 17, w: 32, h: 4 },
-                      { x: 20, y: 2, w: 12, h: 11 }, { x: 4, y: -6, w: 14, h: 6 }]
+                      { x: 20, y: 2, w: 12, h: 11 }, { x: 4, y: -6, w: 14, h: 6 }, { x: 14, y: -6, w: 6, h: 5 }]
     .concat(Object.values(FACILITY_TILES).map(f => ({ x: f.tx - 1, y: f.ty - 1, w: 4, h: 4 })))
     .concat(LAYOUT.houses.map(h => ({ x: h.tx - 1, y: h.ty - 2, w: 4, h: 4 })));
   const PLOT_PX = 2 * T;
@@ -4307,6 +4400,16 @@
   const jar = (c, C) => ['............', '...XXXXXX...', '...XWWWWX...', '...XXXXXX...', '..FiiiiiiF..', '..F' + c.repeat(6) + 'F..', '..F' + c + 'w' + c.repeat(4) + 'F..',
     '..F' + c + c + 'LL' + c + c + 'F..', '..F' + c + c + 'LL' + c + c + 'F..', '..F' + c.repeat(6) + 'F..', '..F' + C.repeat(6) + 'F..', '...FFFFFF...'];
   SPR_SRC.ic_tsauce = jar('@', '5'); SPR_SRC.ic_sjam = jar('#', 'Z'); SPR_SRC.ic_gjam = jar('6', '7');
+  // 鉱物のアイコン（拡張18）：岩に鉱石の色がのぞく／延べ棒／道具／置物／宝石
+  const oreIc = dot => ['............', '............', '....~~~~....', '..~~v~~~v~..', '.~' + dot + '~~v~~' + dot + '~~.', '.~~~' + dot + '~~v~~.', '.~v~~~~' + dot + '~v.', '..~~v~~~~~..', '...~~~~~~...', '............', '............', '............'];
+  SPR_SRC.ic_stone = oreIc('~'); SPR_SRC.ic_cuore = oreIc('%'); SPR_SRC.ic_feore = oreIc('L'); SPR_SRC.ic_agore = oreIc('i'); SPR_SRC.ic_auore = oreIc('z');
+  const barIc = (a, b) => ['............', '............', '............', '....' + a + a + a + a + '....', '...' + a + a + a + a + a + a + '...', '..' + a + b + a + a + b + a + a + '..', '..' + a + a + a + a + a + a + a + '..', '...' + b + b + b + b + '...', '............', '............', '............', '............'];
+  SPR_SRC.ic_cubar = barIc('%', '&'); SPR_SRC.ic_febar = barIc('~', 'v'); SPR_SRC.ic_agbar = barIc('L', 'i'); SPR_SRC.ic_aubar = barIc('z', '8');
+  SPR_SRC.ic_gem = ['............', '.....ii.....', '....iAAi....', '...iAAAAi...', '..iAAiiAAi..', '..iAAAAAi...', '...iAAAi....', '....iAi.....', '.....i......', '............', '............', '............'];
+  SPR_SRC.ic_tools = ['............', '..~~~~......', '.~vvvv~.W...', '..~~~~.WW...', '......WW....', '.....WW.....', '....WW..~~..', '...WW..~XX~.', '........~~..', '............', '............', '............'];
+  SPR_SRC.ic_ornament = ['............', '.....zz.....', '....z88z....', '...z8zz8z...', '...z8zz8z...', '....z88z....', '.....zz.....', '....XXXX....', '..XXXXXXXX..', '............', '............', '............'];
+  // 鉱山の入口（40×44）：岩山に開いた洞口＋木の支柱＋ランタン
+  SPR_SRC.mine = ['........................................', '........................................', '.................~~v~~~.................', '................~~~~~~~~................', '................~~~~~~~~................', '...............~~~~~~~~~~...............', '..............~~~~~~~~~~~~..............', '..............~~v~~~~~~~~~..............', '.............~~~~~~~~~~~~~~.............', '.............~~~~~~~~~~~~~~.............', '.............~~~~~~~~~~~v~~.............', '............~~~~~~~~~~~~~~~~............', '............~~vW00000000W~~~............', '...........~~~WW00000000WW~~~...........', '...........~~~WW00000000WW~~~...........', '...........~~~WW00000000WW~~~...........', '..........~~~~WW00000000WW~~~~..........', '..........~~vzWW00000000WW~v~~..........', '.........~~~zzz0000000000WW~~~~.........', '.........~~~~zW0000000000WW~~~~.........', '.........~~~~WW0000000000WW~~~~.........', '........~~~~~WW0000000000WW~~~~~........', '........~~v~~WW0000000000WW~~~~~........', '........~~~~~WW0000000000WW~~~~~........', '.......~~~~~WW000000000000WW~~v~~.......', '.......~~~~~WW000000000000WW~~~~~.......', '.......~~~~~WW000000000000WW~~~~~.......', '.......~~v~~WW000000000000WW~~~~~.......', '......~~~~~~WW000000000000WW~~~~~~......', '......~~~~~~WW000000000000WW~~~~~~......', '......~~~~~WW00000000000000WW~~~~~......', '.....~~~~~~WW00000000000000WW~~~v~~.....', '.....~~v~~~WW00000000000000WW~~~~~~.....', '.....~~~~~~WW00000000000000WW~~~~~~.....', '....~~~~~~~WW00000000000000WW~~~~~~~....', '....~~~~~~~WW00000000000000WW~~~~~~~....', '....~~~~~~WW0000000000000000WW~~~~~~....', '....~~v~~~WW0000000000000000WW~~~~~~....', '...~~~~~~~WW0000000000000000WW~~~~v~~...', '...~~~~~~~WW0000000000000000WW~~~~~~~...', '...~~~~~~~WW0000000000000000WW~~~~~~~...', '..~~~~~~~WW000000000000000000WW~~~~~~~..', '........................................', '........................................'];
   // 特産品のアイコン（拡張17）：詰め合わせの箱・パンの籠・重箱・2段ケーキ
   SPR_SRC.ic_jamset = ['............', '...RR..RR...', '..RRRRRRRR..', '....RRRR....', '.FFFFRRFFFF.', '.FaaaRRaaaF.', '.Fa#aRRZaaF.', '.FaaaRRaaaF.', '.FabaRRabaF.', '..FFFRRFFF..', '............', '............'];
   SPR_SRC.ic_breadset = ['............', '...WW..WW...', '..WYYWWYYW..', '..WWWWWWWW..', '.ssssssssss.', '..sVsVsVsV..', '..ssssssss..', '...sVsVsV...', '....ssss....', '............', '............', '............'];
@@ -4350,6 +4453,9 @@
   SPR_SRC.restaurant = makeShop({ wall: ['a', 'b', 'B'], roof: ['J', 'j', 'e', 'E'], chimney: true, awning: ['e', 'L'],
     sign: ['.~~~~.', '~L@8L~', '~L8@L~', '.~~~~.'],
     extra: (g, rect) => { rect(2, 34, 3, 4, 'W'); rect(1, 33, 5, 1, 'I'); rect(31, 34, 3, 4, 'W'); rect(30, 33, 5, 1, 'I'); } });   // 外のテーブル
+  SPR_SRC.furnace = makeShop({ wall: ['~', 'b', 'n'], roof: ['v', 'v', '0', 'x'], chimney: true, door: '0',
+    sign: ['......', '.zzzz.', '.zzzz.', '......'],
+    extra: (g, rect) => { rect(21, 30, 6, 8, 'X'); rect(22, 32, 4, 5, '0'); rect(23, 34, 2, 3, '%'); g[33][24] = 'z'; } });   // 窯口の炎
   SPR_SRC.cake = makeShop({ wall: ['L', '2', 'Q'], roof: ['Q', 'Q', 'Z', 'x'], chimney: true, awning: ['Q', 'L'],
     sign: ['..6...', '.6666.', '.LLLL.', '.yyyy.'],
     extra: (g, rect) => { for (let x = 4; x < 32; x += 2) g[19][x] = 'L'; } });   // 屋根のふちに白いレース
@@ -4371,7 +4477,7 @@
     return gridRows(g);
   })();
   // 新しい施設の建設中・予定地は共通の絵
-  for (const k of ['bakery', 'ranch', 'dairy', 'jam', 'restaurant', 'cake']) { SPR_SRC[k + '_wip'] = SPR_SRC.kitchen_wip; SPR_SRC[k + '_site'] = SPR_SRC.mill_site; }
+  for (const k of ['bakery', 'ranch', 'dairy', 'jam', 'restaurant', 'cake', 'furnace']) { SPR_SRC[k + '_wip'] = SPR_SRC.kitchen_wip; SPR_SRC[k + '_site'] = SPR_SRC.mill_site; }
   // 家（32×32）：町Lvで増える。屋根と壁の色で3種
   function makeHouse(roof, wall) {
     const W = 32, H = 32, g = mkGrid(W, H);
@@ -4852,6 +4958,11 @@
     const s = SPR.tower, x = LAYOUT.tower.x - (s.width >> 1), y = LAYOUT.tower.y - s.height;
     statics.push({ y: LAYOUT.tower.y, shadow: [LAYOUT.tower.x + 3, LAYOUT.tower.y - 1, 19, 5],
       draw: c => { c.drawImage(s, x, y); drawTowerGears(c, x + TOWER.faceCx, y + TOWER.faceCy); drawClockHands(c, x + TOWER.faceCx, y + TOWER.faceCy); } });
+  }
+  // 鉱山の入口（北の丘。町Lv6で開くが、絵は最初から置いて「この先に何かある」を見せる）
+  {
+    const s = SPR.mine, x = LAYOUT.mine.x - (s.width >> 1), y = LAYOUT.mine.y - s.height;
+    statics.push({ y: LAYOUT.mine.y, shadow: [LAYOUT.mine.x, LAYOUT.mine.y - 1, 20, 4], draw: c => c.drawImage(s, x, y) });
   }
   // 注文掲示板
   const BOARD = (() => {
@@ -5672,6 +5783,7 @@
     tutTick(t);
     updateHud();
     tickFac();
+    tickMine();
     tickSkip();
     tickGrow();
     requestAnimationFrame(frame);
@@ -7623,6 +7735,79 @@
     const pi = plotAt(sx, sy); if (pi >= 0) return { t: 'plot', id: pi };            // 拡張6：畑（空のものだけ持ち上げられる。判定は moveSelect）
     return null;
   }
+  // ---------- 採掘パネル（拡張18） ----------
+  let mineOpenFlag = false;
+  function openMine() {
+    if (townLevel() < MINE_UNLOCK_LV) { toast('鉱山は町Lv' + MINE_UNLOCK_LV + 'で開きます', 2600); return; }
+    mineOpenFlag = true;
+    if (settleMine(state, now()).length) save();
+    renderMine();
+    $('minePanel').style.display = 'flex';
+  }
+  function closeMine() { mineOpenFlag = false; $('minePanel').style.display = 'none'; }
+  $('mineClose').onclick = closeMine;
+  function renderMine() {
+    const M = state.mine, t = now(); mineToday(M, t);
+    const cells = ensureFloor(M, M.cur), size = mineSize(M.cur), cap = digCap(M.cur);
+    const digging = cells.filter(c => c.s === 1).length;
+    $('mineTitle').textContent = '鉱山 B' + M.cur + '階';
+    const body = $('mineBody'); body.innerHTML = '';
+    const info = document.createElement('div'); info.className = 'tnote';
+    info.textContent = '最深 B' + M.deepest + '階／今日の掘削 あと' + Math.max(0, cap - M.digs) + '回（この深さの上限 ' + cap + '回）／掘削中 ' + digging + '/' + DIG_PARALLEL + '。掘った鉱石は倉庫に入ります';
+    body.appendChild(info);
+    const ev = document.createElement('div'); ev.className = 'tnote';
+    ev.appendChild(document.createTextNode('エレベーター：'));
+    for (const f of mineCheckpoints(M)) {
+      const b = mkBtn('B' + f + '階', f === M.cur, () => { M.cur = f; ensureFloor(M, f); save(); renderMine(); });
+      b.id = 'mineGo_' + f; ev.appendChild(b);
+    }
+    if (M.deepest < 6) ev.appendChild(document.createTextNode('（5階ごとに解放されます）'));
+    body.appendChild(ev);
+    const grid = document.createElement('div'); grid.id = 'mineGrid';
+    grid.style.gridTemplateColumns = 'repeat(' + size + ', 56px)';
+    cells.forEach((c, i) => {
+      const b = document.createElement('button');
+      if (c.s === 0) {
+        b.className = 'tool pix mcell'; b.id = 'mineCell_' + i;
+        b.innerHTML = iconImg('stone') + '<span>岩盤</span>';
+        b.onclick = () => {
+          const r = startDig(state, i, now());
+          if (r === 'ok') { save(); renderMine(); }
+          else if (r === 'parallel') toast('同時に掘れるのは' + DIG_PARALLEL + 'つまでです', 2400);
+          else if (r === 'cap') toast('今日の掘削は上限です。また明日どうぞ', 2400);
+        };
+      } else if (c.s === 1) {
+        b.className = 'tool pix mcell'; b.disabled = true;
+        b.innerHTML = '<span>掘削中</span><span>' + fmtTime(c.at - t) + '</span>';
+      } else {
+        b.className = 'tool pix mcell open' + (c.r === 'stairs' ? ' stairs' : ''); b.disabled = true;
+        b.innerHTML = c.r === 'stairs' ? '<span>階段</span><span>↓</span>' : c.r === 'empty' ? '<span>空っぽ</span>' : iconImg(c.r) + '<span>' + ITEMS[c.r].name + '</span>';
+      }
+      grid.appendChild(b);
+    });
+    body.appendChild(grid);
+    if (stairsOpen(M)) {
+      const d = mkBtn('B' + (M.cur + 1) + '階へ降りる', false, () => {
+        M.cur++; M.deepest = Math.max(M.deepest, M.cur); ensureFloor(M, M.cur); save(); renderMine();
+      });
+      d.id = 'mineDown'; body.appendChild(d);
+    } else {
+      const hint = document.createElement('div'); hint.className = 'tnote';
+      hint.textContent = '階段のマスを開けると、下の階へ降りられます';
+      body.appendChild(hint);
+    }
+  }
+  let mineSig = '';
+  function tickMine() {
+    if (!mineOpenFlag) return;
+    const M = state.mine, cells = M.floors[M.cur] || [];
+    const sig = M.cur + '|' + M.digs + '|' + cells.map(c => c.s === 1 ? '1:' + Math.max(0, Math.ceil((c.at - now()) / 1000)) : c.s).join(',');
+    if (sig === mineSig) return;
+    mineSig = sig;
+    if (settleMine(state, now()).length) save();
+    renderMine();
+  }
+
   function hitObj(sx, sy) {                               // 拡張15：通常時のタップ判定（家・木・飾りだけ。施設は専用パネルがある）
     const w = toWorld(sx, sy); let best = null;
     for (const o of visStatics) {
@@ -7777,6 +7962,10 @@
     const w = toWorld(sx, sy), x0 = LAYOUT.tower.x - 16, y0 = LAYOUT.tower.y - SPR.tower.height - 3;
     return w.x >= x0 && w.x < x0 + 32 && w.y >= y0 && w.y < LAYOUT.tower.y + 2;
   }
+  function hitMine(sx, sy) {         // 鉱山の入口（タップで採掘パネル。拡張18）
+    const w = toWorld(sx, sy), x0 = LAYOUT.mine.x - 22, y0 = LAYOUT.mine.y - SPR.mine.height - 3;
+    return w.x >= x0 && w.x < x0 + 44 && w.y >= y0 && w.y < LAYOUT.mine.y + 2;
+  }
   function hitFac(sx, sy) {         // タップした施設のキー（なければ null）
     const w = toWorld(sx, sy);
     for (const k of BUILDING_KEYS) {
@@ -7823,7 +8012,7 @@
     }
     const i = plotAt(ex(e), ey(e));
     if (i < 0) {
-      let tag = hitBoard(ex(e), ey(e)) ? 'board' : hitBell(ex(e), ey(e)) ? 'bell' : (hitFac(ex(e), ey(e)) ? 'fac:' + hitFac(ex(e), ey(e)) : hitTower(ex(e), ey(e)) ? 'tower' : false);
+      let tag = hitBoard(ex(e), ey(e)) ? 'board' : hitBell(ex(e), ey(e)) ? 'bell' : (hitFac(ex(e), ey(e)) ? 'fac:' + hitFac(ex(e), ey(e)) : hitTower(ex(e), ey(e)) ? 'tower' : hitMine(ex(e), ey(e)) ? 'mine' : false);
       if (!tag && !tutActive()) { const os = hitObj(ex(e), ey(e)); if (os) { objTapSel = os; tag = 'obj'; } }   // 拡張15：家・木・飾りのタップで小さなパネル
       startPan(ex(e), ey(e), tag); return;
     }   // 区画の外 → カメラ（掲示板の上のタップは注文パネル）
@@ -7867,7 +8056,7 @@
       const tapped = e.type === 'pointerup' && gesture === 'pan' && pan && pan.tap && pan.moved < 8 ? pan.tap : null;
       gesture = null; mode = null; touched = new Set(); canvas.classList.remove('grabbing');
       if (tapped === 'mv') toast('引越しできるのは加工施設・家・木・飾り・畑・柵だけです（時計塔・広場などは動かせません）', 2600);
-      else if (tapped === 'board') openOrders(); else if (tapped === 'bell') ringBell(); else if (tapped === 'tower') openDrill(); else if (tapped && tapped.startsWith('fac:')) openFac(tapped.slice(4)); else if (tapped === 'obj' && objTapSel) openObjPanel(objTapSel);
+      else if (tapped === 'board') openOrders(); else if (tapped === 'bell') ringBell(); else if (tapped === 'tower') openDrill(); else if (tapped === 'mine') openMine(); else if (tapped && tapped.startsWith('fac:')) openFac(tapped.slice(4)); else if (tapped === 'obj' && objTapSel) openObjPanel(objTapSel);
     }
     else if (gesture === 'pinch' && ptrs.size === 1) { const [q] = ptrs.values(); startPan(q.x, q.y); }
   };
@@ -7911,6 +8100,9 @@
     worldToScreen: scr,
     boardCenter: () => scr(BOARD.cx, BOARD.top + 10),
     facCenter: k => scr(FAC[k].x, FAC[k].y - (bState(k) === 'none' ? 8 : 20)),
+    mineCenter: () => scr(LAYOUT.mine.x, LAYOUT.mine.y - 22),
+    mine: () => JSON.parse(JSON.stringify(state.mine)),
+    avail: k => itemAvailable(k, townLevel(), state.buildings, state.gacha),
     millCenter: () => window.__clockseed.facCenter('mill'),
     kitchenCenter: () => window.__clockseed.facCenter('kitchen'),
     lastGacha: () => JSON.parse(JSON.stringify(lastGacha)),

@@ -138,7 +138,7 @@ const notice=pg=>pg.evaluate(()=>{const n=document.getElementById('rotateNotice'
      const text=await pg.evaluate(()=>document.getElementById('drillBody').innerText.replace(/\s+/g,' ').trim());
      const vis=await pg.evaluate(()=>['.dstat','.tstats','.setnote','#drillStartBtn','.lvbtn span','.lvbtn small','.sphead small','.gpity','.spbtns small'].map(s=>[s,[...document.querySelectorAll('#drillBody '+s)].some(e=>e.offsetParent!==null&&getComputedStyle(e).display!=='none')]));
      const png=await pg.locator('#drillPanel .box').screenshot({animations:'disabled'});
-     await pg.locator('.lvbtn').nth(2).click();await pg.waitForTimeout(200);await pg.addStyleTag({content:'.lvgrid{visibility:visible}'});const sel=await pg.evaluate(()=>({sel:document.querySelector('.lvbtn.sel b')?.textContent,started:!!document.querySelector('.dq-prompt')}));
+     await pg.addStyleTag({content:'.lvgrid{visibility:visible}'});await pg.locator('.lvbtn').nth(2).click();await pg.waitForTimeout(200);const sel=await pg.evaluate(()=>({sel:document.querySelector('.lvbtn.sel b')?.textContent,started:!!document.querySelector('.dq-prompt')}));
      await pg.context().close();return {text,vis,png,sel};};
    const a=await snap(mainUrl),n=await snap(url);
    ok(a.text===n.text&&JSON.stringify(a.vis)===JSON.stringify(n.vis)&&a.vis.every(([,v])=>v),'['+w+'×'+h+'] ドリルメニューの文字・説明文の表示が main と同じ（説明文あり）',a.text===n.text?'':'\n main: '+a.text.slice(0,120)+'\n new : '+n.text.slice(0,120));

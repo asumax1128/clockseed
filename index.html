@@ -145,6 +145,7 @@
   .lvbtn{flex-direction:column;padding:8px 4px;gap:2px;justify-content:center;font-size:13px}
   .lvbtn b{font-size:28px;line-height:1}
   .lvbtn small{font-size:10px;text-align:center}
+  .lvbtn span,.lvbtn small{word-break:keep-all;overflow-wrap:anywhere}   /* 6つ並ぶので、名前は「（」の前・報酬は「・」の前（<wbr>）でだけ折り返す */
   .tstats{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;font-size:12px;color:var(--ink-soft);text-align:left;margin:4px 8px 12px}
   .tstats span{display:flex;justify-content:space-between}
   .tstats b{color:var(--ink)}
@@ -5850,7 +5851,7 @@
       const b = document.createElement('button');
       b.className = 'tool pix lvbtn' + (drillLevel === L ? ' sel' : '') + (ready ? '' : ' locked');
       b.disabled = !ready; b.dataset.lv = L;
-      b.innerHTML = '<b>' + L + '</b><span>' + (ready ? lv.label : '準備中') + '</span><small>' + (ready ? '1問 +' + R.sec + '秒・カケラ' + R.shards : '&nbsp;') + '</small>';
+      b.innerHTML = '<b>' + L + '</b><span>' + (ready ? lv.label.replace('（', '<wbr>（') : '準備中') + '</span><small>' + (ready ? '1問 +' + R.sec + '秒<wbr>・カケラ' + R.shards : '&nbsp;') + '</small>';   // 6つ並ぶので、名前は「（」の前・報酬は「・」の前で折り返す
       if (ready) b.onclick = () => { drillLevel = L; if (isCompact()) startDrillSet(); else renderDrillMenu(); };   // スマホ：A〜F をタップすると、そのまま5問セットを始める
       grid.appendChild(b);
     }

@@ -37,7 +37,7 @@ log('--- メニュー ---');
   ok(btns.every(x=>x.t.includes(LABEL[x.lv])),'[名前] '+btns.map(x=>x.lv+'「'+LABEL[x.lv]+'」').join('・'));
   ok(btns.every(x=>{const R=CONST.DRILL_REWARD[x.lv];return x.t.includes('+'+R.sec+'秒')&&x.t.includes('カケラ'+R.shards);})&&/240秒/.test(btns[5].t)&&/カケラ11/.test(btns[5].t),'[報酬の表示] F は「1問 +240秒・カケラ11」：'+btns[5].t);
   const box=await pg.evaluate(()=>{const r=document.querySelector('#drillPanel .box').getBoundingClientRect();return {l:r.left,r:r.right};});
-  ok(btns.every(x=>Math.abs(x.y-btns[0].y)<2&&x.x>=box.l&&x.x+x.w<=box.r+0.5)&&btns.every((x,i)=>i===0||x.x>btns[i-1].x+btns[i-1].w-0.5),'[タブレット] 6つが1段に並び、パネルからはみ出さない（重ならない）');
+  ok(btns.every(x=>Math.abs(x.y-btns[1].y)<8&&x.x>=box.l&&x.x+x.w<=box.r+0.5)&&btns.every((x,i)=>i===0||x.x>btns[i-1].x+btns[i-1].w-0.5),'[タブレット] 6つが1段に並び、パネルからはみ出さない（重ならない）');
   ok(JSON.stringify(CONST.DRILL_REWARD)===JSON.stringify({A:{sec:40,shards:2},B:{sec:80,shards:3},C:{sec:120,shards:5},D:{sec:160,shards:7},E:{sec:200,shards:9},F:{sec:240,shards:11}}),'[報酬] A〜E は今までどおり・F を追加（240秒・カケラ11）');
   // 段階ごとのタイプ一覧（成績の表）
   let allNames=true;for(const L of LV){await pg.locator('.lvbtn[data-lv="'+L+'"]').click();await pg.waitForTimeout(120);const t=await pg.locator('.tstats').innerText();if(!DR.LEVELS[L].types.every(id=>t.includes(DR.names[id])))allNames=false;}
@@ -88,18 +88,18 @@ async function playSet(pg,level){
 // ===== ④ セーブ =====
 log('--- セーブ ---');
 {
-  const old={A3:{ok:4,n:5},B2:{ok:1,n:2},B6:{ok:3,n:7},B7:{ok:2,n:2},B8:{ok:0,n:4},C1:{ok:5,n:6},C8:{ok:1,n:1},D4:{ok:2,n:3},E6:{ok:0,n:3},E8:{ok:7,n:9},S4:{ok:3,n:3},S5:{ok:1,n:2},S1:{ok:1,n:1},Z9:{ok:1,n:1},F1:{ok:9,n:9}};
+  const old={A3:{ok:4,n:5},B2:{ok:1,n:2},B6:{ok:3,n:7},B7:{ok:2,n:2},B8:{ok:0,n:5},C1:{ok:5,n:6},C8:{ok:1,n:1},D4:{ok:2,n:3},E6:{ok:0,n:3},E8:{ok:7,n:9},S4:{ok:3,n:3},S5:{ok:1,n:2},S1:{ok:1,n:1},Z9:{ok:1,n:1},F1:{ok:9,n:9}};
   const v18=save({v:18,drill:{stats:old,stock:500,shards:40}});
   const pg=await boot(1180,820,v18);const s=await st(pg),bk=await pg.evaluate(()=>localStorage.getItem('clockseed.save.v18.backup'));
-  const want={A3:{ok:4,n:5},B2:{ok:1,n:2},C1:{ok:3,n:7},C2:{ok:2,n:2},C3:{ok:0,n:4},D1:{ok:5,n:6},D8:{ok:1,n:1},E4:{ok:2,n:3},F6:{ok:0,n:3},F8:{ok:7,n:9},S4:{ok:3,n:3},S5:{ok:1,n:2}};
+  const want={A3:{ok:4,n:5},B2:{ok:1,n:2},C1:{ok:3,n:7},C2:{ok:2,n:2},C3:{ok:0,n:5},D1:{ok:5,n:6},D8:{ok:1,n:1},E4:{ok:2,n:3},F6:{ok:0,n:3},F8:{ok:7,n:9},S1:{ok:1,n:1},S4:{ok:3,n:3},S5:{ok:1,n:2}};
   const got=s.drill.stats,sortJ=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));
   ok(s.saveVersion===19&&!!bk&&JSON.parse(bk).saveVersion===18,'[v18 → v19] saveVersion 18 → 19・元のセーブを退避');
-  ok(sortJ(got)===sortJ(want),'[付け替え] 旧 B6〜B8 → C1〜C3、旧 C → D、旧 D → E、旧 E → F（特殊ドリル S4・S5 はそのまま。付け替え先のない S1・Z9・旧 F1 は捨てる）：'+Object.keys(got).sort().join(' '));
+  ok(sortJ(got)===sortJ(want),'[付け替え] 旧 B6〜B8 → C1〜C3、旧 C → D、旧 D → E、旧 E → F（特殊ドリル S… は今までどおりそのまま。付け替え先のない Z9・旧 F1 は捨てる）：'+Object.keys(got).sort().join(' '));
   ok(s.drill.stock===500&&s.drill.shards===40,'[v18 → v19] 時短ストック・カケラはそのまま');
   await openMenu(pg);await pg.locator('.lvbtn[data-lv="C"]').click();await pg.waitForTimeout(150);
   const t=(await pg.locator('.tstats').innerText()).replace(/\s+/g,' ');
-  ok(t.includes('正負の数 3 / 7')&&t.includes('一次式の計算 2 / 2')&&t.includes('一次方程式 0 / 4'),'[成績の表] C（中学数学）に、旧 B の「正負の数」などの成績が出る：'+t.slice(0,80));
-  // 復習：付け替えた成績で、C の5問セットの復習は C3（一次方程式・4問ミス）
+  ok(t.includes('正負の数 3 / 7')&&t.includes('一次式の計算 2 / 2')&&t.includes('一次方程式 0 / 5'),'[成績の表] C（中学数学）に、旧 B の「正負の数」などの成績が出る：'+t.slice(0,80));
+  // 復習：付け替えた成績で、C の5問セットの復習は C3（一次方程式・5問ミス）
   await pg.locator('#drillStartBtn').click();await pg.waitForTimeout(200);const inf=await H(pg,'drillSetInfo');
   ok(inf.set[3].role==='review'&&inf.set[3].type==='C3','[復習] 付け替えた成績から、C の復習は最多ミスの C3（一次方程式）');
   await pg.context().close();

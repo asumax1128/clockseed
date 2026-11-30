@@ -57,7 +57,7 @@
   .stock img{width:26px;height:26px}
 
   #palette{display:flex;gap:4px 10px;flex-wrap:wrap;justify-content:center}
-  #variantBar{display:none;gap:6px;justify-content:center;flex-wrap:wrap}
+  #variantPop{position:fixed;z-index:66;display:none;gap:6px;flex-wrap:wrap;max-width:94vw;background:#fff6e0;border:3px solid #8a4a1e;border-radius:12px;padding:8px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
   .vbtn{padding:3px 10px 3px 6px;font-size:14px;gap:5px}
   .vbtn img{width:24px;height:24px}
   .vbtn small{display:block;font-size:10px;opacity:.8}
@@ -262,7 +262,7 @@
   #moveBar{position:static;transform:none;margin:4px 0 2px;max-width:none;z-index:auto}
   #roadBar .rbt,#moveBar .rbt{display:flex;flex-direction:column;gap:1px;min-width:0}#roadBar b,#moveBar b{font-size:15px;color:#a8541a}#roadBar small,#moveBar small{font-size:12px;line-height:1.3}
   #roadBar .rbg,#moveBar .rbg{flex:none;font-weight:bold;font-size:14px;white-space:nowrap}#roadBar button,#moveBar button{flex:none;min-height:44px;min-width:44px;padding:4px 12px;font-size:14px}
-  body.roadmode #palette,body.roadmode #variantBar,body.movemode #palette,body.movemode #variantBar{opacity:.45;pointer-events:none}body.roadmode #world,body.movemode #world{cursor:crosshair}
+  body.roadmode #palette,body.roadmode #variantPop,body.movemode #palette,body.movemode #variantPop{opacity:.45;pointer-events:none}body.roadmode #world,body.movemode #world{cursor:crosshair}
   @media (max-width:600px){#roadBar,#moveBar{flex-wrap:wrap;justify-content:flex-end;padding:6px 8px}#roadBar .rbt,#moveBar .rbt{flex:1 1 100%}#roadBar small,#moveBar small{font-size:11px}}
   .tradebox{max-width:720px;width:calc(100% - 32px)}
   .tsec{border-top:2px dashed #d8c39a;padding:8px 2px 10px}.tsec:first-of-type{border-top:0}
@@ -282,7 +282,7 @@
   .glock{font-size:13px;color:var(--ink-soft)}.gbtns .gticket{background:#ffe8c8}
   #visitBar{align-self:center;z-index:20;display:flex;gap:12px;align-items:center;padding:8px 10px 8px 16px;font-weight:bold;font-size:15px;background:#fff6e0}
   #visitBar small{font-weight:normal;font-size:12px;margin-left:6px;color:var(--ink-soft)}#visitBar .tool{font-size:15px;padding:6px 14px;white-space:nowrap}
-  body.visiting #gold,body.visiting #warehouse,body.visiting #palette,body.visiting #variantBar,body.visiting #subHud,body.visiting #title{display:none!important}
+  body.visiting #gold,body.visiting #warehouse,body.visiting #palette,body.visiting #variantPop,body.visiting #subHud,body.visiting #title{display:none!important}
   body.visiting #topbar{justify-content:flex-start}.spbtns .fxf-entry b{font-size:12px;line-height:1.25}
   .roletag{font-size:12px;padding:1px 7px;margin-left:6px;border-radius:3px;color:#fff}
   .roletag.review{background:#3f86bd}.roletag.challenge{background:#c0702a}.roletag.special{background:#7c62d8}
@@ -407,7 +407,7 @@
     #sndBtns{order:3;margin-left:0;gap:0}
     .sndbtn{min-width:44px;min-height:40px;padding:2px 8px;font-size:12px}
     #warehouse{order:4;flex:1 1 100%;min-width:0;min-height:40px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;justify-content:flex-start;gap:8px;font-size:15px;padding:2px 10px}
-    #warehouse::-webkit-scrollbar,#palette::-webkit-scrollbar,#variantBar::-webkit-scrollbar{display:none}
+    #warehouse::-webkit-scrollbar,#palette::-webkit-scrollbar{display:none}
     #warehouse>*{flex-shrink:0}#warehouse .ttl{font-size:12px}#warehouse .stock img,.stock img{width:20px;height:20px}
     #drillHud{order:5;flex:1 0 auto;min-height:40px;gap:6px;padding:2px 8px;font-size:12px;justify-content:center}
     #dexHud{order:6;flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:13px}
@@ -422,10 +422,9 @@
     body.visiting #topbar{display:contents}
     /* 下の帯：作物ボタンは横スクロール、案内文は折り返して全文 */
     #botBand{align-items:stretch;gap:2px;padding:2px 4px 4px}
-    #palette,#variantBar{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x;padding:6px 6px 8px;gap:6px}
-    #variantBar{display:none}#variantBar[style*="flex"]{display:flex!important}
-    #palette>*,#variantBar>*{flex-shrink:0}
-    #palette>:first-child,#variantBar>:first-child{margin-left:auto}#palette>:last-child,#variantBar>:last-child{margin-right:auto}
+    #palette{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x;padding:6px 6px 8px;gap:6px}
+    #palette>*{flex-shrink:0}
+    #palette>:first-child{margin-left:auto}#palette>:last-child{margin-right:auto}
     #palette .tool{min-height:48px;padding:4px 12px 4px 8px;font-size:15px;margin:2px 0}
     #palette .tool img{width:28px;height:28px}
     #tutBar{align-self:stretch;max-width:none;margin:3px 4px;padding:6px 8px 6px 10px;font-size:14px;line-height:1.35;gap:8px}
@@ -637,9 +636,9 @@
 <div id="zoomBtns"><button id="zoomIn" class="pix" aria-label="拡大">＋</button><button id="zoomOut" class="pix" aria-label="縮小">−</button></div>
 <div id="botBand" class="band">
 <div id="tutBar" class="pix" style="display:none"><span id="tutStep"></span><span id="tutText"></span><button id="tutSkip">スキップ</button></div>
-  <div id="variantBar"></div>
   <div id="palette"></div>
 </div>
+<div id="variantPop" class="pix" style="display:none"></div>
 <div id="fxfPanel" class="fxf" style="display:none"><div class="fxf-top"><span class="fxf-title">FACTOR×FACTOR ソロ・イージー<small>（移植版）</small></span><button class="fxf-x" id="fxfClose" aria-label="閉じる">×</button></div><div id="fxfBody" class="fxf-body"></div></div>
 <div id="tpPanel" class="fxf tp" style="display:none"><div class="fxf-top"><span class="fxf-title">テンパズル<small>（移植版）</small></span><button class="fxf-x" id="tpClose" aria-label="閉じる">×</button></div><div id="tpBody" class="fxf-body"></div></div>
 <div id="popup" class="overlay"><div class="box pix">
@@ -733,7 +732,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.13</div>
+  <div class="tver">Ver. 1.14</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
@@ -5714,6 +5713,7 @@
 
   // ---------- 作物パレット／作物選択ポップアップ ----------
   let selected = null, selectedV = null;              // selectedV：変種の種（null なら通常）
+  let varPop = false;                                 // 拡張14：変種ポップアップを開いているか（作物タップでだけ開く）
   const pal = $('palette');
   const iconImg = k => `<img class="px${ITEMS[k].premium ? ' prem' : ''}" src="${iconURL(ITEMS[k].icon)}" alt="">`;
   function cropBtn(k, onclick, isSel) {
@@ -5734,19 +5734,35 @@
     b.innerHTML = iconImg('v_' + sd) + '<span>' + it.name + '<small>' + (state.gacha.items[sd] ? '変種' : 'ストック' + variantStock(sd)) + ' ' + fmtGrow(CROPS[it.variantOf].growMs) + ' / ' + CROPS[it.variantOf].yield + '個</small></span>';
     b.onclick = onclick; return b;
   }
+  function closeVarPop() { varPop = false; const p = $('variantPop'); if (p) p.style.display = 'none'; }
+  function placeVarPop() {                            // 選んだ作物のボタンの上に、帯の上へ浮かべて出す
+    const p = $('variantPop'), btn = pal.querySelector('[data-crop="' + selected + '"]'), band = $('botBand');
+    if (!btn || !band) return;
+    const br = btn.getBoundingClientRect(), wr = band.getBoundingClientRect();
+    p.style.bottom = (window.innerHeight - wr.top + 8) + 'px';
+    p.style.left = Math.max(6, Math.min(br.left, window.innerWidth - p.offsetWidth - 6)) + 'px';
+  }
   function buildPalette() {
     pal.innerHTML = '';
     if (selectedV && (!selected || !unlockedVariants(selected).includes(selectedV))) selectedV = null;
-    for (const k of paletteCrops()) pal.appendChild(cropBtn(k, () => { selected = selected === k ? null : k; selectedV = null; buildPalette(); }, selected === k));
-    const bar = $('variantBar'); bar.innerHTML = '';
-    const vs = selected ? unlockedVariants(selected) : [];
-    bar.style.display = vs.length ? 'flex' : 'none';
-    if (!vs.length) return;
+    for (const k of paletteCrops()) pal.appendChild(cropBtn(k, () => {
+      const was = selected === k, hasV = unlockedVariants(k).length > 0;
+      if (was && varPop) { selected = null; selectedV = null; varPop = false; }        // ポップアップ表示中にもう一度タップ：選択を解除
+      else if (was && hasV) { varPop = true; }                                          // 選択中でもう一度タップ：変種を選び直す
+      else if (was) { selected = null; selectedV = null; }                              // 変種のない作物は従来どおり解除
+      else { selected = k; selectedV = null; varPop = hasV; }                           // 新しく選ぶ：変種があればポップアップを開く
+      buildPalette();
+    }, selected === k));
+    const vs = selected ? unlockedVariants(selected) : [], pop = $('variantPop');
+    if (!varPop || !vs.length) { pop.style.display = 'none'; pop.innerHTML = ''; if (!vs.length) varPop = false; return; }
+    pop.innerHTML = '';
     const nb = document.createElement('button'); nb.className = 'tool pix vbtn' + (selectedV ? '' : ' sel'); nb.dataset.v = '';
     nb.innerHTML = iconImg(selected) + '<span>通常<small>' + CROPS[selected].name + '</small></span>';
-    nb.onclick = () => { selectedV = null; buildPalette(); }; bar.appendChild(nb);
-    for (const sd of vs) bar.appendChild(variantBtn(sd, () => { selectedV = sd; buildPalette(); }, selectedV === sd));
+    nb.onclick = () => { selectedV = null; varPop = false; buildPalette(); }; pop.appendChild(nb);
+    for (const sd of vs) pop.appendChild(variantBtn(sd, () => { selectedV = sd; varPop = false; buildPalette(); }, selectedV === sd));
+    pop.style.display = 'flex'; placeVarPop();
   }
+  pal.addEventListener('scroll', () => { if (varPop) closeVarPop(); }, { passive: true });   // パレットを横に動かしたら、浮かぶ位置がずれるので閉じる
   const popup = $('popup');
   let popupPlot = -1;
   let growTap = null;                                  // 拡張8：育成中の畑のタップ検出 { i, x, y }
@@ -6531,7 +6547,7 @@
     tutHl = el; if (el) { el.classList.add('tut-hl'); revealInScroller(el); }
   }
   function revealInScroller(el) {                        // 横にスクロールする帯（作物ボタン）の中の目印は、見える位置までスクロール
-    const sc = el.closest('#palette,#variantBar'); if (!sc || sc.scrollWidth <= sc.clientWidth) return;
+    const sc = el.closest('#palette'); if (!sc || sc.scrollWidth <= sc.clientWidth) return;
     const a = el.getBoundingClientRect(), b = sc.getBoundingClientRect();
     if (a.left < b.left + 8) sc.scrollLeft -= b.left + 8 - a.left; else if (a.right > b.right - 8) sc.scrollLeft += a.right - b.right + 8;
   }
@@ -7707,6 +7723,7 @@
   const ex = e => e.clientX, ey = e => e.clientY - CY0;     // 画面座標 → Canvas 内の座標
   canvas.addEventListener('pointerdown', e => {
     e.preventDefault(); camTarget = null;
+    closeVarPop();                                    // 拡張14：町を触ったら変種ポップアップを閉じる
     try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
     ptrs.set(e.pointerId, { x: ex(e), y: ey(e) });
     if (ptrs.size === 2) { startPinch(); return; }

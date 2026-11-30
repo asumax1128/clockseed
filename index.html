@@ -534,6 +534,10 @@
   @media (max-width:600px){#titleScreen .tbox{padding:18px 8px 16px}#titleLogo.img #titleLogoImg{width:calc(100vw - 48px)}}
   #titleScreen .tsub{margin-top:10px;color:#fff;font-weight:bold;font-size:clamp(14px,3.6vw,22px);letter-spacing:.12em;text-shadow:0 2px 0 #3e2a1a,0 0 8px #000a;animation:tfade 1.2s .5s both}
   #titleScreen .tstart{display:inline-block;margin-top:clamp(22px,6vh,48px);padding:10px 26px;border-radius:999px;background:#fff6e0;color:#5a3a22;font-weight:bold;font-size:clamp(16px,4.4vw,22px);box-shadow:0 0 0 3px #8a4a1e,0 6px 0 #3e2a1a;animation:tfade .8s .9s both,tblink 1.6s 1.7s ease-in-out infinite}
+  #titleScreen .tbtns{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:clamp(22px,6vh,48px)}
+  #titleScreen .tbtns .tstart{margin-top:0}
+  #titleScreen .tstart.tnew{background:#e8dcc2;font-size:clamp(14px,3.8vw,18px);padding:8px 22px;box-shadow:0 0 0 3px #8a4a1e,0 4px 0 #3e2a1a;animation:tfade .8s 1.05s both}
+  #resetConfirm .box{width:100%;max-width:340px}
   #titleScreen .tmode{margin-top:12px;color:#fff6e0;font-size:13px;opacity:.9;text-shadow:0 1px 2px #000;animation:tfade .8s 1.1s both}
   #titleScreen .tsnd{position:absolute;right:12px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px}
   #titleScreen .tsnd .sndbtn{min-height:44px;min-width:44px;padding:4px 12px;font-size:14px}
@@ -702,11 +706,19 @@
   <div class="tbox">
     <h1 id="titleLogo" class="img"><img id="titleLogoImg" src="title-logo.webp" alt="みんなのときまきタウン" draggable="false"><span class="tl1">みんなの</span><span class="tl2">ときまきタウン</span></h1>
     <div class="tsub">とまった時計塔の小さな街</div>
-    <div id="titleStart" class="tstart">タップではじめる</div>
+    <div class="tbtns">
+      <button id="titleContinue" class="tstart" style="display:none">つづきから</button>
+      <button id="titleNew" class="tstart tnew">はじめから</button>
+    </div>
     <div id="titleMode" class="tmode"></div>
   </div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
+<div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
+  <div class="q" id="resetQ">今のデータは消えます。本当に最初から始めますか？</div>
+  <div class="hint" style="margin:6px 0 10px">町のデータ・ドリルの成績・集めたものがすべて消え、元に戻せません</div>
+  <div class="row" style="justify-content:center;gap:12px"><button class="tool pix act" id="resetYes">消して始める</button><button class="tool pix" id="resetNo">やめる</button></div>
+</div></div>
 <div id="roadBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b>道づくりモード中</b><small id="roadBarTip">草地のマスをタップ（なぞる）で道を敷く（1マス10G）／自分で敷いた道をタップで取り除く（返金なし）／畑・施設の操作はできません</small></span><span id="roadBarGold" class="rbg"></span><button id="roadExit" class="tool pix act">道づくりを終わる</button></div>
 <div id="moveBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b>引越しモード中</b><small id="moveBarTip"></small></span><span id="moveBarGold" class="rbg"></span><button id="moveStow" class="tool pix" style="display:none">しまう（無料）</button><button id="moveCancel" class="tool pix" style="display:none">やめる</button><button id="moveExit" class="tool pix act">引越しを終わる</button></div>
 <div id="toast" class="pix"></div>
@@ -7581,14 +7593,40 @@
     titleLog.push({ how, at: Date.now(), hadSave: HAD_SAVE, tutorial: !state.tutorial.done });
   }
   $('titleLogoImg').addEventListener('error', () => $('titleLogo').classList.remove('img'));   // 画像が読み込めないときは文字のロゴ（代替テキストも『みんなのときまきタウン』）
-  if (INTRO) {
-    $('titleMode').textContent = HAD_SAVE ? (state.tutorial.done ? 'つづきから' : 'つづきから（チュートリアルの途中）') : 'はじめから（チュートリアル）';
-    TS.style.display = 'flex';
+  // はじめから／つづきから：背景のタップと Enter は「つづきから」（セーブがなければ「はじめから」）。
+  // 「はじめから」はセーブがあるとき確認を出し、よいときだけデータを消して読み直す（読み直した直後はタイトルを出さずに始める）。
+  const startDefault = () => closeTitle(HAD_SAVE ? 'continue' : 'new');
+  function startNew() {
+    if (!HAD_SAVE) { closeTitle('new'); return; }
+    $('resetConfirm').style.display = 'flex';
   }
-  TS.addEventListener('click', e => { if (e.target.closest('.tsnd')) return; closeTitle('tap'); });
-  document.addEventListener('keydown', e => { if (titleUp && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); closeTitle('key'); } });
+  function wipeAndRestart() {
+    try {
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k === SAVE_KEY || k.indexOf(SAVE_KEY + '.') === 0)) keys.push(k); }
+      keys.forEach(k => localStorage.removeItem(k));
+      sessionStorage.setItem('clockseed.autostart', '1');
+    } catch (e) {}
+    location.reload();
+  }
+  if (INTRO) {
+    if (HAD_SAVE) { $('titleContinue').style.display = ''; if (!state.tutorial.done) $('titleMode').textContent = 'チュートリアルの途中からつづきます'; }
+    else { $('titleNew').classList.remove('tnew'); $('titleMode').textContent = 'チュートリアルではじめ方を覚えられます'; }
+    TS.style.display = 'flex';
+    let auto = false;
+    try { auto = sessionStorage.getItem('clockseed.autostart') === '1'; if (auto) sessionStorage.removeItem('clockseed.autostart'); } catch (e) {}
+    if (auto && !HAD_SAVE) closeTitle('new-after-reset');
+  }
+  $('titleContinue').onclick = e => { e.stopPropagation(); closeTitle('continue'); };
+  $('titleNew').onclick = e => { e.stopPropagation(); startNew(); };
+  $('resetNo').onclick = () => { $('resetConfirm').style.display = 'none'; };
+  $('resetConfirm').addEventListener('pointerdown', e => { if (e.target === $('resetConfirm')) $('resetConfirm').style.display = 'none'; });
+  $('resetYes').onclick = wipeAndRestart;
+  TS.addEventListener('click', e => { if (e.target.closest('.tsnd') || e.target.closest('.tbtns')) return; startDefault(); });
+  document.addEventListener('keydown', e => { if (titleUp && $('resetConfirm').style.display !== 'flex' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); startDefault(); } });
   if (DEBUG) Object.assign(window.__clockseed, {
     stage9: () => ({ intro: INTRO, titleUp, hadSave: HAD_SAVE, titleLog: titleLog.slice(), titleShown: TS.style.display !== 'none',
+      resetOpen: $('resetConfirm').style.display === 'flex', continueShown: $('titleContinue').style.display !== 'none',
       fest: fest && { kind: fest.kind, n: fest.conf.length, fw: fest.fw.length, dur: fest.dur, age: performance.now() / 1000 - fest.t0 },
       gather: gather && { why: gather.why, age: performance.now() / 1000 - gather.t0 }, bell: !!bell,
       spin: towerSpin && Object.assign({ p: spinP() }, towerSpin), spinLog: spinLog.slice(), lvPanel: lastLvPanel, lvOpen: panelOpen('lvPanel'), tutDoneOpen: panelOpen('tutDonePanel'),

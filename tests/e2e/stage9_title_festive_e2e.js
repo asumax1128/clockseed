@@ -44,26 +44,26 @@ log('--- タイトル画面 ---');
 for(const [w,h,name,dsf,touch] of [[1180,820,'tablet',1,false],[390,844,'phone',2,true]]){
   const pg=await boot(w,h,null,{dsf,touch});
   const t=await pg.evaluate(()=>({shown:getComputedStyle(document.getElementById('titleScreen')).display!=='none',logo:document.getElementById('titleLogo').textContent,sub:document.querySelector('#titleScreen .tsub').textContent,
-    start:document.getElementById('titleStart').textContent,mode:document.getElementById('titleMode').textContent,title:document.title}));
+    cont:document.getElementById('titleContinue').textContent,contShown:document.getElementById('titleContinue').style.display!=='none',newBtn:document.getElementById('titleNew').textContent,mode:document.getElementById('titleMode').textContent,title:document.title}));
   const s0=await S9(pg),snd0=await H(pg,'sound');
   ok(t.shown&&s0.titleUp,'['+name+'] 起動するとタイトル画面が出る');
-  ok(t.logo==='みんなのときまきタウン'&&t.sub==='とまった時計塔の小さな街'&&t.start==='タップではじめる','['+name+'] ロゴ『'+t.logo+'』・サブタイトル「'+t.sub+'」・「'+t.start+'」');
+  ok(t.logo==='みんなのときまきタウン'&&t.sub==='とまった時計塔の小さな街'&&t.newBtn==='はじめから'&&!t.contShown,'['+name+'] ロゴ『'+t.logo+'』・サブタイトル「'+t.sub+'」・ボタンは「'+t.newBtn+'」だけ（セーブなしでは「つづきから」は出ない）');
   ok(t.title==='みんなのときまきタウン','['+name+'] ページの題名も「'+t.title+'」');
-  ok(t.mode==='はじめから（チュートリアル）','['+name+'] セーブなし：「'+t.mode+'」');
+  ok(t.mode==='チュートリアルではじめ方を覚えられます','['+name+'] セーブなし：「'+t.mode+'」');
   // 後ろに町が見える：タイトル画面の中央付近は半透明（町の Canvas が描かれている）
   const see=await pg.evaluate(()=>{const bg=getComputedStyle(document.getElementById('titleScreen')).backgroundImage;return {bg:bg.slice(0,40),canvas:document.getElementById('world').width>0};});
   ok(/gradient/.test(see.bg)&&see.canvas,'['+name+'] 後ろに町の様子が見える（半透明の重ね・町は描画中）');
   const hits=await oldTitleHits(pg);ok(hits.length===0,'['+name+'] タイトル画面で旧題『ときの種』の表示なし',hits.join(','));
-  await pg.waitForTimeout(1300);   // 「タップではじめる」がふわっと出るまで
-  const lay=await pg.evaluate(()=>{const im=document.getElementById('titleLogoImg'),r=im.getBoundingClientRect(),st=document.getElementById('titleStart').getBoundingClientRect();
+  await pg.waitForTimeout(1300);   // 「はじめから」ボタンがふわっと出るまで
+  const lay=await pg.evaluate(()=>{const im=document.getElementById('titleLogoImg'),r=im.getBoundingClientRect(),st=document.getElementById('titleNew').getBoundingClientRect();
     return {loaded:im.complete&&im.naturalWidth>0,src:im.getAttribute('src'),alt:im.alt,img:document.getElementById('titleLogo').classList.contains('img'),ratio:+(r.width/innerWidth).toFixed(3),
       inside:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,cx:Math.round(r.left+r.width/2),cy:Math.round(r.top+r.height/2),W:innerWidth,H:innerHeight,above:r.bottom<=st.top,
       textHidden:getComputedStyle(document.querySelector('#titleLogo .tl2')).display==='none'&&getComputedStyle(document.querySelector('#titleScreen .tsub')).display==='none',
-      start:st.width>0&&parseFloat(getComputedStyle(document.getElementById('titleStart')).opacity)>.9,mode:getComputedStyle(document.getElementById('titleMode')).display!=='none'};});
+      start:st.width>0&&parseFloat(getComputedStyle(document.getElementById('titleNew')).opacity)>.9,mode:getComputedStyle(document.getElementById('titleMode')).display!=='none'};});
   ok(lay.loaded&&lay.img&&lay.src==='title-logo.webp'&&lay.alt==='みんなのときまきタウン'&&lay.textHidden,'['+name+'] タイトルのロゴは木の看板の画像（title-logo.webp・代替テキスト『'+lay.alt+'』。文字のロゴは隠す）');
   ok(lay.inside&&Math.abs(lay.cx-lay.W/2)<=2&&lay.cy<lay.H/2&&lay.above,'['+name+'] ロゴは画面中央の上寄りで、はみ出さない（中心 '+lay.cx+','+lay.cy+'／画面 '+lay.W+'×'+lay.H+'）');
   if(name==='tablet')ok(lay.ratio>=0.5&&lay.ratio<=0.6,'[tablet] ロゴの幅は画面幅の'+Math.round(lay.ratio*100)+'%（55%前後）');
-  ok(lay.start&&lay.mode,'['+name+'] 「タップではじめる」と、はじめから／つづきからの案内はそのまま');
+  ok(lay.start&&lay.mode,'['+name+'] 「はじめから」ボタンと案内が出ている');
   await pg.screenshot({path:O+'110_title_'+name+'.png'});
   // 音の切り替え（タイトル画面のまま）
   await pg.locator('#tSe').click();await pg.waitForTimeout(80);let snd=await H(pg,'sound');const s1=await S9(pg);
@@ -92,9 +92,9 @@ for(const [w,h,name,dsf,touch] of [[1180,820,'tablet',1,false],[390,844,'phone',
 }
 { // セーブあり：続きから
   const s=save(4);s.gold=4321;const pg=await boot(1180,820,s);
-  const mode=await pg.locator('#titleMode').innerText();ok(mode==='つづきから','[セーブあり] 「'+mode+'」');
+  const cont=await pg.evaluate(()=>({t:document.getElementById('titleContinue').textContent,shown:document.getElementById('titleContinue').style.display!=='none'}));ok(cont.shown&&cont.t==='つづきから','[セーブあり] 「つづきから」ボタンが出る');
   await pg.keyboard.press('Enter');await pg.waitForTimeout(200);const s9=await S9(pg),snd=await H(pg,'sound');
-  const g=await st(pg);ok(!s9.titleUp&&s9.titleLog[0].how==='key'&&s9.titleLog[0].hadSave,'[セーブあり] キー（Enter）でも始められる');
+  const g=await st(pg);ok(!s9.titleUp&&s9.titleLog[0].how==='continue'&&s9.titleLog[0].hadSave,'[セーブあり] キー（Enter）でも始められる');
   ok(g.gold===4321&&g.townExp===LV[3]&&!(await pg.isVisible('#tutBar'))&&(await pg.locator('#lvText').innerText())==='町Lv4','[セーブあり] 続きから（ゴールド '+g.gold+'・町Lv4・チュートリアルの帯なし）');
   ok(snd.bgm,'[セーブあり] BGM が鳴り始める');
   await pg.context().close();

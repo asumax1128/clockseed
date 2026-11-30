@@ -52,12 +52,12 @@ log('[popup] variant row',await pg.isVisible('#popupVarWrap'),JSON.stringify(awa
 await pg.screenshot({path:O+'07_variant_popup.png'});
 await pg.locator('#popupVar .vbtn[data-v="sd01"]').click();await pg.waitForTimeout(100);
 s=await st();log('[plant variant via popup] plot0',JSON.stringify({crop:s.plots[0].crop,v:s.plots[0].v,dur:s.plots[0].readyAt-s.plots[0].plantedAt}),'(wheat 120000, v sd01)');
-log('[palette] after popup: variantBar visible',await pg.isVisible('#variantBar'),'selected',await pg.$$eval('#variantBar .vbtn.sel',x=>x.map(e=>e.dataset.v)));
+log('[palette] after popup: variantPop visible',await pg.isVisible('#variantPop'),'selected crop',await pg.$$eval('#palette .tool.sel',x=>x.map(e=>e.dataset.crop)));
 // パレットで通常 → 区画1、変種（ほしぞらいちご）→ 区画2
-await pg.locator('#variantBar .vbtn[data-v=""]').click();await tapPlot(1);
+await pg.locator('#palette .tool',{hasText:'小麦'}).click();await pg.waitForTimeout(80);await pg.locator('#variantPop .vbtn[data-v=""]').click();await tapPlot(1);
 await pg.locator('#palette .tool',{hasText:'いちご'}).click();await pg.waitForTimeout(80);
-log('[palette strawberry] bar',JSON.stringify(await pg.$$eval('#variantBar .vbtn',x=>x.map(e=>e.innerText.replace(/\s+/g,' ')))));
-await pg.locator('#variantBar .vbtn[data-v="sd10"]').click();await tapPlot(2);
+log('[palette strawberry] pop',JSON.stringify(await pg.$$eval('#variantPop .vbtn',x=>x.map(e=>e.innerText.replace(/\s+/g,' ')))));
+await pg.locator('#variantPop .vbtn[data-v="sd10"]').click();await tapPlot(2);
 s=await st();log('[plant via palette] plot1',JSON.stringify(s.plots[1]&&{c:s.plots[1].crop,v:s.plots[1].v||null}),'plot2',JSON.stringify(s.plots[2]&&{c:s.plots[2].crop,v:s.plots[2].v,dur:s.plots[2].readyAt-s.plots[2].plantedAt}),'(strawberry 900000)');
 // 未解放の変種は植えられない（関数側の検証：sd06 を持っていない）
 // 収穫：育ちきった変種

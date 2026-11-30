@@ -738,7 +738,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.16</div>
+  <div class="tver">Ver. 1.17</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
@@ -2443,6 +2443,15 @@
                 product: { key: 'onigiri', name: 'おにぎり', icon: 'ic_onigiri', qty: 1, price: 400, orderExp: 40, orderQty: [1, 3] } },
     melcake:  { building: 'cake', unlockLv: 8, inputs: { melon: 1, flour: 1, milk: 1 }, ms: 4 * 60 * 60 * 1000,
                 product: { key: 'melcake', name: 'メロンケーキ', icon: 'ic_melcake', qty: 1, price: 1200, orderExp: 55, orderQty: [1, 3] } },
+    // 特産品（拡張17・加工チェーンの3段目）：完成品をもう一段加工した詰め合わせ・セット。長時間・高単価で、注文の大口枠
+    jamset:   { building: 'jam', unlockLv: 8, inputs: { sjam: 2, gjam: 1 }, ms: 60 * 60 * 1000,
+                product: { key: 'jamset', name: 'ジャム詰め合わせ', icon: 'ic_jamset', qty: 1, price: 1300, orderExp: 60, orderQty: [1, 2] } },
+    breadset: { building: 'bakery', unlockLv: 8, inputs: { bread: 2, jambread: 1 }, ms: 60 * 60 * 1000,
+                product: { key: 'breadset', name: 'パンの詰め合わせ', icon: 'ic_breadset', qty: 1, price: 800, orderExp: 60, orderQty: [1, 2] } },
+    lunchset: { building: 'restaurant', unlockLv: 8, inputs: { pizza: 1, ppie: 1 }, ms: 2 * 60 * 60 * 1000,
+                product: { key: 'lunchset', name: '特産ランチセット', icon: 'ic_lunchset', qty: 1, price: 1100, orderExp: 70, orderQty: [1, 2] } },
+    cakeset:  { building: 'cake', unlockLv: 9, inputs: { gcake: 1, melcake: 1 }, ms: 4 * 60 * 60 * 1000,
+                product: { key: 'cakeset', name: '特産ケーキセット', icon: 'ic_cakeset', qty: 1, price: 2600, orderExp: 80, orderQty: [1, 2] } },
   };
   // 倉庫に入るもの全て（作物＋加工品）
   const ITEMS = {};
@@ -4298,6 +4307,11 @@
   const jar = (c, C) => ['............', '...XXXXXX...', '...XWWWWX...', '...XXXXXX...', '..FiiiiiiF..', '..F' + c.repeat(6) + 'F..', '..F' + c + 'w' + c.repeat(4) + 'F..',
     '..F' + c + c + 'LL' + c + c + 'F..', '..F' + c + c + 'LL' + c + c + 'F..', '..F' + c.repeat(6) + 'F..', '..F' + C.repeat(6) + 'F..', '...FFFFFF...'];
   SPR_SRC.ic_tsauce = jar('@', '5'); SPR_SRC.ic_sjam = jar('#', 'Z'); SPR_SRC.ic_gjam = jar('6', '7');
+  // 特産品のアイコン（拡張17）：詰め合わせの箱・パンの籠・重箱・2段ケーキ
+  SPR_SRC.ic_jamset = ['............', '...RR..RR...', '..RRRRRRRR..', '....RRRR....', '.FFFFRRFFFF.', '.FaaaRRaaaF.', '.Fa#aRRZaaF.', '.FaaaRRaaaF.', '.FabaRRabaF.', '..FFFRRFFF..', '............', '............'];
+  SPR_SRC.ic_breadset = ['............', '...WW..WW...', '..WYYWWYYW..', '..WWWWWWWW..', '.ssssssssss.', '..sVsVsVsV..', '..ssssssss..', '...sVsVsV...', '....ssss....', '............', '............', '............'];
+  SPR_SRC.ic_lunchset = ['............', '.....II.....', '...IIIIII...', '..IffffffI..', '..IIIIIIII..', '..IffffffI..', '..IIIIIIII..', '............', '............', '............', '............', '............'];
+  SPR_SRC.ic_cakeset = ['............', '.....88.....', '....Q88Q....', '...QQQQQQ...', '..QfQQQQfQ..', '..QQQQQQQQ..', '..fQQQQQQf..', '.QQfQQQQfQQ.', '.QQQQQQQQQQ.', '..~~~~~~~~..', '............', '............'];
 
   // 店の建物（36×40）：切妻屋根・壁・扉・窓。色と看板・日よけ・煙突を変えて各施設に
   function makeShop(o) {

@@ -1,7 +1,7 @@
 // 拡張7：植える演出（収穫と対になる演出）
 //  ① ポップアップから植えると、種の粒・土のけむりが出て、記録（ptLog）が残る
 //  ② なぞって続けて植えると、コンボが増え、効果音の音程指定（arg）が上がる
-//  ③ 1回のなぞりで5マス以上植えると花丸の輪の記録が残る
+//  ③ 1回のなぞりで5マス以上植えても花丸の輪の記録は残らない（拡張8で削除）
 //  ④ JS エラー 0
 const { chromium } = require('playwright');
 const URL = 'file:///home/user/clockseed/index.html?debug=1&intro=0', KEY = 'clockseed.save';
@@ -48,7 +48,7 @@ const log = (...a) => console.log(...a); let fail = 0; const ok = (c, msg, ...x)
     const s9 = await H(pg, 'stage9'), pt = s9.ptLog;
     const combos = pt.filter(e => !e.ring).map(e => e.combo);
     ok(combos.length >= 5 && combos.every((v, i) => v === i + 1), '[コンボ] 続けて植えるほどコンボが増える', JSON.stringify(combos));
-    ok(pt.some(e => e.ring && e.combo >= 5), '[花丸] 5マス以上で花丸の輪の記録', JSON.stringify(pt.slice(-2)));
+    ok(!pt.some(e => e.ring), '[花丸] 5マス以上でも花丸の輪は出ない（拡張8で削除）', JSON.stringify(pt.slice(-2)));
     const snd = await H(pg, 'sound');
     const args = snd.log.filter(x => x.name === 'plant').map(x => x.arg);
     ok(args.length >= 5 && args.every((v, i) => v === i), '[効果音] 植える音の音程指定が 0,1,2… と上がる', JSON.stringify(args));

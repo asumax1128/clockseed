@@ -116,7 +116,7 @@ for(const [w,h,name,key] of [[390,844,'390×844','a'],[360,740,'360×740','b']])
  try{fs.writeFileSync(mainFile,cp.execSync('git show origin/main:index.html',{cwd:'/home/user/clockseed',maxBuffer:64e6}));}catch(e){log('main の index.html を用意できません',e.message);}
  const mainUrl='file://'+mainFile+'?debug=1&intro=0';
  for(const lv of [2,3,4]){for(const [w,h] of [[1180,820],[768,1024]]){
-   const snapT=async u=>{const s=save();s.townExp=[0,30,120,300][lv-1];const pg=await boot(w,h,s,{mobile:false,u});await openMenu(pg);const png=await pg.locator('#specialBox').screenshot({animations:'disabled'});const txt=(await pg.locator('#specialBox').innerText()).replace(/\s+/g,' ');await pg.context().close();return {png,txt};};
+   const snapT=async u=>{const s=save();s.townExp=[0,30,120,300][lv-1];const pg=await boot(w,h,s,{mobile:false,u});await openMenu(pg);await pg.addStyleTag({content:'#drillPanel .box{position:fixed;top:0;left:0}'});await pg.waitForTimeout(100);const png=await pg.locator('#specialBox').screenshot({animations:'disabled'});const txt=(await pg.locator('#specialBox').innerText()).replace(/\s+/g,' ');await pg.context().close();return {png,txt};};
    const a=await snapT(mainUrl),n=await snapT(url);
    ok(a.txt===n.txt&&Buffer.compare(a.png,n.png)===0,'[タブレット '+w+'×'+h+'・町Lv'+lv+'] 特殊ドリルの欄が main と1ピクセルも違わない（文字も同じ）');}}}
 

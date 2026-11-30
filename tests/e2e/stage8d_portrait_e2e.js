@@ -114,9 +114,10 @@ const notice=pg=>pg.evaluate(()=>{const n=document.getElementById('rotateNotice'
   await pg.locator('[data-sp="TP"]').tap();await pg.waitForTimeout(300);ok(await pg.isVisible('#tpPanel'),'[町Lv4] テンパズルのボタンをタップ→移植版が開く');await pg.locator('#tpClose').tap();await pg.context().close();}
  // 閉じる・時短・ガチャが使える
  {const pg=await boot(390,844,save(5));const tp=await H(pg,'towerPos');await H(pg,'lookAt',tp.x,tp.y,1.0);const tc=await H(pg,'towerCenter');await pg.touchscreen.tap(tc.x,tc.y);await pg.waitForTimeout(350);
-  const sh0=(await st(pg)).drill.shards;await pg.locator('.dmenu .gbtns button',{hasText:'1回引く'}).tap();await pg.waitForTimeout(300);for(let i=0;i<4&&await pg.isVisible('#gachaFx');i++){await pg.touchscreen.tap(195,420);await pg.waitForTimeout(150);}
-  ok((await st(pg)).drill.shards===sh0-20,'[スマホ縦] メニューからガチャ1回が引ける（カケラ '+sh0+'→'+(sh0-20)+'）');
-  await pg.locator('#drillMenuBtn').tap().catch(()=>{});await pg.waitForTimeout(150);
+  const sh0=(await st(pg)).drill.shards;await pg.locator('#drillClose').tap();await pg.waitForTimeout(150);await pg.locator('#gachaHud').tap();await pg.waitForTimeout(250);await pg.locator('#gachaPanel .gbtns button',{hasText:'1回引く'}).tap();await pg.waitForTimeout(300);for(let i=0;i<8&&await pg.isVisible('#gachaFx');i++){await pg.touchscreen.tap(195,420);await pg.waitForTimeout(200);}
+  ok((await st(pg)).drill.shards===sh0-20,'[スマホ縦] ガチャのパネルからガチャ1回が引ける（カケラ '+sh0+'→'+(sh0-20)+'）');
+  await pg.locator('#gachaClose').tap();await pg.waitForTimeout(150);ok(!await pg.isVisible('#gachaPanel'),'[スマホ縦] 閉じるボタン（×）でガチャのパネルを閉じられる');
+  await pg.touchscreen.tap(tc.x,tc.y);await pg.waitForTimeout(350);
   await pg.locator('#drillClose').tap();await pg.waitForTimeout(150);ok(!await pg.isVisible('#drillPanel'),'[スマホ縦] 閉じるボタン（×）でメニューを閉じられる');await pg.context().close();}
  // チュートリアル：スマホでは A のボタンを光らせる（「5問セットを始める」が無いため）
  {const s=save(2);s.tutorial={done:false,step:2,sets:0,mark:0,flags:{d1:false,pull:false},tickets:0,granted:true};s.townExp=0;
@@ -134,8 +135,8 @@ const notice=pg=>pg.evaluate(()=>{const n=document.getElementById('rotateNotice'
  const mainUrl='file://'+mainFile+'?debug=1&intro=0';
  for(const [w,h] of [[1180,820],[1024,768],[768,1024]]){
    const snap=async u=>{const pg=await boot(w,h,save(5),{mobile:false,u});const tp=await H(pg,'towerPos');await H(pg,'lookAt',tp.x,tp.y,1.2);const tc=await H(pg,'towerCenter');await pg.mouse.click(tc.x,tc.y);await pg.waitForTimeout(400);
-     const vis=await pg.evaluate(()=>['.dstat','.tstats','.setnote','#drillStartBtn','.lvbtn span','.lvbtn small','.sphead small','.gpity','.spbtns small'].map(s=>[s,[...document.querySelectorAll('#drillBody '+s)].some(e=>e.offsetParent!==null&&getComputedStyle(e).display!=='none')]));
-     await pg.addStyleTag({content:'.lvgrid{display:none!important}'});await pg.waitForTimeout(100);   // ドリルの段階再編：難度ボタン（A〜E の5つ → A〜F の6つ）だけが main との違い（それを隠して比べる。6つの並びは drill_tiers_e2e で確かめる）
+     const vis=await pg.evaluate(()=>['.dstat','.tstats','.setnote','#drillStartBtn','.lvbtn span','.lvbtn small','.sphead small','.spbtns small'].map(s=>[s,[...document.querySelectorAll('#drillBody '+s)].some(e=>e.offsetParent!==null&&getComputedStyle(e).display!=='none')]));
+     await pg.addStyleTag({content:'.lvgrid{display:none!important}.gbox{display:none!important}'});await pg.waitForTimeout(100);   // ドリルの段階再編（難度ボタン A〜F）と拡張8（ガチャが専用パネルへ）だけが main との違い（それを隠して比べる。6つの並びは drill_tiers_e2e、ガチャの分離は ext8_gacha_split_e2e で確かめる）
      const text=await pg.evaluate(()=>document.getElementById('drillBody').innerText.replace(/\s+/g,' ').trim());
      const png=await pg.locator('#drillPanel .box').screenshot({animations:'disabled'});
      await pg.addStyleTag({content:'.lvgrid{display:grid!important}'});await pg.locator('.lvbtn').nth(2).click();await pg.waitForTimeout(200);const sel=await pg.evaluate(()=>({sel:document.querySelector('.lvbtn.sel b')?.textContent,started:!!document.querySelector('.dq-prompt')}));

@@ -6,7 +6,7 @@
 //     Lv8 が最大の形（花火・紙吹雪が最多・大きなパネル）。ログにも従来どおり残る。タップで閉じる
 //  ③ 時短：時計塔の歯車が回り、針が進む（描画の差分で確認）。スキップのパネルの小さな時計も回る
 //  ④ チュートリアル（タイトル画面から新規で通し）：時短の場面ではパネルが閉じて時計塔の動きが見える／町Lv2のパネル／完了の祝福と次の目標
-//  ⑤ 収穫：なぞり収穫で作物が倉庫へ飛ぶ・「+3」・効果音の音程が上がる・連続数「○個！」・たくさん取れたら花丸の輪。
+//  ⑤ 収穫：なぞり収穫で作物が倉庫へ飛ぶ・「+3」・効果音の音程が上がる・連続数「○個！」・たくさん取れても花丸の輪は出ない（拡張8で削除）。
 //     収穫量は main（段階8f）と同じなぞりで比べて一致
 //  ⑥ JS エラー 0
 const {chromium}=require('playwright');
@@ -204,7 +204,7 @@ log('--- チュートリアル：タイトル画面から通し ---');
   const tut=()=>H(pg,'tutorial');
   async function gfxSkip(){for(let k=0;k<30&&(await H(pg,'gachaFx')).active;k++){await pg.mouse.click(10,400);await pg.waitForTimeout(60);}}
   async function closeCeleb(){for(const id of ['lvPanel','tutDonePanel'])if(await pg.isVisible('#'+id)){await pg.locator('#'+id).click({position:{x:10,y:10}});await pg.waitForTimeout(120);}}
-  async function closeOver(sel){for(const id of ['ordersPanel','facPanel','drillPanel','skipPanel'])if(await pg.isVisible('#'+id)){const inside=sel?await pg.evaluate(([id,sel])=>{const e=document.querySelector(sel);return !!(e&&e.closest('#'+id));},[id,sel]):false;if(!inside){await pg.locator('#'+id+' .panelhd button').click();await pg.waitForTimeout(120);}}}
+  async function closeOver(sel){for(const id of ['ordersPanel','facPanel','drillPanel','gachaPanel','skipPanel'])if(await pg.isVisible('#'+id)){const inside=sel?await pg.evaluate(([id,sel])=>{const e=document.querySelector(sel);return !!(e&&e.closest('#'+id));},[id,sel]):false;if(!inside){await pg.locator('#'+id+' .panelhd button').click();await pg.waitForTimeout(120);}}}
   async function follow(){await closeCeleb();const t=await tut();await closeOver(t.dom||null);if(t.dom){await pg.locator(t.dom).first().click();}
     else if(t.world){if(/製粉所/.test(t.text)){const f=await H(pg,'facCenter','mill');await pg.mouse.click(f.x,f.y);}else if(/時計塔|ドリル5問|ガチャ/.test(t.text)){const f=await H(pg,'towerCenter');await pg.mouse.click(f.x,f.y);}else await pg.mouse.click(t.world.x,t.world.y+14);}
     await pg.waitForTimeout(250);await gfxSkip();}
@@ -280,7 +280,7 @@ let branchStore,mainStore;
   const arg=snd.map(x=>x.arg);ok(arg.length===12&&arg.every((a,k)=>a===k),'[収穫] 続けて収穫するほど、収穫の音が半音ずつ高く（'+arg.join(',')+'）');
   const items=hv.map(e=>e.items);let acc=0;const sumOk=hv.every(e=>(acc+=e.n)===e.items);
   ok(sumOk&&mid.tip===items[items.length-1]+'個！'&&hv.slice(1).every(e=>e.tip===e.items+'個！')&&hv[0].tip===null,'[収穫] なぞっている最中、連続で取れた数を表示（「'+hv[1].tip+'」→…→「'+mid.tip+'」）');
-  ok(ring.length===1&&ring[0].combo===12,'[収穫] 一度にたくさん（5区画以上）取れたので、花丸の輪');
+  ok(ring.length===0,'[収穫] 一度にたくさん（5区画以上）取れても、花丸の輪は出ない（拡張8で削除）');
   await pg.waitForTimeout(1800);const left=await pg.evaluate(()=>document.querySelectorAll('#fxLayer *').length);
   ok(left===0,'[収穫] 演出の部品は終わると片づく（残り '+left+'）');
   // 1区画だけのタップ：輪も連続数も出さない
@@ -308,7 +308,7 @@ let branchStore,mainStore;
   await tp('touchStart',pts[0]);for(let j=1;j<pts.length;j++){const a=pts[j-1],q=pts[j];for(let k=1;k<=5;k++)await tp('touchMove',{x:a.x+(q.x-a.x)*k/5,y:a.y+(q.y-a.y)*k/5});}
   await pg.waitForTimeout(120);await pg.screenshot({path:O+'116_harvest_swipe_phone.png'});await tp('touchEnd');await pg.waitForTimeout(200);
   const s9=await S9(pg);const hv=s9.hvLog.filter(e=>!e.ring);
-  ok(hv.length>=5&&hv.every((e,k)=>e.combo===k+1)&&s9.hvLog.some(e=>e.ring),'[スマホ縦] 指でなぞって続けて収穫（'+hv.length+'区画・花丸の輪あり）');
+  ok(hv.length>=5&&hv.every((e,k)=>e.combo===k+1)&&!s9.hvLog.some(e=>e.ring),'[スマホ縦] 指でなぞって続けて収穫（'+hv.length+'区画・花丸の輪なし）');
   await pg.context().close();
 }
 

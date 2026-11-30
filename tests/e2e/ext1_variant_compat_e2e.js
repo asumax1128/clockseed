@@ -284,13 +284,13 @@ log('--- 変種を持っていない通常プレイ ---');
     await openBoard(pg);out.orders=(await pg.locator('#orderList').innerText()).replace(/\s+/g,' ');
     const b=await st(pg);await rowOf(pg,0).locator('.act').click();await pg.waitForTimeout(250);await rowOf(pg,1).locator('.act').click().catch(()=>{});await pg.waitForTimeout(250);
     const a=await st(pg);out.delta={gold:a.gold-b.gold,exp:a.townExp-b.townExp,wheat:a.storage.wheat-b.storage.wheat,carrot:a.storage.carrot-b.storage.carrot};
-    await pg.locator('#ordersClose').click();await openFac(pg,'mill');out.mill=(await pg.locator('#facBody').innerText()).replace(/\s+/g,' ').replace(/あと \d+:\d\d/g,'');
+    await pg.locator('#ordersClose').click();await openFac(pg,'mill');out.mill=(await pg.locator('#facBody').innerText()).replace(/\s+/g,' ').replace(/あと \d+:\d\d/g,'').replace(/ ?引っ越す/g,'');   // 拡張8で増えた「引っ越す」ボタンは比較から除く
     await pg.locator('#facJob_flour').click();await pg.waitForTimeout(150);const c=await st(pg);out.after={wheat:c.storage.wheat,jobs:c.buildings.mill.jobs?c.buildings.mill.jobs.length:(c.buildings.mill.job?1:0)};
     await pg.context().close();return out;};
   const mine=await drive(FILE),theirs=await drive('file://'+MAIN);
   ok(mine.orders===theirs.orders,'[変わらない] 注文パネルの文字が main と同じ（変種を持っていない場合）');
   ok(JSON.stringify(mine.delta)===JSON.stringify(theirs.delta)&&mine.delta.gold>0,'[変わらない] 納品の代金・経験値・消費が main と同じ',JSON.stringify(mine.delta));
-  ok(mine.mill===theirs.mill&&!/変種でも可/.test(mine.mill),'[変わらない] 施設パネルの文字も main と同じ（「変種でも可」は出ない）');
+  ok(mine.mill===theirs.mill&&!/変種でも可/.test(mine.mill),'[変わらない] 施設パネルの文字も main と同じ（「変種でも可」は出ない。拡張8の「引っ越す」ボタンは除く）');
   ok(JSON.stringify(mine.after)===JSON.stringify(theirs.after),'[変わらない] 加工を始めたあとの材料の消費も同じ',JSON.stringify(mine.after));
 }
 

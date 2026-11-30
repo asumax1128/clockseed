@@ -320,7 +320,8 @@
   .sbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:340px}
   .sbtns .tool{padding:4px 10px;font-size:14px;flex-direction:column;gap:0;min-width:66px}
   .sbtns .tool small{font-size:10px;text-align:center}
-  .sempty{padding:20px;color:var(--ink-soft)}
+  .sfilter{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 2px 6px;font-size:13px}
+.sempty{padding:20px;color:var(--ink-soft)}
   /* レア度の色：C コモン／R レア／SR／UR 激レア */
   :root{--rC:#a89a7c;--rR:#4f86d6;--rSR:#9a63d6;--rUR:#e0a21c}
   .rtag{display:inline-block;font-size:11px;font-weight:bold;color:#fff;padding:0 7px;letter-spacing:.05em;vertical-align:middle}
@@ -5851,7 +5852,7 @@
       $('facTitle').textContent = B.name + '（建設中）';
       add(B.buildText);
       add(gauge, 'mline');
-      add('', 'mact').appendChild(mkBtn('時短を使う', false, () => { $('facPanel').style.display = 'none'; openSkip(); }));
+      add('', 'mact').appendChild(mkBtn('時短を使う', false, () => { $('facPanel').style.display = 'none'; openSkip(k); }));
     } else {
       const L = facLv(k), evo = evolving(k);
       $('facTitle').textContent = B.name + '（Lv' + L + (evo ? ' → Lv' + b.up.lv + ' 進化中' : '') + '）';
@@ -5861,7 +5862,7 @@
         (L >= EVO_MAX ? '<small>（最大Lv）</small>' : '<small>次の Lv' + (L + 1) + '：加工時間 ×' + (EVO_PCT[L + 1] / 100).toFixed(2) + '・費用 ' + goldImg + evoCost(k, L + 1) + 'G・工事 ' + fmtDur(B.buildMs) + '</small>') + '</div>';
       if (evo) {
         ev.insertAdjacentHTML('beforeend', '<div class="mline">Lv' + b.up.lv + 'への進化の工事中です（工事中は加工できません）</div>' + gauge);
-        ev.appendChild(Object.assign(mkBtn('時短を使う', false, () => { $('facPanel').style.display = 'none'; openSkip(); }), { id: 'evoSkipBtn' }));
+        ev.appendChild(Object.assign(mkBtn('時短を使う', false, () => { $('facPanel').style.display = 'none'; openSkip(k); }), { id: 'evoSkipBtn' }));
       } else if (L < EVO_MAX) {
         const why = evoBlock(k);
         ev.appendChild(Object.assign(mkBtn(why ? why : 'Lv' + (L + 1) + 'に進化する', !!why, () => { if (startEvo(k)) { sfx('coin'); renderFac(); } }), { id: 'evoBtn' }));
@@ -5879,7 +5880,7 @@
           (done ? '<span class="jdone">完成！</span>' : '<span class="pgauge jg"><i class="jfill"></i></span><span class="jtime"></span>');
         const act = document.createElement('span'); act.className = 'jact';
         if (done) act.appendChild(Object.assign(mkBtn('受け取る', false, () => { if (collectJob(k, i)) renderFac(); }), { id: 'facCollect_' + i }));
-        else if (!evo) act.appendChild(Object.assign(mkBtn('時短を使う', false, () => { $('facPanel').style.display = 'none'; openSkip(); }), { id: 'facSkip_' + i }));
+        else if (!evo) act.appendChild(Object.assign(mkBtn('時短を使う', false, () => { $('facPanel').style.display = 'none'; openSkip(k); }), { id: 'facSkip_' + i }));
         row.appendChild(act); sl.appendChild(row);
       });
       const full = !free;
@@ -5983,7 +5984,7 @@
     body.appendChild(ts);
     const acts = document.createElement('div'); acts.className = 'dacts';
     const sb_ = mkBtn('5問セットを始める', false, startDrillSet); sb_.id = 'drillStartBtn'; acts.appendChild(sb_);
-    const kb_ = mkBtn('時短を使う', false, openSkip); kb_.id = 'drillSkipBtn'; acts.appendChild(kb_);
+    const kb_ = mkBtn('時短を使う', false, () => openSkip()); kb_.id = 'drillSkipBtn'; acts.appendChild(kb_);
     acts.appendChild(mkBtn('図鑑', false, openDex));
     body.appendChild(acts);
     body.insertAdjacentHTML('beforeend', '<div class="setnote">5問＝通常3問＋復習1問（この難度で間違えたタイプ）＋挑戦1問（' + (drillLevel === 'F' ? 'Fの基本タイプ' : String.fromCharCode(drillLevel.charCodeAt(0) + 1) + 'の易しいタイプ') + '）</div>');
@@ -6169,7 +6170,7 @@
       '連続正解 ' + state.drill.streak + '問</div>' + statusHtml();
     const acts = document.createElement('div'); acts.className = 'dacts';
     acts.appendChild(mkBtn('もう一度（5問）', false, startDrillSet));
-    acts.appendChild(Object.assign(mkBtn('時短を使う', false, openSkip), { id: 'drillSkipBtn' }));
+    acts.appendChild(Object.assign(mkBtn('時短を使う', false, () => openSkip()), { id: 'drillSkipBtn' }));
     acts.appendChild(Object.assign(mkBtn('メニューへ', false, renderDrillMenu), { id: 'drillMenuBtn' }));
     body.appendChild(acts);
   }
@@ -6994,8 +6995,11 @@
 
   // ---------- 時短の適用パネル（進行中のタイマーの一覧） ----------
   let skipSig = '', skipRows = {}, skipTickAt = 0;
+  let skipFilter = null;   // 加工場から開いたときは、その施設のタイマーだけに絞る（null＝全部）
   const skipOpen = () => $('skipPanel').style.display === 'flex';
   const listSig = list => list.map(x => x.id).join() + '|' + state.drill.tickets + '|' + ownsHelper('hp11');
+  const skipForFac = (tm, k) => tm.id === 'build:' + k || tm.id === 'evo:' + k || tm.id === 'job:' + k || tm.id.startsWith('job:' + k + ':');
+  const skipListOf = list => skipFilter ? list.filter(tm => skipForFac(tm, skipFilter)) : list;
   // ---------- 育成中の畑をタップしたときの時短パネル（拡張8）：その畑だけを、その場で進める ----------
   let growPlot = -1;
   function openGrow(i) { growPlot = i; renderGrow(); $('growPanel').style.display = 'flex'; }
@@ -7026,15 +7030,23 @@
     const el = $('growRem'); if (el) el.textContent = fmtTime(p.readyAt - now());
   }
   $('growClose').onclick = () => { $('growPanel').style.display = 'none'; };
-  function openSkip() {
+  function openSkip(fac) {
+    skipFilter = fac || null;
     $('drillPanel').style.display = 'none'; ds = null;
     renderSkip(); $('skipPanel').style.display = 'flex';
   }
   function renderSkip() {
-    const list = timers();
+    const list = skipListOf(timers());
     skipSig = listSig(list); skipRows = {};
     const box = $('skipList'); box.innerHTML = '';
-    if (!list.length) box.innerHTML = '<div class="sempty">進行中のタイマー（育成中の区画・建設中の建物・加工中の品）はありません</div>';
+    if (skipFilter) {
+      const f = document.createElement('div'); f.className = 'sfilter';
+      f.innerHTML = '<span>' + BUILDINGS[skipFilter].name + 'の時短だけを表示中</span>';
+      const ab = document.createElement('button'); ab.className = 'tool pix'; ab.id = 'skipAllBtn'; ab.textContent = '全部の時短を見る';
+      ab.onclick = () => { skipFilter = null; renderSkip(); };
+      f.appendChild(ab); box.appendChild(f);
+    }
+    if (!list.length) { const e = document.createElement('div'); e.className = 'sempty'; e.textContent = skipFilter ? BUILDINGS[skipFilter].name + 'で進行中のタイマーはありません' : '進行中のタイマー（育成中の区画・建設中の建物・加工中の品）はありません'; box.appendChild(e); }
     for (const tm of list) {
       const row = document.createElement('div'); row.className = 'srow'; row.dataset.id = tm.id;
       row.innerHTML = icon(tm.icon) + '<div class="sinfo"><b>' + tm.label + '</b><small>残り <span class="rem"></span>　<span class="rush"></span></small>' +
@@ -7060,7 +7072,7 @@
   }
   function tickSkip(force) {          // 表示だけを更新（状態は時刻との差分で計算）
     if (!skipOpen()) return;
-    const t = now(), list = timers(t);
+    const t = now(), list = skipListOf(timers(t));
     if (listSig(list) !== skipSig) { renderSkip(); return; }
     if (!force && t - skipTickAt < 250) return;
     skipTickAt = t;

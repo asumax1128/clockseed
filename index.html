@@ -141,10 +141,11 @@
   .dstat{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:14px;font-weight:bold;margin-bottom:10px}
   .dstat span{display:flex;align-items:center;gap:4px}
   .dstat img{width:20px;height:20px}
-  .lvgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:6px 4px 10px}
+  .lvgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:6px 4px 10px}
   .lvbtn{flex-direction:column;padding:8px 4px;gap:2px;justify-content:center;font-size:13px}
   .lvbtn b{font-size:28px;line-height:1}
   .lvbtn small{font-size:10px;text-align:center}
+  .lvbtn span,.lvbtn small{word-break:keep-all;overflow-wrap:anywhere}   /* 6つ並ぶので、名前は「（」の前・報酬は「・」の前（<wbr>）でだけ折り返す */
   .tstats{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;font-size:12px;color:var(--ink-soft);text-align:left;margin:4px 8px 12px}
   .tstats span{display:flex;justify-content:space-between}
   .tstats b{color:var(--ink)}
@@ -775,6 +776,7 @@
       if (!c || out.length >= 3 || keys.has(c.key) || labels.has(c.label)) return;
       if (typeof c.v === 'number' && !isFinite(c.v)) return;
       if (ok && !ok(c)) return;
+      if ((level === 'A' || level === 'B') && hasNeg(c)) return;            // 算数（A・B）は選択肢にも負の数を出さない
       keys.add(c.key); labels.add(c.label); out.push(c);
     };
     mistakes.forEach(take);
@@ -786,9 +788,12 @@
     return { type, level, prompt, visual: visual || null, choices, answer: pos, params };
   }
   const pos = c => c.v > 0;
+  // 負の数（−の直後に数字・x・√・π が続く。ひき算の「 − 」は前後に空白があるので含まない）
+  const NEG_RE = /−[0-9x√π(.]/;
+  const hasNeg = c => (typeof c.v === 'number' && c.v < 0) || NEG_RE.test(c.label);
 
   const T = {};
-  // ================= A：算数（低中） =================
+  // ================= A：算数（小3まで） =================
   T.A1 = { level: 'A', name: '2けたのたし算', gen(rng) {
     const a = ri(rng, 10, 99), b = ri(rng, 10, 99), s = a + b, carry = (a % 10) + (b % 10) >= 10;
     return build(rng, 'A1', 'A', a + ' + ' + b + ' = ?', num(s),
@@ -852,7 +857,7 @@
       k => word(['七角形', '九角形', '十角形'][k % 3]), { n, mode }, { kind: 'shape', sides: n }, null);
   } };
 
-  // ================= B：算数（高〜中学） =================
+  // ================= B：算数（小学校の全学年） =================
   const PAIRS = [[2, 4], [2, 6], [3, 6], [2, 3], [3, 4], [2, 5], [4, 8], [3, 9], [2, 8], [4, 6], [3, 5], [4, 12], [6, 12]];
   T.B1 = { level: 'B', name: '分数のたし算', gen(rng) {
     let a, b, d1, d2;
@@ -921,7 +926,44 @@
       [num(g), num(a * b), num(a + b), num(Math.max(a, b))],                 // 最大公約数と混同／かけただけ
       k => num(L + near(k) * g), { mode: 'lcm', a, b }, null, pos);
   } };
-  T.B6 = { level: 'B', name: '正負の数', gen(rng) {
+  T.B6 = { level: 'B', name: '分数のかけ算・わり算', gen(rng) {
+    const op = rng() < 0.5 ? '×' : '÷', f = ri(rng, 1, 3);           // 1：分数と分数　2：分数と整数　3：整数と分数
+    let a, b, c, d; do { b = ri(rng, 2, 9); a = ri(rng, 1, b - 1); d = ri(rng, 2, 9); c = ri(rng, 1, d - 1); } while (gcd(a, b) !== 1 || gcd(c, d) !== 1);
+    if (f === 2) { c = ri(rng, 2, 9); d = 1; } else if (f === 3) { a = ri(rng, 2, 9); b = 1; }
+    const L = (p, q) => (q === 1 ? String(p) : p + '/' + q), P = op === '×' ? [a * c, b * d] : [a * d, b * c];
+    const mist = op === '×'
+      ? [frac(a * d, b * c), d > 1 && b > 1 ? frac(a * c, b) : null, frac(a * d + b * c, b * d), frac(a + c, b + d)]   // わり算と混同（逆数をかける）／分母をかけ忘れ／たし算と混同／分子・分母をたす
+      : [frac(a * c, b * d), frac(b * c, a * d), frac(a * d + b * c, b * d), frac(a * c, b)];                      // 逆数にし忘れ／逆数にする方を取り違え／たし算と混同
+    return build(rng, 'B6', 'B', L(a, b) + ' ' + op + ' ' + L(c, d) + ' = ?', frac(P[0], P[1]), mist,
+      k => frac(P[0] + near(k), P[1]), { op, f, a, b, c, d }, null, x => x.v > 0);
+  } };
+  T.B7 = { level: 'B', name: '速さ', gen(rng) {
+    const km = rng() < 0.5, sp = km ? '時速' : '分速', du = km ? 'km' : 'm', tu = km ? '時間' : '分';
+    const v = km ? ri(rng, 3, 12) * 5 : ri(rng, 4, 20) * 10, t = ri(rng, 2, 9), dist = v * t, mode = pick(rng, ['dist', 'speed', 'time']);
+    const spd = n => ({ label: sp + n + du, key: 'n:' + n, v: n }), D = n => num(n, du), Tm = n => num(n, tu);
+    if (mode === 'dist') return build(rng, 'B7', 'B', sp + v + du + 'で' + t + tu + '進むと、道のりは何' + du + '？', D(dist),
+      [D(v + t), D(v * (t + 1)), D(v * (t - 1)), dist % 10 === 0 ? D(dist / 10) : null],                     // たし算と混同／時間を1ずれて数える／位取りのミス
+      k => D(dist + near(k) * (km ? 5 : 10)), { mode, km, v, t }, null, pos);
+    if (mode === 'speed') return build(rng, 'B7', 'B', dist + du + 'の道のりを' + t + tu + 'で進む速さは？', spd(v),
+      [spd(dist * t), spd(dist - t), spd(v + t), spd(v * 2)],                                                // かけ算と混同／ひき算と混同
+      k => spd(v + near(k) * 5), { mode, km, v, t }, null, pos);
+    return build(rng, 'B7', 'B', dist + du + 'の道のりを' + sp + v + du + 'で進むと、何' + tu + 'かかる？', Tm(t),
+      [Tm(v), Tm(t + 1), Tm(t - 1), dist > v * 10 ? null : Tm(v - t)],                                       // 速さと混同／1ずれ
+      k => Tm(t + near(k)), { mode, km, v, t }, null, pos);
+  } };
+  T.B8 = { level: 'B', name: '円の面積', gen(rng) {
+    const mode = pick(rng, ['r', 'd', 'half']), r = ri(rng, 1, 10);
+    const cm2 = h => { const x = hund(h); return { label: x.label + 'cm²', key: x.key, v: x.v }; };      // 100倍の整数で持つ（円周率 3.14）
+    const A = mode === 'half' ? r * r * 157 : r * r * 314, q = '（円周率は3.14）';
+    const prompt = mode === 'r' ? '半径' + r + 'cmの円の面積は？' + q : mode === 'd' ? '直径' + (2 * r) + 'cmの円の面積は？' + q : '半径' + r + 'cmの半円の面積は？' + q;
+    const mist = mode === 'r' ? [cm2(r * 2 * 314), cm2(r * 314), cm2(4 * r * r * 314)]               // 円周の長さと混同／2乗し忘れ／直径で計算
+      : mode === 'd' ? [cm2(4 * r * r * 314), cm2(2 * r * 314), cm2(r * 314)]                         // 直径を半径として計算／円周と混同／2乗し忘れ
+      : [cm2(r * r * 314), cm2(r * 314), cm2(4 * r * r * 157)];                                        // 2で割り忘れ／2乗し忘れ／直径で計算
+    return build(rng, 'B8', 'B', prompt, cm2(A), mist, k => cm2(A + near(k) * 157), { mode, r }, null, pos);
+  } };
+
+  // ================= C：中学数学（旧Bの正負の数・一次式の計算・一次方程式を C1〜C3 に） =================
+  T.C1 = { level: 'C', name: '正負の数', gen(rng) {
     const op = pick(rng, ['+', '−', '×', '÷']); let a, b, v;
     for (;;) {
       if (op === '+' || op === '−') { a = nz(rng, -20, 20); b = nz(rng, -20, 20); v = op === '+' ? a + b : a - b; }
@@ -933,10 +975,10 @@
       : op === '−' ? [num(a + b), num(-v), num(-(a + b))]                    // ひく負の数の扱いミス／符号ミス
       : op === '×' ? [num(-v), num(a + b), num(a - b)]
       : [num(-v), num(b), num(a + b)];
-    return build(rng, 'B6', 'B', par(a) + ' ' + (op === '−' ? MINUS : op) + ' ' + par(b) + ' = ?', num(v), mist,
+    return build(rng, 'C1', 'C', par(a) + ' ' + (op === '−' ? MINUS : op) + ' ' + par(b) + ' = ?', num(v), mist,
       k => num(v + near(k)), { op, a, b }, null, null);
   } };
-  T.B7 = { level: 'B', name: '一次式の計算', gen(rng) {
+  T.C2 = { level: 'C', name: '一次式の計算', gen(rng) {
     const f = ri(rng, 1, 3); let q, C, D, mist, p;
     if (f === 1) {
       let a, b, c, d; do { a = nz(rng, -9, 9); b = nz(rng, -9, 9); c = nz(rng, -9, 9); d = nz(rng, -9, 9); } while (a + c === 0);
@@ -951,25 +993,25 @@
       q = k + '(' + terms([[a, 1], [b, 0]]) + ')' + terms([[1, 0], [c, 1]]).slice(1); C = k * a + c; D = k * b; p = { f, k, a, b, c };
       mist = [expr(C, b), expr(k * a - c, D), expr(a + c, D), expr(C, -D)];
     }
-    return build(rng, 'B7', 'B', q + ' を計算すると？', expr(C, D), mist, k => expr(C, D + near(k)), p, null, x => x.c !== 0);
+    return build(rng, 'C2', 'C', q + ' を計算すると？', expr(C, D), mist, k => expr(C, D + near(k)), p, null, x => x.c !== 0);
   } };
-  T.B8 = { level: 'B', name: '一次方程式', gen(rng) {
+  T.C3 = { level: 'C', name: '一次方程式', gen(rng) {
     const x = nz(rng, -9, 9);
     if (rng() < 0.5) {
       const a = ri(rng, 2, 9), b = nz(rng, -20, 20), c = a * x + b;
-      return build(rng, 'B8', 'B', a + 'x ' + (b < 0 ? MINUS : '+') + ' ' + Math.abs(b) + ' = ' + sn(c) + '　x = ?', xeq(x),
+      return build(rng, 'C3', 'C', a + 'x ' + (b < 0 ? MINUS : '+') + ' ' + Math.abs(b) + ' = ' + sn(c) + '　x = ?', xeq(x),
         [(c + b) % a === 0 ? xeq((c + b) / a) : null, xeq(-x), xeq(c - b)],   // 移項の符号ミス／符号ミス／aで割り忘れ
         k => xeq(x + near(k)), { f: 1, a, b, c }, null, null);
     }
     let a, c; do { a = ri(rng, 2, 9); c = ri(rng, 1, 9); } while (a === c);
     const b = ri(rng, -15, 15), d = (a - c) * x + b;
     const side = (co, k) => (co === 1 ? 'x' : co + 'x') + (k === 0 ? '' : ' ' + (k < 0 ? MINUS : '+') + ' ' + Math.abs(k));
-    return build(rng, 'B8', 'B', side(a, b) + ' = ' + side(c, d) + '　x = ?', xeq(x),
+    return build(rng, 'C3', 'C', side(a, b) + ' = ' + side(c, d) + '　x = ?', xeq(x),
       [(d - b) % (a + c) === 0 ? xeq((d - b) / (a + c)) : null, xeq(-x), xeq(d - b), (d + b) % (a - c) === 0 ? xeq((d + b) / (a - c)) : null],
       k => xeq(x + near(k)), { f: 2, a, b, c, d }, null, null);
   } };
 
-  // ================= C〜E 共通：値の型（key は数値を丸めた値。表示の違う同じ値も同じ key になる） =================
+  // ================= C〜F 共通：値の型（key は数値を丸めた値。表示の違う同じ値も同じ key になる） =================
   const K = v => { const r = Math.round(v * 1e8) / 1e8; return String(r === 0 ? 0 : r); };
   const Q = (p, q = 1, unit = '') => { const f = frac(p, q); return { label: f.label + unit, key: 'v:' + K(p / q), v: p / q }; };
   const INF = { label: '∞', key: 'inf' };
@@ -1033,90 +1075,201 @@
     return { label: 'y = ±' + (k === 1 ? '' : Number.isInteger(k) ? String(k) : '(' + f.label + ')') + 'x', key: 'A:' + K(k), v: k }; };
   const okF = x => x.v === undefined || (isFinite(x.v) && Math.abs(x.v) < 1e6);
 
-  // ================= C：数学I・A =================
-  T.C1 = { level: 'C', name: '展開と因数分解の係数', gen(rng) {
+  // ================= C：中学数学（新規：連立方程式・一次関数・平方根・展開と因数分解・図形の角度） =================
+  const xy = (p, q) => (p === 1 ? '' : p === -1 ? MINUS : sn(p)) + 'x' + (q < 0 ? ' ' + MINUS + ' ' : ' + ') + (Math.abs(q) === 1 ? '' : Math.abs(q)) + 'y';
+  T.C4 = { level: 'C', name: '連立方程式', gen(rng) {
+    let x, y, a, b, c, d; do { x = nz(rng, -6, 6); y = nz(rng, -6, 6); a = nz(rng, -5, 5); b = nz(rng, -5, 5); c = nz(rng, -5, 5); d = nz(rng, -5, 5); } while (a * d - b * c === 0 || x === y || x === -y);
+    const e = a * x + b * y, f = c * x + d * y, P = (u, v) => tup([Q(u), Q(v)]);
+    return build(rng, 'C4', 'C', xy(a, b) + ' = ' + sn(e) + '、' + xy(c, d) + ' = ' + sn(f) + ' の解 (x, y) は？', P(x, y),
+      [P(y, x), P(-x, y), P(x, -y), P(-x, -y)],                                                              // x と y の取り違え／符号ミス
+      k => P(x + near(k), y), { a, b, c, d, e, f }, null, null);
+  } };
+  T.C5 = { level: 'C', name: '一次関数', gen(rng) {
+    const a = nz(rng, -4, 4), b = ri(rng, -6, 6), mode = pick(rng, ['slope', 'value', 'icpt']);
+    if (mode === 'slope') {
+      let x1, x2; do { x1 = ri(rng, -5, 5); x2 = ri(rng, -5, 5); } while (x1 === x2);
+      const y1 = a * x1 + b, y2 = a * x2 + b;
+      return build(rng, 'C5', 'C', '2点 (' + sn(x1) + ', ' + sn(y1) + ')、(' + sn(x2) + ', ' + sn(y2) + ') を通る直線の傾きは？', Q(a),
+        [Q(x2 - x1, y2 - y1), Q(-a), Q(y2 - y1), Q(b)],                                                     // x と y の増加量を逆に割る／符号ミス／x の増加量で割り忘れ／切片と混同
+        k => Q(a + near(k)), { mode, a, b, x1, x2 }, null, null);
+    }
+    if (mode === 'value') {
+      const k0 = nz(rng, -5, 5), v = a * k0 + b;
+      return build(rng, 'C5', 'C', 'y = ' + lin(a, b) + ' で、x = ' + sn(k0) + ' のときの y の値は？', Q(v),
+        [Q(a * k0 - b), Q(-a * k0 + b), Q(a + k0 + b), Q(a * (k0 + b))],                                   // 符号ミス／たし算と混同／かっこの付け方
+        k => Q(v + near(k)), { mode, a, b, k: k0 }, null, null);
+    }
+    const x1 = nz(rng, -4, 4), y1 = a * x1 + b;
+    return build(rng, 'C5', 'C', '傾きが ' + sn(a) + ' で、点 (' + sn(x1) + ', ' + sn(y1) + ') を通る直線の切片は？', Q(b),
+      [Q(y1 + a * x1), Q(-b), Q(y1 - a), Q(y1)],                                                             // 移項の符号ミス／符号ミス／x 座標をかけ忘れ／y 座標そのまま
+      k => Q(b + near(k)), { mode, a, b, x1 }, null, null);
+  } };
+  const SQF = [2, 3, 5, 6, 7];
+  T.C6 = { level: 'C', name: '平方根', gen(rng) {
+    const mode = pick(rng, ['simp', 'mul', 'add', 'rat']), m = pick(rng, SQF);
+    if (mode === 'simp') {
+      const k0 = ri(rng, 2, 6), n = k0 * k0 * m;
+      return build(rng, 'C6', 'C', '√' + n + ' を簡単にすると？（根号の中をできるだけ小さい自然数に）', S([[k0, m]]),
+        [S([[k0 * k0, m]]), S([[m, k0]]), S([[1, k0 * m]]), S([[k0 + 1, m]])],                               // 2乗のまま外に出す／中と外の取り違え／途中までしか出さない
+        k => S([[k0 + near(k), m]]), { mode, m, k: k0 }, null, x => x.v > 0);
+    }
+    if (mode === 'mul') {
+      let p, q; do { p = ri(rng, 2, 12); q = ri(rng, 2, 12); } while (p === q || Number.isInteger(Math.sqrt(p)) || Number.isInteger(Math.sqrt(q)) || Number.isInteger(Math.sqrt(p * q)));
+      return build(rng, 'C6', 'C', '√' + p + ' × √' + q + ' = ?', rt(p * q),
+        [rt(p + q), S([[p * q, 1]]), S([[1, p], [1, q]]), S([[2, p * q]])],                                    // 中をたす／√をはずす／たし算と混同
+        k => S([[1, p * q + near(k)]]), { mode, p, q }, null, x => x.v > 0);
+    }
+    if (mode === 'add') {
+      let k1, k2; do { k1 = ri(rng, 1, 4); k2 = ri(rng, 1, 4); } while (k1 === k2);
+      const t1 = k1 * k1 * m, t2 = k2 * k2 * m;
+      return build(rng, 'C6', 'C', '√' + t1 + ' + √' + t2 + ' = ?', S([[k1 + k2, m]]),
+        [rt(t1 + t2), S([[k1 * k2, m]]), S([[k1 + k2, 2 * m]]), S([[Math.abs(k1 - k2) || 1, m]])],           // 中をたす／係数をかける／√の中もたす
+        k => S([[k1 + k2 + near(k), m]]), { mode, m, k1, k2 }, null, x => x.v > 0);
+    }
+    const t = ri(rng, 1, 4), a = t * m;
+    return build(rng, 'C6', 'C', a + '/√' + m + ' の分母を有理化すると？', S([[t, m]]),
+      [S([[a, m]]), Q(t), S([[1, m]], t), S([[a * m, 1]])],                                                    // 分母で割り忘れ／√を消しただけ／逆に割る／√をかけ忘れ
+      k => S([[t + near(k), m]]), { mode, m, a }, null, x => x.v > 0);
+  } };
+  const poly2 = cs => ({ label: polyStr(cs), key: 'P:' + cs.join(','), v: cs[cs.length - 1] });     // x の2次式（展開した形）
+  const facF = (a, b) => {                                                                             // (x + a)(x + b) の形。key は展開した係数（同じ式なら同じ key）
+    const f = u => '(x ' + (u < 0 ? MINUS : '+') + ' ' + Math.abs(u) + ')';
+    const [p, q] = a <= b ? [a, b] : [b, a];
+    return { label: p === q ? f(p) + '²' : f(q) + f(p), key: 'P:1,' + (a + b) + ',' + a * b, v: a * b };
+  };
+  T.C7 = { level: 'C', name: '展開と因数分解（中学）', gen(rng) {
+    const mode = pick(rng, ['exp', 'sq', 'diff', 'fac']);
+    if (mode === 'exp') {
+      let a, b; do { a = nz(rng, -9, 9); b = nz(rng, -9, 9); } while (a === b || a === -b);
+      return build(rng, 'C7', 'C', facF(a, b).label + ' を展開すると？', poly2([1, a + b, a * b]),
+        [poly2([1, a * b, a + b]), poly2([1, a + b, -a * b]), poly2([1, -(a + b), a * b]), poly2([1, 0, a * b])],   // 和と積の取り違え／符号ミス／x の項を忘れる
+        k => poly2([1, a + b, a * b + near(k)]), { mode, a, b }, null, null);
+    }
+    if (mode === 'sq') {
+      const a = nz(rng, -9, 9);
+      return build(rng, 'C7', 'C', facF(a, a).label + ' を展開すると？', poly2([1, 2 * a, a * a]),
+        [poly2([1, 0, a * a]), poly2([1, a, a * a]), poly2([1, 2 * a, 2 * a]), poly2([1, -2 * a, a * a])],    // 2ab を忘れる／2倍を忘れる／a² を 2a にする／符号ミス
+        k => poly2([1, 2 * a, a * a + near(k)]), { mode, a, b: a }, null, null);
+    }
+    if (mode === 'diff') {
+      const a = ri(rng, 1, 9);
+      return build(rng, 'C7', 'C', facF(a, -a).label + ' を展開すると？', poly2([1, 0, -a * a]),
+        [poly2([1, 0, a * a]), poly2([1, -2 * a, -a * a]), poly2([1, 0, -2 * a]), poly2([1, 2 * a, -a * a])],   // 符号ミス／余分な x の項／2乗のし忘れ
+        k => poly2([1, 0, -a * a + near(k)]), { mode, a, b: -a }, null, null);
+    }
+    let a, b; do { a = nz(rng, -9, 9); b = nz(rng, -9, 9); } while (a > b);                            // 因数分解（同じ数・符号ちがいの同じ数も出る）
+    return build(rng, 'C7', 'C', polyStr([1, a + b, a * b]) + ' を因数分解すると？', facF(a, b),
+      [facF(-a, -b), facF(a, -b), facF(-a, b), a + b !== 0 ? facF(a + b, 1) : null],                       // 符号を逆に／片方の符号ミス
+      k => facF(a + near(k), b), { mode, a, b }, null, null);
+  } };
+  T.C8 = { level: 'C', name: '図形の角度', gen(rng) {
+    const mode = pick(rng, ['tri', 'ext', 'sum', 'reg']);
+    if (mode === 'tri' || mode === 'ext') {
+      let a, b; do { a = ri(rng, 4, 20) * 5; b = ri(rng, 4, 20) * 5; } while (a + b >= 170 || a === b);
+      const c = 180 - a - b;
+      if (mode === 'tri') return build(rng, 'C8', 'C', '三角形の2つの角が ' + a + '° と ' + b + '° のとき、残りの角は？', deg(c),
+        [deg(a + b), deg(360 - a - b), deg(Math.abs(a - b)), deg(90 - Math.min(a, b) > 0 ? 90 - Math.min(a, b) : 5)],   // 内角の和を 360° と混同／たし算だけ
+        k => deg(c + near(k) * 5), { mode, a, b }, null, x => x.v > 0 && x.v < 360);
+      return build(rng, 'C8', 'C', '三角形の2つの内角が ' + a + '° と ' + b + '° のとき、残りの角のとなりの外角は？', deg(a + b),
+        [deg(c), deg(360 - a - b), deg(Math.abs(a - b)), deg(180 - Math.abs(a - b))],                         // 内角と混同／360° から引く
+        k => deg(a + b + near(k) * 5), { mode, a, b }, null, x => x.v > 0 && x.v < 360);
+    }
+    if (mode === 'sum') {
+      const n = ri(rng, 5, 10), v = (n - 2) * 180;
+      return build(rng, 'C8', 'C', n + '角形の内角の和は？', deg(v),
+        [deg(n * 180), deg((n - 1) * 180), deg(360), deg((n - 3) * 180)],                                     // 三角形の数の数えまちがい／外角の和と混同
+        k => deg(v + near(k) * 180), { mode, n }, null, x => x.v > 0);
+    }
+    const n = pick(rng, [5, 6, 9, 10, 12]), v = 180 - 360 / n;
+    return build(rng, 'C8', 'C', '正' + n + '角形の1つの内角は？', deg(v),
+      [deg(360 / n), deg((n - 2) * 180), deg(180 / n), deg(180 - 180 / n)],                                   // 外角と混同／内角の和のまま／2で割る位置のミス
+      k => deg(v + near(k) * 6), { mode, n }, null, x => x.v > 0 && x.v < 180);
+  } };
+
+  // ================= D：数学I・A =================
+  T.D1 = { level: 'D', name: '展開と因数分解の係数', gen(rng) {
     if (rng() < 0.5) {
       let a, b, c, d; do { a = ri(rng, 1, 4); c = ri(rng, 1, 4); b = nz(rng, -6, 6); d = nz(rng, -6, 6); } while (a * d + b * c === 0);
       const v = a * d + b * c;
-      return build(rng, 'C1', 'C', '(' + lin(a, b) + ')(' + lin(c, d) + ') を展開したときの x の係数は？', Q(v),
+      return build(rng, 'D1', 'D', '(' + lin(a, b) + ')(' + lin(c, d) + ') を展開したときの x の係数は？', Q(v),
         [Q(a * d), Q(b * c), Q(a * d - b * c), Q(-v), Q(b * d), Q(a * c)],      // 片方の項だけ／符号ミス／定数項・x²の係数と混同
         k => Q(v + near(k)), { f: 'expand', a, b, c, d }, null, null);
     }
     let p, q, r, s; do { p = ri(rng, 1, 3); r = ri(rng, 1, 3); q = nz(rng, -5, 5); s = nz(rng, -5, 5); } while (gcd(p, q) !== 1);
     const A = p * r, B = p * s + q * r, C = q * s;
-    return build(rng, 'C1', 'C', polyStr([A, B, C]) + ' = (' + lin(p, q) + ')(' + (r === 1 ? '' : r) + 'x + □) の □ は？', Q(s),
+    return build(rng, 'D1', 'D', polyStr([A, B, C]) + ' = (' + lin(p, q) + ')(' + (r === 1 ? '' : r) + 'x + □) の □ は？', Q(s),
       [Q(-s), Q(C), p !== 1 ? Q(B - q * r) : null, Q(q), Q(B)],                // 符号ミス／定数項そのまま／係数で割り忘れ
       k => Q(s + near(k)), { f: 'factor', p, q, r, s }, null, null);
   } };
-  T.C2 = { level: 'C', name: '二次方程式', gen(rng) {
+  T.D2 = { level: 'D', name: '二次方程式', gen(rng) {
     if (rng() < 0.6) {
       let r1, r2; do { r1 = nz(rng, -9, 9); r2 = nz(rng, -9, 9); } while (r1 === r2 || r1 === -r2);
       const a = rng() < 0.7 ? 1 : 2;
-      return build(rng, 'C2', 'C', polyStr([a, -a * (r1 + r2), a * r1 * r2]) + ' = 0 を解くと？', rootsSet([[r1, 1], [r2, 1]]),
+      return build(rng, 'D2', 'D', polyStr([a, -a * (r1 + r2), a * r1 * r2]) + ' = 0 を解くと？', rootsSet([[r1, 1], [r2, 1]]),
         [rootsSet([[-r1, 1], [-r2, 1]]), rootsSet([[-r1, 1], [r2, 1]]), rootsSet([[r1, 1], [-r2, 1]])],   // 符号ミス
         k => rootsSet([[r1 + near(k), 1], [r2, 1]]), { f: 'int', a, r1, r2 }, null, null);
     }
     let p, q, r; do { p = ri(rng, 2, 3); q = nz(rng, -5, 5); r = nz(rng, -6, 6); } while (gcd(p, q) !== 1 || q === p * r);
-    return build(rng, 'C2', 'C', polyStr([p, -(q + p * r), q * r]) + ' = 0 を解くと？', rootsSet([[q, p], [r, 1]]),
+    return build(rng, 'D2', 'D', polyStr([p, -(q + p * r), q * r]) + ' = 0 を解くと？', rootsSet([[q, p], [r, 1]]),
       [rootsSet([[-q, p], [-r, 1]]), rootsSet([[p, q], [r, 1]]), rootsSet([[q, 1], [r, 1]]), rootsSet([[q, p], [-r, 1]])],   // 符号／逆数／係数で割り忘れ
       k => rootsSet([[q, p], [r + near(k), 1]]), { f: 'frac', p, q, r }, null, null);
   } };
-  T.C3 = { level: 'C', name: '二次関数の最大・最小', gen(rng) {
+  T.D3 = { level: 'D', name: '二次関数の最大・最小', gen(rng) {
     const a = pick(rng, [-3, -2, -1, 1, 2, 3]), p = ri(rng, -4, 4), q = ri(rng, -9, 9), cs = [a, -2 * a * p, a * p * p + q];
-    if (a < 0 || rng() < 0.55) return build(rng, 'C3', 'C', 'y = ' + polyStr(cs) + ' の' + (a > 0 ? '最小値' : '最大値') + 'は？', Q(q),
+    if (a < 0 || rng() < 0.55) return build(rng, 'D3', 'D', 'y = ' + polyStr(cs) + ' の' + (a > 0 ? '最小値' : '最大値') + 'は？', Q(q),
       [Q(cs[2]), Q(p), Q(-q), p ? Q(4 * a * p * p + q) : null],                   // y切片／頂点のx座標／符号ミス／頂点のxの符号ミス
       k => Q(q + near(k)), { f: 'ext', a, p, q }, null, null);
     let u, w; do { u = ri(rng, 1, 3); w = ri(rng, 1, 3); } while (u === w);
     const s = p - u, t = p + w, far = a * Math.max(u, w) ** 2 + q, nearV = a * Math.min(u, w) ** 2 + q;
-    return build(rng, 'C3', 'C', 'y = ' + polyStr(cs) + '（' + sn(s) + ' ≤ x ≤ ' + sn(t) + '）の最大値は？', Q(far),
+    return build(rng, 'D3', 'D', 'y = ' + polyStr(cs) + '（' + sn(s) + ' ≤ x ≤ ' + sn(t) + '）の最大値は？', Q(far),
       [Q(q), Q(nearV), Q(cs[2]), Q(a * (u + w) ** 2 + q)],                        // 最小値と混同／近い方の端／x=0の値
       k => Q(far + near(k)), { f: 'dom', a, p, q, s, t }, null, null);
   } };
   const TRIG = { sin: { 30: S([[1, 1]], 2), 45: S([[1, 2]], 2), 60: S([[1, 3]], 2) }, cos: { 30: S([[1, 3]], 2), 45: S([[1, 2]], 2), 60: S([[1, 1]], 2) },
                  tan: { 30: S([[1, 3]], 3), 45: S([[1, 1]]), 60: S([[1, 3]]) } };
   const TRIG_POOL = [S([[1, 1]], 2), S([[1, 2]], 2), S([[1, 3]], 2), S([[1, 1]]), S([[1, 3]]), S([[1, 3]], 3), S([[1, 2]]), S([[2, 1]]), S([[-1, 1]], 2), S([[-1, 3]], 2), S([[2, 3]], 3), S([[1, 2]], 4)];
-  T.C4 = { level: 'C', name: '三角比の値', gen(rng) {
+  T.D4 = { level: 'D', name: '三角比の値', gen(rng) {
     const fn = pick(rng, ['sin', 'cos', 'tan']), th = pick(rng, [30, 45, 60]), other = fn === 'sin' ? 'cos' : 'sin', comp = 90 - th;
     const tanRecip = fn === 'tan' ? TRIG.tan[comp] : null;
-    return build(rng, 'C4', 'C', fn + ' ' + th + '° = ?', TRIG[fn][th],
+    return build(rng, 'D4', 'D', fn + ' ' + th + '° = ?', TRIG[fn][th],
       [fn === 'tan' ? tanRecip : TRIG[other][th], TRIG[fn][comp], fn === 'tan' ? TRIG.sin[th] : TRIG.tan[th]],   // sin・cos の取り違え／余角の値／tan の逆数
       k => TRIG_POOL[(k - 1) % TRIG_POOL.length], { fn, th }, null, null);
   } };
   const fact = n => (n <= 1 ? 1 : n * fact(n - 1)), P_ = (n, r) => fact(n) / fact(n - r), C_ = (n, r) => P_(n, r) / fact(r);
-  T.C5 = { level: 'C', name: '場合の数', gen(rng) {
+  T.D5 = { level: 'D', name: '場合の数', gen(rng) {
     const f = pick(rng, ['perm', 'comb', 'fact']), U = '通り';
     if (f === 'perm') { const n = ri(rng, 4, 8), r = ri(rng, 2, 3);
-      return build(rng, 'C5', 'C', '異なる ' + n + ' 個の文字から ' + r + ' 個を選んで1列に並べます。並べ方は何通り？', Q(P_(n, r), 1, U),
+      return build(rng, 'D5', 'D', '異なる ' + n + ' 個の文字から ' + r + ' 個を選んで1列に並べます。並べ方は何通り？', Q(P_(n, r), 1, U),
         [Q(C_(n, r), 1, U), Q(n ** r, 1, U), Q(n * r, 1, U), Q(P_(n, r + 1), 1, U)], k => Q(P_(n, r) + near(k), 1, U), { f, n, r }, null, pos); }
     if (f === 'comb') { const n = ri(rng, 5, 10), r = ri(rng, 2, 4);
-      return build(rng, 'C5', 'C', n + ' 人の中から ' + r + ' 人の係を選ぶ選び方は何通り？（係の区別はしない）', Q(C_(n, r), 1, U),
+      return build(rng, 'D5', 'D', n + ' 人の中から ' + r + ' 人の係を選ぶ選び方は何通り？（係の区別はしない）', Q(C_(n, r), 1, U),
         [Q(P_(n, r), 1, U), Q(n * r, 1, U), Q(C_(n, r - 1), 1, U), Q(n ** r, 1, U)], k => Q(C_(n, r) + near(k), 1, U), { f, n, r }, null, pos); }
     const n = ri(rng, 3, 6);
-    return build(rng, 'C5', 'C', n + ' 人が1列に並ぶ並び方は何通り？', Q(fact(n), 1, U),
+    return build(rng, 'D5', 'D', n + ' 人が1列に並ぶ並び方は何通り？', Q(fact(n), 1, U),
       [Q(fact(n - 1), 1, U), Q(n * (n - 1), 1, U), Q(n * n, 1, U), Q(n ** n, 1, U)], k => Q(fact(n) + near(k), 1, U), { f, n }, null, pos);
   } };
-  T.C6 = { level: 'C', name: '確率', gen(rng) {
+  T.D6 = { level: 'D', name: '確率', gen(rng) {
     const f = pick(rng, ['dice', 'die', 'coin', 'lot']), pr = x => x.v > 0 && x.v <= 1;
     if (f === 'dice') { const s = ri(rng, 3, 11), c = 6 - Math.abs(7 - s);
-      return build(rng, 'C6', 'C', '2個のサイコロを同時に投げるとき、出た目の和が ' + s + ' になる確率は？', Q(c, 36),
+      return build(rng, 'D6', 'D', '2個のサイコロを同時に投げるとき、出た目の和が ' + s + ' になる確率は？', Q(c, 36),
         [Q(1, 11), Q(c, 18), Q(c - 1, 36), Q(c, 6)],                               // 和を同様に確からしいと誤解／組合せで数える／数え落とし
         k => Q(c + near(k), 36), { f, s }, null, pr); }
     if (f === 'die') { const k0 = ri(rng, 2, 5);
-      return build(rng, 'C6', 'C', '1個のサイコロを投げるとき、' + k0 + ' 以上の目が出る確率は？', Q(7 - k0, 6),
+      return build(rng, 'D6', 'D', '1個のサイコロを投げるとき、' + k0 + ' 以上の目が出る確率は？', Q(7 - k0, 6),
         [Q(6 - k0, 6), Q(k0 - 1, 6), Q(1, 6), Q(k0, 6)], k => Q(7 - k0 + near(k), 6), { f, k: k0 }, null, pr); }
     if (f === 'coin') { const n = ri(rng, 2, 4), m = pick(rng, ['all', 'least', 'one']), N = 2 ** n;
       const ans = m === 'all' ? Q(1, N) : m === 'least' ? Q(N - 1, N) : Q(n, N);
       const words = { all: 'すべて表になる', least: '少なくとも1枚は表になる', one: 'ちょうど1枚だけ表になる' }[m];
-      return build(rng, 'C6', 'C', n + ' 枚の硬貨を同時に投げるとき、' + words + '確率は？', ans,
+      return build(rng, 'D6', 'D', n + ' 枚の硬貨を同時に投げるとき、' + words + '確率は？', ans,
         [Q(1, N), Q(N - 1, N), Q(n, N), Q(1, n), Q(1, 2)],                          // 余事象との混同／場合の数の数え方
         k => Q(Math.max(1, Math.round(ans.v * N)) + near(k), N), { f, n, m }, null, pr); }
     const n = ri(rng, 5, 10), w = ri(rng, 2, Math.min(4, n - 1));
-    return build(rng, 'C6', 'C', n + ' 本のうち当たりが ' + w + ' 本あるくじを、もどさずに2本続けて引くとき、2本とも当たる確率は？', Q(w * (w - 1), n * (n - 1)),
+    return build(rng, 'D6', 'D', n + ' 本のうち当たりが ' + w + ' 本あるくじを、もどさずに2本続けて引くとき、2本とも当たる確率は？', Q(w * (w - 1), n * (n - 1)),
       [Q(w * w, n * n), Q(w, n), Q(w - 1, n - 1), Q(w * (w - 1), n * n)],          // もどす場合と混同／1本分だけ
       k => Q(w * (w - 1) + near(k), n * (n - 1)), { f, n, w }, null, pr);
   } };
   const halfL = v => (Number.isInteger(v) ? Q(v) : { label: (v < 0 ? MINUS : '') + Math.abs(v), key: 'v:' + K(v), v });
-  T.C7 = { level: 'C', name: 'データの平均値・中央値', gen(rng) {
+  T.D7 = { level: 'D', name: 'データの平均値・中央値', gen(rng) {
     const n = ri(rng, 5, 8), isHalf = x => x.v !== undefined && Number.isInteger(x.v * 2) && x.v > 0;
     if (rng() < 0.5) {
       let d; for (;;) { d = Array.from({ length: n - 1 }, () => ri(rng, 1, 20)); const sm = d.reduce((a, b) => a + b, 0), need = [];
@@ -1124,71 +1277,71 @@
         if (need.length) { d.push(pick(rng, need)); break; } }
       const sum = d.reduce((a, b) => a + b, 0), mean = sum / n, sorted = d.slice().sort((a, b) => a - b);
       const med = n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
-      return build(rng, 'C7', 'C', 'データ ' + d.join(', ') + ' の平均値は？', Q(mean),
+      return build(rng, 'D7', 'D', 'データ ' + d.join(', ') + ' の平均値は？', Q(mean),
         [halfL(med), halfL(sum / (n - 1)), halfL((sorted[0] + sorted[n - 1]) / 2), halfL(sum / (n + 1))],   // 中央値と混同／個数の数え違い／最大と最小の平均
         k => Q(mean + near(k)), { f: 'mean', d }, null, isHalf);
     }
     const d = Array.from({ length: n }, () => ri(rng, 1, 20)), sorted = d.slice().sort((a, b) => a - b), sum = d.reduce((a, b) => a + b, 0);
     const med = n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
     const raw = n % 2 ? d[(n - 1) / 2] : (d[n / 2 - 1] + d[n / 2]) / 2;            // 並べかえずに真ん中を取る
-    return build(rng, 'C7', 'C', 'データ ' + d.join(', ') + ' の中央値は？', halfL(med),
+    return build(rng, 'D7', 'D', 'データ ' + d.join(', ') + ' の中央値は？', halfL(med),
       [halfL(raw), halfL(sum / n), halfL(sorted[Math.floor(n / 2)]), halfL(sorted[Math.floor((n - 1) / 2)])],
       k => halfL(med + near(k)), { f: 'median', d }, null, isHalf);
   } };
-  T.C8 = { level: 'C', name: '絶対値と一次不等式', gen(rng) {
+  T.D8 = { level: 'D', name: '絶対値と一次不等式', gen(rng) {
     const f = pick(rng, ['lin', 'lin', 'lt', 'gt']);
     if (f === 'lin') {
       let a, c; do { a = ri(rng, -5, 5); c = ri(rng, -5, 5); } while (a === c || a === 0);
       const x0 = ri(rng, -9, 9), b = ri(rng, -9, 9), d = b + (a - c) * x0, op = pick(rng, ['gt', 'lt', 'ge', 'le']);
       const sol = a - c > 0 ? op : IFLIP[op];
       const strict = { gt: 'ge', ge: 'gt', lt: 'le', le: 'lt' };
-      return build(rng, 'C8', 'C', lin(a, b) + ' ' + IOP[op] + ' ' + lin(c, d) + ' を解くと？', ineq(sol, x0),
+      return build(rng, 'D8', 'D', lin(a, b) + ' ' + IOP[op] + ' ' + lin(c, d) + ' を解くと？', ineq(sol, x0),
         [ineq(IFLIP[sol], x0), ineq(sol, -x0), ineq(strict[sol], x0)],             // 不等号の向き（負で割るとき）／符号ミス／等号の有無
         k => ineq(sol, x0 + near(k)), { f, a, b, c, d, op }, null, null);
     }
     const p = ri(rng, -6, 6), r = ri(rng, 1, 6), lo = p - r, hi = p + r;
     const abs = '|' + (p === 0 ? 'x' : 'x ' + (p > 0 ? MINUS + ' ' + p : '+ ' + (-p))) + '|';
-    if (f === 'lt') return build(rng, 'C8', 'C', abs + ' < ' + r + ' を解くと？', between(lo, hi),
+    if (f === 'lt') return build(rng, 'D8', 'D', abs + ' < ' + r + ' を解くと？', between(lo, hi),
       [outside(lo, hi), p ? between(-p - r, -p + r) : null, between(-r, r), ineq('lt', hi)],   // 外側と混同／符号ミス／ずらし忘れ
       k => between(lo + near(k), hi), { f, p, r }, null, null);
-    return build(rng, 'C8', 'C', abs + ' > ' + r + ' を解くと？', outside(lo, hi),
+    return build(rng, 'D8', 'D', abs + ' > ' + r + ' を解くと？', outside(lo, hi),
       [between(lo, hi), p ? outside(-p - r, -p + r) : null, outside(-r, r), ineq('gt', hi)],
       k => outside(lo + near(k), hi), { f, p, r }, null, null);
   } };
 
-  // ================= D：数学II・B =================
-  T.D1 = { level: 'D', name: '指数の計算', gen(rng) {
+  // ================= E：数学II・B =================
+  T.E1 = { level: 'E', name: '指数の計算', gen(rng) {
     const okP = x => okF(x) && x.v > 0;
     if (rng() < 0.5) {
       let a, m, n, k, e; do { a = pick(rng, [2, 3]); m = ri(rng, 1, 6); n = ri(rng, 1, 6); k = ri(rng, 1, 6); e = m + n - k; } while (e < (a === 2 ? -3 : -2) || e > (a === 2 ? 6 : 4));
       const P = x => (x >= 0 ? Q(a ** x) : Q(1, a ** -x));
-      return build(rng, 'D1', 'D', a + '^' + m + ' × ' + a + '^' + n + ' ÷ ' + a + '^' + k + ' = ?', P(e),
+      return build(rng, 'E1', 'E', a + '^' + m + ' × ' + a + '^' + n + ' ÷ ' + a + '^' + k + ' = ?', P(e),
         [m * n - k <= 8 && m * n - k >= -4 ? P(m * n - k) : null, m + n + k <= 10 ? P(m + n + k) : null, Q(e), P(-e)],   // 指数をかける／ひき算を足す／指数だけ／符号
         kk => P(e + near(kk)), { f: 'law', a, m, n, k }, null, okP);
     }
     let b, q, p; do { b = pick(rng, [2, 3, 4, 5]); q = pick(rng, [2, 3]); p = pick(rng, [-2, -1, 1, 2, 3]); } while (gcd(p, q) !== 1 || b ** q > 125 || (b === 5 && q === 3));
     const B = b ** q, V = x => (x >= 0 ? Q(b ** x) : Q(1, b ** -x));
-    return build(rng, 'D1', 'D', B + '^(' + (p < 0 ? MINUS : '') + Math.abs(p) + '/' + q + ') = ?', V(p),
+    return build(rng, 'E1', 'E', B + '^(' + (p < 0 ? MINUS : '') + Math.abs(p) + '/' + q + ') = ?', V(p),
       [Q(B * p, q), V(-p), Q(b), Q(b * p)],                                         // 指数をかけるだけ／符号ミス
       k => V(p + near(k)), { f: 'frac', b, q, p }, null, okP);
   } };
-  T.D2 = { level: 'D', name: '対数の計算', gen(rng) {
+  T.E2 = { level: 'E', name: '対数の計算', gen(rng) {
     const f = pick(rng, ['basic', 'sum', 'diff', 'base']), lg = b => 'log' + sub(b) + ' ';
     if (f === 'basic') {
       const b = pick(rng, [2, 3, 5, 10]), k = b === 2 ? ri(rng, -3, 5) : ri(rng, -2, 3), M = k >= 0 ? Q(b ** k) : Q(1, b ** -k);
-      return build(rng, 'D2', 'D', lg(b) + M.label + ' = ?', Q(k), [Q(-k), Q(k + 1), Q(k - 1), M], kk => Q(k + near(kk)), { f, b, k }, null, null);
+      return build(rng, 'E2', 'E', lg(b) + M.label + ' = ?', Q(k), [Q(-k), Q(k + 1), Q(k - 1), M], kk => Q(k + near(kk)), { f, b, k }, null, null);
     }
     if (f === 'sum') {
       let b, k, M, N; do { b = pick(rng, [2, 3, 6, 10]); k = ri(rng, 2, 3); const P = b ** k, ds = []; for (let x = 2; x < P; x++) if (P % x === 0) ds.push(x);
         M = pick(rng, ds); N = P / M; } while (M === b || N === b || M === N);
-      return build(rng, 'D2', 'D', lg(b) + M + ' + ' + lg(b) + N + ' = ?', Q(k), [Q(k + 1), Q(k - 1), Q(M + N), Q(-k)], kk => Q(k + near(kk)), { f, b, M, N }, null, null);
+      return build(rng, 'E2', 'E', lg(b) + M + ' + ' + lg(b) + N + ' = ?', Q(k), [Q(k + 1), Q(k - 1), Q(M + N), Q(-k)], kk => Q(k + near(kk)), { f, b, M, N }, null, null);
     }
     if (f === 'diff') {
       const b = pick(rng, [2, 3, 5]), k = ri(rng, 1, 3), N = ri(rng, 2, 5), M = N * b ** k;
-      return build(rng, 'D2', 'D', lg(b) + M + ' ' + MINUS + ' ' + lg(b) + N + ' = ?', Q(k), [Q(k + 1), Q(-k), Q(M - N), Q(k - 1)], kk => Q(k + near(kk)), { f, b, M, N }, null, null);
+      return build(rng, 'E2', 'E', lg(b) + M + ' ' + MINUS + ' ' + lg(b) + N + ' = ?', Q(k), [Q(k + 1), Q(-k), Q(M - N), Q(k - 1)], kk => Q(k + near(kk)), { f, b, M, N }, null, null);
     }
     let b, u, v; do { b = pick(rng, [2, 3]); u = ri(rng, 2, 3); v = ri(rng, 1, 5); } while (v % u === 0 || b ** u > 27 || b ** v > 243);
-    return build(rng, 'D2', 'D', lg(b ** u) + (b ** v) + ' = ?', Q(v, u), [Q(u, v), Q(v - u), Q(v * u), Q(v)], kk => Q(v + near(kk), u), { f, b, u, v }, null, null);
+    return build(rng, 'E2', 'E', lg(b ** u) + (b ** v) + ' = ?', Q(v, u), [Q(u, v), Q(v - u), Q(v * u), Q(v)], kk => Q(v + near(kk), u), { f, b, u, v }, null, null);
   } };
   // 加法定理：15°・75°・105° の値（45°±30°、60°+45°）
   const ADD = {
@@ -1199,161 +1352,161 @@
   const BASE_T = { sin: { 30: S([[1, 1]], 2), 45: S([[1, 2]], 2), 60: S([[1, 3]], 2) }, cos: { 30: S([[1, 3]], 2), 45: S([[1, 2]], 2), 60: S([[1, 1]], 2) },
                    tan: { 30: S([[1, 3]], 3), 45: S([[1, 1]]), 60: S([[1, 3]]) } };
   const TRIPLES = [[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17]];
-  T.D3 = { level: 'D', name: '加法定理・2倍角', gen(rng) {
+  T.E3 = { level: 'E', name: '加法定理・2倍角', gen(rng) {
     if (rng() < 0.5) {
       const th = pick(rng, [15, 75, 105]), fn = pick(rng, ['sin', 'cos', 'tan']), E = ADD[th], ans = E[fn];
       const alt = fn === 'sin' ? E.cos : fn === 'cos' ? E.sin : null;
       const naive = sAdd(BASE_T[fn][E.A], BASE_T[fn][E.B], E.op);                // 値をそのまま足す（引く）
       const twice = S(ans.s.t, ans.s.d / 2 === Math.floor(ans.s.d / 2) ? ans.s.d / 2 : ans.s.d * 2);
-      return build(rng, 'D3', 'D', fn + ' ' + th + '° = ?', ans, [alt, sNeg(ans), naive, twice],
+      return build(rng, 'E3', 'E', fn + ' ' + th + '° = ?', ans, [alt, sNeg(ans), naive, twice],
         k => TRIG_POOL[(k - 1) % TRIG_POOL.length], { f: 'add', th, fn }, null, null);
     }
     const [x, y, h] = pick(rng, TRIPLES), fn = pick(rng, ['sin', 'cos']);           // sinθ = y/h, cosθ = x/h（0°<θ<90°）
     const ans = fn === 'sin' ? Q(2 * x * y, h * h) : Q(x * x - y * y, h * h);
-    return build(rng, 'D3', 'D', '0° < θ < 90°、sin θ = ' + y + '/' + h + ' のとき、' + fn + ' 2θ = ?', ans,
+    return build(rng, 'E3', 'E', '0° < θ < 90°、sin θ = ' + y + '/' + h + ' のとき、' + fn + ' 2θ = ?', ans,
       fn === 'sin' ? [Q(2 * y, h), Q(-2 * x * y, h * h), Q(x * x - y * y, h * h), Q(y * y, h * h)]   // 2sinθ／符号／公式の取り違え
                    : [Q(y * y - x * x, h * h), Q(2 * x * y, h * h), Q(2 * x, h), Q(1 - 2 * y, h)],
       k => Q(Math.round(ans.v * h * h) + near(k), h * h), { f: 'double', x, y, h, fn }, null, x0 => Math.abs(x0.v) <= 2);
   } };
-  T.D4 = { level: 'D', name: '多項式の微分', gen(rng) {
+  T.E4 = { level: 'E', name: '多項式の微分', gen(rng) {
     const a = nz(rng, -3, 3), b = ri(rng, -6, 6), c = ri(rng, -6, 6), d = ri(rng, -6, 6), F = 'f(x) = ' + polyStr([a, b, c, d]);
     if (rng() < 0.6) {
       const k = ri(rng, -3, 3), v = 3 * a * k * k + 2 * b * k + c;
-      return build(rng, 'D4', 'D', F + ' のとき、f′(' + sn(k) + ') = ?', Q(v),
+      return build(rng, 'E4', 'E', F + ' のとき、f′(' + sn(k) + ') = ?', Q(v),
         [Q(a * k ** 3 + b * k * k + c * k + d), Q(a * k * k + b * k + c), Q(3 * a * k ** 3 + 2 * b * k * k + c * k), Q(3 * a * k * k - 2 * b * k + c)],   // 微分していない／指数をかけ忘れ／次数を下げ忘れ
         kk => Q(v + near(kk)), { f: 'val', a, b, c, d, k }, null, null);
     }
     const e = pick(rng, [1, 2]), v = e === 2 ? 3 * a : 2 * b;
-    return build(rng, 'D4', 'D', F + ' のとき、f′(x) の ' + (e === 2 ? 'x²' : 'x') + ' の係数は？', Q(v),
+    return build(rng, 'E4', 'E', F + ' のとき、f′(x) の ' + (e === 2 ? 'x²' : 'x') + ' の係数は？', Q(v),
       e === 2 ? [Q(a), Q(2 * a), Q(2 * b), Q(3 * b)] : [Q(b), Q(c), Q(3 * a), Q(2 * c)],
       kk => Q(v + near(kk)), { f: 'coef', a, b, c, d, e }, null, null);
   } };
-  T.D5 = { level: 'D', name: '等差数列・等比数列', gen(rng) {
+  T.E5 = { level: 'E', name: '等差数列・等比数列', gen(rng) {
     const f = pick(rng, ['an', 'as', 'gn', 'gs']);
     if (f === 'an' || f === 'as') {
       const a = ri(rng, -10, 10), d = nz(rng, -5, 5), n = f === 'an' ? ri(rng, 6, 20) : ri(rng, 5, 12), an = a + (n - 1) * d, Sn = n * (2 * a + (n - 1) * d) / 2;
       const q = '初項 ' + sn(a) + '、公差 ' + sn(d) + ' の等差数列の' + (f === 'an' ? '第 ' + n + ' 項' : '初項から第 ' + n + ' 項までの和') + 'は？';
-      return f === 'an' ? build(rng, 'D5', 'D', q, Q(an), [Q(a + n * d), Q(a + (n - 2) * d), Q(n * d), Q(a * n)], k => Q(an + near(k)), { f, a, d, n }, null, null)
-        : build(rng, 'D5', 'D', q, Q(Sn), [Q(n * (a + an)), Q(an), Q(n * (2 * a + n * d) / 2), Q((n - 1) * (2 * a + (n - 2) * d) / 2)], k => Q(Sn + near(k)), { f, a, d, n }, null, x => Number.isInteger(x.v));
+      return f === 'an' ? build(rng, 'E5', 'E', q, Q(an), [Q(a + n * d), Q(a + (n - 2) * d), Q(n * d), Q(a * n)], k => Q(an + near(k)), { f, a, d, n }, null, null)
+        : build(rng, 'E5', 'E', q, Q(Sn), [Q(n * (a + an)), Q(an), Q(n * (2 * a + n * d) / 2), Q((n - 1) * (2 * a + (n - 2) * d) / 2)], k => Q(Sn + near(k)), { f, a, d, n }, null, x => Number.isInteger(x.v));
     }
     const a = pick(rng, [1, 2, 3, 5]), r = pick(rng, [2, 3, -2]), n = f === 'gn' ? ri(rng, 3, 7) : ri(rng, 3, 6), an = a * r ** (n - 1), Sn = a * (r ** n - 1) / (r - 1);
     const q = '初項 ' + a + '、公比 ' + sn(r) + ' の等比数列の' + (f === 'gn' ? '第 ' + n + ' 項' : '初項から第 ' + n + ' 項までの和') + 'は？';
-    return f === 'gn' ? build(rng, 'D5', 'D', q, Q(an), [Q(a * r ** n), Q(a * r * (n - 1)), Q((a * r) ** (n - 1)), Q(a + (n - 1) * r)], k => Q(an + near(k)), { f, a, r, n }, null, null)
-      : build(rng, 'D5', 'D', q, Q(Sn), [Q(a * (r ** (n - 1) - 1) / (r - 1)), Q(a * (r ** n - 1)), Q(an), Q(a * (r ** (n + 1) - 1) / (r - 1))], k => Q(Sn + near(k)), { f, a, r, n }, null, x => Number.isInteger(x.v));
+    return f === 'gn' ? build(rng, 'E5', 'E', q, Q(an), [Q(a * r ** n), Q(a * r * (n - 1)), Q((a * r) ** (n - 1)), Q(a + (n - 1) * r)], k => Q(an + near(k)), { f, a, r, n }, null, null)
+      : build(rng, 'E5', 'E', q, Q(Sn), [Q(a * (r ** (n - 1) - 1) / (r - 1)), Q(a * (r ** n - 1)), Q(an), Q(a * (r ** (n + 1) - 1) / (r - 1))], k => Q(Sn + near(k)), { f, a, r, n }, null, x => Number.isInteger(x.v));
   } };
   const vecName = s => s + '⃗';
-  T.D6 = { level: 'D', name: 'ベクトルの成分と大きさ', gen(rng) {
+  T.E6 = { level: 'E', name: 'ベクトルの成分と大きさ', gen(rng) {
     let a1, a2, b1, b2; do { a1 = ri(rng, -5, 5); a2 = ri(rng, -5, 5); b1 = ri(rng, -5, 5); b2 = ri(rng, -5, 5); } while ((!a1 && !a2) || (!b1 && !b2) || (a1 === b1 && a2 === b2));
     const pre = vecName('a') + ' = (' + sn(a1) + ', ' + sn(a2) + ')、' + vecName('b') + ' = (' + sn(b1) + ', ' + sn(b2) + ') のとき、';
     if (rng() < 0.5) {
       const p = ri(rng, 1, 3), q = nz(rng, -3, 3), V = (x, y) => tup([Q(x), Q(y)]), v1 = p * a1 + q * b1, v2 = p * a2 + q * b2;
       const nm = (p === 1 ? '' : p) + vecName('a') + ' ' + (q < 0 ? MINUS : '+') + ' ' + (Math.abs(q) === 1 ? '' : Math.abs(q)) + vecName('b');
-      return build(rng, 'D6', 'D', pre + nm + ' の成分は？', V(v1, v2),
+      return build(rng, 'E6', 'E', pre + nm + ' の成分は？', V(v1, v2),
         [V(p * a1 - q * b1, p * a2 - q * b2), V(p * a1 + Math.sign(q) * b1, p * a2 + Math.sign(q) * b2), V(v2, v1), V(a1 + q * b1, a2 + q * b2)],   // 符号／係数のかけ忘れ／成分の入れ替え
         k => V(v1 + near(k), v2), { f: 'lin', a1, a2, b1, b2, p, q }, null, null);
     }
     const sg = pick(rng, [1, -1]), s1 = a1 + sg * b1, s2 = a2 + sg * b2;
-    if (!s1 && !s2) return T.D6.gen(rng);
+    if (!s1 && !s2) return T.E6.gen(rng);
     const nm = '|' + vecName('a') + ' ' + (sg < 0 ? MINUS : '+') + ' ' + vecName('b') + '|';
-    return build(rng, 'D6', 'D', pre + nm + ' は？', rt(s1 * s1 + s2 * s2),
+    return build(rng, 'E6', 'E', pre + nm + ' は？', rt(s1 * s1 + s2 * s2),
       [sAdd(rt(a1 * a1 + a2 * a2), rt(b1 * b1 + b2 * b2), sg), Q(s1 * s1 + s2 * s2), Q(Math.abs(s1) + Math.abs(s2)), rt((a1 - sg * b1) ** 2 + (a2 - sg * b2) ** 2)],
       k => rt(s1 * s1 + s2 * s2 + k), { f: 'mag', a1, a2, b1, b2, sg }, null, x => x.v > 0);
   } };
-  T.D7 = { level: 'D', name: '2点間の距離', gen(rng) {
+  T.E7 = { level: 'E', name: '2点間の距離', gen(rng) {
     let x1, y1, x2, y2; do { x1 = ri(rng, -6, 6); y1 = ri(rng, -6, 6); x2 = ri(rng, -6, 6); y2 = ri(rng, -6, 6); } while (x1 === x2 || y1 === y2);
     const dx = x2 - x1, dy = y2 - y1;
-    return build(rng, 'D7', 'D', '2点 A(' + sn(x1) + ', ' + sn(y1) + ')、B(' + sn(x2) + ', ' + sn(y2) + ') の間の距離は？', rt(dx * dx + dy * dy),
+    return build(rng, 'E7', 'E', '2点 A(' + sn(x1) + ', ' + sn(y1) + ')、B(' + sn(x2) + ', ' + sn(y2) + ') の間の距離は？', rt(dx * dx + dy * dy),
       [Q(Math.abs(dx) + Math.abs(dy)), Q(dx * dx + dy * dy), rt((x1 + x2) ** 2 + (y1 + y2) ** 2), dx * dx !== dy * dy ? rt(Math.abs(dx * dx - dy * dy)) : null],   // ルートなし／差でなく和／ひき算
       k => rt(dx * dx + dy * dy + k), { x1, y1, x2, y2 }, null, x => x.v > 0);
   } };
-  T.D8 = { level: 'D', name: '円の方程式', gen(rng) {
+  T.E8 = { level: 'E', name: '円の方程式', gen(rng) {
     let p, q, r2, F; do { p = ri(rng, -5, 5); q = ri(rng, -5, 5); r2 = ri(rng, 1, 30); F = p * p + q * q - r2; } while (!p && !q);
     const lhs = 'x² + y²' + [[-2 * p, 'x'], [-2 * q, 'y'], [F, '']].filter(([c]) => c).map(([c, v]) => (c < 0 ? ' ' + MINUS + ' ' : ' + ') + Math.abs(c) + v).join('');
     const wrongR = p * p + q * q + F;
-    return build(rng, 'D8', 'D', lhs + ' = 0 の中心と半径は？', circ(p, q, r2),
+    return build(rng, 'E8', 'E', lhs + ' = 0 の中心と半径は？', circ(p, q, r2),
       [circ(-p, -q, r2), circ(p, q, r2 * r2), circ(-2 * p, -2 * q, r2), wrongR > 0 && wrongR !== r2 ? circ(p, q, wrongR) : null],   // 中心の符号／ルートの付け忘れ／係数そのまま
       k => circ(p, q + near(k), r2), { p, q, r2 }, null, null);
   } };
 
-  // ================= E：数学III・C =================
-  T.E1 = { level: 'E', name: '数列・関数の極限', gen(rng) {
+  // ================= F：数学III・C =================
+  T.F1 = { level: 'F', name: '数列・関数の極限', gen(rng) {
     const f = pick(rng, ['seq', 'seq', 'fn', 'sin']);
     if (f === 'seq') {
       const g = pick(rng, ['same', 'same', 'low', 'high']), a = ri(rng, 1, 6), d = ri(rng, 1, 6), b = ri(rng, -9, 9), c = nz(rng, -9, 9), e = ri(rng, -9, 9), h = nz(rng, -9, 9);
       const num = g === 'low' ? [a, c] : [a, b, c], den = g === 'high' ? [d, h] : [d, e, h];
       const ans = g === 'same' ? Q(a, d) : g === 'low' ? Q(0) : INF;
-      return build(rng, 'E1', 'E', 'n→∞ のとき (' + polyStr(num, 'n') + ')/(' + polyStr(den, 'n') + ') の極限は？', ans,
+      return build(rng, 'F1', 'F', 'n→∞ のとき (' + polyStr(num, 'n') + ')/(' + polyStr(den, 'n') + ') の極限は？', ans,
         [g === 'same' ? Q(c, h) : Q(a, d), Q(d, a), g === 'same' ? INF : Q(0), g === 'same' ? Q(0) : Q(c, h)],   // 定数項の比／逆数／発散・0と混同
         k => Q(Math.round(a / d * 6) + near(k), 6), { f, g, a, b, c, d, e, h }, null, okF);
     }
     if (f === 'fn') {
       let p, s; do { p = nz(rng, -5, 5); s = ri(rng, -5, 5); } while (p === s);
-      return build(rng, 'E1', 'E', 'x→' + sn(p) + ' のとき (' + polyStr([1, -(p + s), p * s]) + ')/(' + lin(1, -p) + ') の極限は？', Q(p - s),
+      return build(rng, 'F1', 'F', 'x→' + sn(p) + ' のとき (' + polyStr([1, -(p + s), p * s]) + ')/(' + lin(1, -p) + ') の極限は？', Q(p - s),
         [Q(0), INF, Q(s - p), Q(p + s)],                                              // 0/0 を0とする／発散と誤解／符号ミス
         k => Q(p - s + near(k)), { f, p, s }, null, okF);
     }
     const k0 = ri(rng, 2, 6), m = ri(rng, 1, 4);
-    return build(rng, 'E1', 'E', 'x→0 のとき (sin ' + k0 + 'x)/(' + (m === 1 ? '' : m) + 'x) の極限は？', Q(k0, m),
+    return build(rng, 'F1', 'F', 'x→0 のとき (sin ' + k0 + 'x)/(' + (m === 1 ? '' : m) + 'x) の極限は？', Q(k0, m),
       [Q(1), Q(m, k0), Q(0), Q(k0 * m)], k => Q(k0 + near(k), m), { f, k: k0, m }, null, okF);
   } };
-  T.E2 = { level: 'E', name: '積・商・合成関数の微分', gen(rng) {
+  T.F2 = { level: 'F', name: '積・商・合成関数の微分', gen(rng) {
     const f = pick(rng, ['prod', 'quot', 'chain']), k = ri(rng, -2, 2);
     if (f === 'prod') {
       const a = nz(rng, -3, 3), b = ri(rng, -5, 5), c = nz(rng, -3, 3), d = ri(rng, -5, 5);
       const u = a * k + b, w = c * k * k + d, v = a * w + u * 2 * c * k;
-      return build(rng, 'E2', 'E', 'f(x) = (' + lin(a, b) + ')(' + polyStr([c, 0, d]) + ') のとき、f′(' + sn(k) + ') = ?', Q(v),
+      return build(rng, 'F2', 'F', 'f(x) = (' + lin(a, b) + ')(' + polyStr([c, 0, d]) + ') のとき、f′(' + sn(k) + ') = ?', Q(v),
         [Q(a * 2 * c * k), Q(a * w), Q(u * 2 * c * k), Q(a * w - u * 2 * c * k)],     // 微分どうしの積／片方だけ微分／符号ミス
         kk => Q(v + near(kk)), { f, a, b, c, d, k }, null, null);
     }
     if (f === 'quot') {
       let a, b, c, d; do { a = nz(rng, -4, 4); b = ri(rng, -5, 5); c = nz(rng, -3, 3); d = ri(rng, -5, 5); } while (a * d - b * c === 0 || c * k + d === 0);
       const D = c * k + d, top = a * d - b * c;
-      return build(rng, 'E2', 'E', 'f(x) = (' + lin(a, b) + ')/(' + lin(c, d) + ') のとき、f′(' + sn(k) + ') = ?', Q(top, D * D),
+      return build(rng, 'F2', 'F', 'f(x) = (' + lin(a, b) + ')/(' + lin(c, d) + ') のとき、f′(' + sn(k) + ') = ?', Q(top, D * D),
         [Q(-top, D * D), Q(top, D), Q(a, c), Q(a * d + b * c, D * D)],               // 分子の順序ミス／2乗し忘れ／分子・分母を別々に微分
         kk => Q(top + near(kk), D * D), { f, a, b, c, d, k }, null, null);
     }
     const n = ri(rng, 2, 4); let a, b; do { a = nz(rng, -3, 3); b = ri(rng, -3, 3); } while (Math.abs(a * k + b) > 4 || a * k + b === 0);
     const u = a * k + b, v = n * a * u ** (n - 1);
-    return build(rng, 'E2', 'E', 'f(x) = (' + lin(a, b) + ')' + SUP[n] + ' のとき、f′(' + sn(k) + ') = ?', Q(v),
+    return build(rng, 'F2', 'F', 'f(x) = (' + lin(a, b) + ')' + SUP[n] + ' のとき、f′(' + sn(k) + ') = ?', Q(v),
       [Q(n * u ** (n - 1)), Q(a * u ** (n - 1)), Q(n * a * u ** n), Q(u ** n)],      // 中身の微分を忘れる／指数を下げない
       kk => Q(v + near(kk)), { f, a, b, n, k }, null, null);
   } };
-  T.E3 = { level: 'E', name: '定積分', gen(rng) {
+  T.F3 = { level: 'F', name: '定積分', gen(rng) {
     let a, b, c, s, t; do { a = ri(rng, -3, 3); b = ri(rng, -4, 4); c = ri(rng, -5, 5); s = ri(rng, -2, 2); t = ri(rng, s + 1, 3); } while (!a && !b);
     const F = x => [a * x ** 3, 3, b * x * x, 2, c * x, 1], Fv = x => a * x ** 3 / 3 + b * x * x / 2 + c * x;
     const num6 = x => 2 * a * x ** 3 + 3 * b * x * x + 6 * c * x;                    // F(x) の6倍（整数）
     const ans = Q(num6(t) - num6(s), 6), fv = x => a * x * x + b * x + c;
-    return build(rng, 'E3', 'E', '∫_' + sn(s) + '^' + sn(t) + ' (' + polyStr([a, b, c]) + ') dx = ?', ans,
+    return build(rng, 'F3', 'F', '∫_' + sn(s) + '^' + sn(t) + ' (' + polyStr([a, b, c]) + ') dx = ?', ans,
       [Q(num6(t), 6), Q(num6(s) - num6(t), 6), Q(fv(t) - fv(s)), Q(a * (t ** 3 - s ** 3) + b * (t * t - s * s) + c * (t - s))],   // 下端の代入忘れ／上下の取り違え／微分してしまう／次数で割り忘れ
       k => Q(num6(t) - num6(s) + near(k) * 6, 6), { a, b, c, s, t }, null, null);
   } };
-  T.E4 = { level: 'E', name: '複素数の計算', gen(rng) {
+  T.F4 = { level: 'F', name: '複素数の計算', gen(rng) {
     const f = pick(rng, ['mul', 'conj', 'div']), z = (x, y) => '(' + cpx(x, y).label + ')';
     if (f === 'mul') {
       const a = nz(rng, -5, 5), b = nz(rng, -5, 5), c = nz(rng, -5, 5), d = nz(rng, -5, 5);
-      return build(rng, 'E4', 'E', z(a, b) + z(c, d) + ' = ?', cpx(a * c - b * d, a * d + b * c),
+      return build(rng, 'F4', 'F', z(a, b) + z(c, d) + ' = ?', cpx(a * c - b * d, a * d + b * c),
         [cpx(a * c + b * d, a * d + b * c), cpx(a * c - b * d, a * d - b * c), cpx(a * c, b * d), cpx(a * c - b * d, -(a * d + b * c))],   // i² = 1 とする／符号ミス／実部どうし・虚部どうし
         k => cpx(a * c - b * d + near(k), a * d + b * c), { f, a, b, c, d }, null, null);
     }
     if (f === 'conj') {
       const a = nz(rng, -6, 6), b = nz(rng, -6, 6);
-      return build(rng, 'E4', 'E', 'z = ' + cpx(a, b).label + ' のとき、z と共役な複素数 z̄ の積 z z̄ = ?', cpx(a * a + b * b, 0),
+      return build(rng, 'F4', 'F', 'z = ' + cpx(a, b).label + ' のとき、z と共役な複素数 z̄ の積 z z̄ = ?', cpx(a * a + b * b, 0),
         [cpx(a * a - b * b, 0), cpx(a * a - b * b, 2 * a * b), cpx(a * a + b * b, 2 * a * b), cpx(a * a, -b * b)],   // i² の扱い／z² と混同
         k => cpx(a * a + b * b + near(k), 0), { f, a, b }, null, null);
     }
     let p, q, c, d; do { p = ri(rng, -4, 4); q = ri(rng, -4, 4); c = nz(rng, -3, 3); d = nz(rng, -3, 3); } while (!p && !q);
     const ur = p * c - q * d, ui = p * d + q * c;
-    return build(rng, 'E4', 'E', z(ur, ui) + ' ÷ ' + z(c, d) + ' = ?', cpx(p, q),
+    return build(rng, 'F4', 'F', z(ur, ui) + ' ÷ ' + z(c, d) + ' = ?', cpx(p, q),
       [cpx(p, -q), cpx(q, p), cpx(-p, -q), cpx(-q, p)],                              // 共役のかけ方の符号ミス／実部と虚部の入れ替え
       k => cpx(p + near(k), q), { f, p, q, c, d }, null, null);
   } };
   const ANG_SET = [30, 45, 60, 90, 120, 135, 150];
-  T.E5 = { level: 'E', name: 'ベクトルの内積と角度', gen(rng) {
+  T.F5 = { level: 'F', name: 'ベクトルの内積と角度', gen(rng) {
     if (rng() < 0.5) {
       const three = rng() < 0.5, n = three ? 3 : 2, a = Array.from({ length: n }, () => ri(rng, -4, 4)), b = Array.from({ length: n }, () => ri(rng, -4, 4));
-      if (a.every(x => !x) || b.every(x => !x)) return T.E5.gen(rng);
+      if (a.every(x => !x) || b.every(x => !x)) return T.F5.gen(rng);
       const dot = a.reduce((s, x, i) => s + x * b[i], 0), V = v => '(' + v.map(sn).join(', ') + ')';
-      return build(rng, 'E5', 'E', vecName('a') + ' = ' + V(a) + '、' + vecName('b') + ' = ' + V(b) + ' のとき、内積 ' + vecName('a') + '·' + vecName('b') + ' = ?', Q(dot),
+      return build(rng, 'F5', 'F', vecName('a') + ' = ' + V(a) + '、' + vecName('b') + ' = ' + V(b) + ' のとき、内積 ' + vecName('a') + '·' + vecName('b') + ' = ?', Q(dot),
         [Q(a[0] * b[0] - a[1] * b[1] + (three ? a[2] * b[2] : 0)), Q(a.reduce((s, x) => s + x, 0) * b.reduce((s, x) => s + x, 0)), three ? Q(a[0] * b[0] + a[1] * b[1]) : Q(a[0] * b[1] + a[1] * b[0]), Q(-dot)],
         k => Q(dot + near(k)), { f: 'dot', a, b }, null, null);
     }
@@ -1362,20 +1515,20 @@
     const bl = kind === 1 ? Q(nn) : S([[nn, kind]]);
     const dot = th === 90 ? 0 : th === 45 ? m * nn : th === 135 ? -m * nn : th === 60 ? m * nn / 2 : th === 120 ? -m * nn / 2 : th === 30 ? 3 * m * nn / 2 : -3 * m * nn / 2;
     const others = ANG_SET.filter(x => x !== th && x !== 180 - th && x !== 90 - th);
-    return build(rng, 'E5', 'E', '|' + vecName('a') + '| = ' + m + '、|' + vecName('b') + '| = ' + bl.label + '、' + vecName('a') + '·' + vecName('b') + ' = ' + sn(dot) +
+    return build(rng, 'F5', 'F', '|' + vecName('a') + '| = ' + m + '、|' + vecName('b') + '| = ' + bl.label + '、' + vecName('a') + '·' + vecName('b') + ' = ' + sn(dot) +
       ' のとき、' + vecName('a') + ' と ' + vecName('b') + ' のなす角 θ（0° ≤ θ ≤ 180°）は？', deg(th),
       [th !== 90 ? deg(180 - th) : null, th > 0 && th < 90 ? deg(90 - th) : th > 90 ? deg(th - 90) : null],   // cos の符号の見落とし／sin と cos の取り違え
       k => deg(others[(k - 1) % others.length]), { f: 'angle', th, m, n: nn, kind, dot }, null, null);
   } };
-  T.E6 = { level: 'E', name: '空間ベクトルの成分と大きさ', gen(rng) {
+  T.F6 = { level: 'F', name: '空間ベクトルの成分と大きさ', gen(rng) {
     const P = () => [ri(rng, -5, 5), ri(rng, -5, 5), ri(rng, -5, 5)], A = P(), B = P();
-    const d = B.map((x, i) => x - A[i]); if (d.filter(x => x).length < 2) return T.E6.gen(rng);
+    const d = B.map((x, i) => x - A[i]); if (d.filter(x => x).length < 2) return T.F6.gen(rng);
     const V = v => tup(v.map(x => Q(x))), pre = '2点 A(' + A.map(sn).join(', ') + ')、B(' + B.map(sn).join(', ') + ') について、';
-    if (rng() < 0.5) return build(rng, 'E6', 'E', pre + 'AB⃗ の成分は？', V(d),
+    if (rng() < 0.5) return build(rng, 'F6', 'F', pre + 'AB⃗ の成分は？', V(d),
       [V(d.map(x => -x)), V(A.map((x, i) => x + B[i])), V([d[0], d[1], B[2]]), V([d[1], d[0], d[2]])],   // BA と取り違え／和／z成分の引き忘れ
       k => V([d[0] + near(k), d[1], d[2]]), { f: 'comp', A, B }, null, null);
     const s2 = d.reduce((s, x) => s + x * x, 0);
-    return build(rng, 'E6', 'E', pre + '|AB⃗| = ?', rt(s2),
+    return build(rng, 'F6', 'F', pre + '|AB⃗| = ?', rt(s2),
       [Q(d.reduce((s, x) => s + Math.abs(x), 0)), Q(s2), d[2] ? rt(d[0] * d[0] + d[1] * d[1]) : null, rt(A.reduce((s, x, i) => s + (x + B[i]) ** 2, 0))],
       k => rt(s2 + k), { f: 'mag', A, B }, null, x => x.v > 0);
   } };
@@ -1393,41 +1546,41 @@
     return re.label + (im ? (il.startsWith(MINUS) ? ' ' + MINUS + ' ' + il.slice(1) : ' + ' + il) : '');
   }
   const sAbs = x => (x.v < 0 ? sNeg(x) : x);
-  T.E7 = { level: 'E', name: '極形式（偏角と絶対値）', gen(rng) {
+  T.F7 = { level: 'F', name: '極形式（偏角と絶対値）', gen(rng) {
     const [p, q] = pick(rng, ARGS), r = q === 1 || q === 2 ? ri(rng, 1, 4) : pick(rng, [1, 2]);
     const R = q === 4 ? S([[r, 2]]) : q === 6 || q === 3 ? S([[2 * r, 1]]) : S([[r, 1]]);
     const [re, im] = polarParts(p, q, r), zl = zLabel(re, im), th = p / q;
     if (rng() < 0.65) {
       const P_ = x => { let v = x % 2; if (v < 0) v += 2; for (const d of [1, 2, 3, 4, 6]) if (Math.abs(v * d - Math.round(v * d)) < 1e-9) return piR(Math.round(v * d), d); return null; };
-      return build(rng, 'E7', 'E', 'z = ' + zl + ' の偏角 θ（0 ≤ θ < 2π）は？', piR(p, q),
+      return build(rng, 'F7', 'F', 'z = ' + zl + ' の偏角 θ（0 ≤ θ < 2π）は？', piR(p, q),
         [P_(-th), P_(1 - th), P_(th + 1), P_(0.5 - th)],                              // 共役と混同／π−θ／象限の取り違え／sin と cos の取り違え
         k => P_(th + k / 6), { f: 'arg', p, q, r }, null, null);
     }
     const r2 = Math.round(R.v * R.v), sumAbs = re && im ? sAdd(sAbs(re), sAbs(im)) : null;
-    return build(rng, 'E7', 'E', 'z = ' + zl + ' の絶対値 |z| は？', R,
+    return build(rng, 'F7', 'F', 'z = ' + zl + ' の絶対値 |z| は？', R,
       [Q(r2), sumAbs, re && im ? rt(Math.round(Math.abs(re.v * re.v - im.v * im.v))) : null, S([[1, 1]])],   // ルートの付け忘れ／成分をそのまま足す／ひき算
       k => rt(r2 + k), { f: 'abs', p, q, r }, null, x => x.v > 0);
   } };
-  T.E8 = { level: 'E', name: '2次曲線（焦点・漸近線）', gen(rng) {
+  T.F8 = { level: 'F', name: '2次曲線（焦点・漸近線）', gen(rng) {
     const f = pick(rng, ['para', 'asym', 'focus']);
     if (f === 'para') {
       const p = nz(rng, -4, 4), ax = pick(rng, ['x', 'y']), P = (x, y) => tup([Q(x), Q(y)]);
       const eq = ax === 'x' ? 'y² = ' + (4 * p === 1 ? '' : sn(4 * p)) + 'x' : 'x² = ' + sn(4 * p) + 'y', F = ax === 'x' ? P(p, 0) : P(0, p);
-      return build(rng, 'E8', 'E', '放物線 ' + eq + ' の焦点の座標は？', F,
+      return build(rng, 'F8', 'F', '放物線 ' + eq + ' の焦点の座標は？', F,
         [ax === 'x' ? P(4 * p, 0) : P(0, 4 * p), ax === 'x' ? P(0, p) : P(p, 0), ax === 'x' ? P(-p, 0) : P(0, -p), ax === 'x' ? P(2 * p, 0) : P(0, 2 * p)],   // 4p をそのまま／軸の取り違え／符号ミス
         k => (ax === 'x' ? P(p + near(k), 0) : P(0, p + near(k))), { f, p, ax }, null, null);
     }
     if (f === 'asym') {
       let a, b; do { a = ri(rng, 1, 6); b = ri(rng, 1, 6); } while (a === b);
       const sq = n => (n === 1 ? '' : '/' + n * n);
-      return build(rng, 'E8', 'E', '双曲線 x²' + sq(a) + ' ' + MINUS + ' y²' + sq(b) + ' = 1 の漸近線は？', asym(b, a),
+      return build(rng, 'F8', 'F', '双曲線 x²' + sq(a) + ' ' + MINUS + ' y²' + sq(b) + ' = 1 の漸近線は？', asym(b, a),
         [asym(a, b), asym(b * b, a * a), asym(b, 2 * a), asym(2 * b, a)],            // a・b の取り違え／2乗のまま
         k => asym(b + k, a), { f, a, b }, null, null);
     }
     const [a, b, c] = pick(rng, [[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [6, 8, 10], [8, 6, 10], [1, 1, 0], [2, 2, 0]]);
     const cc = c ? Q(c) : rt(a * a + b * b);
     const sq = n => (n === 1 ? '' : '/' + n * n);
-    return build(rng, 'E8', 'E', '双曲線 x²' + sq(a) + ' ' + MINUS + ' y²' + sq(b) + ' = 1 の焦点の座標は？', pmPt(cc, 'x'),
+    return build(rng, 'F8', 'F', '双曲線 x²' + sq(a) + ' ' + MINUS + ' y²' + sq(b) + ' = 1 の焦点の座標は？', pmPt(cc, 'x'),
       [pmPt(cc, 'y'), pmPt(Q(a), 'x'), a !== b ? pmPt(rt(Math.abs(a * a - b * b)), 'x') : null, pmPt(Q(a + b), 'x')],   // 軸の取り違え／頂点と混同／楕円の式を使う
       k => pmPt(rt(a * a + b * b + k), 'x'), { f, a, b }, null, null);
   } };
@@ -1436,15 +1589,30 @@
   // FACTOR×FACTOR 移植版（S4・fxf-engine）とテンパズル移植版（S5・tp-engine）に置き換えた（段階5.7b・5.7c）
 
   const LEVELS = {
-    A: { label: '算数（低中）', ready: true, types: ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8'] },
-    B: { label: '算数（高〜中学）', ready: true, types: ['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8'] },
-    C: { label: '数学I・A', ready: true, types: ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8'] },
-    D: { label: '数学II・B', ready: true, types: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8'] },
-    E: { label: '数学III・C', ready: true, types: ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'E8'] },
+    A: { label: '算数（小3まで）', ready: true, types: ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8'] },
+    B: { label: '算数（全学年）', ready: true, types: ['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8'] },
+    C: { label: '中学数学', ready: true, types: ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8'] },
+    D: { label: '数学I・A', ready: true, types: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8'] },
+    E: { label: '数学II・B', ready: true, types: ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'E8'] },
+    F: { label: '数学III・C', ready: true, types: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8'] },
   };
-  // 挑戦問題：1つ上の難度の易しいタイプ（E は E の中で最も基本のタイプ＝E6。E6 を復習に出すときは E4）
-  const CHALLENGE = { A: ['B2', 'B4', 'B6'], B: ['C5', 'C7', 'C1'], C: ['D1', 'D2', 'D7'], D: ['E4', 'E6', 'E1'], E: ['E6', 'E4'] };
-  const generate = (type, rng) => T[type].gen(rng || Math.random);
+  // 挑戦問題：1つ上の段階の易しいタイプ（F は F の中で最も基本のタイプ＝F6。F6 を復習に出すときは F4）
+  const CHALLENGE = { A: ['B2', 'B4', 'B1'], B: ['C1', 'C2', 'C8'], C: ['D5', 'D7', 'D1'], D: ['E1', 'E2', 'E7'], E: ['F4', 'F6', 'F1'], F: ['F6', 'F4'] };
+  // 旧（version 18 まで）のタイプID → 新しいID（段階の再編：A〜E の5段階 → A〜F の6段階）。ここに無いIDは付け替え先がないので捨てる
+  const OLD_ID = {};
+  for (let i = 1; i <= 8; i++) { OLD_ID['A' + i] = 'A' + i; OLD_ID['C' + i] = 'D' + i; OLD_ID['D' + i] = 'E' + i; OLD_ID['E' + i] = 'F' + i; }
+  for (let i = 1; i <= 5; i++) OLD_ID['B' + i] = 'B' + i;
+  OLD_ID.B6 = 'C1'; OLD_ID.B7 = 'C2'; OLD_ID.B8 = 'C3';
+  // 算数（A・B）は、問題にも答えにも負の数を出さない。万一出たら出題し直す（各タイプの生成でも出ないように作ってある）
+  function generate(type, rng) {
+    rng = rng || Math.random;
+    const t = T[type];
+    if (t.level !== 'A' && t.level !== 'B') return t.gen(rng);
+    for (let k = 0; ; k++) {
+      const pb = t.gen(rng);
+      if (k >= 50 || (!NEG_RE.test(pb.prompt) && !pb.choices.some(c => NEG_RE.test(c.label)))) return pb;
+    }
+  }
   const shuffled = (a, rng) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // 5問セット＝通常3問＋復習1問＋挑戦1問（タイプは重ならない）
   //   opts.missed：[[タイプ, 間違えた回数], …]。その難度で間違えた回数が最も多いタイプを復習に出す（同数なら乱数で選ぶ）。記録がなければ通常問題
@@ -1454,7 +1622,7 @@
     let review = null;
     if (miss.length) { const mx = Math.max(...miss.map(m => m[1])), cand = miss.filter(m => m[1] === mx).map(m => m[0]); review = cand[Math.floor(rng() * cand.length)]; }
     const chal = CHALLENGE[level].filter(t => t !== review);
-    const challenge = level === 'E' ? chal[0] : chal[Math.floor(rng() * chal.length)];   // E は最も基本のタイプ（復習と重なるときは次に基本のタイプ）
+    const challenge = level === 'F' ? chal[0] : chal[Math.floor(rng() * chal.length)];   // F は最も基本のタイプ（復習と重なるときは次に基本のタイプ）
     const pool = shuffled(types.filter(id => id !== review && id !== challenge), rng), out = [];
     const nNormal = n - 2 + (review ? 0 : 1);
     for (let i = 0; i < nNormal; i++) out.push(Object.assign(generate(pool[i % pool.length], rng), { role: 'normal' }));
@@ -1462,7 +1630,7 @@
     out.push(Object.assign(generate(challenge, rng), { role: 'challenge' }));
     return out;
   }
-  root.ClockseedDrill = { TYPES: T, LEVELS, CHALLENGE, generate, makeSet };
+  root.ClockseedDrill = { TYPES: T, LEVELS, CHALLENGE, OLD_ID, generate, makeSet };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script id="math-render">
@@ -2146,7 +2314,7 @@
 (() => {
   'use strict';
   const SAVE_KEY = 'clockseed.save';
-  const SAVE_VERSION = 18;             // 15：施設の加工が job（1件）から jobs（進化Lvと同じ数まで同時）になった／16：町Lv9以降と新区画（畑の配列が24より長くなる）／17：自分で敷いた道（roads：[x,y] のマス）／18：施設の引越し（facPos・housePos・treePos・decorLay：動かした施設・家・木・飾りの位置）
+  const SAVE_VERSION = 19;             // 15：施設の加工が job（1件）から jobs（進化Lvと同じ数まで同時）になった／16：町Lv9以降と新区画（畑の配列が24より長くなる）／17：自分で敷いた道（roads：[x,y] のマス）／18：施設の引越し（facPos・housePos・treePos・decorLay：動かした施設・家・木・飾りの位置）／19：ドリルの段階を A〜F の6段階に再編（タイプ別の成績のIDを付け替え）
   const MAX_PLOTS = 24;                // 区画の最大数（町Lv8で24）
   const ORDER_COUNT = 3;               // 同時に出る注文の数
   const ORDER_MIN = 3, ORDER_MAX = 9;  // 生の作物の注文の個数の範囲
@@ -2274,7 +2442,7 @@
   const BUILDING_KEYS = Object.keys(BUILDINGS);
 
   // ドリルの報酬（正解1問ごと。設計 v0.3 の表）
-  const DRILL_REWARD = { A: { sec: 40, shards: 2 }, B: { sec: 80, shards: 3 }, C: { sec: 120, shards: 5 }, D: { sec: 160, shards: 7 }, E: { sec: 200, shards: 9 } };
+  const DRILL_REWARD = { A: { sec: 40, shards: 2 }, B: { sec: 80, shards: 3 }, C: { sec: 120, shards: 5 }, D: { sec: 160, shards: 7 }, E: { sec: 200, shards: 9 }, F: { sec: 240, shards: 11 } };
   // 特殊ドリル（因数分解・テンパズル・10さがし）：その日の5問目までは高効率、6問目以降は控えめ（解いた問題数で数える）
   const SPECIAL_REWARD = { hi: { sec: 180, shards: 5 }, lo: { sec: 60, shards: 2 }, perDay: 5 };
   const DRILL_STOCK_MAX = 10800;       // 時短ストックの上限（秒）＝180分。超えた分は切り捨て
@@ -2480,7 +2648,11 @@
         D.spDay = typeof dd.spDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dd.spDay) ? dd.spDay : '';   // 特殊ドリル（version 9 以前には無い）
         D.spCount = D.spDay ? nat(dd.spCount) : 0;
         if (dd.stats && typeof dd.stats === 'object') for (const [id, v] of Object.entries(dd.stats)) {
-          if (/^[A-ES]\d{1,2}$/.test(id) && v && nat(v.n) >= nat(v.ok)) D.stats[id] = { ok: nat(v.ok), n: nat(v.n) };
+          if (!v || nat(v.n) < nat(v.ok)) continue;
+          // version 18 以前は A〜E の5段階のID。新しい A〜F の6段階のIDへ付け替える（付け替え先がないものは捨てる。特殊ドリル S… はそのまま）
+          const nid = /^S\d{1,2}$/.test(id) ? id : d.saveVersion < 19 ? window.ClockseedDrill.OLD_ID[id] : (/^[A-F][1-8]$/.test(id) ? id : null);
+          if (!nid) continue;
+          const o = D.stats[nid] || { ok: 0, n: 0 }; D.stats[nid] = { ok: o.ok + nat(v.ok), n: o.n + nat(v.n) };
         }
       }
       // 世界樹の苗の初回入手日時（version 8 以前には無い。すでに持っていれば移行した時刻を入手日とする）
@@ -5643,7 +5815,7 @@
 
   // ---------- ドリル（時計塔のパネル） ----------
   const DRILL = window.ClockseedDrill;
-  const LV_KEYS = ['A', 'B', 'C', 'D', 'E'];
+  const LV_KEYS = ['A', 'B', 'C', 'D', 'E', 'F'];
   // 数式の表示：分数（√・π の分子も）を縦に、^(…)・^n を上付きに、∫_a^b を積分記号に。< > はエスケープ
   const fmtMath = str => String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .split(/(∫_−?\d+\^−?\d+|\^\([^)]*\)|\^−?\d+)/).map(t => {
@@ -5679,8 +5851,8 @@
       const b = document.createElement('button');
       b.className = 'tool pix lvbtn' + (drillLevel === L ? ' sel' : '') + (ready ? '' : ' locked');
       b.disabled = !ready; b.dataset.lv = L;
-      b.innerHTML = '<b>' + L + '</b><span>' + (ready ? lv.label : '準備中') + '</span><small>' + (ready ? '1問 +' + R.sec + '秒・カケラ' + R.shards : '&nbsp;') + '</small>';
-      if (ready) b.onclick = () => { drillLevel = L; if (isCompact()) startDrillSet(); else renderDrillMenu(); };   // スマホ：A〜E をタップすると、そのまま5問セットを始める
+      b.innerHTML = '<b>' + L + '</b><span>' + (ready ? lv.label.replace('（', '<wbr>（') : '準備中') + '</span><small>' + (ready ? '1問 +' + R.sec + '秒<wbr>・カケラ' + R.shards : '&nbsp;') + '</small>';   // 6つ並ぶので、名前は「（」の前・報酬は「・」の前で折り返す
+      if (ready) b.onclick = () => { drillLevel = L; if (isCompact()) startDrillSet(); else renderDrillMenu(); };   // スマホ：A〜F をタップすると、そのまま5問セットを始める
       grid.appendChild(b);
     }
     body.appendChild(grid);
@@ -5695,7 +5867,7 @@
     const kb_ = mkBtn('時短を使う', false, openSkip); kb_.id = 'drillSkipBtn'; acts.appendChild(kb_);
     acts.appendChild(mkBtn('図鑑', false, openDex));
     body.appendChild(acts);
-    body.insertAdjacentHTML('beforeend', '<div class="setnote">5問＝通常3問＋復習1問（この難度で間違えたタイプ）＋挑戦1問（' + (drillLevel === 'E' ? 'Eの基本タイプ' : String.fromCharCode(drillLevel.charCodeAt(0) + 1) + 'の易しいタイプ') + '）</div>');
+    body.insertAdjacentHTML('beforeend', '<div class="setnote">5問＝通常3問＋復習1問（この難度で間違えたタイプ）＋挑戦1問（' + (drillLevel === 'F' ? 'Fの基本タイプ' : String.fromCharCode(drillLevel.charCodeAt(0) + 1) + 'の易しいタイプ') + '）</div>');
     body.appendChild(specialBox());
     body.appendChild(gachaBox());
   }

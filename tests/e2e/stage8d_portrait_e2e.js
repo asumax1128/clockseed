@@ -82,7 +82,7 @@ const notice=pg=>pg.evaluate(()=>{const n=document.getElementById('rotateNotice'
        hasSkip:!!document.getElementById('drillSkipBtn')&&vis(document.getElementById('drillSkipBtn')),gacha:[...menu.querySelectorAll('.gbtns .tool')].map(e=>e.innerText.trim())};},EXPL);
    log('   メニューの文字：',m.txt);
    ok(m.exp.length===0,'['+name+'] 説明文（時短ストック等の行・種類ごとの成績・5問の説明・ガチャの確定回数・特殊ドリルの報酬の説明）が出ていない',m.exp.join(','));
-   ok(m.lv.length===5&&m.lv.every(x=>x.vis&&x.t===x.lvl&&x.fs>=40&&x.h>=80&&x.w>=80)&&m.lv.map(x=>x.t).join('')==='ABCDE','['+name+'] 残るのは A・B・C・D・E の5つの大きなボタン（文字だけ・文字 '+m.lv[0].fs+'px・'+m.lv[0].w+'×'+m.lv[0].h+'px）',JSON.stringify(m.lv.map(x=>x.t+x.h)));
+   ok(m.lv.length===6&&m.lv.every(x=>x.vis&&x.t===x.lvl&&x.fs>=40&&x.h>=80&&x.w>=80)&&m.lv.map(x=>x.t).join('')==='ABCDEF','['+name+'] 残るのは A・B・C・D・E・F の6つの大きなボタン（文字だけ・文字 '+m.lv[0].fs+'px・'+m.lv[0].w+'×'+m.lv[0].h+'px）',JSON.stringify(m.lv.map(x=>x.t+x.h)));
    ok(!m.startVisible,'['+name+'] 「5問セットを始める」ボタンは無い（A〜E をタップすると始まる）');
    ok(m.sp.length===2&&m.sp[0].t==='FACTOR×FACTOR'&&m.sp[1].t==='テンパズル'&&m.sp.every(x=>x.h>=44),'['+name+'] 特殊ドリルは名前だけの小さなボタン',JSON.stringify(m.sp));
    ok(m.close[0]>=44&&m.close[1]>=44&&m.closeIn&&m.boxIn,'['+name+'] 閉じるボタンが残っている（'+m.close.join('×')+'）・パネルは画面に収まる');
@@ -134,10 +134,11 @@ const notice=pg=>pg.evaluate(()=>{const n=document.getElementById('rotateNotice'
  const mainUrl='file://'+mainFile+'?debug=1&intro=0';
  for(const [w,h] of [[1180,820],[1024,768],[768,1024]]){
    const snap=async u=>{const pg=await boot(w,h,save(5),{mobile:false,u});const tp=await H(pg,'towerPos');await H(pg,'lookAt',tp.x,tp.y,1.2);const tc=await H(pg,'towerCenter');await pg.mouse.click(tc.x,tc.y);await pg.waitForTimeout(400);
-     const text=await pg.evaluate(()=>document.getElementById('drillBody').innerText.replace(/\s+/g,' ').trim());
      const vis=await pg.evaluate(()=>['.dstat','.tstats','.setnote','#drillStartBtn','.lvbtn span','.lvbtn small','.sphead small','.gpity','.spbtns small'].map(s=>[s,[...document.querySelectorAll('#drillBody '+s)].some(e=>e.offsetParent!==null&&getComputedStyle(e).display!=='none')]));
+     await pg.addStyleTag({content:'.lvgrid{display:none!important}'});await pg.waitForTimeout(100);   // ドリルの段階再編：難度ボタン（A〜E の5つ → A〜F の6つ）だけが main との違い（それを隠して比べる。6つの並びは drill_tiers_e2e で確かめる）
+     const text=await pg.evaluate(()=>document.getElementById('drillBody').innerText.replace(/\s+/g,' ').trim());
      const png=await pg.locator('#drillPanel .box').screenshot({animations:'disabled'});
-     await pg.locator('.lvbtn').nth(2).click();await pg.waitForTimeout(200);const sel=await pg.evaluate(()=>({sel:document.querySelector('.lvbtn.sel b')?.textContent,started:!!document.querySelector('.dq-prompt')}));
+     await pg.addStyleTag({content:'.lvgrid{display:grid!important}'});await pg.locator('.lvbtn').nth(2).click();await pg.waitForTimeout(200);const sel=await pg.evaluate(()=>({sel:document.querySelector('.lvbtn.sel b')?.textContent,started:!!document.querySelector('.dq-prompt')}));
      await pg.context().close();return {text,vis,png,sel};};
    const a=await snap(mainUrl),n=await snap(url);
    ok(a.text===n.text&&JSON.stringify(a.vis)===JSON.stringify(n.vis)&&a.vis.every(([,v])=>v),'['+w+'×'+h+'] ドリルメニューの文字・説明文の表示が main と同じ（説明文あり）',a.text===n.text?'':'\n main: '+a.text.slice(0,120)+'\n new : '+n.text.slice(0,120));

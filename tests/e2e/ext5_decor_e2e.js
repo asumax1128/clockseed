@@ -183,8 +183,8 @@ log('--- セーブと魅力 ---');
 {
   const v17=base({gold:321,decor:{dc01:3,dc02:2,dc05:3,dc03:1,dc09:2}});v17.saveVersion=17;delete v17.decorLay;
   const pg=await boot(v17);const s=await st(pg),d=await decor(pg),shown=await pg.evaluate(()=>window.__clockseed.decorInfo().shown);
-  ok(s.saveVersion===18&&shown.dc01===3&&shown.dc02===2&&shown.dc05===3&&shown.dc03===1&&shown.dc09===2&&d.stored.dc01===0&&d.stored.dc05===0,'[v17 → v18] v17 のセーブは、今までどおり所持数に応じて最大3か所に置いた姿で読み込む（ベンチ'+shown.dc01+'・花壇'+shown.dc02+'・街灯'+shown.dc05+'・噴水'+shown.dc03+'・石の小道'+shown.dc09+'）・倉庫は空');
-  ok(s.gold===321&&JSON.stringify(Object.keys(s.decorLay).sort())===JSON.stringify(['dc01','dc02','dc03','dc05','dc09']),'[v17 → v18] ゴールドはそのまま・置き場は保存される');
+  ok(s.saveVersion===19&&shown.dc01===3&&shown.dc02===2&&shown.dc05===3&&shown.dc03===1&&shown.dc09===2&&d.stored.dc01===0&&d.stored.dc05===0,'[v17 → v19] v17 のセーブは、今までどおり所持数に応じて最大3か所に置いた姿で読み込む（ベンチ'+shown.dc01+'・花壇'+shown.dc02+'・街灯'+shown.dc05+'・噴水'+shown.dc03+'・石の小道'+shown.dc09+'）・倉庫は空');
+  ok(s.gold===321&&JSON.stringify(Object.keys(s.decorLay).sort())===JSON.stringify(['dc01','dc02','dc03','dc05','dc09']),'[v17 → v19] ゴールドはそのまま・置き場は保存される');
   await pg.context().close();
   // 壊れた保存
   const bad=base({gold:100,decor:{dc01:2,dc03:1}});bad.decorLay={dc01:[{s:0},{s:0},{s:99},{tx:5.5,ty:2},'x',{tx:12,ty:9}],zz:[{s:0}],dc03:'oops',dc02:[{s:0}]};

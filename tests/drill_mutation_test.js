@@ -2,14 +2,14 @@
 /* ときの種：ドリル検査の「壊しテスト」
    使い方：node tests/drill_mutation_test.js   （オプション：1種あたりの問題数 既定1000。本体の検査と同じ）
    わざと壊した出題（ミュータント）を作り、tests/drill_engine_test.js の検査が必ず不合格にすることを確かめる。
-   C〜E の24種のすべてで、どの壊し方も「その壊し方を見つけるための検査」で検出できれば合格
+   C4〜C8・D〜F の29種のすべてで、どの壊し方も「その壊し方を見つけるための検査」で検出できれば合格
    （たまたま別の検査で落ちたものは検出と数えない）。
      M1 正解の位置ずれ      ：answer を隣の選択肢にずらす（再計算不一致で検出）
      M2 偶然の正解          ：誤答の1つを「正解と同じ値の別表示」に置き換える（正解1つ違反で検出）
      M3 選択肢の重複        ：誤答の1つを別の誤答と同じにする（重複で検出）
      M4 範囲外の生成値      ：params の数値を範囲の外（−1000）へずらす（範囲外で検出）
      M5 正解位置の偏り      ：正解をいつも先頭に置く（正解位置の均等で検出）
-     M6 別の形の偶然の正解  ：C4 は √3/3 を 1/√3、分数の答えは 2倍の分子・分母（約分していない形）で誤答に混ぜる
+     M6 別の形の偶然の正解  ：D4 は √3/3 を 1/√3、分数の答えは 2倍の分子・分母（約分していない形）で誤答に混ぜる
    （選択式の特殊ドリル S1〜S3 は段階5.7b・5.7c で削除したので、式の壊し方 M7 も外した） */
 'use strict';
 const { loadEngine, checkType } = require('./drill_engine_test.js');
@@ -40,7 +40,7 @@ const MUTANTS = {
   M5: pb => { const c = pb.choices.splice(pb.answer, 1)[0]; pb.choices.unshift(c); pb.answer = 0; return pb; },
   M6: pb => { const i = wrongIdx(pb)[1]; pb.choices[i] = { label: altForm(pb.choices[pb.answer].label), key: 'mut6' }; return pb; },
 };
-const D0 = loadEngine(), ids = Object.keys(D0.TYPES).filter(id => /^[CDE]/.test(id));
+const D0 = loadEngine(), ids = Object.keys(D0.TYPES).filter(id => /^(C[4-8]|[DEF]\d)$/.test(id));   // 値を数値で読み取る検査の対象（C4〜C8・D〜F。段階の再編で旧 C〜E は D〜F になった）
 const table = [];
 let allDetected = true;
 for (const [mid, mut] of Object.entries(MUTANTS)) {
@@ -58,7 +58,7 @@ for (const [mid, mut] of Object.entries(MUTANTS)) {
 // 壊していない状態では全て合格すること（検査が厳しすぎないこと）
 const clean = ids.map((id, ti) => checkType(loadEngine(), id, N, 777 + ti * 131));
 const cleanOk = clean.every(r => r.ok);
-console.log('ドリル検査の壊しテスト：C〜E 24種、1種あたり' + N + '問');
+console.log('ドリル検査の壊しテスト：C4〜C8・D〜F ' + ids.length + '種、1種あたり' + N + '問');
 console.log('壊し方 | 検出したタイプ数 / 対象 | 見逃し');
 for (const r of table) console.log(r.mid + ' | ' + r.detected + ' / ' + r.total + ' | ' + (r.missed.join(',') || 'なし'));
 console.log('壊していない出題：' + clean.filter(r => r.ok).length + ' / ' + clean.length + ' 合格');

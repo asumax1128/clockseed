@@ -1,9 +1,9 @@
 // 段階8b「ドリル問題表示の MathML 統一」の通しテスト（ブラウザで実際に描いた位置を測る）
-// 全40種 × 20問を、タブレット横（1180×820）とスマホ縦（390×844）で表示して：
+// 全48種 × 20問を、タブレット横（1180×820）とスマホ縦（390×844）で表示して：
 //   分数は縦（分子が分母の上）・根号の上線が中身にかかる・ベクトルの矢印が文字の上（AB⃗ は AB 全体）・
 //   定積分の上端が下端より上・対数の底が下付き・選択肢のボタンから数式がはみ出さない／潰れない・
 //   答えの表示（不正解のとき）も MathML・特殊ドリル（移植版）の表示は変わらない・JS エラー0件
-// スクリーンショット：難度ごとの代表問題（A〜E の全40種）と、ベクトル・根号・分数・定積分・対数の拡大、スマホ縦
+// スクリーンショット：難度ごとの代表問題（A〜F の全48種）と、ベクトル・根号・分数・定積分・対数の拡大、スマホ縦
 const {chromium}=require('playwright');
 (async()=>{
 const b=await chromium.launch();
@@ -44,7 +44,7 @@ const MEASURE=()=>{
   return out;};
 const TYPES=await (async()=>{const pg=await page({width:800,height:600});const t=await pg.evaluate(()=>Object.keys(window.ClockseedDrill.TYPES));await pg.context().close();return t;})();
 
-// ===== 1. 全40種 × 20問 × 2つの画面 =====
+// ===== 1. 全48種 × 20問 × 2つの画面 =====
 for(const [vp,name] of [[{width:1180,height:820},'タブレット横'],[{width:390,height:844},'スマホ縦']]){
   const pg=await page(vp);const tot={frac:0,sqrt:0,vec:0,int:0,sub:0,sup:0,maths:0};const bad={};let shown=0,minFs=99;
   for(const t of TYPES)for(let s=1;s<=20;s++){await show(pg,t,s*97+t.charCodeAt(1));const m=await pg.evaluate(MEASURE);shown++;
@@ -65,34 +65,34 @@ for(const [vp,name] of [[{width:1180,height:820},'タブレット横'],[{width:3
 {const pg=await page({width:1180,height:820},2);
   const find=(t,re)=>pg.evaluate(([t,re])=>{const rx=new RegExp(re);for(let s=1;s<3000;s++){let a=s>>>0;const rng=()=>{a=(a+0x6D2B79F5)>>>0;let x=a;x=Math.imul(x^(x>>>15),x|1);x^=x+Math.imul(x^(x>>>7),x|61);return((x^(x>>>14))>>>0)/4294967296;};
     const p=window.ClockseedDrill.generate(t,rng);if(rx.test(p.prompt+' '+p.choices.map(c=>c.label).join(' ')))return s;}return 0;},[t,re]);
-  const sAB=await find('E6','\\|AB'),sI=await find('E7','√3i'),sD3=await find('D3','\\(.*√.*\\)/'),sE3=await find('E3','∫_−'),sD2=await find('D2','log.*/'),sE8=await find('E8','±');
-  await show(pg,'E6',sAB);let r=await pg.evaluate(()=>{const v=[...document.querySelectorAll('#drillPanel .dq-prompt mover')].map(m=>m.firstElementChild.textContent);return v;});
+  const sAB=await find('F6','\\|AB'),sI=await find('F7','√3i'),sD3=await find('E3','\\(.*√.*\\)/'),sE3=await find('F3','∫_−'),sD2=await find('E2','log.*/'),sE8=await find('F8','±');
+  await show(pg,'F6',sAB);let r=await pg.evaluate(()=>{const v=[...document.querySelectorAll('#drillPanel .dq-prompt mover')].map(m=>m.firstElementChild.textContent);return v;});
   ok(r.includes('AB'),'[ベクトル] AB⃗ の矢印は A と B の両方の上（1つの mover）',JSON.stringify(r));
   await pg.locator('#drillPanel .box').screenshot({path:O+'70_mathml_vector.png'});
-  await show(pg,'E7',sI);r=await pg.evaluate(()=>[...document.querySelectorAll('#drillPanel .dq-prompt msqrt')].map(q=>q.textContent));
+  await show(pg,'F7',sI);r=await pg.evaluate(()=>[...document.querySelectorAll('#drillPanel .dq-prompt msqrt')].map(q=>q.textContent));
   ok(r.length&&r.every(x=>/^\d+$/.test(x)),'[根号] √3i は √3 の上線が 3 だけ（i は外）',JSON.stringify(r));
   await pg.locator('#drillPanel .box').screenshot({path:O+'71_mathml_sqrt.png'});
-  await show(pg,'D3',sD3);await pg.locator('#drillPanel .box').screenshot({path:O+'72_mathml_fraction.png'});
-  await show(pg,'E3',sE3);await pg.locator('#drillPanel .box').screenshot({path:O+'73_mathml_integral.png'});
-  await show(pg,'D2',sD2);await pg.locator('#drillPanel .box').screenshot({path:O+'74_mathml_log.png'});
-  await show(pg,'E8',sE8);await pg.locator('#drillPanel .box').screenshot({path:O+'75_mathml_conic.png'});
+  await show(pg,'E3',sD3);await pg.locator('#drillPanel .box').screenshot({path:O+'72_mathml_fraction.png'});
+  await show(pg,'F3',sE3);await pg.locator('#drillPanel .box').screenshot({path:O+'73_mathml_integral.png'});
+  await show(pg,'E2',sD2);await pg.locator('#drillPanel .box').screenshot({path:O+'74_mathml_log.png'});
+  await show(pg,'F8',sE8);await pg.locator('#drillPanel .box').screenshot({path:O+'75_mathml_conic.png'});
   // 不正解のときの「こたえは…」も MathML
-  const info=await show(pg,'D3',sD3);await pg.locator('.choice').nth((info.answer+1)%4).click();await pg.waitForTimeout(200);
+  const info=await show(pg,'E3',sD3);await pg.locator('.choice').nth((info.answer+1)%4).click();await pg.waitForTimeout(200);
   ok(await pg.locator('#dqFb math').count()>0&&(await pg.locator('#dqFb mfrac, #dqFb msqrt').count())>0,'[答えの表示] 不正解のときの「こたえは…」も MathML（分数・根号）');
   await pg.context().close();}
 
-// ===== 3. 難度ごとの代表問題（全40種）を1枚ずつ =====
+// ===== 3. 難度ごとの代表問題（全48種）を1枚ずつ =====
 {const pg=await page({width:1180,height:820},1);const shots={};const sheet=await (await b.newContext({viewport:{width:2412,height:800}})).newPage();
   for(const t of TYPES){await show(pg,t,5);shots[t]=(await pg.locator('#drillPanel .box').screenshot()).toString('base64');}
-  for(const L of ['A','B','C','D','E']){const ids=TYPES.filter(t=>t[0]===L);
+  for(const L of ['A','B','C','D','E','F']){const ids=TYPES.filter(t=>t[0]===L);
     await sheet.setContent('<html><body style="margin:0;background:#3e2a1a;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px;width:2400px">'+ids.map(t=>'<div style="position:relative"><img style="width:100%;display:block" src="data:image/png;base64,'+shots[t]+'"><b style="position:absolute;right:8px;bottom:6px;background:#5a3a22;color:#fff;padding:2px 8px;font:bold 22px sans-serif">'+t+'</b></div>').join('')+'</body></html>');
     await sheet.screenshot({path:O+'76_mathml_types_'+L+'.png',fullPage:true});}
   await pg.context().close();await sheet.context().close();
-  ok(true,'[代表問題] 全40種のスクリーンショット（screenshots/76_mathml_types_A〜E.png）');}
+  ok(true,'[代表問題] 全48種のスクリーンショット（screenshots/76_mathml_types_A〜F.png）');}
 
 // ===== 4. スマホ縦のスクリーンショット・特殊ドリルは変えない =====
-{const pg=await page({width:390,height:844},2);await show(pg,'D8',3);await pg.screenshot({path:O+'77_mathml_phone_circle.png'});
-  await show(pg,'D3',2);await pg.screenshot({path:O+'78_mathml_phone_fraction.png'});await pg.context().close();
+{const pg=await page({width:390,height:844},2);await show(pg,'E8',3);await pg.screenshot({path:O+'77_mathml_phone_circle.png'});
+  await show(pg,'E3',2);await pg.screenshot({path:O+'78_mathml_phone_fraction.png'});await pg.context().close();
   const p2=await page({width:1180,height:820});await p2.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));s.townExp=300;localStorage.setItem('clockseed.save',JSON.stringify(s));});await p2.reload();await p2.waitForTimeout(400);
   const c=await p2.evaluate(()=>window.__clockseed.towerCenter());await p2.mouse.click(c.x,c.y);await p2.waitForTimeout(250);await p2.locator('[data-sp="FXF"]').click();await p2.waitForTimeout(200);await p2.locator('#fxfStart').click();await p2.waitForTimeout(2600);
   const fx=await p2.evaluate(()=>({math:document.querySelectorAll('#fxfPanel math').length,tiles:document.querySelectorAll('#fxfGrid .fxf-tile').length,sup:document.querySelectorAll('#fxfPanel sup').length}));

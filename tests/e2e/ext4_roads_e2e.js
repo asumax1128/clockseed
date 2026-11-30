@@ -18,6 +18,7 @@ async function boot(save,{vp={width:1180,height:820},dsf=1,url=URLQ,touch=false}
   if(save)await ctx.addInitScript(s=>{if(!sessionStorage.getItem('__booted')){sessionStorage.setItem('__booted','1');localStorage.clear();localStorage.setItem('clockseed.save',s);}},JSON.stringify(save));
   const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
   await pg.goto(url);await pg.waitForTimeout(600);return pg;}
+const reloadPg=async pg=>{const raw=await pg.evaluate(()=>localStorage.getItem('clockseed.save'));await pg.context().addInitScript(r=>{try{localStorage.setItem('clockseed.save',r);}catch(e){}},raw);await pg.reload();await pg.waitForTimeout(700);};   // 再読み込み：直前の保存を確実に読ませる（再読み込みで種の目印が消えて、種を入れ直されるのを防ぐ）
 const H=(pg,f,...a)=>pg.evaluate(([f,a])=>window.__clockseed[f](...a),[f,a]);
 const R=(pg,f,...a)=>pg.evaluate(([f,a])=>window.__clockseed.road[f](...a),[f,a]);
 const st=pg=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')));
@@ -214,7 +215,7 @@ log('--- セーブ ---');
   const T=Date.now();
   const v16=base(LV[7],{gold:777,storage:{wheat:5}});v16.saveVersion=16;delete v16.roads;v16.plots=Array(24).fill(null);v16.plots[0]={crop:'wheat',plantedAt:T-1000,readyAt:T+100000};
   const pg=await boot(v16);const g=await st(pg),bk=await pg.evaluate(()=>localStorage.getItem('clockseed.save.v16.backup'));
-  ok(g.saveVersion===17&&!!bk&&JSON.parse(bk).saveVersion===16&&Array.isArray(g.roads)&&g.roads.length===0,'[v16 → v17] saveVersion 16 → 17・元のセーブを退避・道は「無し」から（roads: []）');
+  ok(g.saveVersion===18&&!!bk&&JSON.parse(bk).saveVersion===16&&Array.isArray(g.roads)&&g.roads.length===0,'[v16 → v17] saveVersion 16 → 18（v17を経由）・元のセーブを退避・道は「無し」から（roads: []）');
   ok(g.gold===777&&g.storage.wheat===5&&JSON.stringify(g.plots[0])===JSON.stringify(v16.plots[0])&&g.townExp===LV[7],'[v16 → v17] ゴールド・倉庫・畑・町経験値はそのまま');
   ok((await R(pg,'own')).length===0&&!(await pg.isVisible('#roadBar')),'[v16 → v17] 道は無し・道づくりモードではない');
   await pg.context().close();
@@ -223,7 +224,7 @@ log('--- セーブ ---');
   const cells=[[1,9],[2,9],[3,9],[3,10],[3,11]];for(const [x,y] of cells)await tap(p2,x,y);
   await p2.locator('#roadExit').click();await p2.waitForTimeout(400);
   const before=await st(p2),shotA=await p2.screenshot({clip:{x:0,y:380,width:300,height:240}});
-  await p2.reload();await p2.waitForTimeout(700);
+  await reloadPg(p2);
   const after=await st(p2),shotB=await p2.screenshot({clip:{x:0,y:380,width:300,height:240}});
   ok(JSON.stringify(after.roads)===JSON.stringify(before.roads)&&after.roads.length===cells.length&&after.gold===before.gold&&after.gold===500-10*cells.length,'[保存] 敷いた道 '+cells.length+' マスが、再読み込みしても残る（ゴールド '+after.gold+'G）');
   const diff=await p2.evaluate(async([a,b])=>{const load=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u;});const [x,y]=await Promise.all([load('data:image/png;base64,'+a),load('data:image/png;base64,'+b)]);const cv=document.createElement('canvas');cv.width=x.width;cv.height=x.height;const c=cv.getContext('2d');c.drawImage(x,0,0);const d1=c.getImageData(0,0,cv.width,cv.height).data;c.clearRect(0,0,cv.width,cv.height);c.drawImage(y,0,0);const d2=c.getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=0;i<d1.length;i+=4)if(Math.abs(d1[i]-d2[i])+Math.abs(d1[i+1]-d2[i+1])+Math.abs(d1[i+2]-d2[i+2])>60)n++;return n;},[shotA.toString('base64'),shotB.toString('base64')]);

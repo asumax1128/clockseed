@@ -56,7 +56,7 @@ for(const [k,sp] of Object.entries(SPEC_RECIPES)){
   ok(!!r&&r.product.name===sp.name&&r.building===sp.building&&JSON.stringify(r.inputs)===JSON.stringify(sp.inputs)&&r.ms===sp.ms&&r.product.price===sp.price&&r.unlockLv===sp.unlockLv&&r.product.qty===1,
     '[加工品 '+sp.name+'] '+sp.building+'・材料 '+Object.entries(sp.inputs).map(([i,n])=>(C.ITEMS[i]?(C.CROPS[i]?C.CROPS[i].name:i):i)+'×'+n).join('・')+'・加工 '+sp.ms/H1+'時間・単価 '+sp.price+'G・町Lv'+sp.unlockLv+'で解放');
 }
-ok(Object.keys(C.CROPS).length===11&&Object.keys(C.RECIPES).length===27,'[数] 作物 11種（既存8＋新3）・レシピ 27（拡張17で+4・拡張18で+6）',Object.keys(C.CROPS).length+'/'+Object.keys(C.RECIPES).length);
+ok(Object.keys(C.CROPS).length===11&&Object.keys(C.RECIPES).length===30,'[数] 作物 11種（既存8＋新3）・レシピ 30（拡張18で+6・拡張19で+3）',Object.keys(C.CROPS).length+'/'+Object.keys(C.RECIPES).length);
 { // 既存の数値は変わらない（main の定義と同じ）
   const MAIN='/tmp/clockseed_main_ext2.html';fs.writeFileSync(MAIN,cp.execSync('git -C /home/user/clockseed show origin/main:index.html',{maxBuffer:64e6}));fs.copyFileSync('/home/user/clockseed/title-logo.webp','/tmp/title-logo.webp');
   const pm=await boot(null,{file:'file://'+MAIN});const CM=await H(pm,'constants');await pm.context().close();
@@ -210,8 +210,8 @@ log('--- 既存だけのプレイ ---');
   ok(mine.palette===theirs.palette,'[変わらない] 作物の選択（パレット）が main と同じ（町Lv5）',mine.palette.slice(0,50));
   ok(mine.orders===theirs.orders,'[変わらない] 注文パネルの文字が main と同じ');
   ok(JSON.stringify(mine.delta)===JSON.stringify(theirs.delta)&&mine.delta.gold>0,'[変わらない] 納品の代金・経験値・消費が main と同じ',JSON.stringify(mine.delta));
-  const stripNew=t=>t.replace(/(?:さつまいも|米) \d+\/2 → (?:焼きいも|おにぎり) ×1 加工 \S+ ／ 単価 \d+G ／ 経験値 \d+ 町Lv7で解放 ?/g,'').replace(/ ?引っ越す/g,'');   // 解放前のレシピは、ほかのレシピと同じく「町Lv○で解放」の行で並ぶ（段階8aまでと同じ見せ方）。拡張8で増えた「引っ越す」ボタンも比較から除く
-  ok(/焼きいも/.test(mine.kitchen)&&/町Lv7で解放/.test(mine.kitchen)&&stripNew(mine.kitchen).trim()===stripNew(theirs.kitchen).trim(),'[変わらない] キッチンのパネルの文字（レシピ・時間・単価）は main と同じ。違いは、新しいレシピ2つが「町Lv7で解放」の行で並ぶことだけ');
+  const stripNew=t=>t.replace(/(?:さつまいも|米) \d+\/2 → (?:焼きいも|おにぎり) ×1 加工 \S+ ／ 単価 \d+G ／ 経験値 \d+ 町Lv7で解放 ?/g,'').replace(/(?:アユ|フナ|ニジマス) \d+\/\d+ → (?:魚の塩焼き|フナの甘露煮|ニジマスのムニエル) ×1 加工 \S+ ／ 単価 \d+G ／ 経験値 \d+ (?:材料が足りません|加工開始|町Lv6で解放) ?/g,'').replace(/ ?引っ越す/g,'');   // 拡張19の魚料理3行も比較から除く（塩焼き・甘露煮はLv5で解放済み＝材料不足の行、ムニエルは町Lv6で解放の行）   // 解放前のレシピは、ほかのレシピと同じく「町Lv○で解放」の行で並ぶ（段階8aまでと同じ見せ方）。拡張8で増えた「引っ越す」ボタンも比較から除く
+  ok(/焼きいも/.test(mine.kitchen)&&/町Lv7で解放/.test(mine.kitchen)&&stripNew(mine.kitchen).trim()===stripNew(theirs.kitchen).trim(),'[変わらない] キッチンのパネルの文字（レシピ・時間・単価）は main と同じ。違いは、新しいレシピの行（拡張2の2つ＋拡張19の魚料理3つ）だけ');
   ok(JSON.stringify(mine.after)===JSON.stringify(theirs.after),'[変わらない] 加工の材料の消費・加工時間も同じ',JSON.stringify(mine.after));
 }
 

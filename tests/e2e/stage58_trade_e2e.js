@@ -85,10 +85,10 @@ await pg.locator('#giftInput').fill(g2.slice(0,-1)+(g2.slice(-1)==='A'?'B':'A'))
 await pg.locator('#tradeClose').click();
 // ストックで植える → 収穫
 await pg.locator('#palette .tool',{hasText:'いちご'}).click();await pg.waitForTimeout(80);
-log('[palette] variant bar',JSON.stringify(await pg.$$eval('#variantBar .vbtn',x=>x.map(e=>e.innerText.replace(/\s+/g,' ')))));
-await pg.locator('#variantBar .vbtn[data-v="sd10"]').click();
+log('[palette] variant pop',JSON.stringify(await pg.$$eval('#variantPop .vbtn',x=>x.map(e=>e.innerText.replace(/\s+/g,' ')))));
+await pg.locator('#variantPop .vbtn[data-v="sd10"]').click();
 await clickAt(await pg.evaluate(()=>window.__clockseed.plotCenter(0)));
-s=await st();log('[plant from stock] plot0',JSON.stringify(s.plots[0]&&{c:s.plots[0].crop,v:s.plots[0].v}),'| stock',JSON.stringify(s.trade.stock),'| variant bar now',JSON.stringify(await pg.$$eval('#variantBar .vbtn',x=>x.map(e=>e.dataset.v))));
+s=await st();log('[plant from stock] plot0',JSON.stringify(s.plots[0]&&{c:s.plots[0].crop,v:s.plots[0].v}),'| stock',JSON.stringify(s.trade.stock),'| variant pop now',JSON.stringify(await pg.$$eval('#variantPop .vbtn',x=>x.map(e=>e.dataset.v))));
 await clickAt(await pg.evaluate(()=>window.__clockseed.plotCenter(1)));s=await st();log('[after stock empty] plot1',JSON.stringify(s.plots[1]&&{c:s.plots[1].crop,v:s.plots[1].v||null}));
 await pg.locator('#palette .tool',{hasText:'いちご'}).click();await clickAt(await pg.evaluate(()=>window.__clockseed.plotCenter(2)));
 const popupV=await pg.$$eval('#popupVar .vbtn',x=>x.map(e=>e.dataset.v));log('[popup after stock empty] variants',JSON.stringify(popupV),'| popup open',await pg.isVisible('#popup'));
@@ -98,7 +98,7 @@ await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save')
 await clickAt(await pg.evaluate(()=>window.__clockseed.plotCenter(0)));s=await st();log('[harvest] v_sd10',s.storage.v_sd10,'(2) plot0',s.plots[0]);
 // 2つ目のギフト → またストック。ドラッグ植えはストックが尽きたら止まる
 await openTrade();await pg.locator('#giftInput').fill(g2);await pg.locator('#giftRecv').click();await pg.locator('#giftInput').fill(g3);await pg.locator('#giftRecv').click();s=await st();log('[2 more gifts] stock',JSON.stringify(s.trade.stock),'received',s.trade.received.length);await pg.locator('#tradeClose').click();
-await pg.locator('#palette .tool',{hasText:'いちご'}).click();await pg.locator('#variantBar .vbtn[data-v="sd10"]').click();
+await pg.locator('#palette .tool',{hasText:'いちご'}).click();await pg.locator('#variantPop .vbtn[data-v="sd10"]').click();
 {const ps=[3,4,5].map(i=>null);const c3=await pg.evaluate(()=>window.__clockseed.plotCenter(3)),c4=await pg.evaluate(()=>window.__clockseed.plotCenter(4)),c5=await pg.evaluate(()=>window.__clockseed.plotCenter(5));
  await pg.mouse.move(c3.x,c3.y);await pg.mouse.down();await pg.mouse.move(c4.x,c4.y,{steps:5});await pg.mouse.move(c5.x,c5.y,{steps:5});await pg.mouse.up();}
 s=await st();log('[drag plant 3 plots with stock 2]',JSON.stringify([3,4,5].map(i=>s.plots[i]?(s.plots[i].v||s.plots[i].crop):null)),'| stock',JSON.stringify(s.trade.stock));

@@ -262,6 +262,8 @@
   #moveBar{position:static;transform:none;margin:4px 0 2px;max-width:none;z-index:auto}
   #roadBar .rbt,#moveBar .rbt{display:flex;flex-direction:column;gap:1px;min-width:0}#roadBar b,#moveBar b{font-size:15px;color:#a8541a}#roadBar small,#moveBar small{font-size:12px;line-height:1.3}
   #roadBar .rbg,#moveBar .rbg{flex:none;font-weight:bold;font-size:14px;white-space:nowrap}#roadBar button,#moveBar button{flex:none;min-height:44px;min-width:44px;padding:4px 12px;font-size:14px}
+  #roadBar{flex-wrap:wrap;width:min(1060px,calc(100vw - 16px))}#roadBar .rbt{flex:1 1 160px}
+  #roadTypes{display:flex;gap:6px;flex:none}#roadBar .rtype[aria-pressed="true"]{background:#ffd98a;box-shadow:inset 0 0 0 2px #a8541a}#roadBar .rtype:disabled{opacity:.55}
   body.roadmode #palette,body.roadmode #variantPop,body.movemode #palette,body.movemode #variantPop{opacity:.45;pointer-events:none}body.roadmode #world,body.movemode #world{cursor:crosshair}
   @media (max-width:600px){#roadBar,#moveBar{flex-wrap:wrap;justify-content:flex-end;padding:6px 8px}#roadBar .rbt,#moveBar .rbt{flex:1 1 100%}#roadBar small,#moveBar small{font-size:11px}}
   .tradebox{max-width:720px;width:calc(100% - 32px)}
@@ -736,7 +738,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.15</div>
+  <div class="tver">Ver. 1.16</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
@@ -744,7 +746,7 @@
   <div class="hint" style="margin:6px 0 10px">町のデータ・ドリルの成績・集めたものがすべて消え、元に戻せません</div>
   <div class="row" style="justify-content:center;gap:12px"><button class="tool pix act" id="resetYes">消して始める</button><button class="tool pix" id="resetNo">やめる</button></div>
 </div></div>
-<div id="roadBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b>道づくりモード中</b><small id="roadBarTip">草地のマスをタップ（なぞる）で道を敷く（1マス10G）／自分で敷いた道をタップで取り除く（返金なし）／畑・施設の操作はできません</small></span><span id="roadBarGold" class="rbg"></span><button id="roadExit" class="tool pix act">道づくりを終わる</button></div>
+<div id="roadBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b>道づくりモード中</b><small id="roadBarTip">草地のマスをタップ（なぞる）で道を敷く（1マス10G）／自分で敷いた道をタップで取り除く（返金なし）／畑・施設の操作はできません</small></span><span id="roadTypes"></span><span id="roadBarGold" class="rbg"></span><button id="roadExit" class="tool pix act">道づくりを終わる</button></div>
 <div id="toast" class="pix"></div>
 <div id="rotateNotice" role="alertdialog" aria-live="assertive" aria-label="スマホは縦画面で遊んでね">
   <div class="rn-box">
@@ -2351,7 +2353,7 @@
 (() => {
   'use strict';
   const SAVE_KEY = 'clockseed.save';
-  const SAVE_VERSION = 21;             // 15：施設の加工が job（1件）から jobs（進化Lvと同じ数まで同時）になった／16：町Lv9以降と新区画（畑の配列が24より長くなる）／17：自分で敷いた道（roads：[x,y] のマス）／18：施設の引越し（facPos・housePos・treePos・decorLay：動かした施設・家・木・飾りの位置）／19：ドリルの段階を A〜F の6段階に再編（タイプ別の成績のIDを付け替え）／20：畑の引越し（plotPos：動かした畑の位置）／21：柵のパーツ化（fences：[x,y] のマス。無いセーブは今までの柵の輪から生成）
+  const SAVE_VERSION = 22;             // 15：施設の加工が job（1件）から jobs（進化Lvと同じ数まで同時）になった／16：町Lv9以降と新区画（畑の配列が24より長くなる）／17：自分で敷いた道（roads：[x,y] のマス）／18：施設の引越し（facPos・housePos・treePos・decorLay：動かした施設・家・木・飾りの位置）／19：ドリルの段階を A〜F の6段階に再編（タイプ別の成績のIDを付け替え）／20：畑の引越し（plotPos：動かした畑の位置）／21：柵のパーツ化（fences：[x,y] のマス。無いセーブは今までの柵の輪から生成）／22：道の種類（roads：[x,y] は土の道、3要素目が種類番号 1＝石の道・2＝道路）
   const MAX_PLOTS = 24;                // 区画の最大数（町Lv8で24）
   const ORDER_COUNT = 3;               // 同時に出る注文の数
   const ORDER_MIN = 3, ORDER_MAX = 9;  // 生の作物の注文の個数の範囲
@@ -2701,9 +2703,9 @@
       if (Array.isArray(d.roads)) {
         const seen = new Set();
         for (const r of d.roads) {
-          if (!Array.isArray(r) || r.length !== 2 || !Number.isInteger(r[0]) || !Number.isInteger(r[1]) || Math.abs(r[0]) > 2000 || Math.abs(r[1]) > 2000) continue;
+          if (!Array.isArray(r) || (r.length !== 2 && r.length !== 3) || !Number.isInteger(r[0]) || !Number.isInteger(r[1]) || Math.abs(r[0]) > 2000 || Math.abs(r[1]) > 2000) continue;
           const k = r[0] + ',' + r[1]; if (seen.has(k) || s.roads.length >= ROADS_MAX) continue;
-          seen.add(k); s.roads.push([r[0], r[1]]);
+          seen.add(k); const rt = (r[2] === 1 || r[2] === 2) ? r[2] : 0; s.roads.push(rt ? [r[0], r[1], rt] : [r[0], r[1]]);   // 拡張16：種類（無い・不正なら土の道）
         }
       }
       // 拡張5：動かした施設の位置（version 18〜）。version 17 以前は「動かしていない（今までどおりの位置）」から。施設の名前と整数の座標だけを取り込む
@@ -2767,6 +2769,7 @@
   }
   let visit = null;                                     // 見学モード：{ real：自分の state, data：コードの中身 }
   const ROAD_COST = 10, ROADS_MAX = 5000;       // 拡張4：自分で敷く道は1マス10G（返金なし）。保存するマスの上限
+  const ROAD_TYPES = [{ name: '土の道', cost: 10, unlockLv: 1 }, { name: '石の道', cost: 30, unlockLv: 6 }, { name: '道路', cost: 50, unlockLv: 8 }];   // 拡張16：道の種類（番号＝保存形式の3要素目）。効果は見た目のみ
   const HAD_SAVE = (() => { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } })();   // タイトル画面の「つづきから／はじめから」
   let state = load();
   function save() {
@@ -3510,8 +3513,8 @@
   // 道の網は、広場からつながっているマスだけ（畑のあいだの別の通路など、つながっていない道は使わない）。目的地が道に面していなければ、最寄りの道のマスまで
   const tkey = (x, y) => x + ',' + y;
   // 自分で敷いた道（拡張4）：state.roads から作るマスの集合。変わったら roadsDirty を立てて、地面と道の網を作り直す
-  let OWNR = new Set(), ownRoadsRef = null, roadsDirty = false;
-  function syncOwnRoads() { OWNR = new Set((state.roads || []).map(r => tkey(r[0], r[1]))); ownRoadsRef = state.roads; for (const k in roadCache) delete roadCache[k]; }
+  let OWNR = new Set(), OWNT = new Map(), ownRoadsRef = null, roadsDirty = false;   // OWNT（拡張16）：自分の道の種類（マス→種類番号）
+  function syncOwnRoads() { OWNR = new Set(); OWNT = new Map(); for (const r of (state.roads || [])) { const k = tkey(r[0], r[1]); OWNR.add(k); OWNT.set(k, (r[2] === 1 || r[2] === 2) ? r[2] : 0); } ownRoadsRef = state.roads; for (const k in roadCache) delete roadCache[k]; }
   const roadCache = {};
   function roadNet(lv) {
     if (roadCache[lv]) return roadCache[lv];
@@ -4605,14 +4608,14 @@
   document.querySelectorAll('img[data-icon]').forEach(im => { im.src = iconURL(im.dataset.icon); });
 
   // ---------- 地面タイル ----------
-  const TILE = { GRASS: 0, PLAZA: 1, STONE: 2, DIRT: 3, FIELD: 4, HILL: 5, CLIFF: 6, STAIRS: 7, WATER: 8, BRIDGE: 9, FEST: 10, WILD: 11 };   // WILD：まだ開いていない土地（拡張3）
+  const TILE = { GRASS: 0, PLAZA: 1, STONE: 2, DIRT: 3, FIELD: 4, HILL: 5, CLIFF: 6, STAIRS: 7, WATER: 8, BRIDGE: 9, FEST: 10, WILD: 11, ASPHALT: 12 };   // ASPHALT（拡張16）：自分で敷いた「道路」   // WILD：まだ開いていない土地（拡張3）
   // 地面のタイル表（最大範囲 WORLD。負の座標も持てるようにずらして持つ）
   const ground = { x0: WORLD.x0, y0: WORLD.y0, w: WORLD.x1 - WORLD.x0, h: WORLD.y1 - WORLD.y0, a: [] };
   // 拡張3：新区画の道・畑などは基本の地面より優先（DOVR）。町（Lv8 の範囲）の外は、開いた区画なら草地、そうでなければ「まだ開いていない土地」
   let DOVR = new Map(), DOPEN = [], DEXT = false;
   const tileAt = (x, y) => {
     const o = DOVR.get(x + ',' + y); if (o !== undefined) return o;
-    if (OWNR.size && OWNR.has(x + ',' + y)) return TILE.STONE;       // 拡張4：自分で敷いた道（既存の道と同じ石畳）
+    if (OWNR.size && OWNR.has(x + ',' + y)) { const rt = OWNT.get(x + ',' + y) || 0; return rt === 2 ? TILE.ASPHALT : rt === 1 ? TILE.STONE : TILE.DIRT; }       // 拡張16：自分で敷いた道は種類で返す（土＝土のタイル／石＝石畳／道路＝アスファルト）
     if (!(x < ground.x0 || y < ground.y0 || x >= ground.x0 + ground.w || y >= ground.y0 + ground.h)) return ground.a[(y - ground.y0) * ground.w + (x - ground.x0)];
     if (!DEXT) return -1;
     for (const D of DOPEN) { const r = D.rect; if (x >= r.x0 && x < r.x1 && y >= r.y0 && y < r.y1) return TILE[D.tile]; }
@@ -4683,6 +4686,15 @@
       }
     }
   }
+  function paintAsphalt(c, ox, oy, r, x, y) {          // 拡張16：「道路」（アスファルト＋白線）。白線は道のつながる向きに引く
+    px(c, ox, oy, '#5a5b64', T, T);
+    for (let k = 0; k < 12; k++) px(c, ox + Math.floor(r() * T), oy + Math.floor(r() * T), r() < .5 ? '#4c4d55' : '#686972');
+    px(c, ox, oy + T - 1, '#43444b', T, 1);
+    const rd = (xx, yy) => { const q = tileAt(xx, yy); return q === TILE.ASPHALT || q === TILE.STONE || q === TILE.PLAZA || q === TILE.FEST || q === TILE.BRIDGE; };
+    const ew = rd(x - 1, y) || rd(x + 1, y), ns = rd(x, y - 1) || rd(x, y + 1);
+    if (ew || !ns) { px(c, ox + 2, oy + 7, '#e9e9e2', 4, 2); px(c, ox + 10, oy + 7, '#e9e9e2', 4, 2); }
+    if (ns) { px(c, ox + 7, oy + 2, '#e9e9e2', 2, 4); px(c, ox + 7, oy + 10, '#e9e9e2', 2, 4); }
+  }
   function paintPlaza(c, ox, oy, r) {
     px(c, ox, oy, '#cdbf9f', T, T);
     for (let k = 0; k < 10; k++) px(c, ox + Math.floor(r() * T), oy + Math.floor(r() * T), r() < .5 ? '#bfb092' : '#d9ccb0');
@@ -4741,6 +4753,7 @@
       else if (t === TILE.PLAZA) paintPlaza(c, ox, oy, r);
       else if (t === TILE.FEST) paintFest(c, ox, oy, r, x, y);
       else if (t === TILE.STONE) paintStone(c, ox, oy, r);
+      else if (t === TILE.ASPHALT) paintAsphalt(c, ox, oy, r, x, y);
       else if (t === TILE.CLIFF) paintCliff(c, ox, oy, r);
       else if (t === TILE.STAIRS) paintStairs(c, ox, oy);
       else if (t === TILE.WATER) paintWater(c, ox, oy, r, x, y);
@@ -4748,8 +4761,8 @@
       else if (t === TILE.WILD) paintWild(c, ox, oy, r, x, y);
       else paintDirt(c, ox, oy, r);
       // 草との境目をギザギザにして馴染ませる
-      const own = t === TILE.STONE && OWNR.has(x + ',' + y);          // 自分で敷いた道（拡張4）：丘の草にも馴染ませ、つながり方（角・交差）に合わせて角を丸める
-      if (t === TILE.PLAZA || t === TILE.FEST || t === TILE.STONE || t === TILE.DIRT) {
+      const own = OWNR.has(x + ',' + y) && (t === TILE.STONE || t === TILE.DIRT || t === TILE.ASPHALT);          // 自分で敷いた道（拡張4・16は全種類）：丘の草にも馴染ませ、つながり方（角・交差）に合わせて角を丸める
+      if (t === TILE.PLAZA || t === TILE.FEST || t === TILE.STONE || t === TILE.DIRT || t === TILE.ASPHALT) {
         const isG = own ? (xx, yy) => { const q = tileAt(xx, yy); return q === TILE.GRASS || q === TILE.HILL; } : (xx, yy) => tileAt(xx, yy) === TILE.GRASS;
         for (let k = 0; k < T; k++) {
           const d = () => (r() < .45 ? 1 : r() < .35 ? 2 : 0);
@@ -7356,7 +7369,21 @@
   // ---------- 道づくりモード（拡張4） ----------
   // 草地のマスをタップ（なぞる）で道を敷く（1マス ROAD_COST）。自分で敷いた道は、タップで取り除ける（返金なし）。
   // 敷けるのは、開いている区画・町の中の草地だけ。畑・施設・家・川・広場・既存の道・木・飾り・柵・牧場・これから畑や道ができる予定地の上には敷けない。
-  let roadMode = false, roadBtnOff = false, roadStroke = null;                  // roadStroke：なぞり中の動き { kind:'build'|'remove', n, said:Set }
+  let roadMode = false, roadBtnOff = false, roadStroke = null;                  // roadStroke：なぞり中の動き { kind:'build'|'remove'|'retype', n, said:Set }
+  let roadType = 0;                                          // 拡張16：いま選んでいる道の種類（ROAD_TYPES の番号）
+  function renderRoadTypes() {
+    const box = $('roadTypes'); if (!box) return; box.innerHTML = '';
+    ROAD_TYPES.forEach((rt, i) => {
+      const b = document.createElement('button');
+      b.className = 'tool pix rtype'; b.dataset.rt = i;
+      const locked = townLevel() < rt.unlockLv;
+      b.textContent = rt.name + ' ' + rt.cost + 'G' + (locked ? ' Lv' + rt.unlockLv + '〜' : '');
+      b.disabled = locked; b.setAttribute('aria-pressed', String(i === roadType));
+      b.onclick = () => { roadType = i; renderRoadTypes(); roadTip(); };
+      box.appendChild(b);
+    });
+  }
+  function roadTip() { const rt = ROAD_TYPES[roadType]; $('roadBarTip').textContent = '草地をタップ（なぞる）で' + rt.name + 'を敷く（1マス' + rt.cost + 'G）。同じ種類の自分の道はタップで取り除く（返金なし）、違う種類は差額で貼り替え'; }
   const roadLog = [];                                       // 検品用：敷いた・取り除いた・断った記録
   const roadStatics = () => visStatics;
   function roadBlockers() {                                  // 敷けない場所の四角（ドット座標）。ほかの道・畑は地面のタイルで判定する
@@ -7377,7 +7404,7 @@
     return out;
   }
   const inOpenArea = (tx, ty, lv) => { const b = BOUNDS0(Math.min(8, lv)); if (tx >= b.x0 && tx < b.x1 && ty >= b.y0 && ty < b.y1) return true; return openDistricts(lv).some(D => tx >= D.rect.x0 && tx < D.rect.x1 && ty >= D.rect.y0 && ty < D.rect.y1); };
-  const TILE_WHY = { [TILE.FIELD]: '畑の上には敷けません', [TILE.WATER]: '川の上には敷けません', [TILE.BRIDGE]: '橋の上には敷けません', [TILE.PLAZA]: '広場の上には敷けません', [TILE.FEST]: '広場の上には敷けません', [TILE.STONE]: 'すでに道があります', [TILE.DIRT]: 'すでに道があります', [TILE.CLIFF]: '崖の上には敷けません', [TILE.STAIRS]: '石段の上には敷けません', [TILE.WILD]: 'まだ開いていない土地です' };
+  const TILE_WHY = { [TILE.FIELD]: '畑の上には敷けません', [TILE.WATER]: '川の上には敷けません', [TILE.BRIDGE]: '橋の上には敷けません', [TILE.PLAZA]: '広場の上には敷けません', [TILE.FEST]: '広場の上には敷けません', [TILE.STONE]: 'すでに道があります', [TILE.DIRT]: 'すでに道があります', [TILE.ASPHALT]: 'すでに道があります', [TILE.CLIFF]: '崖の上には敷けません', [TILE.STAIRS]: '石段の上には敷けません', [TILE.WILD]: 'まだ開いていない土地です' };
   let roadBlkCache = null, roadBlkKey = '';
   function roadWhy(tx, ty, blk) {                           // 敷けない理由（敷けるなら ''）
     const lv = townLevel(), t = tileAt(tx, ty);
@@ -7402,32 +7429,42 @@
     roadMode = on; roadStroke = null;
     document.body.classList.toggle('roadmode', on); $('roadBar').style.display = on ? 'flex' : 'none'; $('roadHud').setAttribute('aria-pressed', String(on));
     if (on) {
+      renderRoadTypes(); roadTip();
       for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
-      toast('道づくりモード：草地をタップ（なぞる）で道を敷けます（1マス' + ROAD_COST + 'G）', 3600);
+      toast('道づくりモード：草地をタップ（なぞる）で道を敷けます（' + ROAD_TYPES[roadType].name + '・1マス' + ROAD_TYPES[roadType].cost + 'G）', 3600);
     } else toast('道づくりモードを終わりました', 1800);
     roadBarGold(); return on;
   }
   const roadBarGold = () => { $('roadBarGold').textContent = state.gold + 'G'; };
   function roadAt(sx, sy) { const w = toWorld(sx, sy); return { tx: Math.floor(w.x / T), ty: Math.floor(w.y / T) }; }
-  function roadAct(tx, ty) {                                // 1マスぶんの操作。戻り値：'built' | 'removed' | 'refused'
-    const key = tkey(tx, ty), own = OWNR.has(key);
-    if (!roadStroke) roadStroke = { kind: own ? 'remove' : 'build', n: 0, said: new Set() };
+  function roadAct(tx, ty) {                                // 1マスぶんの操作。戻り値：'built' | 'removed' | 'retyped' | 'refused'
+    const key = tkey(tx, ty), own = OWNR.has(key), cur = own ? (OWNT.get(key) || 0) : -1, sel = ROAD_TYPES[roadType];
+    if (!roadStroke) roadStroke = { kind: own ? (cur === roadType ? 'remove' : 'retype') : 'build', n: 0, said: new Set() };
     const say = (m, why) => { roadLog.push({ tx, ty, did: 'refused', why }); if (!roadStroke.said.has(why)) { roadStroke.said.add(why); toast(m, 2600); } return 'refused'; };
     if (roadStroke.kind === 'remove') {
-      if (!own) { if (roadStroke.n === 0 && (tileAt(tx, ty) === TILE.STONE || tileAt(tx, ty) === TILE.DIRT || tileAt(tx, ty) === TILE.PLAZA || tileAt(tx, ty) === TILE.FEST)) return say('最初からある道・区画の道は取り除けません', 'fixed'); return 'refused'; }
+      if (!own) { if (roadStroke.n === 0 && (tileAt(tx, ty) === TILE.STONE || tileAt(tx, ty) === TILE.DIRT || tileAt(tx, ty) === TILE.ASPHALT || tileAt(tx, ty) === TILE.PLAZA || tileAt(tx, ty) === TILE.FEST)) return say('最初からある道・区画の道は取り除けません', 'fixed'); return 'refused'; }
       state.roads = state.roads.filter(r => r[0] !== tx || r[1] !== ty);   // 新しい配列にして、保存・描き直しの印にする（返金なし）
       roadStroke.n++; roadLog.push({ tx, ty, did: 'removed', gold: state.gold }); roadsDirty = true; save(); sfx('pop'); roadBarGold(); return 'removed';
     }
+    if (roadStroke.kind === 'retype') {                     // 拡張16：違う種類を選んで自分の道をタップ（なぞる）と、差額で貼り替え（安い種類へは無料・返金なし）
+      if (!own || cur === roadType) return 'refused';
+      const diff = Math.max(0, sel.cost - ROAD_TYPES[cur].cost);
+      if (state.gold < diff) return say('ゴールドが足りません（貼り替えの差額は' + diff + 'G・いま ' + state.gold + 'G）', 'gold');
+      state.gold -= diff;
+      state.roads = state.roads.map(r => (r[0] === tx && r[1] === ty) ? (roadType ? [tx, ty, roadType] : [tx, ty]) : r);
+      roadStroke.n++; roadLog.push({ tx, ty, did: 'retyped', gold: state.gold, type: roadType }); roadsDirty = true; save(); sfx('plant'); hudSig = ''; roadBarGold(); return 'retyped';
+    }
     if (own) return 'refused';
     const tt = tileAt(tx, ty);
-    if (tt === TILE.STONE || tt === TILE.DIRT) return say('最初からある道・区画の道は取り除けません', 'fixed');
+    if (tt === TILE.STONE || tt === TILE.DIRT || tt === TILE.ASPHALT) return say('最初からある道・区画の道は取り除けません', 'fixed');
     const why = roadWhy(tx, ty);
     if (why) return say(why, 'where:' + why);
-    if (state.gold < ROAD_COST) return say('ゴールドが足りません（道は1マス' + ROAD_COST + 'G・いま ' + state.gold + 'G）', 'gold');
+    if (townLevel() < sel.unlockLv) return say(sel.name + 'は町のレベル' + sel.unlockLv + 'で解放されます', 'locked');
+    if (state.gold < sel.cost) return say('ゴールドが足りません（' + sel.name + 'は1マス' + sel.cost + 'G・いま ' + state.gold + 'G）', 'gold');
     if (state.roads.length >= ROADS_MAX) return say('これ以上は敷けません（道は最大 ' + ROADS_MAX + ' マス）', 'max');
-    state.gold -= ROAD_COST; state.roads = state.roads.concat([[tx, ty]]);
-    roadStroke.n++; roadLog.push({ tx, ty, did: 'built', gold: state.gold }); roadsDirty = true; save(); sfx('plant'); hudSig = ''; roadBarGold(); return 'built';
+    state.gold -= sel.cost; state.roads = state.roads.concat([roadType ? [tx, ty, roadType] : [tx, ty]]);
+    roadStroke.n++; roadLog.push({ tx, ty, did: 'built', gold: state.gold, type: roadType }); roadsDirty = true; save(); sfx('plant'); hudSig = ''; roadBarGold(); return 'built';
   }
   $('roadHud').onclick = () => setRoadMode(!roadMode);
   $('roadExit').onclick = () => setRoadMode(false);
@@ -7503,7 +7540,7 @@
     return out;
   }
   const RELOC_TILE_WHY = { [TILE.FIELD]: '畑の上には置けません', [TILE.WATER]: '川の上には置けません', [TILE.BRIDGE]: '橋の上には置けません', [TILE.PLAZA]: '広場の上には置けません', [TILE.FEST]: '広場の上には置けません',
-                           [TILE.STONE]: '道の上には置けません', [TILE.DIRT]: '道の上には置けません', [TILE.CLIFF]: '崖の上には置けません', [TILE.STAIRS]: '石段の上には置けません', [TILE.WILD]: 'まだ開いていない土地には置けません' };
+                           [TILE.STONE]: '道の上には置けません', [TILE.DIRT]: '道の上には置けません', [TILE.ASPHALT]: '道の上には置けません', [TILE.CLIFF]: '崖の上には置けません', [TILE.STAIRS]: '石段の上には置けません', [TILE.WILD]: 'まだ開いていない土地には置けません' };
   function relocTileWhy(tx, ty) {
     const t = tileAt(tx, ty);
     if (t === -1 || !inOpenArea(tx, ty, townLevel())) return t === TILE.WILD ? RELOC_TILE_WHY[TILE.WILD] : 'ここは地図の外です（まだ開いていない土地）';
@@ -7910,7 +7947,7 @@
       log: () => moveLog.slice(), clearLog: () => { moveLog.length = 0; }, tileScreen: (tx, ty) => scr(tx * T + T / 2, ty * T + T / 2), facScreen: k => scr(FAC[k].x, FAC[k].y - 14), objScreen: id => { const o = statics.find(q => q.id === id); return scr(o.fx, o.fy - (o.h >> 1)); }, movable: k => movable(k),
       info: () => ({ mode: moveMode, sel: moveSel && { t: moveSel.t, id: moveSel.id }, bar: $('moveBar').style.display, tip: $('moveBarTip').textContent, cancelShown: $('moveCancel').style.display !== 'none', btn: { pressed: $('moveHud').getAttribute('aria-pressed'), disabled: $('moveHud').disabled }, palette: getComputedStyle($('palette')).pointerEvents }) },
     road: { mode: () => roadMode, set: on => setRoadMode(on), why: (tx, ty) => roadWhy(tx, ty), ok: () => [...roadOkSet()], own: () => [...OWNR], log: () => roadLog.slice(), clearLog: () => { roadLog.length = 0; },
-      tileScreen: (tx, ty) => scr(tx * T + T / 2, ty * T + T / 2), cost: ROAD_COST, roads: () => JSON.parse(JSON.stringify(state.roads)), dirty: () => roadsDirty, info: () => ({ mode: roadMode, bar: $('roadBar').style.display, btn: { pressed: $('roadHud').getAttribute('aria-pressed'), disabled: $('roadHud').disabled }, palette: getComputedStyle($('palette')).pointerEvents }) },
+      tileScreen: (tx, ty) => scr(tx * T + T / 2, ty * T + T / 2), cost: ROAD_COST, roads: () => JSON.parse(JSON.stringify(state.roads)), type: () => roadType, setType: i => { roadType = i; if (roadMode) { renderRoadTypes(); roadTip(); } }, types: () => ROAD_TYPES.map(r => ({ name: r.name, cost: r.cost, unlockLv: r.unlockLv })), tile: (tx, ty) => tileAt(tx, ty), dirty: () => roadsDirty, info: () => ({ mode: roadMode, bar: $('roadBar').style.display, btn: { pressed: $('roadHud').getAttribute('aria-pressed'), disabled: $('roadHud').disabled }, palette: getComputedStyle($('palette')).pointerEvents }) },
     expNeed: lv => townExpNeed(lv),
     levelOf: exp => townLevelOf(exp),
     camSet: (x, y, zoom) => { camTarget = null; if (zoom !== undefined) cam.zoom = zoom; cam.x = x; cam.y = y; clampCam(); return { x: cam.x, y: cam.y, zoom: cam.zoom }; },

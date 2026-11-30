@@ -153,13 +153,13 @@ for(const [w,h,name] of [[1180,820,'タブレット横'],[390,844,'スマホ縦 
   if(w===390){
     for(const e of stat.ex)log('   例 '+e.t+'：「'+e.prompt+'」→ '+e.texts.map(x=>'【'+x+'】').join(''));}
   await pg.context().close();}
-// C5「…何通り？（係の区別はしない）」：スマホ縦（390・360）で2行に収まる（「（」の直前で改行）
+// D5（段階再編前の C5）「…何通り？（係の区別はしない）」：スマホ縦（390・360）で2行に収まる（「（」の直前で改行）
 for(const [w,h] of [[390,844],[360,740]]){const pg=await boot(w,h,save(8),{dsf:2});let n=0,bad=[];
-  for(let s=1;s<=60;s++){const info=await pg.evaluate(s=>window.__clockseed.drillShow('C5',s*7+3),s);if(!/（/.test(info.prompt))continue;n++;
+  for(let s=1;s<=60;s++){const info=await pg.evaluate(s=>window.__clockseed.drillShow('D5',s*7+3),s);if(!/（/.test(info.prompt))continue;n++;
     const L=await pg.evaluate(LAYOUT,'.dq-prompt');const fs=await pg.evaluate(()=>parseFloat(getComputedStyle(document.querySelector('.dq-prompt')).fontSize));
     if(L.lines!==2||L.split||L.over||!/^（/.test(L.texts[1])||fs<12)bad.push(info.prompt+' '+L.lines+'行 '+fs+'px');
     if(n===1)await pg.locator('#drillPanel .box').screenshot({path:O+'101_C5_paren_'+w+'.png'});}
-  ok(n>0&&bad.length===0,'[C5 '+w+'px] 「（係の区別はしない）」付きの問題 '+n+' 問すべてが2行（2行目は「（」から）・割れなし・はみ出しなし・12px以上',bad[0]||'');await pg.context().close();}
+  ok(n>0&&bad.length===0,'[D5（旧C5） '+w+'px] 「（係の区別はしない）」付きの問題 '+n+' 問すべてが2行（2行目は「（」から）・割れなし・はみ出しなし・12px以上',bad[0]||'');await pg.context().close();}
 // スクリーンショット（句読点のあるいろいろな問題：タブレット横と、スマホ縦）
 for(const [w,h,tag,dsf] of [[1180,820,'tablet',1],[390,844,'phone',2]]){
   const pg=await boot(w,h,save(8),{dsf});let shot=0;const pick=[['C6',9],['D6',3],['E6',5],['D3',11],['D5',4],['E4',2],['C1',8]];
@@ -169,7 +169,7 @@ for(const [w,h,tag,dsf] of [[1180,820,'tablet',1],[390,844,'phone',2]]){
   await pg.context().close();}
 // 「こたえは…」の行：句読点があれば同じ扱い（円の方程式の答え：中心(…)、半径 …）
 {const pg=await boot(390,844,save(8),{dsf:2});let fbDone=false;
- for(let s=1;s<300&&!fbDone;s++){const info=await pg.evaluate(s=>window.__clockseed.drillShow('D8',s),s);if(/、/.test(info.labels[info.answer])){await pg.locator('.choice').nth((info.answer+1)%4).click();await pg.waitForTimeout(250);
+ for(let s=1;s<300&&!fbDone;s++){const info=await pg.evaluate(s=>window.__clockseed.drillShow('E8',s),s);if(/、/.test(info.labels[info.answer])){await pg.locator('.choice').nth((info.answer+1)%4).click();await pg.waitForTimeout(250);
    const L=await pg.evaluate(LAYOUT,'#dqFb .dfbt');
    ok(L&&L.n>=2&&L.split===0&&L.over===0&&L.lazy===0&&L.lineEnds,'[こたえは…] 答えに句読点があれば同じ扱い：句読点の直後だけで改行・割れなし・はみ出しなし（'+L.lines+'行）'+L.texts.map(x=>'【'+x+'】').join(''));
    const fb=await pg.evaluate(()=>{const f=document.getElementById('dqFb');let dm=0,bad=false;for(const tk of f.innerHTML.split(/(<\/?math[^>]*>|<span class="ph">|<\/span>)/)){if(/^<math/.test(tk))dm++;else if(tk==='</math>')dm--;else if(tk==='<span class="ph">'&&dm>0)bad=true;}return {bad,btn:!!f.querySelector('button'),chBr:[...document.querySelectorAll('.choice')].some(c=>c.querySelector('.ph')||c.innerHTML.includes('<br>'))};});

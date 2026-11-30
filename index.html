@@ -131,10 +131,10 @@
   .mrow .short{color:#b8503c}
   .mact{margin-top:10px;display:flex;justify-content:center}
   #subHud{display:flex;gap:0 6px;align-items:center;flex-wrap:wrap}
-  #drillHud,#dexHud{display:flex;align-items:center;gap:12px;padding:3px 12px;font-weight:bold;font-size:15px;
+  #drillHud,#dexHud,#gachaHud{display:flex;align-items:center;gap:12px;padding:3px 12px;font-weight:bold;font-size:15px;
     cursor:pointer;border:0;font-family:inherit;color:inherit;touch-action:manipulation}
-  #drillHud span,#dexHud span{display:flex;align-items:center;gap:4px}
-  #drillHud img,#dexHud img{width:20px;height:20px}
+  #drillHud span,#dexHud span,#gachaHud span{display:flex;align-items:center;gap:4px}
+  #drillHud img,#dexHud img,#gachaHud img{width:20px;height:20px}
   #drillHud.pulse{animation:hudpulse .6s ease-out}
   @keyframes hudpulse{40%{background:#fff0b8;transform:scale(1.06)}}
   .dbox{width:min(700px,95vw)}
@@ -259,6 +259,7 @@
   /* 道づくりモード（拡張4）：上に帯を出し、畑・作物ボタンは操作できない見た目に */
   #roadBar,#moveBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--topH,86px) + 6px);z-index:30;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 16px);padding:6px 8px 6px 14px;background:#fff1c8;color:#5a3a22;box-shadow:0 0 0 3px #e0a23a,0 4px 10px #0006;border-radius:10px}
   #decorStoreList .drow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed #c8b290}#decorStoreList .drow img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}#decorStoreList .drow .dn{flex:1;font-weight:bold}#decorStoreList .drow .dn small{display:block;font-weight:normal;font-size:11px;color:#7a5a3a}#decorStoreList .dcnt{font-weight:bold;white-space:nowrap}#decorStoreList .dempty{padding:14px 6px;text-align:center;color:#7a5a3a}#decorStorePanel .box{max-height:80vh;overflow:auto;max-width:520px;width:100%}#decorStoreList .drow .dn{text-align:left}
+  #moveBar{position:static;transform:none;margin:4px 0 2px;max-width:none;z-index:auto}
   #roadBar .rbt,#moveBar .rbt{display:flex;flex-direction:column;gap:1px;min-width:0}#roadBar b,#moveBar b{font-size:15px;color:#a8541a}#roadBar small,#moveBar small{font-size:12px;line-height:1.3}
   #roadBar .rbg,#moveBar .rbg{flex:none;font-weight:bold;font-size:14px;white-space:nowrap}#roadBar button,#moveBar button{flex:none;min-height:44px;min-width:44px;padding:4px 12px;font-size:14px}
   body.roadmode #palette,body.roadmode #variantBar,body.movemode #palette,body.movemode #variantBar{opacity:.45;pointer-events:none}body.roadmode #world,body.movemode #world{cursor:crosshair}
@@ -327,6 +328,7 @@
   .gbox{margin:10px 4px 4px;padding:10px;background:#efe0bd;box-shadow:inset 0 0 0 2px #fff8e4;text-align:center}
   .gbox b{letter-spacing:.1em}
   .gpity{font-size:11px;color:var(--ink-soft);margin:4px 0 8px}
+  .grates{font-size:12px;color:var(--ink-soft);margin:6px 0 2px}
   .gbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
   .gbtns .tool{flex-direction:column;gap:0;padding:6px 20px;font-size:17px}
   .gbtns .tool small{font-size:11px}
@@ -343,7 +345,7 @@
   @keyframes gnew{50%{transform:scale(1.12)}}
   /* ガチャの演出 */
   #gachaFx{position:fixed;inset:0;z-index:70;background:#1e140cd8;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:pointer}
-  #gachaCv{width:min(92vw,calc(76vh * 4 / 3));height:auto;aspect-ratio:4/3;image-rendering:pixelated;image-rendering:crisp-edges;box-shadow:0 0 0 4px #5a3a22,0 0 0 8px #2a1a10}
+  #gachaCv{width:min(92vw,calc(72vh * 200 / 176));height:auto;aspect-ratio:200/176;image-rendering:pixelated;image-rendering:crisp-edges;box-shadow:0 0 0 4px #5a3a22,0 0 0 8px #2a1a10}
   #gachaCard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
   #gachaCard.show .gcard{animation:gcardin .35s cubic-bezier(.2,1.4,.4,1)}
   #gachaCard.r-UR .gcard{animation:gcardin .35s cubic-bezier(.2,1.4,.4,1),gglow 1.4s ease-in-out .35s infinite}
@@ -408,12 +410,14 @@
     #warehouse>*{flex-shrink:0}#warehouse .ttl{font-size:12px}#warehouse .stock img,.stock img{width:20px;height:20px}
     #drillHud{order:5;flex:1 0 auto;min-height:40px;gap:6px;padding:2px 8px;font-size:12px;justify-content:center}
     #dexHud{order:6;flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:13px}
-    #tradeHud{order:7;flex:0 1 auto;min-width:0;min-height:40px;padding:2px 8px;font-size:12px;white-space:normal;line-height:1.15;text-align:center}#tradeHud.locked{font-size:10px}
+    #gachaHud{order:7;flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:13px}
+    #tradeHud{order:8;flex:0 1 auto;min-width:0;min-height:40px;padding:2px 8px;font-size:12px;white-space:normal;line-height:1.15;text-align:center}#tradeHud.locked{font-size:10px}
     #roadHud,#moveHud{order:8;flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:12px}
     #tradeHud .tlk{display:block;font-size:9px;opacity:.85}
-    #drillHud img,#dexHud img{width:16px;height:16px}#drillHud span,#dexHud span{gap:2px}
+    #drillHud img,#dexHud img,#gachaHud img{width:16px;height:16px}#drillHud span,#dexHud span,#gachaHud span{gap:2px}
     #logLine{order:8;flex:1 1 100%;max-width:none;min-width:0;min-height:40px;font-size:13px;padding:2px 10px}
     #visitBar{order:0;flex:1 1 100%;align-self:auto;flex-wrap:wrap;gap:6px 10px;padding:6px 10px;font-size:14px}#visitBar .tool{min-height:40px}
+    #moveBar{order:30;flex:1 1 100%}
     body.visiting #topbar{display:contents}
     /* 下の帯：作物ボタンは横スクロール、案内文は折り返して全文 */
     #botBand{align-items:stretch;gap:2px;padding:2px 4px 4px}
@@ -459,14 +463,14 @@
   @media (max-height:520px) and (min-width:601px){
     #topBrk{display:block;order:5;flex:1 1 100%;height:0}
     #town{order:1}#gold{order:2}#warehouse{order:3;flex:1 1 0}#sndBtns{order:4}
-    #drillHud{order:6;flex:0 0 auto}#dexHud{order:7}#tradeHud{order:8}#roadHud{order:9}#moveHud{order:9}#logLine{order:10;flex:1 1 0}
+    #drillHud{order:6;flex:0 0 auto}#dexHud{order:7}#gachaHud{order:8}#tradeHud{order:9}#roadHud{order:9}#moveHud{order:9}#logLine{order:10;flex:1 1 0}
     #palette .tool small{display:none}#palette .tool{min-height:42px;padding:2px 10px 2px 6px}
     #tutBar{padding:3px 8px 3px 10px;font-size:13px}
     #zoomBtns{flex-direction:row}
     .sfull{display:inline}
   }
   @media (max-width:600px){
-    #dexHud .dxl{display:none}
+    #dexHud .dxl,#gachaHud .dxl{display:none}
     .sfull{display:none}.sshort{display:inline}
     #zoomBtns{flex-direction:column}
   }
@@ -614,6 +618,9 @@
     <button id="dexHud" class="pix" title="図鑑（変種の種・町の飾り・お手伝い・消耗品）">
       <span><img class="px" data-icon="ic_book" alt="図鑑"><span class="dxl">図鑑</span> <span id="dexHudNum">0/50</span></span>
     </button>
+    <button id="gachaHud" class="pix" title="ガチャ（カケラで引く）">
+      <span><img class="px" data-icon="ic_shard" alt="ガチャ"><span class="dxl">ガチャ</span></span>
+    </button>
     <button id="tradeHud" class="pix" title="交換掲示板（町のコード・変種のギフト）"><span id="tradeHudText">交換掲示板</span></button>
     <button id="roadHud" class="pix" aria-pressed="false" title="道づくり（草地に道を敷く・1マス10G）"><span id="roadHudText">道づくり</span></button>
     <button id="moveHud" class="pix" aria-pressed="false" title="引越し（施設・家・木・飾り・畑を別の空き地へ動かす）"><span id="moveHudText">引越し</span></button>
@@ -622,6 +629,7 @@
   </div>
 <span id="topBrk" aria-hidden="true"></span>
 <div id="visitBar" class="pix" style="display:none"><span id="visitText"></span><button class="tool pix act" id="visitEnd">見学を終わる</button></div>
+<div id="moveBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b>引越しモード中</b><small id="moveBarTip"></small></span><span id="moveBarGold" class="rbg"></span><button id="moveFence" class="tool pix" style="display:none">柵を買う（10G）</button><button id="moveStow" class="tool pix" style="display:none">しまう（無料）</button><button id="moveCancel" class="tool pix" style="display:none">やめる</button><button id="moveExit" class="tool pix act">引越しを終わる</button></div>
 </div>
 <canvas id="world" aria-label="みんなのときまきタウンの町（畑と時計塔）"></canvas>
 <div id="zoomBtns"><button id="zoomIn" class="pix" aria-label="拡大">＋</button><button id="zoomOut" class="pix" aria-label="縮小">−</button></div>
@@ -662,9 +670,17 @@
   <div class="panelhd"><b id="facTitle">製粉所</b><button id="facClose" aria-label="閉じる">×</button></div>
   <div id="facBody"></div>
 </div></div>
+<div id="growPanel" class="overlay"><div class="box pix">
+  <div class="panelhd"><b id="growTitle">育成中</b><button id="growClose" aria-label="閉じる">×</button></div>
+  <div id="growBody"></div>
+</div></div>
 <div id="drillPanel" class="overlay"><div class="box pix dbox">
   <div class="panelhd"><b id="drillTitle">時計塔のドリル</b><button id="drillClose" aria-label="閉じる">×</button></div>
   <div id="drillBody"></div>
+</div></div>
+<div id="gachaPanel" class="overlay"><div class="box pix dbox">
+  <div class="panelhd"><b id="gachaTitle">ガチャ</b><button id="gachaClose" aria-label="閉じる">×</button></div>
+  <div id="gachaBody"></div>
 </div></div>
 <div id="skipPanel" class="overlay"><div class="box pix sbox">
   <div class="panelhd"><b><span id="skipClock" aria-hidden="true"><svg viewBox="-20 -20 40 40"><g class="gear"><path d="M-3-16h6l1 4 4 2 4-2 4 4-2 4 2 4 4 1v6l-4 1-2 4 2 4-4 4-4-2-4 2-1 4h-6l-1-4-4-2-4 2-4-4 2-4-2-4-4-1v-6l4-1 2-4-2-4 4-4 4 2 4-2z"/></g><circle class="face" r="9"/><line class="mh" x1="0" y1="0" x2="0" y2="-7"/><line class="hh" x1="0" y1="0" x2="4" y2="0"/></svg></span>時短ストックを使う</b><button id="skipClose" aria-label="閉じる">×</button></div>
@@ -723,7 +739,6 @@
   <div class="row" style="justify-content:center;gap:12px"><button class="tool pix act" id="resetYes">消して始める</button><button class="tool pix" id="resetNo">やめる</button></div>
 </div></div>
 <div id="roadBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b>道づくりモード中</b><small id="roadBarTip">草地のマスをタップ（なぞる）で道を敷く（1マス10G）／自分で敷いた道をタップで取り除く（返金なし）／畑・施設の操作はできません</small></span><span id="roadBarGold" class="rbg"></span><button id="roadExit" class="tool pix act">道づくりを終わる</button></div>
-<div id="moveBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b>引越しモード中</b><small id="moveBarTip"></small></span><span id="moveBarGold" class="rbg"></span><button id="moveFence" class="tool pix" style="display:none">柵を買う（10G）</button><button id="moveStow" class="tool pix" style="display:none">しまう（無料）</button><button id="moveCancel" class="tool pix" style="display:none">やめる</button><button id="moveExit" class="tool pix act">引越しを終わる</button></div>
 <div id="toast" class="pix"></div>
 <div id="rotateNotice" role="alertdialog" aria-live="assertive" aria-label="スマホは縦画面で遊んでね">
   <div class="rn-box">
@@ -3219,6 +3234,10 @@
       rare:    t => { arp([88, 91, 96], t, .06, .3, .2, 'sine'); },                                       // レア：青いきらめき
       sr:      t => { arp([84, 88, 91, 96, 100], t, .06, .5, .22); tone(seBus, 'sine', hz(108), t + .3, .9, .1); },   // SR：金色の光
       ur:      t => { tone(seBus, 'sawtooth', 200, t, .6, .08, 1600); arp([84, 88, 91, 96, 100, 103, 108], t + .35, .05, .7, .2, 'square'); bellAt(t + .75, hz(96), .3); },   // 激レア：虹
+      bell:    t => { bellAt(t, hz(64), .45); },
+      gliss:   t => { arp([84, 88, 91, 96, 100, 103, 108], t, .05, .6, .2); },
+      thud:    t => { tone(seBus, 'sine', 150, t, .35, .4, 38); },
+      whoosh:  t => { noise(t, .45, .09, 2600); tone(seBus, 'sawtooth', 180, t, .45, .05, 700); },
       done:    t => { arp([84, 91, 96], t, .07, .35, .24, 'sine'); tone(seBus, 'triangle', hz(100), t + .2, .5, .14); },   // 加工の完成
       bell:    t => { bellAt(t, hz(76), .5); bellAt(t + .55, hz(71), .4); },
       fest:    t => { bellAt(t, hz(76), .5); bellAt(t + .45, hz(79), .45); bellAt(t + .9, hz(84), .5); arp([72, 76, 79, 84, 88, 91, 96, 100], t + 1.35, .08, .55, .2); bellAt(t + 2.1, hz(88), .35); },   // 町Lv8：鐘3つと長いファンファーレ
@@ -5552,6 +5571,7 @@
     updateHud();
     tickFac();
     tickSkip();
+    tickGrow();
     requestAnimationFrame(frame);
   }
 
@@ -5659,6 +5679,7 @@
   }
   const popup = $('popup');
   let popupPlot = -1;
+  let growTap = null;                                  // 拡張8：育成中の畑のタップ検出 { i, x, y }
   function buildPopupRow() {
     const row = $('popupRow'); row.innerHTML = '';
     for (const k of paletteCrops()) row.appendChild(cropBtn(k, () => {
@@ -5801,6 +5822,7 @@
         const why = evoBlock(k);
         ev.appendChild(Object.assign(mkBtn(why ? why : 'Lv' + (L + 1) + 'に進化する', !!why, () => { if (startEvo(k)) { sfx('coin'); renderFac(); } }), { id: 'evoBtn' }));
       }
+      if (!tutActive() && !evo) { const mv = add('', 'mact'); mv.appendChild(Object.assign(mkBtn('引っ越す', false, () => { $('facPanel').style.display = 'none'; if (setMoveMode(true)) moveSelect(k); }), { id: 'facMoveBtn' })); }
       // 加工枠（段階10）：進化Lvと同じ数まで同時に加工できる。動いているジョブを1行ずつ（品名・進み具合・残り時間）、空き枠は「あと○枠 作れる」
       const jobs = jobsOf(k), free = slotsFree(k), slots = slotsOf(k);
       const sl = add('', 'slotbox'); sl.id = 'slotBox';
@@ -5922,7 +5944,6 @@
     body.appendChild(acts);
     body.insertAdjacentHTML('beforeend', '<div class="setnote">5問＝通常3問＋復習1問（この難度で間違えたタイプ）＋挑戦1問（' + (drillLevel === 'F' ? 'Fの基本タイプ' : String.fromCharCode(drillLevel.charCodeAt(0) + 1) + 'の易しいタイプ') + '）</div>');
     body.appendChild(specialBox());
-    body.appendChild(gachaBox());
   }
   // 復習の候補：その難度のタイプのうち、間違えた回数（出題数−正解数）が1以上のもの
   const missedTypes = L => DRILL.LEVELS[L].types.map(id => { const r = state.drill.stats[id] || { ok: 0, n: 0 }; return [id, r.n - r.ok]; }).filter(([, w]) => w > 0);
@@ -6321,7 +6342,7 @@
     return v;
   }
   function enterVisit(d) {
-    for (const id of ['tradePanel', 'popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'skipPanel', 'dexPanel', 'decorStorePanel']) $(id).style.display = 'none';
+    for (const id of ['tradePanel', 'popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'decorStorePanel']) $(id).style.display = 'none';
     setRoadMode(false); setMoveMode(false);
     ds = null; selected = null; selectedV = null; mode = null;
     visit = { real: state, data: d, cam: Object.assign({}, cam) };
@@ -6371,9 +6392,9 @@
         if (!T.flags.d1 && st.wheat < 3 && r >= 0) return { text: '育った小麦をタップして収穫しよう', world: plotPt(r) };
         if (!T.flags.d1) return panelOpen('ordersPanel') ? { text: '小麦の注文を納品しよう', dom: deliverSel('wheat') } : { text: '注文掲示板で、小麦の注文を納品しよう', world: boardPt() };
         return plantGuide('carrot', '次は にんじん を植えよう'); }
-      case 5: if (panelOpen('drillPanel') && ds && ds.i >= ds.set.length) return { text: 'ガチャが解放！ メニューへ戻って、チケットで引いてみよう', dom: '#drillMenuBtn' };
-        return panelOpen('drillPanel') && !ds ? { text: 'ガチャが解放！ チュートリアルチケットで引いてみよう', dom: '#gachaTicketBtn' }
-        : { text: 'ガチャが解放！ 時計塔でチュートリアルチケットを使おう', world: towerPt() };
+      case 5: if (panelOpen('gachaPanel')) return { text: 'ガチャが解放！ チュートリアルチケットで引いてみよう', dom: '#gachaTicketBtn' };
+        if (panelOpen('drillPanel')) return { text: 'ガチャが解放！ パネルを閉じて、上のメニューの「ガチャ」を開いてみよう', dom: '#drillClose' };
+        return { text: 'ガチャが解放！ 上のメニューの「ガチャ」から、チケットで引いてみよう', dom: '#gachaHud' };
       case 6: {
         if (st.carrot >= 3) return panelOpen('ordersPanel') ? { text: 'にんじんの注文を納品すると、町Lv2に！', dom: deliverSel('carrot') } : { text: 'にんじんの注文を納品すると、町Lv2に！', world: boardPt() };
         const r = readyPlot('carrot'); if (r >= 0) return { text: '育った にんじん を収穫しよう', world: plotPt(r) };
@@ -6423,7 +6444,7 @@
       if (T.step > TUT_STEPS) { T.done = true; T.step = TUT_STEPS + 1; tutFinished(T); break; }
       tutEnter(T);
     }
-    if (moved) { save(); hudSig = ''; if (panelOpen('drillPanel') && !ds) renderDrillMenu(); }
+    if (moved) { save(); hudSig = ''; if (panelOpen('drillPanel') && !ds) renderDrillMenu(); if (panelOpen('gachaPanel')) renderGachaMenu(); }
     if (T.done) { bar.style.display = 'none'; tutMark(null); return null; }
     const g = tutGuide(); Object.defineProperty(T, '_g', { value: g, enumerable: false, configurable: true, writable: true });
     $('tutStep').textContent = T.step + '/' + TUT_STEPS; $('tutText').textContent = g.text; bar.style.display = 'flex';
@@ -6463,7 +6484,7 @@
     $('skipConfirm').style.display = 'none';
     const T = state.tutorial; if (T.done) return;
     T.done = true; save(); tutMark(null); $('tutBar').style.display = 'none'; hudSig = '';
-    if (panelOpen('drillPanel') && !ds) renderDrillMenu();
+    if (panelOpen('drillPanel') && !ds) renderDrillMenu(); if (panelOpen('gachaPanel')) renderGachaMenu();
     toast('チュートリアルをスキップしました。ここからは自由に遊べます');
   };
   // ---------- テンパズル（移植版）：ドリルメニューから開く全画面のモジュール ----------
@@ -6585,11 +6606,12 @@
     const D = state.drill, g = state.gacha, P = GA.PITY, box = document.createElement('div');
     box.className = 'gbox';
     const left = (need, cnt) => Math.max(0, need - cnt);
-    box.innerHTML = '<b>ガチャ</b>　カケラ ' + D.shards + '個（1回 ' + GA.COST + '個）' +
+    box.innerHTML = 'カケラ ' + D.shards + '個（1回 ' + GA.COST + '個）' +
+      '<div class="grates">確率：' + GA.RARITY_LABEL.UR + ' ' + GA.RATES.UR + '%・SR ' + GA.RATES.SR + '%・' + GA.RARITY_LABEL.R + ' ' + GA.RATES.R + '%・' + GA.RARITY_LABEL.C + ' ' + GA.RATES.C + '%</div>' +
       '<div class="gpity">レア以上まであと' + left(P.r, g.pity.r) + '回で確定／SR以上まであと' + left(P.sr, g.pity.sr) + '回／激レアまであと' + left(P.ur, g.pity.ur) + '回　' +
       '（引いた回数 ' + g.total + '回・肥料 ' + ownedCount(GA.FERT_ID) + '個）</div>';
     const row = document.createElement('div'); row.className = 'gbtns';
-    if (tutGachaLocked()) { box.innerHTML = '<b>ガチャ</b>　<span class="glock">チュートリアルの途中で解放されます</span>'; return box; }
+    if (tutGachaLocked()) { box.innerHTML = '<span class="glock">チュートリアルの途中で解放されます</span>'; return box; }
     if (state.tutorial.tickets > 0) {
       const tb = document.createElement('button'); tb.className = 'tool pix gticket'; tb.id = 'gachaTicketBtn';
       tb.innerHTML = 'チケットで引く<small>チュートリアルチケット 残り' + state.tutorial.tickets + '枚</small>';
@@ -6618,54 +6640,90 @@
       (!r.dup && !r.isNew && it.cat === 'decor' ? '<div class="gdup">所持数 ' + ownedCount(r.id) + '</div>' : '') +
       (it.cat === 'cons' && big ? '<div class="gdup">所持数 ' + ownedCount(r.id) + '</div>' : '') + '</div>';
   }
-  // ---------- ガチャの演出：時計塔の下のカプセルマシンからカプセルが落ちて、開くと中身が出る ----------
+  // ---------- ガチャの演出（拡張8）：時計塔の前に人が集まり、昼が夜になる。月と時計の針が「サイン」 ----------
   // 抽選・天井・被りの処理は gachaPull / ticketPull で先に終わっている（ここは見た目だけ。結果は変えない）。
-  // 1回：カプセル1個 → カード。10連：1個ずつ開けて、最後に一覧。タップで早送り（開く前 → すぐ開く／カード → つぎへ）
+  // サインは結果に寄せて出す「煽り」で、確定なのは針の色（金＝SR以上・虹＝UR）と新月（SR以上）だけ。
+  // 人数・9時・満月は外れることもある（分布を大きく重ねてある）。10連は「10連の中の最高レア」に合わせて一回だけ大きく見せ、あとは1枚ずつめくる。
+  function gachaSignsFor(key) {
+    const pickW = pairs => { let r = Math.random(), acc = 0; for (const [v, p] of pairs) { acc += p; if (r < acc) return v; } return pairs[pairs.length - 1][0]; };
+    const s = { key, n: 0, moon: 0, time9: false, hand: 'black', excite: 0 };
+    if (key === 'C') { s.n = Math.floor(Math.pow(Math.random(), 1.6) * 10); s.moon = pickW([[0, .68], [1, .27], [2, .05]]); s.time9 = Math.random() < .12; }
+    else if (key === 'R') { s.n = 1 + Math.floor(Math.random() * 9); s.moon = pickW([[0, .38], [1, .42], [2, .20]]); s.time9 = Math.random() < .22; s.excite = 1; }
+    else if (key === 'SR') { s.n = 2 + Math.floor(Math.pow(Math.random(), .8) * 11); s.moon = pickW([[0, .15], [1, .32], [2, .45], [3, .08]]); s.time9 = Math.random() < .42; s.hand = Math.random() < .28 ? 'gold' : 'black'; s.excite = 2; }
+    else { s.n = 5 + Math.floor(Math.random() * 10); s.moon = pickW([[0, .05], [1, .15], [2, .35], [3, .45]]); s.time9 = Math.random() < .60; s.hand = pickW([['rainbow', .32], ['gold', .30], ['black', .38]]); s.excite = 3; }
+    return s;
+  }
   const GFX = (() => {
-    const LW = 200, LH = 150, OPEN = 1.9, CARD = 2.05;           // 論理解像度（ドット絵風に拡大）と、開く・カードを出す時刻（秒）
+    const LW = 200, LH = 176;
     const CAP = { C: ['#8fd0a0', '#5aa070'], R: ['#7ab8ff', '#3f7fd0'], SR: ['#ffd85a', '#d8a020'], UR: null };
-    let fx = null;                                                // { res, i, t0, opened, carded, parts, raf, done }
+    const RANK = { C: 0, R: 1, SR: 2, UR: 3 };
+    const TWX = 10, TWY = 18, TWS = 2;                                        // 時計塔：本編の SPR.tower を2倍で描く
+    const FCX = TWX + TOWER.faceCx * TWS, FCY = TWY + TOWER.faceCy * TWS;     // 時計盤の中心（本編の drawClockHands と同じ位置）
+    const GY = 172;                                                           // 人の足もと
+    let fx = null;                                                            // { res, i, signs, phase, t0, people, parts, stars, grass, carded, popped, done, raf }
     const ov = () => $('gachaFx'), cv = () => $('gachaCv');
     const rnd = (a, b) => a + Math.random() * (b - a);
+    const nowS = () => performance.now() / 1000;
+    const phaseT = () => nowS() - fx.t0;
+    function setPhase(p) { fx.phase = p; fx.t0 = nowS(); }
+    function signsFor(res) { let key = 'C'; for (const r of res) if (RANK[r.rarity] > RANK[key]) key = r.rarity; return gachaSignsFor(key); }
+    function spots(n) {
+      const out = [], per = 7;
+      for (let k = 0; k < n; k++) { const row = Math.floor(k / per), j = k % per, cnt = Math.min(per, n - row * per); out.push({ x: 118 + (j - (cnt - 1) / 2) * 13 + (row % 2) * 5, y: row === 0 ? GY : GY - 11 }); }
+      return out;
+    }
+    function bakeGrass() {                                                    // 本編の草タイル（paintGrass）を焼いて並べる
+      const g = document.createElement('canvas'); g.width = LW; g.height = LH - 116;
+      const c = g.getContext('2d');
+      for (let y = 0; y < g.height; y += 16) for (let x = 0; x < LW; x += 16) paintGrass(c, x, y, Math.random, false);
+      return g;
+    }
     function start(res, done) {
       if (!res || !res.length) { done && done(); return; }
-      fx = { res, i: 0, done, raf: 0 };
+      const signs = signsFor(res);
+      fx = { res, i: 0, signs, phase: 'gather', t0: nowS(), parts: [], carded: false, popped: false, done, raf: 0,
+             stars: Array.from({ length: 46 }, () => ({ x: rnd(2, LW - 2), y: rnd(2, 108), p: rnd(0, 6.28) })),
+             people: spots(signs.n).map((sp, k) => ({ tx: sp.x, ty: sp.y, x: k % 2 ? -14 - k * 6 : LW + 14 + k * 6, v: k % 4, delay: k * .14, arrived: false })) };
+      fx.grass = bakeGrass();
       ov().style.display = 'flex'; $('gachaAll').style.display = res.length > 1 ? '' : 'none';
-      begin(0);
+      $('gachaCard').innerHTML = ''; $('gachaCard').className = '';
+      $('gachaCount').textContent = res.length > 1 ? '1 / ' + res.length : '';
+      $('gachaHint').textContent = '人が集まっています…（タップでスキップ）';
+      sfx('bell');
       const loop = () => { if (!fx) return; draw(); fx.raf = requestAnimationFrame(loop); };
       fx.raf = requestAnimationFrame(loop);
     }
-    function begin(i) {
-      fx.i = i; fx.t0 = performance.now() / 1000 - (i ? 0.35 : 0); fx.opened = false; fx.carded = false; fx.parts = []; fx.skipT = 0;
-      $('gachaCard').innerHTML = ''; $('gachaCard').className = '';
-      $('gachaCount').textContent = fx.res.length > 1 ? (i + 1) + ' / ' + fx.res.length : '';
-      $('gachaHint').textContent = 'タップで早送り';
-      sfx('gacha');
+    function toWait() {
+      setPhase('wait');
+      $('gachaHint').textContent = 'タップでカプセルを落とす';
+      if (fx.signs.hand !== 'black' || fx.signs.moon === 3) { sfx('gliss'); sfx('bell'); }   // 確定サインのときだけ派手な音
     }
-    const T = () => performance.now() / 1000 - fx.t0 + fx.skipT;
-    function open() {                                             // カプセルが開く：レア度ごとの演出
-      fx.opened = true;
-      const r = fx.res[fx.i].rarity, P = fx.parts, cx = LW / 2, cy = 78;
-      const n = { C: 12, R: 26, SR: 34, UR: 48 }[r];
+    function burstAt(x, y, rar) {
+      const P = fx.parts, n = { C: 12, R: 26, SR: 34, UR: 48 }[rar];
       for (let k = 0; k < n; k++) {
-        const a = rnd(0, Math.PI * 2), v = r === 'C' ? rnd(25, 55) : rnd(30, 90);
-        P.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (r === 'C' ? 20 : 0), life: rnd(.5, r === 'C' ? .8 : 1.4), age: 0, k: r === 'C' ? 'dot' : 'star', h: rnd(0, 360) });
+        const a = rnd(0, Math.PI * 2), v = rar === 'C' ? rnd(25, 55) : rnd(30, 90);
+        P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (rar === 'C' ? 20 : 0), life: rnd(.5, rar === 'C' ? .8 : 1.4), age: 0, k: rar === 'C' ? 'dot' : 'star', h: rnd(0, 360), rar });
       }
-      if (r === 'UR') { const f = $('gachaFlash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
-      sfx({ C: 'pop', R: 'rare', SR: 'sr', UR: 'ur' }[r]);
+      if (rar === 'UR') { const f = $('gachaFlash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
     }
+    function burstSound(rar) { sfx('thud'); sfx({ C: 'pop', R: 'rare', SR: 'sr', UR: 'ur' }[rar]); }
     function card() {
-      fx.carded = true;
+      fx.carded = true; setPhase('card');
       const r = fx.res[fx.i], c = $('gachaCard');
       c.className = 'show r-' + r.rarity; c.innerHTML = cardHtml(r, true);
-      $('gachaHint').textContent = fx.i + 1 < fx.res.length ? 'タップでつぎのカプセル' : (fx.res.length > 1 ? 'タップで結果の一覧へ' : 'タップで閉じる');
+      $('gachaCount').textContent = fx.res.length > 1 ? (fx.i + 1) + ' / ' + fx.res.length : '';
+      $('gachaHint').textContent = fx.i + 1 < fx.res.length ? 'タップでつぎの結果' : (fx.res.length > 1 ? 'タップで結果の一覧へ' : 'タップで閉じる');
     }
     function tap() {
       if (!fx) return;
-      if (!fx.opened || !fx.carded) {                             // 早送り：すぐに開いてカードを出す
-        fx.skipT += Math.max(0, CARD - T()); if (!fx.opened) open(); card(); return;
+      if (fx.phase === 'gather') { for (const p of fx.people) { p.x = p.tx; p.arrived = true; } toWait(); return; }
+      if (fx.phase === 'wait') { setPhase('drop'); sfx('whoosh'); $('gachaHint').textContent = ''; return; }
+      if (fx.phase === 'drop') { setPhase('burst'); burstAt(40, 30, fx.signs.key); burstSound(fx.signs.key); return; }
+      if (fx.phase === 'burst' || fx.phase === 'pop') { card(); return; }
+      if (fx.phase === 'card') {
+        if (fx.i + 1 < fx.res.length) { fx.i++; fx.carded = false; fx.popped = false; fx.parts = []; $('gachaCard').innerHTML = ''; $('gachaCard').className = ''; setPhase('pop'); }
+        else finish();
       }
-      if (fx.i + 1 < fx.res.length) begin(fx.i + 1); else finish();
     }
     function finish() {
       if (!fx) return;
@@ -6673,18 +6731,16 @@
       ov().style.display = 'none'; $('gachaCard').innerHTML = '';
       d && d();
     }
-    // ----- 描画（すべて四角形の組み合わせでドット絵風に） -----
+    // ----- 描画（時計塔と草と人は本編の素材、そのほかは四角形の組み合わせでドット絵風に） -----
     function disc(c, x, y, r, col) { c.fillStyle = col; for (let yy = -r; yy <= r; yy++) { const w = Math.round(Math.sqrt(r * r - yy * yy)); c.fillRect(Math.round(x - w), Math.round(y + yy), w * 2, 1); } }
     function capsule(c, x, y, r, rar, t, split) {
       const top = rar === 'UR' ? 'hsl(' + ((t * 240) % 360) + ',85%,62%)' : CAP[rar][0], rim = rar === 'UR' ? 'hsl(' + ((t * 240 + 60) % 360) + ',80%,45%)' : CAP[rar][1];
       const s = split || 0;
       c.save(); c.translate(x, y);
-      // 下半分（白）
       c.save(); c.translate(s * 10, s * 16); c.rotate(s * .5);
       disc(c, 0, 0, r, '#5a3a22'); disc(c, 0, 0, r - 1, '#f4efe4');
       c.fillStyle = '#5a3a22'; c.fillRect(-r, -1, r * 2, 2);
       c.restore();
-      // 上半分（レア度の色）。下半分を隠すように上側だけ塗る
       c.save(); c.translate(-s * 14, -s * 30); c.rotate(-s * 1.2);
       c.beginPath(); c.rect(-r - 1, -r - 1, r * 2 + 2, r + 1); c.clip();
       disc(c, 0, 0, r, '#5a3a22'); disc(c, 0, 0, r - 1, top); c.fillStyle = rim; c.fillRect(-r + 1, -2, r * 2 - 2, 2);
@@ -6692,77 +6748,107 @@
       c.restore();
       c.restore();
     }
-    function machine(c, t, turn) {
-      // 時計塔の足もと（れんが・扉）
-      c.fillStyle = '#c9b48e'; c.fillRect(40, 0, 120, 92);
-      c.fillStyle = '#b39a72'; for (let y = 4; y < 92; y += 8) for (let x = 40 + ((y / 8) % 2) * 6; x < 160; x += 12) c.fillRect(x, y, 10, 1);
-      c.fillStyle = '#e8dcc0'; c.fillRect(40, 0, 4, 92); c.fillRect(156, 0, 4, 92);
-      disc(c, 100, 4, 18, '#5a3a22'); disc(c, 100, 4, 16, '#fff6e0');
-      c.fillStyle = '#5a3a22'; c.fillRect(99, -6, 2, 10); c.save(); c.translate(100, 4); c.rotate(t * .8); c.fillRect(-1, 0, 2, 9); c.restore();
-      c.fillStyle = '#7a4a2a'; c.fillRect(124, 40, 22, 52); c.fillStyle = '#5a3a22'; c.fillRect(124, 40, 22, 2); c.fillRect(134, 42, 2, 50);
-      // 床
-      c.fillStyle = '#a88a62'; c.fillRect(0, 92, LW, LH - 92); c.fillStyle = '#967650'; for (let x = 0; x < LW; x += 16) c.fillRect(x, 92, 1, LH - 92);
-      c.fillStyle = '#00000022'; c.fillRect(60, 132, 80, 4);
-      // カプセルマシン（ガラスの丸・赤い胴・取っ手・出口）
-      disc(c, 100, 62, 26, '#5a3a22'); disc(c, 100, 62, 24, '#cfe8f4');
-      const cols = ['#8fd0a0', '#7ab8ff', '#ffd85a', '#f4a0b8', '#c7b8ff'], jig = turn ? Math.sin(t * 40) * 1.5 : 0;
-      for (let k = 0; k < 11; k++) { const a = k * 2.4, rr = 6 + (k % 3) * 5; disc(c, 100 + Math.cos(a) * rr + (k % 2 ? jig : -jig), 70 + Math.sin(a) * rr * .5 - (k % 4), 5, cols[k % 5]); }
-      c.fillStyle = '#ffffffa0'; c.fillRect(84, 46, 6, 3); c.fillRect(82, 50, 3, 6);
-      c.fillStyle = '#5a3a22'; c.fillRect(70, 84, 60, 50); c.fillStyle = '#d0483a'; c.fillRect(72, 86, 56, 46);
-      c.fillStyle = '#e86a58'; c.fillRect(72, 86, 56, 3); c.fillStyle = '#a8352a'; c.fillRect(72, 129, 56, 3);
-      disc(c, 100, 102, 8, '#5a3a22'); disc(c, 100, 102, 6, '#f6ead0');
-      c.save(); c.translate(100, 102); c.rotate(turn ? Math.min(1, t / .6) * Math.PI * 2 : 0); c.fillStyle = '#5a3a22'; c.fillRect(-7, -1.5, 14, 3); c.restore();
-      c.fillStyle = '#2a1a10'; c.fillRect(91, 118, 18, 12); c.fillStyle = '#5a3a22'; c.fillRect(89, 116, 22, 2);
-    }
     function star(c, x, y, s, col) { c.fillStyle = col; c.fillRect(x - s, y, s * 2 + 1, 1); c.fillRect(x, y - s, 1, s * 2 + 1); if (s > 1) c.fillRect(x - 1, y - 1, 3, 3); }
-    function draw() {
-      const C = cv(), c = C.getContext('2d'), t = T(), r = fx.res[fx.i].rarity;
-      if (C.width !== LW) { C.width = LW; C.height = LH; }
-      c.imageSmoothingEnabled = false; c.clearRect(0, 0, LW, LH);
-      machine(c, t, t < .6);
-      if (t >= OPEN && !fx.opened) open();
-      if (t >= CARD && !fx.carded) card();
-      // カプセル：出口から落ちて弾む → 手前に大きく → ゆれる → 開く
-      let x = 100, y = 124, sc = 5, split = 0;
-      if (t < .6) sc = 0;
-      else if (t < 1.1) { const u = (t - .6) / .5; y = 124 + Math.min(1, u * 1.4) * 8 - Math.abs(Math.sin(u * Math.PI * 2)) * 6 * (1 - u); x = 100 + u * 4; }
-      else if (t < 1.5) { const u = (t - 1.1) / .4, e = u * u * (3 - 2 * u); x = 104 - e * 4; y = 132 - e * 54; sc = 5 + e * 9; }
-      else { x = 100; y = 78; sc = 14; }
-      if (sc > 0) {
-        if (t >= 1.1) { c.fillStyle = 'rgba(30,18,10,' + Math.min(.55, (t - 1.1)) + ')'; c.fillRect(0, 0, LW, LH); }
-        if (r === 'SR' || r === 'UR') { if (t >= OPEN) rays(c, t, r); }
-        if (t >= 1.5 && t < OPEN) { c.save(); c.translate(x, y); c.rotate(Math.sin((t - 1.5) * 28) * .18); c.translate(-x, -y); }
-        split = t >= OPEN ? Math.min(1, (t - OPEN) / .25) : 0;
-        if (split < 1) capsule(c, x, y, Math.round(sc), r, t, split);
-        else capsule(c, x, y, Math.round(sc), r, t, 1 + (t - OPEN - .25) * 2);
-        if (t >= 1.5 && t < OPEN) c.restore();
+    const mix = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
+    const rgb = a => 'rgb(' + a[0] + ',' + a[1] + ',' + a[2] + ')';
+    function drawMoon(c, ph, nightF) {
+      if (nightF <= 0) return;
+      const x = 176, y = 22, r = 9;
+      c.save(); c.globalAlpha = nightF;
+      if (ph === 3) { c.strokeStyle = 'rgba(200,210,235,.55)'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, r, 0, 6.29); c.stroke(); }
+      else {
+        disc(c, x, y, r, '#e8ecf4'); disc(c, x, y, r - 1, '#f7f3da');
+        c.beginPath(); c.arc(x, y, r, 0, 6.29); c.clip();
+        c.fillStyle = '#232c50';
+        if (ph === 0) c.fillRect(x - 1, y - r - 1, r + 2, r * 2 + 2);       // 三日月：左の細い部分だけ残す
+        if (ph === 1) c.fillRect(x, y - r - 1, r + 2, r * 2 + 2);           // 半月：右半分を隠す
+        c.restore(); c.save(); c.globalAlpha = nightF;
       }
-      // 粒（コモン：小さなポン／レア：青いきらめき／SR：金の粒／激レア：虹）
-      const dt = 1 / 60;
-      for (const p of fx.parts) {
-        p.age += dt; if (p.age > p.life) continue;
-        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.k === 'dot' ? 60 : 12) * dt;
-        const a = 1 - p.age / p.life, X = Math.round(p.x), Y = Math.round(p.y);
-        const col = r === 'C' ? (p.h > 180 ? '#fff8d8' : '#fff') : r === 'R' ? (p.h > 180 ? '#9fd8ff' : '#e0f4ff') : r === 'SR' ? (p.h > 180 ? '#ffe27a' : '#fff4c0') : 'hsl(' + ((p.h + t * 300) % 360) + ',95%,65%)';
-        c.globalAlpha = a; if (p.k === 'dot') c.fillStyle = col, c.fillRect(X, Y, 2, 2); else star(c, X, Y, 1 + Math.round(a * 2 * ((p.h | 0) % 2 + 1) / 2), col); c.globalAlpha = 1;
+      c.restore();
+    }
+    function drawSignHands(c, sg, tt) {
+      const hour = sg.time9 ? 9 : 3, col = sg.hand === 'gold' ? '#e8a020' : sg.hand === 'rainbow' ? 'hsl(' + ((tt * 160) % 360) + ',85%,60%)' : '#3a2a1a';
+      const hand = (ang, len) => [FCX + Math.round(Math.sin(ang) * len), FCY - Math.round(Math.cos(ang) * len)];
+      const he = hand(hour / 12 * Math.PI * 2, 7), me = hand(0, 11);
+      c.fillStyle = col;
+      pixLine(c, FCX, FCY, he[0], he[1]); pixLine(c, FCX + 1, FCY, he[0] + 1, he[1]);   // 短針は2ドット幅（本編と同じ）
+      pixLine(c, FCX, FCY, me[0], me[1]);
+      c.fillRect(FCX, FCY, 1, 1);
+    }
+    function scene(c, nightF) {
+      const sg = fx.signs, tt = nowS();
+      const g = c.createLinearGradient(0, 0, 0, 130);
+      g.addColorStop(0, rgb(mix([168, 208, 236], [16, 22, 52], nightF)));
+      g.addColorStop(1, rgb(mix([214, 236, 205], [38, 44, 84], nightF)));
+      c.fillStyle = g; c.fillRect(0, 0, LW, LH);
+      c.fillStyle = '#ffffff';
+      for (const st of fx.stars) { const a = nightF * (0.35 + 0.65 * Math.abs(Math.sin(tt * .8 + st.p))); if (a <= .03) continue; c.globalAlpha = a; c.fillRect(st.x | 0, st.y | 0, 1, 1); }
+      c.globalAlpha = 1;
+      if (sg.moon === 3) { const ph = (tt % 3.8) / 3.8; if (ph < .18 && nightF > .5) { const u = ph / .18, sx = 30 + u * 130, sy = 14 + u * 26; c.strokeStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx + 9, sy + 3); c.stroke(); } }
+      drawMoon(c, sg.moon, nightF);
+      c.drawImage(fx.grass, 0, 116);
+      if (nightF > 0) { c.fillStyle = 'rgba(18,24,58,' + (0.34 * nightF) + ')'; c.fillRect(0, 116, LW, LH - 116); }
+      c.fillStyle = 'rgba(30,18,10,.25)'; c.fillRect(6, GY + 3, 68, 3);
+      c.drawImage(SPR.tower, TWX, TWY, SPR.tower.width * TWS, SPR.tower.height * TWS);
+      drawSignHands(c, sg, tt);
+      for (const p of fx.people) {
+        const walking = fx.phase === 'gather' && !p.arrived;
+        const hop = walking ? Math.round(Math.abs(Math.sin(tt * 9 + p.tx)) * 2) : (fx.phase !== 'gather' && sg.excite >= 2 ? Math.round(Math.abs(Math.sin(tt * 5 + p.tx * .7)) * 2) : 0);
+        const sp = SPR['d_folk' + p.v];
+        c.drawImage(sp, Math.round(p.x - sp.width), Math.round(p.ty - sp.height * 2 - hop), sp.width * 2, sp.height * 2);
       }
     }
-    function rays(c, t, r) {                                     // SR：金色の光／激レア：虹色の光
-      const n = r === 'UR' ? 14 : 10, cx = LW / 2, cy = 78, u = Math.min(1, (t - OPEN) / .3);
+    function rays(c, t, rar, cx, cy) {
+      const n = rar === 'UR' ? 14 : 10, u = Math.min(1, phaseT() / .3);
       c.save(); c.translate(cx, cy); c.rotate(t * .5);
       for (let k = 0; k < n; k++) {
         const a = k / n * Math.PI * 2;
-        c.fillStyle = r === 'UR' ? 'hsla(' + (k * 360 / n + t * 120) % 360 + ',95%,65%,.55)' : 'rgba(255,214,90,' + (.45 - (k % 2) * .15) + ')';
+        c.fillStyle = rar === 'UR' ? 'hsla(' + (k * 360 / n + t * 120) % 360 + ',95%,65%,.55)' : 'rgba(255,214,90,' + (.45 - (k % 2) * .15) + ')';
         c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a - .1) * 140 * u, Math.sin(a - .1) * 140 * u); c.lineTo(Math.cos(a + .1) * 140 * u, Math.sin(a + .1) * 140 * u); c.closePath(); c.fill();
       }
       c.restore();
       const g = c.createRadialGradient(cx, cy, 0, cx, cy, 40);
-      g.addColorStop(0, r === 'UR' ? 'rgba(255,255,255,.9)' : 'rgba(255,240,170,.85)'); g.addColorStop(1, 'rgba(255,240,170,0)');
+      g.addColorStop(0, rar === 'UR' ? 'rgba(255,255,255,.9)' : 'rgba(255,240,170,.85)'); g.addColorStop(1, 'rgba(255,240,170,0)');
       c.fillStyle = g; c.fillRect(cx - 40, cy - 40, 80, 80);
+    }
+    function draw() {
+      const C = cv(), c = C.getContext('2d'), t = phaseT(), sg = fx.signs;
+      if (C.width !== LW) { C.width = LW; C.height = LH; }
+      c.imageSmoothingEnabled = false;
+      let nightF = 1;
+      if (fx.phase === 'gather') {
+        nightF = Math.min(1, t / 2);
+        let all = true;
+        for (const p of fx.people) {
+          if (p.arrived) continue;
+          if (t - p.delay <= 0) { all = false; continue; }
+          const dx = p.tx - p.x, step = 40 / 60;
+          if (Math.abs(dx) <= step) { p.x = p.tx; p.arrived = true; } else { p.x += Math.sign(dx) * step; all = false; }
+        }
+        if (all || t > 4) { for (const p of fx.people) { p.x = p.tx; p.arrived = true; } toWait(); }
+      }
+      if (fx.phase === 'drop' && t >= .55) { setPhase('burst'); burstAt(40, 30, sg.key); burstSound(sg.key); }
+      if (fx.phase === 'burst' && t >= .6) card();
+      if (fx.phase === 'pop') {
+        if (t >= .24 && !fx.popped) { fx.popped = true; burstAt(140, 118, fx.res[fx.i].rarity); burstSound(fx.res[fx.i].rarity); }
+        if (t >= .8) card();
+      }
+      scene(c, nightF);
+      if (fx.phase === 'drop') { const u = Math.min(1, t / .55); capsule(c, 40, -16 + 46 * u * u, 13, sg.key, nowS(), 0); }
+      if (fx.phase === 'pop' && !fx.popped) { c.save(); c.translate(140, 118); c.rotate(Math.sin(t * 40) * .15); c.translate(-140, -118); capsule(c, 140, 118, 11, fx.res[fx.i].rarity, nowS(), 0); c.restore(); }
+      if (fx.phase === 'burst' && (sg.key === 'SR' || sg.key === 'UR')) rays(c, nowS(), sg.key, 40, 30);
+      const dt = 1 / 60, tt = nowS();
+      for (const p of fx.parts) {
+        p.age += dt; if (p.age > p.life) continue;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.k === 'dot' ? 60 : 12) * dt;
+        const a = 1 - p.age / p.life, X = Math.round(p.x), Y = Math.round(p.y);
+        const col = p.rar === 'C' ? (p.h > 180 ? '#fff8d8' : '#fff') : p.rar === 'R' ? (p.h > 180 ? '#9fd8ff' : '#e0f4ff') : p.rar === 'SR' ? (p.h > 180 ? '#ffe27a' : '#fff4c0') : 'hsl(' + ((p.h + tt * 300) % 360) + ',95%,65%)';
+        c.globalAlpha = a; if (p.k === 'dot') { c.fillStyle = col; c.fillRect(X, Y, 2, 2); } else star(c, X, Y, 1 + Math.round(a * 2 * ((p.h | 0) % 2 + 1) / 2), col); c.globalAlpha = 1;
+      }
     }
     $('gachaFx').addEventListener('pointerdown', e => { if (e.target.id === 'gachaAll') return; e.preventDefault(); tap(); });
     $('gachaAll').onclick = () => finish();
-    return { start, tap, finish, info: () => (fx ? { active: true, i: fx.i, n: fx.res.length, rarity: fx.res[fx.i].rarity, id: fx.res[fx.i].id, opened: fx.opened, carded: fx.carded, t: T() } : { active: false }) };
+    return { start, tap, finish, signsFor: gachaSignsFor, info: () => (fx ? { active: true, phase: fx.phase, signs: fx.signs, i: fx.i, n: fx.res.length, rarity: fx.res[fx.i].rarity, id: fx.res[fx.i].id, opened: fx.phase === 'burst' || fx.phase === 'card' || fx.phase === 'pop', carded: fx.carded, t: phaseT() } : { active: false }) };
   })();
   function doGacha(n) {
     const res = gachaPull(n);
@@ -6772,8 +6858,8 @@
     GFX.start(res);
   }
   function renderGachaResult(res) {
-    $('drillTitle').textContent = res.length === 1 ? 'ガチャの結果' : 'ガチャの結果（' + res.length + '連）';
-    const body = $('drillBody');
+    $('gachaTitle').textContent = res.length === 1 ? 'ガチャの結果' : 'ガチャの結果（' + res.length + '連）';
+    const body = $('gachaBody');
     const newN = res.filter(r => r.isNew).length, fert = res.reduce((a, r) => a + r.fert, 0), sh = res.reduce((a, r) => a + r.shards, 0);
     const high = res.some(r => r.rarity === 'SR' || r.rarity === 'UR');
     if (res.length === 1) body.innerHTML = cardHtml(res[0], true);
@@ -6787,7 +6873,7 @@
     acts.appendChild(mkBtn('もう1回', state.drill.shards < GA.COST, () => doGacha(1)));
     acts.appendChild(mkBtn('もう10連', state.drill.shards < GA.COST * 10, () => doGacha(10)));
     acts.appendChild(mkBtn('図鑑', false, openDex));
-    acts.appendChild(mkBtn('メニューへ', false, renderDrillMenu));
+    acts.appendChild(mkBtn('閉じる', false, () => { $('gachaPanel').style.display = 'none'; }));
     body.appendChild(acts);
     if (high) sparkle(body.querySelector('.gcard.r-SR, .gcard.r-UR') || body);
   }
@@ -6850,14 +6936,52 @@
     body.appendChild(grid);
     body.insertAdjacentHTML('beforeend', '<div class="dexfoot">未入手は「？？？」とレア度だけ表示。変種の種・お手伝いは入手すると常に効果が出ます（肥料・ダブル収穫・注文ブーストは「使う」で予約。注文リロール券は注文パネルで使えます）</div>');
   }
-  function openDex() { $('drillPanel').style.display = 'none'; ds = null; renderDex(); $('dexPanel').style.display = 'flex'; }
+  function renderGachaMenu() {
+    $('gachaTitle').textContent = 'ガチャ';
+    const body = $('gachaBody'); body.innerHTML = '';
+    body.appendChild(gachaBox());
+  }
+  function openGacha() { $('drillPanel').style.display = 'none'; ds = null; renderGachaMenu(); $('gachaPanel').style.display = 'flex'; }
+  function openDex() { $('drillPanel').style.display = 'none'; $('gachaPanel').style.display = 'none'; ds = null; renderDex(); $('dexPanel').style.display = 'flex'; }
   $('dexClose').onclick = () => { $('dexPanel').style.display = 'none'; };
   $('dexHud').onclick = openDex;
+  $('gachaHud').onclick = openGacha;
+  $('gachaClose').onclick = () => { $('gachaPanel').style.display = 'none'; };
 
   // ---------- 時短の適用パネル（進行中のタイマーの一覧） ----------
   let skipSig = '', skipRows = {}, skipTickAt = 0;
   const skipOpen = () => $('skipPanel').style.display === 'flex';
   const listSig = list => list.map(x => x.id).join() + '|' + state.drill.tickets + '|' + ownsHelper('hp11');
+  // ---------- 育成中の畑をタップしたときの時短パネル（拡張8）：その畑だけを、その場で進める ----------
+  let growPlot = -1;
+  function openGrow(i) { growPlot = i; renderGrow(); $('growPanel').style.display = 'flex'; }
+  function renderGrow() {
+    const i = growPlot, p = state.plots[i], body = $('growBody');
+    if (!p) { $('growPanel').style.display = 'none'; return; }
+    const it = ITEMS[p.crop];
+    $('growTitle').textContent = it.name + '（' + plotName(i) + '）';
+    body.innerHTML = '';
+    const add = (html, cls) => { const d = document.createElement('div'); d.className = cls || 'mline'; d.innerHTML = html; body.appendChild(d); return d; };
+    add('育成中　残り <b id="growRem">' + fmtTime(p.readyAt - now()) + '</b>　時短ストック ' + fmtStock(state.drill.stock) + '／チケット ' + state.drill.tickets + '枚');
+    const act = add('', 'mact');
+    const done = (r, what) => {
+      if (r) { toast(it.name + '：' + what); spinTower(r.ms || 0, 'plot:' + i); }
+      if (!state.plots[i] || isReady(state.plots[i], now())) $('growPanel').style.display = 'none'; else renderGrow();
+    };
+    const skipBtn = (label, cut) => mkBtn(label, false, () => { const r = applySkip('plot:' + i, cut); done(r, r && ('−' + fmtTime(r.ms) + '（ストック ' + fmtStock(r.cost) + ' 消費）' + (r.done ? ' 完了！' : ''))); });
+    act.appendChild(skipBtn('−1分', 60000));
+    act.appendChild(skipBtn('−10分', 600000));
+    act.appendChild(Object.assign(skipBtn('最大まで', 'max'), { id: 'growMaxBtn' }));
+    if (state.drill.tickets > 0) act.appendChild(mkBtn('チケットで即完了', false, () => { const r = useTicket('plot:' + i); done(r, 'チケットで即完了！'); }));
+    add('ストックは、残りが25%を切ると2倍かかります（追い込み区間）', 'mline sub');
+  }
+  function tickGrow() {
+    if ($('growPanel').style.display !== 'flex') return;
+    const p = state.plots[growPlot];
+    if (!p || isReady(p, now())) { $('growPanel').style.display = 'none'; return; }
+    const el = $('growRem'); if (el) el.textContent = fmtTime(p.readyAt - now());
+  }
+  $('growClose').onclick = () => { $('growPanel').style.display = 'none'; };
   function openSkip() {
     $('drillPanel').style.display = 'none'; ds = null;
     renderSkip(); $('skipPanel').style.display = 'flex';
@@ -6919,7 +7043,7 @@
   }
   $('skipClose').onclick = () => { $('skipPanel').style.display = 'none'; };
 
-  for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'skipPanel', 'dexPanel', 'tradePanel']) {
+  for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel']) {
     const el = $(id);
     el.addEventListener('pointerdown', e => { if (e.target === el) { el.style.display = 'none'; if (id === 'popup') popupPlot = -1; if (id === 'drillPanel') ds = null; } });
   }
@@ -7061,9 +7185,9 @@
       if (r && r.fx.length) toast(ITEMS[r.key].name + ' ×' + r.n + '（' + r.fx.join('・') + '）');
     }
   }
-  // ---------- 収穫の演出（段階9）：作物が弾けて倉庫へ飛ぶ・「+3」・連続数・きらめき・たくさん取れたら花丸の輪 ----------
+  // ---------- 収穫の演出（段階9）：作物が弾けて倉庫へ飛ぶ・「+3」・連続数・きらめき ----------
   let stroke = null;                                       // 1回のなぞりで続けて収穫した数（区画の数 n・作物の数 items）
-  const HANA_RING_N = 5, hvLog = [];                       // 1回のなぞりで5区画以上とれたら、花丸の輪
+  const hvLog = [];                                        // 検品用：収穫の演出の記録
   const fxLayer = $('fxLayer'), comboTip = $('comboTip');
   const anim = (el, kf, o) => { try { const a = el.animate(kf, o); a.onfinish = () => el.remove(); return a; } catch (e) { setTimeout(() => el.remove(), o.duration + (o.delay || 0)); return null; } };
   function fxEl(cls, x, y) { const d = document.createElement('div'); d.className = cls; d.style.transform = 'translate(' + x + 'px,' + y + 'px)'; fxLayer.appendChild(d); return d; }
@@ -7092,7 +7216,7 @@
     }
     hvLog.push({ plot: i, key: r.key, n: r.n, combo: S.n, items: S.items, from: { x, y }, to: { x: tx, y: ty }, fly: nFly, tip: S.n >= 2 ? comboTip.textContent : null }); if (hvLog.length > 60) hvLog.shift();
   }
-  // ---------- 植える演出（拡張7）：種の粒が落ちる → 土のけむりと輪 → 芽が弾む（描画側）。なぞりはコンボと花丸も（収穫と対） ----------
+  // ---------- 植える演出（拡張7）：種の粒が落ちる → 土のけむりと輪 → 芽が弾む（描画側）。なぞりはコンボ表示も ----------
   let pStroke = null;                                      // 1回のなぞりで続けて植えた数
   const ptLog = [];                                        // 検品用：植える演出の記録
   function plantFx(i, v, S) {
@@ -7119,25 +7243,11 @@
   function endPlantStroke() {
     const S = pStroke; pStroke = null; if (!S) return;
     clearTimeout(comboHide); comboHide = setTimeout(() => { comboTip.style.display = 'none'; }, 700);
-    if (S.n >= HANA_RING_N) {                              // 一度にたくさん植えたとき：小さな花丸の輪（収穫と対）
-      const g = hanaGeom(), d = fxEl('hring', S.x, S.y - 10);
-      d.innerHTML = '<svg viewBox="-12 -12 144 144"><path style="--len:900" d="' + g.sp + '"/><path class="petal" style="--len:900" d="' + g.pe + '"/></svg>';
-      anim(d, [{ transform: 'translate(' + S.x + 'px,' + (S.y - 10) + 'px) scale(.6)', opacity: 0 }, { transform: 'translate(' + S.x + 'px,' + (S.y - 10) + 'px) scale(1)', opacity: 1, offset: .15 }, { opacity: 1, offset: .75 }, { transform: 'translate(' + S.x + 'px,' + (S.y - 10) + 'px) scale(1.05)', opacity: 0 }], { duration: 1500, easing: 'ease-out' });
-      sfx('hanamaru');
-      ptLog.push({ ring: true, combo: S.n });
-    }
   }
   let comboHide = 0;
   function endStroke() {
     const S = stroke; stroke = null; if (!S) return;
     clearTimeout(comboHide); comboHide = setTimeout(() => { comboTip.style.display = 'none'; }, 700);
-    if (S.n >= HANA_RING_N) {                              // 一度にたくさん取れたとき：小さな花丸の輪
-      const g = hanaGeom(), d = fxEl('hring', S.x, S.y - 10);
-      d.innerHTML = '<svg viewBox="-12 -12 144 144"><path style="--len:900" d="' + g.sp + '"/><path class="petal" style="--len:900" d="' + g.pe + '"/></svg>';
-      anim(d, [{ transform: 'translate(' + S.x + 'px,' + (S.y - 10) + 'px) scale(.6)', opacity: 0 }, { transform: 'translate(' + S.x + 'px,' + (S.y - 10) + 'px) scale(1)', opacity: 1, offset: .15 }, { opacity: 1, offset: .75 }, { transform: 'translate(' + S.x + 'px,' + (S.y - 10) + 'px) scale(1.05)', opacity: 0 }], { duration: 1500, easing: 'ease-out' });
-      sfx('hanamaru');
-      hvLog.push({ ring: true, combo: S.n, items: S.items });
-    }
   }
 
 
@@ -7190,7 +7300,7 @@
     roadMode = on; roadStroke = null;
     document.body.classList.toggle('roadmode', on); $('roadBar').style.display = on ? 'flex' : 'none'; $('roadHud').setAttribute('aria-pressed', String(on));
     if (on) {
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'skipPanel', 'dexPanel', 'tradePanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
       toast('道づくりモード：草地をタップ（なぞる）で道を敷けます（1マス' + ROAD_COST + 'G）', 3600);
     } else toast('道づくりモードを終わりました', 1800);
@@ -7339,7 +7449,7 @@
     moveMode = on; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null; liftedDecor = null; liftedFence = null; fenceBuy = false; fenceStroke = null;
     document.body.classList.toggle('movemode', on); $('moveBar').style.display = on ? 'flex' : 'none'; $('moveHud').setAttribute('aria-pressed', String(on));
     if (on) {
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
       toast('引越しモード：動かしたい加工施設・家・木・飾り・畑・柵をタップしてください', 3600);
     } else toast('引越しモードを終わりました', 1800);
@@ -7535,13 +7645,13 @@
     const i = plotAt(ex(e), ey(e));
     if (i < 0) { startPan(ex(e), ey(e), hitBoard(ex(e), ey(e)) ? 'board' : hitBell(ex(e), ey(e)) ? 'bell' : (hitFac(ex(e), ey(e)) ? 'fac:' + hitFac(ex(e), ey(e)) : hitTower(ex(e), ey(e)) ? 'tower' : false)); return; }   // 区画の外 → カメラ（掲示板の上のタップは注文パネル）
     gesture = 'farm';                                         // 区画の上 → なぞり優先（カメラは動かさない）
-    touched = new Set(); stroke = null;
+    touched = new Set(); stroke = null; growTap = null;
     const p = state.plots[i];
     if (!p) {
       if (!selected) { openPopup(i); mode = null; return; }
       mode = 'plant';
     } else if (isReady(p, now())) mode = 'harvest';
-    else { mode = null; return; }
+    else { mode = null; if (!tutActive()) growTap = { i, x: ex(e), y: ey(e) }; return; }
     apply(i);
   });
   canvas.addEventListener('pointermove', e => {
@@ -7566,6 +7676,8 @@
     ptrs.delete(e.pointerId);
     if (ptrs.size === 0) {
       if (gesture === 'farm') { endStroke(); endPlantStroke(); }
+      if (growTap && e.type === 'pointerup' && Math.hypot(ex(e) - growTap.x, ey(e) - growTap.y) < 10) { const gi = growTap.i; if (state.plots[gi] && !isReady(state.plots[gi], now())) openGrow(gi); }
+      growTap = null;
       if (gesture === 'road') roadStroke = null;
       if (gesture === 'fencebuy') fenceStroke = null;
       if (gesture === 'move' && moveMode && moveSel && e.type === 'pointerup') { const q = moveAnchor(ex(e), ey(e)); movePlace(q.tx, q.ty); }
@@ -7620,6 +7732,7 @@
     kitchenCenter: () => window.__clockseed.facCenter('kitchen'),
     lastGacha: () => JSON.parse(JSON.stringify(lastGacha)),
     gachaFx: () => GFX.info(),
+    gachaSignsFor: k => GFX.signsFor(k),
     // 検品用：指定のタイプの問題（乱数のシード指定）を、ドリルのパネルにそのまま出す（報酬は通常どおり。見た目の確認だけに使う）
     drillShow: (type, seed) => { let a = (seed >>> 0) || 1; const rng = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
       const pb = DRILL.generate(type, rng); ds = { kind: 'set', level: DRILL.TYPES[type].level || type[0], set: [pb], i: 0, results: [], locked: false };

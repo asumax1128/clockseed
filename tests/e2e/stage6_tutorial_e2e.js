@@ -23,7 +23,7 @@ log('[gacha before step5]',await pg.evaluate(()=>{window.__clockseed;return 1;})
 // 1 小麦を植える
 await follow();await follow();t=await tut();log('[after 1] step',t.step);
 // 2 ドリル5問（難度A）
-await follow();log('   gacha box',(await pg.locator('.gbox').innerText()).replace(/\s+/g,' ').slice(0,40));await follow();await answer5();t=await tut();log('[after 2] step',t.step,'sets',t.sets);
+await follow();log('   gacha in drill menu',await pg.evaluate(()=>!!document.querySelector('#drillBody .gbox')));await follow();await answer5();t=await tut();log('[after 2] step',t.step,'sets',t.sets);
 // 3 時短で追い込みまで → 即収穫できる
 await follow();await follow();t=await tut();const s3=await st();log('[after 3] step',t.step,'| stock left',s3.drill.stock,'| wheat ready',s3.plots.some(p=>p&&p.crop==='wheat'&&p.readyAt<=Date.now()));
 await close('skipPanel');await close('drillPanel');
@@ -34,7 +34,7 @@ log('[after 4] step',t.step,'| gold',s.gold,'exp',s.townExp,'| carrot planted',s
 const p0=(await st()).gacha.pity;await follow();await follow();s=await st();t=await tut();
 log('[after 5] step',t.step,'| result',JSON.stringify(await pg.evaluate(()=>window.__clockseed.lastGacha().map(r=>({id:r.id,fixed:r.fixed,tutorial:r.tutorial})))),'| sd01',s.gacha.items.sd01,'| pity',JSON.stringify(p0),'→',JSON.stringify(s.gacha.pity),'| tickets',t.tickets,'| shards',s.drill.shards);
 await pg.screenshot({path:'/tmp/claude-0/s/t6_gacha.png'});
-await close('drillPanel');
+await close('gachaPanel');
 // 6 にんじん：時短で育てて収穫 → 納品で町Lv2
 {const c=await pg.evaluate(()=>window.__clockseed.towerCenter());await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(200);await pg.locator('#drillSkipBtn').click();await pg.waitForTimeout(150);
  const row=pg.locator('#skipList .srow',{hasText:'にんじん'});await row.locator('button',{hasText:'最大まで'}).click();await pg.waitForTimeout(150);await close('skipPanel');}
@@ -58,10 +58,10 @@ t=await tut();s=await st();
 log('[end] done',t.done,'| level',t.level,'| plots',t.plots,'| tickets',t.tickets,'| shards',t.shards,'| pity',JSON.stringify(t.pity),'| gacha total',t.total,'| flour job',s.buildings.mill.jobs[0]&&s.buildings.mill.jobs[0].recipe,'| gold',s.gold,'| bar',await pg.isVisible('#tutBar'));
 await close('facPanel');await pg.waitForTimeout(400);await pg.screenshot({path:O+'33_tutorial_finished_town.png'});
 // 通常プレイへ：ガチャはカケラで引ける・チケットはそのまま使える
-{const c=await pg.evaluate(()=>window.__clockseed.towerCenter());await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(200);
+{await pg.locator('#gachaHud').click();await pg.waitForTimeout(200);
  log('[after tutorial] gacha box',(await pg.locator('.gbox').innerText()).replace(/\s+/g,' ').slice(0,120));
  const p1=(await st()).gacha.pity;await pg.locator('#gachaTicketBtn').click();await pg.waitForTimeout(150);await gfxSkip();const s2=await st();
- log('[ticket normal pull] tickets',(await tut()).tickets,'| shards unchanged',s2.drill.shards===t.shards,'| pity',JSON.stringify(p1),'→',JSON.stringify(s2.gacha.pity),'| total',s2.gacha.total);await close('drillPanel');}
+ log('[ticket normal pull] tickets',(await tut()).tickets,'| shards unchanged',s2.drill.shards===t.shards,'| pity',JSON.stringify(p1),'→',JSON.stringify(s2.gacha.pity),'| total',s2.gacha.total);await close('gachaPanel');}
 await pg.reload();await pg.waitForTimeout(400);log('[reload] tutorial done',(await tut()).done,'| bar',await pg.isVisible('#tutBar'));
 // ===== 2. スキップ：途中で終えても壊れず通常プレイへ =====
 for(const at of [1,4,6]){
@@ -69,8 +69,9 @@ for(const at of [1,4,6]){
   if(at>=4){await pg.evaluate(at=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));s.storage.wheat=3;s.tutorial.step=at;s.tutorial.sets=1;s.drill.shards=10;s.drill.stock=40;if(at===6){s.tutorial.tickets=2;s.tutorial.granted=true;s.tutorial.flags={d1:true,pull:true};s.gacha.items.sd01=1;s.gacha.dex.sd01=1;s.gacha.firstUsed=true;s.townExp=10;s.gold=39;s.storage.wheat=0;}localStorage.setItem('clockseed.save',JSON.stringify(s));},at);await pg.reload();await pg.waitForTimeout(400);}
   else {await follow();await follow();}
   const before=await st();await pg.locator('#tutSkip').click();await pg.waitForTimeout(150);await pg.locator('#skipYes').click();await pg.waitForTimeout(200);const after=await st();t=await tut();   // 段階7：確認の「スキップする」を押す
-  const c=await pg.evaluate(()=>window.__clockseed.towerCenter());await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(200);
+  await pg.locator('#gachaHud').click();await pg.waitForTimeout(200);
   const gb=(await pg.locator('.gbox').innerText()).replace(/\s+/g,' ').slice(0,70);
+  await close('gachaPanel');const c=await pg.evaluate(()=>window.__clockseed.towerCenter());await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(200);
   await pg.locator('#drillStartBtn').click();await answer5();const s5=await st();await close('drillPanel');
   const pt=await pg.evaluate(()=>window.__clockseed.plotCenter(5));await pg.locator('#palette [data-crop="carrot"]').click();await pg.mouse.click(pt.x,pt.y);await pg.waitForTimeout(150);
   log('[skip at step '+at+'] done',t.done,'| bar',await pg.isVisible('#tutBar'),'| kept: plots',JSON.stringify(before.plots.filter(Boolean).map(p=>p.crop))===JSON.stringify(after.plots.filter(Boolean).map(p=>p.crop)),'storage',JSON.stringify(before.storage)===JSON.stringify(after.storage),'gold',after.gold===before.gold,'tickets',after.tutorial.tickets,
@@ -85,7 +86,7 @@ await pg.evaluate(s=>localStorage.setItem('clockseed.save',JSON.stringify(s)),v1
 s=await st();t=await tut();
 log('[migrate v11] version',s.saveVersion,'| tutorial',JSON.stringify({done:s.tutorial.done,tickets:s.tutorial.tickets}),'| bar',await pg.isVisible('#tutBar'),'| kept',JSON.stringify({gold:s.gold===250,exp:s.townExp===150,orders:JSON.stringify(s.orders)===JSON.stringify(v11.orders),mill:s.buildings.mill.builtAt===v11.buildings.mill.builtAt,drill:s.drill.stock===300&&s.drill.shards===33,pity:JSON.stringify(s.gacha.pity)===JSON.stringify(v11.gacha.pity),trade:s.trade.uid==='ABC123'&&s.trade.stock.sd02===1,wheat:s.storage.wheat===4}),
   '| backup',await pg.evaluate(()=>!!localStorage.getItem('clockseed.save.v11.backup')));
-{const c=await pg.evaluate(()=>window.__clockseed.towerCenter());await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(200);log('[migrated] gacha box',(await pg.locator('.gbox').innerText()).replace(/\s+/g,' ').slice(0,40));}
+{await pg.locator('#gachaHud').click();await pg.waitForTimeout(200);log('[migrated] gacha box',(await pg.locator('.gbox').innerText()).replace(/\s+/g,' ').slice(0,40));await close('gachaPanel');}
 // ===== 4. ?debug=1 なしでは デバッグAPI と ?fast が効かない =====
 for(const q of ['','?fast=10','?debug=0&fast=10','?debug=1&fast=10']){
   await fresh(q);if(await pg.isVisible('#titleScreen')){await pg.locator('#titleScreen').click({position:{x:30,y:200}});await pg.waitForTimeout(150);}   // 段階9：デバッグなしではタイトル画面が出る → タップで始める

@@ -102,7 +102,7 @@ log('--- ガチャの被り ---');
 {
   // エンジン単体で、目当ての飾りが出る乱数の組を探す（固定の乱数）
   const find=(pg,id)=>pg.evaluate(id=>{const GA=window.ClockseedGacha,g0=JSON.parse(localStorage.getItem('clockseed.save')).gacha;for(let a=0;a<100;a++)for(let c=0;c<100;c++){const gg=JSON.parse(JSON.stringify(g0)),v=[a/100+.005,c/100+.005];let k=0;const r=GA.pullOnce(gg,()=>v[Math.min(k++,1)]);if(r.id===id)return v;}return null;},id);
-  const pull1=async(pg,v)=>{await pg.evaluate(v=>{let k=0;Math.random=()=>v[Math.min(k++,1)];},v);const t=await H(pg,'towerCenter');await pg.mouse.click(t.x,t.y);await pg.waitForTimeout(250);await pg.locator('.gbtns button',{hasText:'1回引く'}).first().click();await pg.waitForTimeout(150);await pg.evaluate(()=>{Math.random=()=>0.5;});};
+  const pull1=async(pg,v)=>{await pg.evaluate(v=>{let k=0;Math.random=()=>v[Math.min(k++,1)];},v);await pg.locator('#gachaHud').click();await pg.waitForTimeout(250);await pg.locator('#gachaPanel .gbtns button',{hasText:'1回引く'}).first().click();await pg.waitForTimeout(150);await pg.evaluate(()=>{Math.random=()=>0.5;});};   // 拡張8：ガチャは専用パネルから引く
   // 被り（ベンチを1個置いてあるところに、もう1個出る）
   const pg=await boot(base({gold:500,decor:{dc01:1},shards:200}));const v=await find(pg,'dc01');
   ok(!!v,'[準備] 固定の乱数で、ベンチ（木のベンチ）が出る組を見つけた '+JSON.stringify(v));
@@ -122,7 +122,7 @@ log('--- ガチャの被り ---');
   const p3=await boot(base({gold:500,decor:{dc01:1,dc02:1,dc03:1},shards:400}));
   const before=(await decor(p3)).placed;
   await p3.evaluate(()=>{let a=20261127|0;window.__rng=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};Math.random=()=>window.__rng();});
-  const t=await H(p3,'towerCenter');await p3.mouse.click(t.x,t.y);await p3.waitForTimeout(250);await p3.locator('.gbtns button',{hasText:'10連'}).first().click();await p3.waitForTimeout(200);
+  await p3.locator('#gachaHud').click();await p3.waitForTimeout(250);await p3.locator('#gachaPanel .gbtns button',{hasText:'10連'}).first().click();await p3.waitForTimeout(200);
   const s3=await st(p3),d3=await decor(p3);let okAll=true;
   for(const id of Object.keys(d3.placed)){const owned=s3.gacha.items[id]||0;const expectPlaced=Math.min(owned,1);if(owned>0&&d3.placed[id]!==Math.max(expectPlaced,0)&&before[id]===0){okAll=false;}if(owned>=1&&d3.placed[id]>1)okAll=false;}
   ok(okAll&&Object.keys(d3.placed).every(id=>d3.placed[id]+d3.stored[id]===(s3.gacha.items[id]||0)||(s3.gacha.items[id]||0)===0),'[10連] 10連でも、置いてある数は各1個まで・残りは倉庫（置いてある＋倉庫＝持っている数）：'+JSON.stringify(Object.fromEntries(Object.keys(d3.placed).filter(id=>(s3.gacha.items[id]||0)>0).map(id=>[id,[d3.placed[id],d3.stored[id]]]))));

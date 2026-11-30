@@ -71,8 +71,10 @@ async function scene(name,act,wait=350){const a0=await au(),l0=(await snd()).log
   R.wrong=await scene('wrong',async()=>{const k=await H('drillAnswerIndex');await pg.locator('.choice').nth((k+1)%4).click();},150);
   await pg.locator('#drillClose').click();
   {const c=await H('towerCenter');await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(250);}
-  R.gacha=await scene('gacha',()=>pg.locator('.gbtns button',{hasText:'1回'}).click(),300);
-  await pg.mouse.click(590,410);await pg.waitForTimeout(100);await pg.mouse.click(590,410);await pg.waitForTimeout(150);await pg.locator('#drillClose').click().catch(()=>{});
+  {await pg.locator('#drillClose').click();await pg.waitForTimeout(150);await pg.locator('#gachaHud').click();await pg.waitForTimeout(250);const a0=await au();await pg.locator('#gachaPanel .gbtns button',{hasText:'1回'}).click();await pg.waitForTimeout(200);
+   await pg.mouse.click(590,410);await pg.waitForTimeout(150);await pg.mouse.click(590,410);await pg.waitForTimeout(700);const L=(await snd()).log,a1=await au();
+   R.gacha={played:L.some(x=>['whoosh','thud','pop','rare','sr','ur','gliss','bell'].includes(x.name)&&x.played),starts:a1.starts-a0.starts};}   // 拡張8：ガチャは専用パネル・新演出の音で鳴る
+  await pg.mouse.click(590,410);await pg.waitForTimeout(100);await pg.mouse.click(590,410);await pg.waitForTimeout(150);await pg.locator('#gachaClose').click().catch(()=>{});
   // 建設完了：開いている間に建設が終わる
   {const s2=await st();s2.buildings.mill={startedAt:Date.now()-5000,builtAt:Date.now()+1500,job:null};await load(s2);await pg.mouse.click(5,(await H('viewport')).top+5);await pg.waitForTimeout(200);}
   R.build=await scene('build',async()=>{},2300);
@@ -166,40 +168,48 @@ for(const lv of [2,5]){const s=done(clone(FRESH));s.townExp=LV[lv-1];for(const [
   const exp=await pg.evaluate(()=>{const m=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
     const g=JSON.parse(localStorage.getItem('clockseed.save')).gacha,GA=window.ClockseedGacha,rng=m(20261127),out=[];for(let i=0;i<10;i++)out.push(GA.pullOnce(g,rng));
     window.__rng=m(20261127);Math.random=()=>window.__rng();return {ids:out.map(r=>r.id+':'+r.rarity+':'+(r.dup||'')),pity:g.pity,total:g.total,items:g.items};});
-  const c=await H('towerCenter');await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(250);
-  const f0=await H('gachaFx');await pg.locator('.gbtns button',{hasText:'10連'}).click();await pg.waitForTimeout(60);
+  const c=await H('towerCenter');await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(250);await pg.locator('#drillClose').click();await pg.waitForTimeout(150);await pg.locator('#gachaHud').click();await pg.waitForTimeout(250);
+  const f0=await H('gachaFx');await pg.locator('#gachaPanel .gbtns button',{hasText:'10連'}).click();await pg.waitForTimeout(60);
   const s1=await st(),lg=await H('lastGacha');
   ok(JSON.stringify(lg.map(r=>r.id+':'+r.rarity+':'+(r.dup||'')))===JSON.stringify(exp.ids)&&JSON.stringify(s1.gacha.pity)===JSON.stringify(exp.pity)&&s1.gacha.total===exp.total&&JSON.stringify(s1.gacha.items)===JSON.stringify(exp.items),
     '[ガチャ] 演出つきでも結果・天井・所持はエンジン単体と同じ（同じ乱数、10連）',exp.ids.join(' '),JSON.stringify(exp.pity));
   // (b) 10連：1個ずつ開ける。開く前のタップで早送り、カードのタップでつぎへ、最後に一覧
   let fx=await H('gachaFx');ok(fx.active&&fx.i===0&&fx.n===10&&!fx.opened,'[10連] 演出が始まる（1/10・まだ開いていない）',JSON.stringify(fx));
-  await pg.waitForTimeout(150);await pg.mouse.click(590,410);await pg.waitForTimeout(60);fx=await H('gachaFx');
-  ok(fx.opened&&fx.carded&&fx.t>=2.05&&fx.i===0,'[早送り] 開く前のタップ → すぐに開いてカード',JSON.stringify(fx));
+  await pg.waitForTimeout(150);await pg.mouse.click(590,410);await pg.waitForTimeout(120);fx=await H('gachaFx');
+  ok(fx.phase==='wait','[集まり] タップで集まりを飛ばして「タップ待ち」になる',JSON.stringify(fx));
+  for(let k=0;k<10&&!fx.carded;k++){await pg.mouse.click(590,410);await pg.waitForTimeout(200);fx=await H('gachaFx');}
+  ok(fx.opened&&fx.carded&&fx.i===0,'[早送り] タップで進めて、開いてカードになる',JSON.stringify(fx));
   const card=(await pg.locator('#gachaCard').innerText()).replace(/\s+/g,' ');ok(/コモン|レア|SR|激レア/.test(card)&&card.length>6,'[カード] 名前・レア度・効果',card);
-  const seq=[0];const rar={};const seen={};
+  const seq=[0];const rar={};
   for(let k=0;k<12;k++){fx=await H('gachaFx');if(!fx.active)break;rar[fx.rarity]=(rar[fx.rarity]||0)+1;
-    if(!fx.carded){await pg.mouse.click(590,410);await pg.waitForTimeout(60);}
-    const L=(await snd()).log.slice(-2).map(x=>x.name).join(',');const fl=await pg.$eval('#gachaFlash',e=>e.classList.contains('on'));seen[fx.rarity]=seen[fx.rarity]||{se:L,flash:fl,cls:await pg.getAttribute('#gachaCard','class')};
-    await pg.mouse.click(590,410);await pg.waitForTimeout(60);fx=await H('gachaFx');if(fx.active)seq.push(fx.i);}
+    for(let q=0;q<20&&!fx.carded;q++){await pg.mouse.click(590,410);await pg.waitForTimeout(150);fx=await H('gachaFx');if(!fx.active)break;}
+    if(!fx.active)break;
+    await pg.mouse.click(590,410);await pg.waitForTimeout(200);fx=await H('gachaFx');if(fx.active)seq.push(fx.i);}
   ok(JSON.stringify(seq)===JSON.stringify([0,1,2,3,4,5,6,7,8,9])&&!(await H('gachaFx')).active&&!await pg.isVisible('#gachaFx'),'[10連] 1→10 の順に開いて演出を閉じる',seq.join(','));
-  ok(await pg.locator('#drillBody .ggrid .gcard').count()===10&&/新しい品目|図鑑に登録/.test(await pg.innerText('#drillBody')),'[10連] 最後に結果の一覧（カード10枚とまとめ）');
-  // (c) レア度ごとの演出：効果音の種類・激レアは画面のフラッシュ（出るまで引く）
-  const want={C:'pop',R:'rare',SR:'sr',UR:'ur'};let rounds=0,urShot=false,srShot=false;
-  while(Object.keys(want).some(r=>!seen[r])&&rounds<40){rounds++;await pg.locator('#drillBody .dacts button',{hasText:'もう10連'}).click();await pg.waitForTimeout(40);
-    for(let k=0;k<10;k++){fx=await H('gachaFx');if(!fx.active)break;
-      if(!seen[fx.rarity]||(fx.rarity==='SR'&&!srShot)||(fx.rarity==='UR'&&!urShot)){await pg.waitForTimeout(Math.max(0,(2.2-fx.t)*1000));const L=(await snd()).log.slice(-3).map(x=>x.name).join(',');
-        const fl=await pg.$eval('#gachaFlash',e=>e.classList.contains('on'));seen[fx.rarity]=seen[fx.rarity]||{se:L,flash:fl,cls:await pg.getAttribute('#gachaCard','class')};
-        if(fx.rarity==='SR'&&!srShot){await pg.waitForTimeout(300);await pg.screenshot({path:O+'57_gacha_sr.png'});srShot=true;}
-        if(fx.rarity==='UR'&&!urShot){await pg.waitForTimeout(300);await pg.screenshot({path:O+'58_gacha_ur.png'});urShot=true;}}
-      else{await pg.mouse.click(590,410);await pg.waitForTimeout(40);}
-      await pg.mouse.click(590,410);await pg.waitForTimeout(40);}}
-  for(const [r,se] of Object.entries(want))ok(seen[r]&&seen[r].se.includes(se)&&seen[r].cls.includes('r-'+r)&&(r==='UR'?seen[r].flash:true),'[演出] '+{C:'コモン',R:'レア',SR:'SR',UR:'激レア'}[r]+'：効果音 '+se+(r==='UR'?'・画面のフラッシュ':'')+'・カード r-'+r,JSON.stringify(seen[r]));
+  ok(await pg.locator('#gachaBody .ggrid .gcard').count()===10&&/新しい品目|図鑑に登録/.test(await pg.innerText('#gachaBody')),'[10連] 最後に結果の一覧（カード10枚とまとめ）');
+  // (c) レア度ごとの演出：効果音の種類・激レアは画面のフラッシュ（乱数を固定して1回ずつ引き、その間に出た音を全部集めて確かめる）
+  const want={C:['pop',0.5],R:['rare',0.7],SR:['sr',0.9],UR:['ur',0.99]};const seen={};
+  for(const [r,[se,v]] of Object.entries(want)){
+    const s3=done(clone(FRESH));s3.townExp=LV[3];s3.drill.shards=4000;s3.gacha.firstUsed=true;await load(s3);
+    await pg.evaluate(v=>{Math.random=()=>v;},v);
+    await pg.locator('#gachaHud').click();await pg.waitForTimeout(250);
+    await pg.locator('#gachaPanel .gbtns button',{hasText:'1回引く'}).click();
+    const names=new Set();let flash=false,cls='';
+    for(let q=0;q<40;q++){const f2=await H('gachaFx');if(!f2.active&&q>0)break;
+      (await snd()).log.forEach(x=>{if(x.played)names.add(x.name);});
+      flash=flash||await pg.$eval('#gachaFlash',e=>e.classList.contains('on'));
+      if(f2.carded){cls=await pg.getAttribute('#gachaCard','class');if(r==='SR')await pg.screenshot({path:O+'57_gacha_sr.png'});if(r==='UR')await pg.screenshot({path:O+'58_gacha_ur.png'});}
+      await pg.mouse.click(590,410);await pg.waitForTimeout(150);}
+    seen[r]={se:[...names].join(','),flash,cls};
+  }
+  for(const [r,[se]] of Object.entries(want))ok(seen[r]&&seen[r].se.includes(se)&&seen[r].cls.includes('r-'+r)&&(r==='UR'?seen[r].flash:true),'[演出] '+{C:'コモン',R:'レア',SR:'SR',UR:'激レア'}[r]+'：効果音 '+se+(r==='UR'?'・画面のフラッシュ':'')+'・カード r-'+r,JSON.stringify(seen[r]));
   ok(!seen.C.flash&&!seen.R.flash&&!seen.SR.flash,'[演出] フラッシュは激レアだけ');
   // (d) 1回・「まとめて見る」
-  await pg.locator('#drillBody .dacts button',{hasText:'もう1回'}).click();await pg.waitForTimeout(80);fx=await H('gachaFx');ok(fx.active&&fx.n===1&&!await pg.isVisible('#gachaAll'),'[1回] カプセル1個（「まとめて見る」は出さない）');
-  await pg.mouse.click(590,410);await pg.waitForTimeout(60);await pg.mouse.click(590,410);await pg.waitForTimeout(100);ok(!(await H('gachaFx')).active&&await pg.locator('#drillBody .gcard.big').count()===1,'[1回] タップ2回で閉じて、結果のカード');
-  await pg.locator('#drillBody .dacts button',{hasText:'もう10連'}).click();await pg.waitForTimeout(80);await pg.locator('#gachaAll').click();await pg.waitForTimeout(100);
-  ok(!(await H('gachaFx')).active&&await pg.locator('#drillBody .ggrid .gcard').count()===10,'[10連] 「まとめて見る」で一覧へ');}
+  await pg.locator('#gachaBody .dacts button',{hasText:'もう1回'}).click();await pg.waitForTimeout(80);fx=await H('gachaFx');ok(fx.active&&fx.n===1&&!await pg.isVisible('#gachaAll'),'[1回] 演出1回ぶん（「まとめて見る」は出さない）');
+  for(let k=0;k<10&&(await H('gachaFx')).active;k++){await pg.mouse.click(590,410);await pg.waitForTimeout(200);}
+  ok(!(await H('gachaFx')).active&&await pg.locator('#gachaBody .gcard.big').count()===1,'[1回] タップで進めて閉じて、結果のカード');
+  await pg.locator('#gachaBody .dacts button',{hasText:'もう10連'}).click();await pg.waitForTimeout(80);await pg.locator('#gachaAll').click();await pg.waitForTimeout(100);
+  ok(!(await H('gachaFx')).active&&await pg.locator('#gachaBody .ggrid .gcard').count()===10,'[10連] 「まとめて見る」で一覧へ');}
 
 // ===== 9. 新しい画面割りの町（スクリーンショット）と JS エラー =====
 ok(errs.length===0,'[JS エラー] 0件',errs.slice(0,3));

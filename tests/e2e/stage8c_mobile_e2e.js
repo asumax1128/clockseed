@@ -150,7 +150,7 @@ for(const [w,h,name,key] of SIZES){
   await pg.screenshot({path:O+'83_mobile_'+key+'_facility.png'});await tapSel(pg,'#facClose');
   // 3-5 ドリル1セット
   const tp=await H(pg,'towerPos');await focusWorld(pg,tp.x,tp.y,w<=600?1.0:1.2);const tc2=await H(pg,'towerCenter');await tapXY(pg,tc2.x,tc2.y);
-  await pg.waitForTimeout(500);ok(await vis(pg,'#drillPanel')&&!await vis(pg,'#skipPanel')&&!await vis(pg,'#fxfPanel')&&!await vis(pg,'#tpPanel'),'['+tag+'] ドリル：時計塔をタップ→ドリルのパネルだけが開く（指の下に現れたボタンが勝手に押されない）');await panelFit(pg,'#drillPanel .box','ドリルのメニュー（特殊ドリル・ガチャ欄を含む）',tag);
+  await pg.waitForTimeout(500);ok(await vis(pg,'#drillPanel')&&!await vis(pg,'#skipPanel')&&!await vis(pg,'#fxfPanel')&&!await vis(pg,'#tpPanel'),'['+tag+'] ドリル：時計塔をタップ→ドリルのパネルだけが開く（指の下に現れたボタンが勝手に押されない）');await panelFit(pg,'#drillPanel .box','ドリルのメニュー（特殊ドリルを含む）',tag);
   await pg.screenshot({path:O+'84_mobile_'+key+'_drill_menu.png'});
   ok(await pg.locator('.dq-prompt').count()===0,'['+tag+'] 時計塔のタップで、指の下の A〜E のボタンが勝手に押されて5問が始まらない');
   await tapSel(pg,'.lvbtn[data-lv="A"]');                                   // 段階8d：スマホでは A〜E をタップするとそのまま5問セットが始まる
@@ -159,18 +159,20 @@ for(const [w,h,name,key] of SIZES){
     await tapSel(pg,'.choice >> nth='+k);await pg.waitForTimeout(1050);}
   await pg.waitForSelector('.dres',{timeout:6000});ok(await vis(pg,'.dres'),'['+tag+'] ドリル：5問を指で答えて結果まで進める');await panelFit(pg,'#drillPanel .box','ドリルの結果',tag);
   await tapSel(pg,'#drillMenuBtn');
-  // 3-6 ガチャ1回
+  // 3-6 ガチャ1回（拡張8：ドリルを閉じて、帯の「ガチャ」ボタンから専用パネルへ）
+  await tapSel(pg,'#drillClose');await tapSel(pg,'#gachaHud');await pg.waitForTimeout(200);
+  ok(await vis(pg,'#gachaPanel'),'['+tag+'] ガチャ：帯のボタン→専用パネルが開く');await panelFit(pg,'#gachaPanel .box','ガチャのパネル',tag);
   const sh0=(await st(pg)).drill.shards;await tapSel(pg,'.gbtns button:has-text("1回")');await pg.waitForTimeout(300);
-  ok(await vis(pg,'#gachaFx'),'['+tag+'] ガチャ：「1回」をタップ→カプセルの演出');
+  ok(await vis(pg,'#gachaFx'),'['+tag+'] ガチャ：「1回」をタップ→夜の演出');
   const gm=await pg.evaluate(()=>{const c=document.getElementById('gachaCv').getBoundingClientRect(),iw=innerWidth,ih=innerHeight,a=document.getElementById('gachaAll').getBoundingClientRect();return {l:c.left,r:c.right,t:c.top,b:c.bottom,iw,ih};});
   ok(gm.l>=-0.5&&gm.r<=gm.iw+0.5&&gm.t>=-0.5&&gm.b<=gm.ih+0.5,'['+tag+'] ガチャの演出が画面に収まる（'+Math.round(gm.r-gm.l)+'×'+Math.round(gm.b-gm.t)+'）');
-  await tapXY(pg,w/2,h/2);await tapXY(pg,w/2,h/2);await pg.waitForTimeout(200);
-  await pg.waitForTimeout(500);s=await st(pg);ok(!await vis(pg,'#gachaFx')&&sh0-s.drill.shards===20&&await vis(pg,'#drillPanel'),'['+tag+'] ガチャ：タップで早送りして結果へ（カケラ '+sh0+'→'+s.drill.shards+'＝ちょうど1回ぶん。閉じるタップで「もう10連」などが勝手に押されない）');await panelFit(pg,'#drillPanel .box','ガチャの結果',tag);
-  await tapSel(pg,'.dacts button:has-text("もう10連")');await pg.waitForTimeout(200);await tapSel(pg,'#gachaAll');await panelFit(pg,'#drillPanel .box','ガチャ10連の結果（一覧）',tag);
+  for(let k=0;k<6&&(await vis(pg,'#gachaFx'));k++){await tapXY(pg,w/2,h/2);await pg.waitForTimeout(450);}
+  s=await st(pg);ok(!await vis(pg,'#gachaFx')&&sh0-s.drill.shards===20&&await vis(pg,'#gachaPanel'),'['+tag+'] ガチャ：タップで早送りして結果へ（カケラ '+sh0+'→'+s.drill.shards+'＝ちょうど1回ぶん。閉じるタップで「もう10連」などが勝手に押されない）');await panelFit(pg,'#gachaPanel .box','ガチャの結果',tag);
+  await tapSel(pg,'.dacts button:has-text("もう10連")');await pg.waitForTimeout(200);await tapSel(pg,'#gachaAll');await panelFit(pg,'#gachaPanel .box','ガチャ10連の結果（一覧）',tag);
   await pg.screenshot({path:O+'86_mobile_'+key+'_gacha_result.png'});
-  await tapSel(pg,'.dacts button:has-text("図鑑")');ok(await vis(pg,'#dexPanel'),'['+tag+'] 図鑑を開く');await panelFit(pg,'#dexPanel .box','図鑑',tag);
+  await tapSel(pg,'#gachaBody .dacts button:has-text("図鑑")');ok(await vis(pg,'#dexPanel'),'['+tag+'] 図鑑を開く');await panelFit(pg,'#dexPanel .box','図鑑',tag);
   for(const t of ['種','飾り','お手伝い','消耗品']){const tb=pg.locator('.dextabs button',{hasText:t});if(await tb.count()){await tb.first().tap({timeout:3000});await pg.waitForTimeout(150);await panelFit(pg,'#dexPanel .box','図鑑「'+t+'」',tag);}}
-  await tapSel(pg,'#dexClose');if(await vis(pg,'#drillPanel'))await tapSel(pg,'#drillClose');
+  await tapSel(pg,'#dexClose');if(await vis(pg,'#gachaPanel'))await tapSel(pg,'#gachaClose');
   // 3-7 ズーム＋／−
   const z0=(await H(pg,'zoomInfo')).zoom;await tapSel(pg,'#zoomIn');const z1=(await H(pg,'zoomInfo')).zoom;await tapSel(pg,'#zoomOut');await tapSel(pg,'#zoomOut');const z2=(await H(pg,'zoomInfo')).zoom;
   ok(z1>z0*1.2&&z2<z1/1.2,'['+tag+'] ズーム：＋で拡大（'+z0.toFixed(2)+'→'+z1.toFixed(2)+'）、−で縮小（→'+z2.toFixed(2)+'）');
@@ -223,7 +225,7 @@ for(const [w,h,name,key] of SIZES){
  for(const [w,h] of [[1180,820],[1024,768],[1366,1024],[768,1024]]){
    const snap=async u=>{const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:1});await ctx.addInitScript(s=>{if(!sessionStorage.getItem('__booted')){sessionStorage.setItem('__booted','1');localStorage.clear();localStorage.setItem('clockseed.save',s);}},JSON.stringify(Object.assign({},sv,{seenAt:Date.now()})));
      const pg=await ctx.newPage();await pg.goto(u);await pg.waitForTimeout(900);
-     await pg.addStyleTag({content:'#roadHud,#moveHud{display:none!important}'});await pg.waitForTimeout(150);   // 拡張4：「道づくり」「引越し」ボタンだけが main との違い（それを外して比べる）
+     await pg.addStyleTag({content:'#roadHud,#moveHud,#gachaHud{display:none!important}'});await pg.waitForTimeout(150);   // 拡張4・8：「道づくり」「引越し」「ガチャ」ボタンだけが main との違い（それを外して比べる）
      const rects=await pg.evaluate(()=>{const o={};for(const sel of ['#topBand','#botBand','#town','#gold','#warehouse','#drillHud','#dexHud','#tradeHud','#logLine','#bgmBtn','#seBtn','#palette','#zoomIn','#zoomOut','#world']){const e=document.querySelector(sel);if(!e){o[sel]=null;continue;}const r=e.getBoundingClientRect();o[sel]=[r.left,r.top,r.right,r.bottom].map(x=>Math.round(x*10)/10);}
        o.palBtns=[...document.querySelectorAll('#palette .tool')].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(x=>Math.round(x*10)/10);});return o;});
      const topR=rects['#topBand'],botR=rects['#botBand'];

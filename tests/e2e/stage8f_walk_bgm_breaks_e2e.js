@@ -117,7 +117,7 @@ log('--- BGM（8小節ループ）---');
  const grab=src=>{const m=src.match(/const SE = \{([\s\S]*?)\n    \};/);return m?m[1]:null;};
  let mainSrc='';try{mainSrc=cp.execSync('git show origin/main:index.html',{cwd:'/home/user/clockseed',maxBuffer:64e6}).toString();}catch(e){}
  // 段階9で意図して変えた分（収穫の音程を上げる引数・町Lv8の鐘 fest・時短の歯車 tick の追加）と拡張7で意図して変えた分（植える音も収穫と同じ音程ラダーに）は、元の形に戻してから比べる（それ以外は1文字も変わらない）
- const s9=x=>x&&x.replace(/harvest: \(t, k = 0\) => arp\(\[84, 88, 91, 96\]\.map\(m => m \+ Math\.min\(12, k\)\), t, \.055, \.22, \.26\),[^\n]*/,'harvest: t => arp([84, 88, 91, 96], t, .055, .22, .26),').replace(/plant:   \(t, k = 0\) => \{ const f = 520 \* Math\.pow\(2, Math\.min\(12, k \|\| 0\) \/ 12\); tone\(seBus, 'sine', f, t, \.12, \.35, f \/ 2\); noise\(t, \.05, \.05, 2500\); \},[^\n]*/,'plant:   t => { tone(seBus, \'sine\', 520, t, .12, .35, 260); noise(t, .05, .05, 2500); },').replace(/\n      (fest|tick): [^\n]*/g,'');
+ const s9=x=>x&&x.replace(/harvest: \(t, k = 0\) => arp\(\[84, 88, 91, 96\]\.map\(m => m \+ Math\.min\(12, k\)\), t, \.055, \.22, \.26\),[^\n]*/,'harvest: t => arp([84, 88, 91, 96], t, .055, .22, .26),').replace(/plant:   \(t, k = 0\) => \{ const f = 520 \* Math\.pow\(2, Math\.min\(12, k \|\| 0\) \/ 12\); tone\(seBus, 'sine', f, t, \.12, \.35, f \/ 2\); noise\(t, \.05, \.05, 2500\); \},[^\n]*/,'plant:   t => { tone(seBus, \'sine\', 520, t, .12, .35, 260); noise(t, .05, .05, 2500); },').replace(/\n      (fest|tick|bell|gliss|thud|whoosh): [^\n]*/g,'');
  const a=s9(grab(mainSrc)),n=s9(grab(fs.readFileSync('/home/user/clockseed/index.html','utf8')));   // main が段階9以降でも、両方から段階9の分を除いて比べる
  ok(!!a&&a===n,'[効果音] 効果音の定義（SE：正解・不正解・植える・収穫・納品・コイン・建設完了・レベルアップ・ガチャ・鐘 ほか）は main と1文字も変わらない（'+(a?a.length:0)+'文字）');}
 

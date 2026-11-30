@@ -210,7 +210,7 @@ log('--- 既存だけのプレイ ---');
   ok(mine.palette===theirs.palette,'[変わらない] 作物の選択（パレット）が main と同じ（町Lv5）',mine.palette.slice(0,50));
   ok(mine.orders===theirs.orders,'[変わらない] 注文パネルの文字が main と同じ');
   ok(JSON.stringify(mine.delta)===JSON.stringify(theirs.delta)&&mine.delta.gold>0,'[変わらない] 納品の代金・経験値・消費が main と同じ',JSON.stringify(mine.delta));
-  const stripNew=t=>t.replace(/(?:さつまいも|米) \d+\/2 → (?:焼きいも|おにぎり) ×1 加工 \S+ ／ 単価 \d+G ／ 経験値 \d+ 町Lv7で解放 ?/g,'');   // 解放前のレシピは、ほかのレシピと同じく「町Lv○で解放」の行で並ぶ（段階8aまでと同じ見せ方）
+  const stripNew=t=>t.replace(/(?:さつまいも|米) \d+\/2 → (?:焼きいも|おにぎり) ×1 加工 \S+ ／ 単価 \d+G ／ 経験値 \d+ 町Lv7で解放 ?/g,'').replace(/ ?引っ越す/g,'');   // 解放前のレシピは、ほかのレシピと同じく「町Lv○で解放」の行で並ぶ（段階8aまでと同じ見せ方）。拡張8で増えた「引っ越す」ボタンも比較から除く
   ok(/焼きいも/.test(mine.kitchen)&&/町Lv7で解放/.test(mine.kitchen)&&stripNew(mine.kitchen).trim()===stripNew(theirs.kitchen).trim(),'[変わらない] キッチンのパネルの文字（レシピ・時間・単価）は main と同じ。違いは、新しいレシピ2つが「町Lv7で解放」の行で並ぶことだけ');
   ok(JSON.stringify(mine.after)===JSON.stringify(theirs.after),'[変わらない] 加工の材料の消費・加工時間も同じ',JSON.stringify(mine.after));
 }

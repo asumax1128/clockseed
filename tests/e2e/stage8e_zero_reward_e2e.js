@@ -92,7 +92,7 @@ log('--- 特殊ドリル ---');
  ok(f.stage==='result'&&!f.cleared&&snap(s2).stock===snap(s0).stock&&snap(s2).shards===snap(s0).shards&&snap(s2).half===snap(s0).half&&snap(s2).tickets===snap(s0).tickets&&snap(s2).streak===0&&/時短 \+0:00/.test(res)&&/カケラ \+0(?![.\d])/.test(res),'[FACTOR×FACTOR] 体力切れまで何も正解しない：増分ちょうど0・結果画面「時短 +0:00」「カケラ +0」',res.slice(res.indexOf('ごほうび'),res.indexOf('ごほうび')+40));
  await pg.screenshot({path:O+'95_zero_result_fxf.png'});await pg.context().close();}
 {const pg=await boot(1180,820,save());await openMenu(pg);const s0=await st(pg);
- await pg.locator('[data-sp="TP"]').click();await pg.waitForTimeout(200);await pg.locator('.tp-tier[data-tier="入門"]').click();await pg.locator('[data-mode="A"]').click();await pg.locator('#tpGo').click();await pg.waitForTimeout(250);
+ await pg.locator('[data-sp="TP"]').click();await pg.waitForTimeout(200);await pg.locator('[data-mode="A"]').click();await pg.locator('#tpGo').click();await pg.waitForTimeout(250);
  await pg.locator('#tpGive').click();await pg.waitForTimeout(250);const s1=await st(pg),t=await H(pg,'tp');
  ok(t.done==='gaveup'&&snap(s1).stock===snap(s0).stock&&snap(s1).shards===snap(s0).shards&&snap(s1).half===snap(s0).half&&snap(s1).tickets===snap(s0).tickets&&snap(s1).streak===0&&t.earned.sec===0&&t.earned.shards===0&&t.earned.ok===0&&(s1.drill.stats.S5||{n:0}).n===1&&(s1.drill.stats.S5||{ok:0}).ok===0,'[テンパズル] ギブアップ：時短ストック・カケラ・チケットの増分0、連続正解 9→'+s1.drill.streak+'（問題数は +1、正解は +0）');
  const earn=(await pg.locator('#tpEarn').innerText()).replace(/\s+/g,' ');ok(/\+0:00/.test(earn)&&/\+0 /.test(earn+' '),'[テンパズル] 結果の「ごほうび」表示も「+0:00」「+0」',earn);

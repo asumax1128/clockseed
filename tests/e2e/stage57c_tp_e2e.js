@@ -29,9 +29,9 @@ await pg.evaluate(()=>document.addEventListener('pointerdown',e=>window.__ptr(e.
 {const c=await pg.evaluate(()=>window.__clockseed.towerCenter());await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(200);
  log('[menu] special buttons',JSON.stringify(await pg.$$eval('#specialBox .spbtns button',x=>x.map(e=>e.innerText.replace(/\s+/g,' ')))));await pg.locator('#drillClose').click();}
 // ===== 2. 難易度選択 =====
-await openTp();await pg.screenshot({path:O+'25_tp_difficulty_select.png'});
-log('[select]',JSON.stringify(await pg.$$eval('.tp-tier',x=>x.map(e=>e.innerText.replace(/\s+/g,' ')))));
-await pg.locator('.tp-tier[data-tier="入門"]').tap();await pg.locator('[data-mode="A"]').tap();await pg.locator('#tpGo').tap();await pg.waitForTimeout(100);
+await openTp();await pg.screenshot({path:O+'25_tp_start.png'});
+log('[select] go=',await pg.locator('#tpGo').innerText(),'| tiers',await pg.locator('.tp-tier').count(),'| breaks',(await pg.locator('.tp-select p').first().innerHTML()).includes('<br>'),(await pg.locator('.tp-note').innerHTML()).includes('<br>'));
+await pg.locator('[data-mode="A"]').tap();await pg.locator('#tpGo').tap();await pg.waitForTimeout(100);
 // ===== 3. タッチで解く（操作方法A）：1問ごとに報酬 =====
 const s0=await st();const rows=[];
 for(let k=0;k<3;k++){const b0=await st();const s=await solve('A');const t=await tp();const a=await st();rows.push('A '+s.tier+' '+s.digits.join('')+' 例 '+s.example+' → '+t.done+' +'+(a.drill.stock-b0.drill.stock)+'秒 カケラ+'+(a.drill.shards-b0.drill.shards));
@@ -45,9 +45,9 @@ for(let k=0;k<3;k++){const b0=await st();const s=await solve('A');const t=await 
  await pg.locator('#tpUndo').tap();t=await tp();rows.push('  1手戻す → '+t.cards.join(','));await pg.locator('#tpReset').tap();t=await tp();rows.push('  リセット → '+t.cards.join(','));
  await solve('A');t=await tp();const a2=await st();rows.push('  解き直し → '+t.done+' +'+(a2.drill.stock-a1.drill.stock)+'秒');await pg.locator('#tpNext').tap();}
 // 操作方法B（数字2枚 → 記号）
-await pg.locator('#tpTier').tap();await pg.locator('.tp-tier[data-tier="初級"]').tap();await pg.locator('[data-mode="B"]').tap();await pg.locator('#tpGo').tap();
+await pg.locator('#tpClose').tap();await pg.waitForTimeout(150);await pg.locator('[data-sp="TP"]').tap();await pg.waitForTimeout(150);await pg.locator('[data-mode="B"]').tap();await pg.locator('#tpGo').tap();await pg.waitForTimeout(100);
 for(let k=0;k<2;k++){const b0=await st();const s=await solve('B');const t=await tp();const a=await st();rows.push('B '+s.tier+' '+s.digits.join('')+' → '+t.done+' +'+(a.drill.stock-b0.drill.stock)+'秒 カケラ+'+(a.drill.shards-b0.drill.shards));await pg.locator('#tpNext').tap();}
-await pg.locator('#tpTier').tap();await pg.locator('.tp-tier[data-tier="中級"]').tap();await pg.locator('[data-mode="A"]').tap();await pg.locator('#tpGo').tap();
+await pg.locator('#tpClose').tap();await pg.waitForTimeout(150);await pg.locator('[data-sp="TP"]').tap();await pg.waitForTimeout(150);await pg.locator('[data-mode="A"]').tap();await pg.locator('#tpGo').tap();await pg.waitForTimeout(100);
 {const b0=await st();const s=await solve('A');const t=await tp();const a=await st();rows.push('A '+s.tier+' '+s.digits.join('')+' → '+t.done+' +'+(a.drill.stock-b0.drill.stock)+'秒 カケラ+'+(a.drill.shards-b0.drill.shards));await pg.locator('#tpNext').tap();}
 rows.forEach(r=>log('  ',r));
 let s1=await st();log('[after 7 solves] stock +',s1.drill.stock-s0.drill.stock,'shards +',s1.drill.shards-s0.drill.shards,'spCount',s1.drill.spCount,'streak',s1.drill.streak,'stats S5',JSON.stringify(s1.drill.stats.S5),'earned',JSON.stringify((await tp()).earned));

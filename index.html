@@ -2655,8 +2655,11 @@
       for (const k of BUILDING_KEYS) {                // 施設：建設と加工は終了時刻（timestamp）で持つ
         const b = d.buildings && d.buildings[k];
         if (b && isFinite(b.startedAt) && isFinite(b.builtAt)) {
+          // 進化Lvと進化の工事（up）を先に確定する：ジョブの上限は「実効Lv」で数えるため（up が完了済みでも lv は未確定のまま保存されうる。facLv と同じ見方にそろえる）
+          const L = Math.min(EVO_MAX, Math.max(1, nat(b.lv) || 1)), u = b.up;
+          const upOk = !!(u && u.lv === L + 1 && u.lv <= EVO_MAX && isFinite(u.startedAt) && isFinite(u.readyAt));
           // 加工：version 15 から jobs（配列）。version 14 以前の job（1件）は、そのまま1枠目のジョブとして引き継ぐ（残り時間・対象の品はそのまま）
-          const src = Array.isArray(b.jobs) ? b.jobs : (b.job ? [b.job] : []), jobs = [], cap = Math.min(EVO_MAX, Math.max(1, nat(b.lv) || 1));   // 同時に持てるのは進化Lvと同じ数まで
+          const src = Array.isArray(b.jobs) ? b.jobs : (b.job ? [b.job] : []), jobs = [], cap = upOk ? u.lv : L;   // 同時に持てるのは進化Lvと同じ数まで（進化先のLvを含む）
           for (const j of src) {
             if (jobs.length >= cap) break;
             if (j && RECIPES[j.recipe] && RECIPES[j.recipe].building === k && isFinite(j.startedAt) && isFinite(j.readyAt)) {
@@ -2668,10 +2671,9 @@
           }
           s.buildings[k] = { startedAt: b.startedAt, builtAt: b.builtAt, jobs };
           if (isFinite(b.buildSkipMs) && b.buildSkipMs > 0) s.buildings[k].buildSkipMs = b.buildSkipMs;
-          // 進化（version 13 以前には無い → Lv1）。進化の工事 up＝{ lv：進化先, startedAt, readyAt, skipMs }
-          const L = Math.min(EVO_MAX, Math.max(1, nat(b.lv) || 1)), u = b.up;
+          // 進化（version 13 以前には無い → Lv1）。進化の工事 up＝{ lv：進化先, startedAt, readyAt, skipMs }（L・u・upOk はジョブ読み込みの前に確定済み）
           s.buildings[k].lv = L;
-          if (u && u.lv === L + 1 && u.lv <= EVO_MAX && isFinite(u.startedAt) && isFinite(u.readyAt)) {
+          if (upOk) {
             s.buildings[k].up = { lv: u.lv, startedAt: u.startedAt, readyAt: u.readyAt };
             if (isFinite(u.skipMs) && u.skipMs > 0) s.buildings[k].up.skipMs = u.skipMs;
           }

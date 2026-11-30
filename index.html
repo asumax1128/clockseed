@@ -545,6 +545,7 @@
   #resetConfirm .box{width:100%;max-width:340px}
   #titleScreen .tmode{margin-top:12px;color:#fff6e0;font-size:13px;opacity:.9;text-shadow:0 1px 2px #000;animation:tfade .8s 1.1s both}
   #titleScreen .tsnd{position:absolute;right:12px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px}
+  #titleScreen .tver{position:absolute;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 54px);color:#fff;font-size:12px;letter-spacing:.08em;text-shadow:0 1px 0 #3e2a1a,0 0 6px #000a;opacity:.85}
   #titleScreen .tsnd .sndbtn{min-height:44px;min-width:44px;padding:4px 12px;font-size:14px}
   @keyframes tlogo{0%{opacity:0;transform:translateY(-24px) scale(.85)}100%{opacity:1;transform:none}}
   @keyframes tfade{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
@@ -732,6 +733,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
+  <div class="tver">Ver. 1.12</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
@@ -3194,7 +3196,13 @@
     let ac = null, master = null, seBus = null, bgmBus = null, timer = null, nextT = 0, step = 0, unlocked = false;
     // 町のBGM（曲ファイル）：ループポイントは曲ファイルのタグ（サンプル数）を秒に直したもの
     const BGM_LOOP_START = 265244 / 44100, BGM_LOOP_END = (265244 + 3140578) / 44100;
-    let fileState = 'idle', fileBuf = null, fileSrc = null;   // fileState：idle→loading→ready／failed（failed のときは生成BGM）
+    const FX_LOOP_START = 631816 / 44100, FX_LOOP_END = (631816 + 2527835) / 44100;   // 「えんかうんとっ」のループ点（タグのサンプル数）
+    const BGM_TRACKS = {   // st：idle→loading→ready／failed（failed のときは生成BGM）
+      town: { files: ['bgm-nodokana-mura.ogg', 'bgm-nodokana-mura.m4a'], loopStart: BGM_LOOP_START, loopEnd: BGM_LOOP_END, st: 'idle', buf: null },
+      fx: { files: ['bgm-encount.ogg', 'bgm-encount.m4a'], loopStart: FX_LOOP_START, loopEnd: FX_LOOP_END, st: 'idle', buf: null },
+    };
+    let bgmTrack = 'town';                              // いま鳴らす曲（FACTOR を開くと 'fx'、閉じると 'town'）
+    let fileSrc = null;                                 // 再生中の曲ファイルのソース
     const log = [];                                       // 検品用：鳴らした効果音の記録（直近50件）
     const conf = () => (visit ? visit.real : state).settings;
     const hz = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -3250,6 +3258,7 @@
       bell:    t => { bellAt(t, hz(76), .5); bellAt(t + .55, hz(71), .4); },
       fest:    t => { bellAt(t, hz(76), .5); bellAt(t + .45, hz(79), .45); bellAt(t + .9, hz(84), .5); arp([72, 76, 79, 84, 88, 91, 96, 100], t + 1.35, .08, .55, .2); bellAt(t + 2.1, hz(88), .35); },   // 町Lv8：鐘3つと長いファンファーレ
       hanamaru: t => { arp([84, 88, 91, 96, 91, 96, 100], t, .06, .28, .2); },
+      fxkira:  t => { arp([96, 100, 103, 108, 112, 115], t, .045, .5, .16, 'sine'); arp([103, 108, 112, 115, 120], t + .22, .04, .7, .1, 'triangle'); bellAt(t + .34, hz(96), .2); for (let i = 0; i < 10; i++) noise(t + .04 + i * .05, .03, .045, 6000); },   // FACTOR 正解：ド派手なキラキラ
       tick:    t => { for (let i = 0; i < 8; i++) tone(seBus, 'square', i % 2 ? 1900 : 1500, t + i * .09, .03, .06); tone(seBus, 'triangle', hz(91), t + .78, .4, .18); },   // 時短：歯車のカチカチ
     };
     function play(name, arg) {
@@ -3261,24 +3270,28 @@
     // ----- 町のBGM（曲ファイル「のどかな村」） -----
     // Safari は ogg を再生できないので、同じ曲の m4a（AAC）も置き、再生できる方を選ぶ。
     // file:// では fetch が使えない（検品環境）ので、最初から生成BGMに倒す。
-    function loadBgmFile() {
-      if (fileState !== 'idle' || !ac) return;
-      if (location.protocol === 'file:') { fileState = 'failed'; return; }
-      fileState = 'loading';
+    function loadTrack(key) {
+      const T = BGM_TRACKS[key];
+      if (T.st !== 'idle' || !ac) return;
+      if (location.protocol === 'file:') { T.st = 'failed'; return; }
+      T.st = 'loading';
       let oggOk = false;
       try { const a = document.createElement('audio'); oggOk = !!a.canPlayType && a.canPlayType('audio/ogg; codecs="vorbis"') !== ''; } catch (e) {}
-      const url = oggOk ? 'bgm-nodokana-mura.ogg' : 'bgm-nodokana-mura.m4a';
+      const url = oggOk ? T.files[0] : T.files[1];
       let settled = false;
-      const fail = () => { if (settled) return; settled = true; fileState = 'failed'; fileBuf = null; if (!timer && !fileSrc && unlocked && !titleUp && conf().bgm) startGenBgm(); };
+      const fail = () => { if (settled) return; settled = true; T.st = 'failed'; T.buf = null; if (key === bgmTrack && !timer && !fileSrc && unlocked && !titleUp && conf().bgm) startGenBgm(); };
       fetch(url).then(r => { if (!r.ok) throw new Error('bgm http ' + r.status); return r.arrayBuffer(); }).then(ab => {
-        const done = buf => { if (settled) return; settled = true; fileBuf = buf; fileState = 'ready'; if (unlocked && !titleUp && conf().bgm && !fileSrc && !timer) startFileBgm(); };
+        const done = buf => { if (settled) return; settled = true; T.buf = buf; T.st = 'ready'; if (key === bgmTrack && unlocked && !titleUp && conf().bgm && !fileSrc) startFileBgm(); };
         try { const p = ac.decodeAudioData(ab, done, fail); if (p && p.catch) p.catch(fail); } catch (e) { fail(); }
       }).catch(fail);
     }
+    function loadBgmFile() { loadTrack('town'); }
     function startFileBgm() {
-      if (!fileBuf || fileSrc || !ac) return;
-      const s = ac.createBufferSource(); s.buffer = fileBuf; s.loop = true;
-      s.loopStart = BGM_LOOP_START; s.loopEnd = Math.min(BGM_LOOP_END, fileBuf.duration);
+      const T = BGM_TRACKS[bgmTrack];
+      if (!T.buf || fileSrc || !ac) return;
+      if (timer) { clearInterval(timer); timer = null; }   // 生成BGMが鳴っていたら止めて曲ファイルに譲る
+      const s = ac.createBufferSource(); s.buffer = T.buf; s.loop = true;
+      s.loopStart = T.loopStart; s.loopEnd = Math.min(T.loopEnd, T.buf.duration);
       s.connect(bgmBus); fileSrc = s;
       bgmBus.gain.cancelScheduledValues(ac.currentTime); bgmBus.gain.setValueAtTime(0.0001, ac.currentTime); bgmBus.gain.exponentialRampToValueAtTime(0.5, ac.currentTime + 1.5);
       try { s.start(0, 0); } catch (e) { fileSrc = null; }
@@ -3332,9 +3345,20 @@
     }
     function bgmOn() {
       if (titleUp || !conf().bgm || !unlocked || !ensure() || timer || fileSrc) return;   // タイトル画面のあいだは鳴らさない（「タップではじめる」で鳴り始める）
-      if (fileState === 'ready') startFileBgm();
-      else if (fileState === 'failed') startGenBgm();
-      else { loadBgmFile(); if (fileState === 'failed') startGenBgm(); }   // 読み込み中：終われば loadBgmFile 側が鳴らし始める
+      const T = BGM_TRACKS[bgmTrack];
+      if (T.st === 'ready') startFileBgm();
+      else if (T.st === 'failed') startGenBgm();
+      else { loadTrack(bgmTrack); if (BGM_TRACKS[bgmTrack].st === 'failed') startGenBgm(); }   // 読み込み中：終われば loadTrack 側が鳴らし始める
+    }
+    function setTrack(key) {                              // FACTOR の開閉で呼ぶ。BGMオフ・タイトル表示中は「希望」だけが記録される
+      if (bgmTrack === key) { loadTrack(key); return; }
+      bgmTrack = key;
+      if (fileSrc) stopFileBgm();
+      loadTrack(key);
+      if (!unlocked || titleUp || !conf().bgm) return;
+      const T = BGM_TRACKS[key];
+      if (T.st === 'ready') startFileBgm();
+      else if (T.st === 'failed' && !timer) startGenBgm();
     }
     function bgmOff() {
       if (timer) { clearInterval(timer); timer = null; }
@@ -3364,7 +3388,7 @@
     $('seBtn').onclick = () => set('se', !conf().se);
     $('tBgm').onclick = () => set('bgm', !conf().bgm); $('tSe').onclick = () => set('se', !conf().se);   // タイトル画面でも切り替えられる
     syncButtons();
-    return { play, set, syncButtons, start: () => bgmOn(), info: () => ({ unlocked, ctx: ac ? ac.state : null, bgm: !!timer || !!fileSrc, bgmFile: { state: fileState, playing: !!fileSrc, dur: fileBuf ? fileBuf.duration : 0, loopStart: BGM_LOOP_START, loopEnd: BGM_LOOP_END }, settings: Object.assign({}, conf()), log: log.slice(), bpm: BPM, step: STEP, score: JSON.parse(JSON.stringify(SCORE)), bgmLog: bgmLog.slice() }) };
+    return { play, set, syncButtons, setTrack, start: () => bgmOn(), info: () => ({ unlocked, ctx: ac ? ac.state : null, bgm: !!timer || !!fileSrc, bgmTrack, bgmFile: { state: BGM_TRACKS.town.st, playing: bgmTrack === 'town' && !!fileSrc, dur: BGM_TRACKS.town.buf ? BGM_TRACKS.town.buf.duration : 0, loopStart: BGM_LOOP_START, loopEnd: BGM_LOOP_END }, bgmFx: { state: BGM_TRACKS.fx.st, playing: bgmTrack === 'fx' && !!fileSrc, dur: BGM_TRACKS.fx.buf ? BGM_TRACKS.fx.buf.duration : 0, loopStart: FX_LOOP_START, loopEnd: FX_LOOP_END }, settings: Object.assign({}, conf()), log: log.slice(), bpm: BPM, step: STEP, score: JSON.parse(JSON.stringify(SCORE)), bgmLog: bgmLog.slice() }) };
   })();
   const sfx = (name, arg) => SND.play(name, arg);
   // ---------- 出来事のログ（段階8a）：最新の1行を上の帯に流し、タップで直近30件 ----------
@@ -6189,11 +6213,13 @@
     $('drillPanel').style.display = 'none'; ds = null;
     fxf = { stage: 'intro', g: null, earned: { sec: 0, shards: 0, ok: 0, n: 0, tickets: 0 } };
     fxfEl().style.display = 'flex'; renderFxf();
+    SND.setTrack('fx');                                 // FACTOR の曲に切り替え
   }
   function closeFxf() {
     if (fxf && fxf.raf) cancelAnimationFrame(fxf.raf);
     fxfEndDrag(true);
     fxf = null; fxfEl().style.display = 'none'; hudSig = '';
+    SND.setTrack('town');                               // 町の曲に戻す
     openDrill();                                    // ドリルのメニューへ戻る（今日の残り問題数も更新される）
   }
   function startFxf() {
@@ -6250,6 +6276,7 @@
     hudSig = ''; return r;
   }
   function fxfShow(ev, r) {
+    if (ev.ok) sfx('fxkira');                           // 正解：ド派手なキラキラ音
     const pop = $('fxfPop'); if (!pop) return;
     const j = ev.judge || FXF.JUDGE_BAD;
     pop.innerHTML = '<b style="color:' + j.color + '">' + (ev.type === 'timeout' ? '時間切れ' : j.label) + '</b>' +

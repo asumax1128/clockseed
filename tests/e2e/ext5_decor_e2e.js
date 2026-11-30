@@ -46,7 +46,7 @@ log('--- 飾りの引越し ---');
   const d0=await decor(pg);const c0=await charm(pg);
   ok(d0.list.some(q=>q.key==='dc03#0')&&d0.list.some(q=>q.key==='dc02#0'),'[はじめ] 持っている飾りは、今までどおりの場所に置いてある（噴水・花壇）：'+d0.list.map(q=>q.key).join(' '));
   await enter(pg);const tip=(await R(pg,'info')).tip;
-  ok(/飾り/.test(tip)&&/1個10G/.test(tip)&&/しまう/.test(tip),'[費用の表示] 持ち上げる前に、飾りは1個10Gで動かせる・しまえることが分かる：「'+tip.slice(0,40)+'…」');
+  ok(/飾り/.test(tip)&&/木・飾り・畑・柵は10G/.test(tip),'[費用の表示] 持ち上げる前に、飾りは10Gで動かせることが分かる（拡張7で案内を圧縮。「しまう」は持ち上げ中の案内に出る）：「'+tip.slice(0,40)+'…」');
   const home=d0.list.find(q=>q.key==='dc03#0');
   await liftDecor(pg,'dc03#0');let i=await R(pg,'info');
   ok(i.sel&&i.sel.t==='decor'&&i.sel.id==='dc03'&&i.cancelShown&&/小さな噴水を持ち上げ中：引越し費 10G/.test(i.tip),'[持ち上げる] 飾りをタップ → 持ち上げ中（費用 10G・「やめる」「しまう」が出る）：「'+i.tip.slice(0,40)+'」');
@@ -183,7 +183,7 @@ log('--- セーブと魅力 ---');
 {
   const v17=base({gold:321,decor:{dc01:3,dc02:2,dc05:3,dc03:1,dc09:2}});v17.saveVersion=17;delete v17.decorLay;
   const pg=await boot(v17);const s=await st(pg),d=await decor(pg),shown=await pg.evaluate(()=>window.__clockseed.decorInfo().shown);
-  ok(s.saveVersion===20&&shown.dc01===3&&shown.dc02===2&&shown.dc05===3&&shown.dc03===1&&shown.dc09===2&&d.stored.dc01===0&&d.stored.dc05===0,'[v17 → v20] v17 のセーブは、今までどおり所持数に応じて最大3か所に置いた姿で読み込む（ベンチ'+shown.dc01+'・花壇'+shown.dc02+'・街灯'+shown.dc05+'・噴水'+shown.dc03+'・石の小道'+shown.dc09+'）・倉庫は空');
+  ok(s.saveVersion===21&&shown.dc01===3&&shown.dc02===2&&shown.dc05===3&&shown.dc03===1&&shown.dc09===2&&d.stored.dc01===0&&d.stored.dc05===0,'[v17 → v21] v17 のセーブは、今までどおり所持数に応じて最大3か所に置いた姿で読み込む（ベンチ'+shown.dc01+'・花壇'+shown.dc02+'・街灯'+shown.dc05+'・噴水'+shown.dc03+'・石の小道'+shown.dc09+'）・倉庫は空');
   ok(s.gold===321&&JSON.stringify(Object.keys(s.decorLay).sort())===JSON.stringify(['dc01','dc02','dc03','dc05','dc09']),'[v17 → v19] ゴールドはそのまま・置き場は保存される');
   await pg.context().close();
   // 壊れた保存

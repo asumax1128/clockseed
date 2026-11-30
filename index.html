@@ -567,6 +567,9 @@
   #fxLayer .hv{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;image-rendering:pixelated;will-change:transform,opacity}
   #fxLayer .hvn{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font-weight:900;font-size:18px;color:#fff6c0;text-shadow:0 2px 0 #5a3a22,0 0 4px #5a3a22;white-space:nowrap;will-change:transform,opacity}
   #fxLayer .spk{position:absolute;left:0;top:0;width:6px;height:6px;margin:-3px 0 0 -3px;background:#fff6c8;box-shadow:0 0 6px #ffe27a;transform:rotate(45deg);will-change:transform,opacity}
+  #fxLayer .seed{position:absolute;left:0;top:0;width:5px;height:5px;margin:-2px 0 0 -2px;border-radius:50%;background:#7a4a22;box-shadow:0 0 2px #3a2414;will-change:transform,opacity}
+  #fxLayer .puff{position:absolute;left:0;top:0;width:26px;height:12px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(201,160,106,.55),rgba(201,160,106,0) 70%);will-change:transform,opacity}
+  #fxLayer .pring{position:absolute;left:0;top:0;width:34px;height:16px;border-radius:50%;border:2px solid rgba(165,113,61,.8);will-change:transform,opacity}
   #fxLayer .hring{position:absolute;left:0;top:0;width:120px;height:120px;margin:-60px 0 0 -60px}
   #fxLayer .hring path{fill:none;stroke:#e0483a;stroke-width:6;stroke-linecap:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:hanadraw .6s ease-out forwards}
   #fxLayer .hring path.petal{animation-delay:.25s}
@@ -720,7 +723,7 @@
   <div class="row" style="justify-content:center;gap:12px"><button class="tool pix act" id="resetYes">消して始める</button><button class="tool pix" id="resetNo">やめる</button></div>
 </div></div>
 <div id="roadBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b>道づくりモード中</b><small id="roadBarTip">草地のマスをタップ（なぞる）で道を敷く（1マス10G）／自分で敷いた道をタップで取り除く（返金なし）／畑・施設の操作はできません</small></span><span id="roadBarGold" class="rbg"></span><button id="roadExit" class="tool pix act">道づくりを終わる</button></div>
-<div id="moveBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b>引越しモード中</b><small id="moveBarTip"></small></span><span id="moveBarGold" class="rbg"></span><button id="moveStow" class="tool pix" style="display:none">しまう（無料）</button><button id="moveCancel" class="tool pix" style="display:none">やめる</button><button id="moveExit" class="tool pix act">引越しを終わる</button></div>
+<div id="moveBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b>引越しモード中</b><small id="moveBarTip"></small></span><span id="moveBarGold" class="rbg"></span><button id="moveFence" class="tool pix" style="display:none">柵を買う（10G）</button><button id="moveStow" class="tool pix" style="display:none">しまう（無料）</button><button id="moveCancel" class="tool pix" style="display:none">やめる</button><button id="moveExit" class="tool pix act">引越しを終わる</button></div>
 <div id="toast" class="pix"></div>
 <div id="rotateNotice" role="alertdialog" aria-live="assertive" aria-label="スマホは縦画面で遊んでね">
   <div class="rn-box">
@@ -2326,7 +2329,7 @@
 (() => {
   'use strict';
   const SAVE_KEY = 'clockseed.save';
-  const SAVE_VERSION = 20;             // 15：施設の加工が job（1件）から jobs（進化Lvと同じ数まで同時）になった／16：町Lv9以降と新区画（畑の配列が24より長くなる）／17：自分で敷いた道（roads：[x,y] のマス）／18：施設の引越し（facPos・housePos・treePos・decorLay：動かした施設・家・木・飾りの位置）／19：ドリルの段階を A〜F の6段階に再編（タイプ別の成績のIDを付け替え）／20：畑の引越し（plotPos：動かした畑の位置）
+  const SAVE_VERSION = 21;             // 15：施設の加工が job（1件）から jobs（進化Lvと同じ数まで同時）になった／16：町Lv9以降と新区画（畑の配列が24より長くなる）／17：自分で敷いた道（roads：[x,y] のマス）／18：施設の引越し（facPos・housePos・treePos・decorLay：動かした施設・家・木・飾りの位置）／19：ドリルの段階を A〜F の6段階に再編（タイプ別の成績のIDを付け替え）／20：畑の引越し（plotPos：動かした畑の位置）／21：柵のパーツ化（fences：[x,y] のマス。無いセーブは今までの柵の輪から生成）
   const MAX_PLOTS = 24;                // 区画の最大数（町Lv8で24）
   const ORDER_COUNT = 3;               // 同時に出る注文の数
   const ORDER_MIN = 3, ORDER_MAX = 9;  // 生の作物の注文の個数の範囲
@@ -2591,7 +2594,7 @@
   function freshState() {
     const st = { saveVersion: SAVE_VERSION, plots: Array(MAX_PLOTS).fill(null),
                  storage: {}, gold: 0, townExp: 0, orders: [], orderIds: [], nextOrder: null, buildings: {}, drill: freshDrill(), gacha: window.ClockseedGacha.freshState(),
-                 buffs: freshBuffs(), helpers: freshHelpers(), decor: { treeAt: 0 }, roads: [], facPos: {}, housePos: {}, treePos: {}, plotPos: {},
+                 buffs: freshBuffs(), helpers: freshHelpers(), decor: { treeAt: 0 }, roads: [], facPos: {}, housePos: {}, treePos: {}, plotPos: {}, fences: null,
                  trade: { uid: window.ClockseedCode.randomId(6), stock: {}, received: [] },
                  tutorial: freshTutorial(), settings: { bgm: true, se: true }, seenAt: Date.now() };
     for (const k of ITEM_KEYS) st.storage[k] = 0;
@@ -2686,6 +2689,15 @@
       if (d.plotPos && typeof d.plotPos === 'object' && !Array.isArray(d.plotPos)) {          // 拡張6：動かした畑の位置（version 20〜）。version 19 以前は「動かしていない（今までどおりの位置）」から。畑の番号と整数の座標だけ（最大200件）
         let n = 0; for (const id of Object.keys(d.plotPos)) { const q = d.plotPos[id]; if (n >= 200 || !/^\d+$/.test(id) || !q || !Number.isInteger(q.tx) || !Number.isInteger(q.ty) || Math.abs(q.tx) > 2000 || Math.abs(q.ty) > 2000) continue; s.plotPos[id] = { tx: q.tx, ty: q.ty }; n++; }
       }
+      if (Array.isArray(d.fences)) {          // 拡張7：柵のパーツ（version 21〜）。無いセーブは null のまま（初回の世界構築で、今までの柵の輪から作る）。整数のマスだけを、重複なく取り込む
+        const seenF = new Set(), fl = [];
+        for (const r of d.fences) {
+          if (!Array.isArray(r) || r.length !== 2 || !Number.isInteger(r[0]) || !Number.isInteger(r[1]) || Math.abs(r[0]) > 2000 || Math.abs(r[1]) > 2000) continue;
+          const k = r[0] + ',' + r[1]; if (seenF.has(k) || fl.length >= 4000) continue;
+          seenF.add(k); fl.push([r[0], r[1]]);
+        }
+        s.fences = fl;
+      }
       for (const [fld, re] of [['housePos', /^(h\d+|d\d+-\d+)$/], ['treePos', /^t\d+$/]]) {          // 拡張5：動かした家・木の位置。名前の形が正しく整数の座標のものだけ（最大200件）
         const src = d[fld]; if (!src || typeof src !== 'object' || Array.isArray(src)) continue;
         let n = 0; for (const id of Object.keys(src)) { const q = src[id]; if (n >= 200 || !re.test(id) || !q || !Number.isInteger(q.tx) || !Number.isInteger(q.ty) || Math.abs(q.tx) > 2000 || Math.abs(q.ty) > 2000) continue; s[fld][id] = { tx: q.tx, ty: q.ty }; n++; }
@@ -2754,6 +2766,7 @@
   // 植えられる変種：解放済み（無制限）か、ギフトの植え付けストックがあるもの
   const variantPlantable = sd => !!state.gacha.items[sd] || variantStock(sd) > 0;
   const unlockedVariants = crop => variantsOf(crop).filter(variantPlantable);
+  const plantAnims = new Map();   // 植えたばかりの畑（芽が弾んで出る演出。畑の番号→植えた時刻）
   function plant(i, crop, v) {
     if (i < 0 || i >= activePlots() || state.plots[i] || !CROPS[crop] || CROPS[crop].unlockLv > townLevel()) return false;
     if (v && !(VARIANTS[v] && VARIANTS[v].crop === crop && variantPlantable(v))) return false;   // 変種は解放済みか、ストックがあるものだけ
@@ -2763,6 +2776,7 @@
     if (plotNearRiver(i, townLevel())) dur = shorten(dur);        // 隣接ルール：川沿いは育成時間10%短縮（植え付け時に readyAt へ反映）
     state.plots[i] = { crop, plantedAt: t, readyAt: t + dur };
     if (v) state.plots[i].v = v;                                    // 変種：育成時間・収穫数は通常種と同じ
+    plantAnims.set(i, performance.now() / 1000);
     save(); return true;
   }
   // 収穫：予約された消耗品を1回分ずつ使う。肥料・改（+2）を先に、なければ肥料（+1）。ダブル収穫は（基本数＋肥料）×2
@@ -3194,7 +3208,7 @@
     const SE = {
       correct: t => { tone(seBus, 'triangle', hz(88), t, .14, .35); tone(seBus, 'triangle', hz(93), t + .09, .32, .35); },
       wrong:   t => { tone(seBus, 'square', 220, t, .16, .12, 170); tone(seBus, 'square', 165, t + .14, .22, .1, 120); },
-      plant:   t => { tone(seBus, 'sine', 520, t, .12, .35, 260); noise(t, .05, .05, 2500); },
+      plant:   (t, k = 0) => { const f = 520 * Math.pow(2, Math.min(12, k || 0) / 12); tone(seBus, 'sine', f, t, .12, .35, f / 2); noise(t, .05, .05, 2500); },   // 続けて植えるほど半音ずつ高く（収穫と同じ。最大1オクターブ）
       harvest: (t, k = 0) => arp([84, 88, 91, 96].map(m => m + Math.min(12, k)), t, .055, .22, .26),   // 1回のなぞりで続けて収穫するほど半音ずつ高く（最大1オクターブ）
       deliver: t => { arp([79, 84, 88], t, .08, .3, .24); SE.coin(t + .26); },
       coin:    t => { tone(seBus, 'square', hz(83), t, .07, .12); tone(seBus, 'square', hz(88), t + .07, .32, .12); },
@@ -4744,7 +4758,26 @@
     }
     return out;
   }
-  const buildFence = lv => fenceRing(LAYOUT.fence(lv), []);
+  const buildFence = lv => fenceRing(LAYOUT.fence(lv), []);   // 牧場の柵など、輪のまま使う場所用に残す
+  // 拡張7：畑の柵は「1マス1個のパーツ」の集合（state.fences）。無いセーブは、今までの柵の輪（町レベルで広がる形）をタイルの輪に直して作る。門は通路の行（ty=7）を開ける（東は Lv3〜）
+  let FENCESET = new Set(), liftedFence = null;
+  const fenceKey = (tx, ty) => tx + ',' + ty;
+  function genFences(lv) {
+    const F = LAYOUT.fence(lv), x0 = Math.floor(F.x0 / T), x1 = Math.floor(F.x1 / T), y0 = Math.floor(F.y0 / T), y1 = Math.floor(F.y1 / T), out = [];
+    for (let x = x0; x <= x1; x++) { out.push([x, y0]); out.push([x, y1]); }
+    for (let y = y0 + 1; y < y1; y++) { if (y !== 7) out.push([x0, y]); if (!(F.gates && F.gates.e) || y !== 7) out.push([x1, y]); }
+    return out;
+  }
+  function buildFencePieces() {
+    if (!state.fences) { state.fences = genFences(townLevel()); if (!visit) save(); }
+    FENCESET = new Set(state.fences.map(([x, y]) => fenceKey(x, y)));
+    const P = SPR.post, RH = SPR.railH, RV = SPR.railV, out = [];
+    for (const [tx, ty] of state.fences) {
+      const fx = tx * T + 8, fy = ty * T + 14, k = fenceKey(tx, ty), R = FENCESET.has(fenceKey(tx + 1, ty)), D = FENCESET.has(fenceKey(tx, ty + 1));
+      out.push({ y: fy, fk: k, shadow: [fx, fy - 1, 3, 1], draw: c => { c.save(); if (liftedFence === k) c.globalAlpha = .35; if (R) c.drawImage(RH, fx + 2, fy - 9, T - 4, 7); if (D) c.drawImage(RV, fx - 2, fy - 2, 4, T - 8); c.drawImage(P, fx - (P.width >> 1), fy - P.height); c.restore(); } });
+    }
+    return out;
+  }
   // 木・草むら（固定シード。最大範囲に置き、表示範囲の分だけ描く）
   let liftedStatic = null;                                   // 引越しで持ち上げ中の家・木（元の場所でうすく見せる）
   {
@@ -5348,7 +5381,7 @@
     ensureDistrictStatics(lv);
     while (state.plots.length < plotsForLevel(lv)) state.plots.push(null);   // 拡張3：新区画の畑の分だけ、畑の配列をのばす
     GROUND = bakeGround(lv);
-    fenceObjs = buildFence(lv);
+    fenceObjs = buildFencePieces();   // 拡張7：畑の柵はパーツの集合から（牧場の柵は従来どおり輪のまま別に描く）
     visStatics = statics.filter(o => (o.minLv || 1) <= lv && (o.fx === undefined || (o.fx >= B.x0 - 4 && o.fx <= B.x1 + 4 && o.fy >= B.y0 + 8 && o.fy <= B.y1 + 4)) && !(o.nat && decorBlocks(o)) && !onDistrictGround(o, lv));
     builtLevel = lv;
   }
@@ -5398,11 +5431,12 @@
       const R = plotRect(i), st = stageOf(p, t);
       ctx.drawImage(p ? plotImg(i).wet : plotImg(i).dry, R.x, R.y);
       if (!p) return;
-      const s = SPR[(p.v ? 'v_' + p.v + '_' : p.crop) + st];
+      const s = SPR[(p.v ? 'v_' + p.v + '_' : p.crop) + st], pa = st === 1 ? plantAnims.get(i) : 0, pk = pa ? (ts - pa) / .3 : 1;
+      if (pa && pk >= 1) plantAnims.delete(i);
       SLOTS.forEach(([bx, by], k) => {
         const fx = R.x + bx + slotJit(i)[k], fy = R.y + by;
         objs.push({ y: fy, shadow: [fx, fy, st === 1 ? 3 : 5, st === 1 ? 1 : 1.6],
-          draw: c => c.drawImage(s, fx - (s.width >> 1), fy - s.height + 1) });
+          draw: c => { if (pk < 1) { const sc = 1 + Math.sin(pk * Math.PI) * .4; c.save(); c.translate(fx, fy); c.scale(sc, sc); c.drawImage(s, -(s.width >> 1), -s.height + 1); c.restore(); } else c.drawImage(s, fx - (s.width >> 1), fy - s.height + 1); } });
       });
     });
     if (ownsHelper('hp04') && AP > 0) {                          // 水やり少年：畑の区画を順にめぐる（演出のみ）
@@ -5630,7 +5664,7 @@
     for (const k of paletteCrops()) row.appendChild(cropBtn(k, () => {
       const i = popupPlot; closePopup();
       selected = k; selectedV = null; buildPalette();
-      if (i >= 0 && plant(i, k)) sfx('plant');
+      if (i >= 0 && plant(i, k)) { sfx('plant'); plantFx(i, null, { n: 1, x: 0, y: 0 }); }
     }, false));
     const vrow = $('popupVar'); vrow.innerHTML = '';     // 変種（解放済みのものだけ）
     const vs = paletteCrops().filter(k => CROPS[k].unlockLv <= townLevel()).flatMap(unlockedVariants);
@@ -5638,7 +5672,7 @@
     for (const sd of vs) vrow.appendChild(variantBtn(sd, () => {
       const i = popupPlot, k = VARIANTS[sd].crop; closePopup();
       selected = k; selectedV = sd; buildPalette();
-      if (i >= 0 && plant(i, k, sd)) sfx('plant');
+      if (i >= 0 && plant(i, k, sd)) { sfx('plant'); plantFx(i, sd, { n: 1, x: 0, y: 0 }); }
     }, false));
   }
   buildPalette(); buildPopupRow();
@@ -7017,7 +7051,8 @@
     const p = state.plots[i];
     if (mode === 'plant' && !p && selected) {
       const fromStock = selectedV && !state.gacha.items[selectedV];
-      const okP = plant(i, selected, selectedV); if (okP) sfx('plant');
+      const okP = plant(i, selected, selectedV);
+      if (okP) { if (!pStroke) pStroke = { n: 0, x: 0, y: 0 }; pStroke.n++; sfx('plant', pStroke.n - 1); plantFx(i, selectedV, pStroke); }   // 判定はそのまま。演出だけ（拡張7：収穫と対になる植える演出）
       if (okP && fromStock) { buildPalette(); if (!selectedV) mode = null; }   // ストックが尽きたら、このなぞりはそこで止める
     }
     else if (mode === 'harvest' && p) {
@@ -7057,6 +7092,41 @@
     }
     hvLog.push({ plot: i, key: r.key, n: r.n, combo: S.n, items: S.items, from: { x, y }, to: { x: tx, y: ty }, fly: nFly, tip: S.n >= 2 ? comboTip.textContent : null }); if (hvLog.length > 60) hvLog.shift();
   }
+  // ---------- 植える演出（拡張7）：種の粒が落ちる → 土のけむりと輪 → 芽が弾む（描画側）。なぞりはコンボと花丸も（収穫と対） ----------
+  let pStroke = null;                                      // 1回のなぞりで続けて植えた数
+  const ptLog = [];                                        // 検品用：植える演出の記録
+  function plantFx(i, v, S) {
+    const R = plotRect(i), w = toScreen(R.x + R.w / 2, R.y + R.h / 2 + 2), cr = canvas.getBoundingClientRect(), x = Math.round(cr.left + w.x), y = Math.round(cr.top + w.y);
+    S.x = x; S.y = y;
+    for (let k = 0; k < 6; k++) {                          // 種の粒：少し上から、放物線で畑へ落ちる
+      const e = fxEl('seed', x, y), dx = (Math.random() - .5) * 22, sx = x + dx * 2.2, sy = y - 30 - Math.random() * 12;
+      anim(e, [{ transform: 'translate(' + Math.round(sx) + 'px,' + Math.round(sy) + 'px)', opacity: 0 }, { transform: 'translate(' + Math.round(sx + dx * .4) + 'px,' + Math.round(sy + 14) + 'px)', opacity: 1, offset: .35 }, { transform: 'translate(' + Math.round(x + dx) + 'px,' + y + 'px) scale(.8)', opacity: 1 }], { duration: 300 + k * 35, easing: 'cubic-bezier(.5,0,.8,.6)' });
+    }
+    const pf = fxEl('puff', x, y);                         // 土のけむり
+    anim(pf, [{ transform: 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%) scale(.4)', opacity: .8 }, { transform: 'translate(' + x + 'px,' + (y - 4) + 'px) translate(-50%,-50%) scale(1.5)', opacity: 0 }], { duration: 420, easing: 'ease-out', delay: 240 });
+    const rg = fxEl('pring', x, y);                        // 土の輪
+    anim(rg, [{ transform: 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%) scale(.3)', opacity: .9 }, { transform: 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%) scale(1.15)', opacity: 0 }], { duration: 380, easing: 'ease-out', delay: 220 });
+    if (v) for (let k = 0; k < 5; k++) {                   // 変種の種：キラキラを足す
+      const an = k / 5 * Math.PI * 2 + .4, d = 14 + Math.random() * 10, e = fxEl('spk', x, y);
+      anim(e, [{ transform: 'translate(' + x + 'px,' + y + 'px) rotate(45deg) scale(1)', opacity: 1 }, { transform: 'translate(' + Math.round(x + Math.cos(an) * d) + 'px,' + Math.round(y + Math.sin(an) * d - 6) + 'px) rotate(45deg) scale(.3)', opacity: 0 }], { duration: 520, easing: 'ease-out', delay: 260 });
+    }
+    if (S.n >= 2) {                                        // なぞっている最中：続けて植えた数
+      comboTip.textContent = S.n + 'マス！'; comboTip.style.left = x + 'px'; comboTip.style.top = (y - 26) + 'px'; comboTip.style.display = 'block';
+      comboTip.classList.remove('bump'); void comboTip.offsetWidth; comboTip.classList.add('bump');
+    }
+    ptLog.push({ plot: i, v: v || null, combo: S.n }); if (ptLog.length > 60) ptLog.shift();
+  }
+  function endPlantStroke() {
+    const S = pStroke; pStroke = null; if (!S) return;
+    clearTimeout(comboHide); comboHide = setTimeout(() => { comboTip.style.display = 'none'; }, 700);
+    if (S.n >= HANA_RING_N) {                              // 一度にたくさん植えたとき：小さな花丸の輪（収穫と対）
+      const g = hanaGeom(), d = fxEl('hring', S.x, S.y - 10);
+      d.innerHTML = '<svg viewBox="-12 -12 144 144"><path style="--len:900" d="' + g.sp + '"/><path class="petal" style="--len:900" d="' + g.pe + '"/></svg>';
+      anim(d, [{ transform: 'translate(' + S.x + 'px,' + (S.y - 10) + 'px) scale(.6)', opacity: 0 }, { transform: 'translate(' + S.x + 'px,' + (S.y - 10) + 'px) scale(1)', opacity: 1, offset: .15 }, { opacity: 1, offset: .75 }, { transform: 'translate(' + S.x + 'px,' + (S.y - 10) + 'px) scale(1.05)', opacity: 0 }], { duration: 1500, easing: 'ease-out' });
+      sfx('hanamaru');
+      ptLog.push({ ring: true, combo: S.n });
+    }
+  }
   let comboHide = 0;
   function endStroke() {
     const S = stroke; stroke = null; if (!S) return;
@@ -7088,7 +7158,7 @@
     for (const k of BUILDING_KEYS) { const f = FAC[k]; add(f.left - 2, f.top - 2, SPR[k].width + 4, f.y - f.top + 8); }   // 施設（建設予定地も）
     for (const h of LAYOUT.houses) { const sp = SPR['house' + h.v], fx = (h.tx + 1) * T, fy = (h.ty + 1) * T - 1; add(fx - (sp.width >> 1), fy - sp.height, sp.width, sp.height); }
     add(BOARD.x, BOARD.y, BOARD.w, BOARD.h);
-    const F = LAYOUT.fence(8); add(F.x0 - 5, F.y0 - 9, F.x1 - F.x0 + 10, 14); add(F.x0 - 5, F.y1 - 9, F.x1 - F.x0 + 10, 14); add(F.x0 - 5, F.y0 - 9, 10, F.y1 - F.y0 + 18); add(F.x1 - 5, F.y0 - 9, 10, F.y1 - F.y0 + 18);   // 畑の柵
+    for (const [ftx, fty] of state.fences || []) add(ftx * T, fty * T, T, T);   // 柵（拡張7：パーツのあるマス）
     const P = LAYOUT.pasture; add(P.x0 - 5, P.y0 - 9, P.x1 - P.x0 + 10, P.y1 - P.y0 + 18);                                                                 // 牧場（柵と牛）
     for (const o of roadStatics()) if (o.nat) add(o.fx - 6, o.fy - 8, 12, 8);                                                                                 // 木・草むら
     for (const dq of decorList()) { const sp = decorMaxSpr(dq.id); add(dq.x - sp.width / 2, DECOR_FLAT[dq.id] ? dq.y - sp.height : dq.y - 8, sp.width, DECOR_FLAT[dq.id] ? sp.height : 12); }   // 飾り
@@ -7165,6 +7235,8 @@
   // 加工施設（製粉所〜ケーキ屋）・住人の家・木（oak と pine）・畑（空のものだけ）を、開いている土地の空き地へ引越しできる。対象をタップして持ち上げ、移動先のマス（左上になるマス）をタップして置く。
   // 費用は置く場所を確定した時点で払う：施設＝建設費の50%（10G単位で切り上げ）／家＝一律100G／木＝1本10G／畑＝1区画10G。やめる（キャンセル）なら払わない。時計塔・広場・看板類は動かせない。
   const MOVE_RATE = 0.5, MOVE_COST_HOUSE = 100, MOVE_COST_TREE = 10, MOVE_COST_DECOR = 10, MOVE_COST_PLOT = 10;
+  const FENCE_COST = 10;       // 拡張7：柵は1マス10G（引越しも購入も同じ）
+  let fenceBuy = false, fenceStroke = null; const fenceLog = [];   // 拡張7：「柵を買う」態勢と、その記録（検品用）
   const facMoveCost = k => Math.ceil(BUILDINGS[k].cost * MOVE_RATE / 10) * 10;
   let moveMode = false, moveBtnOff = false, moveSel = null, moveHover = null, moveHoverObj = null;   // moveSel：持ち上げ中 { t:'fac'|'house'|'tree', id, o?（家・木の描く物） }、moveHover：置き場所 { tx, ty }
   const moveLog = [];                                       // 検品用：持ち上げた・置いた・やめた・断った記録
@@ -7175,25 +7247,31 @@
   const selKey = s => (s.t === 'decor' ? 'decor:' + s.id + '#' + s.k : s.t + ':' + s.id);
   const SEL_NAME = { house: '家', tree: '木' };
   const decorName = id => GA.byId[id].name;
-  const selName = s => (s.t === 'fac' ? BUILDINGS[s.id].name : s.t === 'decor' ? decorName(s.id) : s.t === 'plot' ? plotName(s.id) + 'の畑' : SEL_NAME[s.t]);
-  const selCost = s => (s.t === 'fac' ? facMoveCost(s.id) : s.t === 'house' ? MOVE_COST_HOUSE : s.t === 'decor' ? (s.k >= 0 ? MOVE_COST_DECOR : 0) : s.t === 'plot' ? MOVE_COST_PLOT : MOVE_COST_TREE);   // 飾りは動かすなら1個10G・倉庫から置くのは無料／畑は1区画10G
+  const selName = s => (s.t === 'fac' ? BUILDINGS[s.id].name : s.t === 'decor' ? decorName(s.id) : s.t === 'plot' ? plotName(s.id) + 'の畑' : s.t === 'fence' ? '柵' : SEL_NAME[s.t]);
+  const selCost = s => (s.t === 'fac' ? facMoveCost(s.id) : s.t === 'house' ? MOVE_COST_HOUSE : s.t === 'decor' ? (s.k >= 0 ? MOVE_COST_DECOR : 0) : s.t === 'plot' ? MOVE_COST_PLOT : s.t === 'fence' ? FENCE_COST : MOVE_COST_TREE);   // 飾りは動かすなら1個10G・倉庫から置くのは無料／畑・柵は10G
   const decorInst = (id, k) => (layOf()[id] || [])[k];                                   // 無ければ undefined（しまった・動かしたあとの古い指定）
   const decorTile = (id, q) => (q.tx !== undefined ? { tx: q.tx, ty: q.ty } : (([x, y]) => ({ tx: Math.floor((x - decorBaseN(id) * T / 2) / T), ty: Math.floor((y - 2) / T) }))(DECOR_SPOTS[id][q.s]));
-  const selTile = s => (s.t === 'decor' ? (s.k >= 0 && decorInst(s.id, s.k) ? decorTile(s.id, decorInst(s.id, s.k)) : { tx: -9999, ty: -9999 }) : s.t === 'fac' ? { tx: FACILITY_TILES[s.id].tx, ty: FACILITY_TILES[s.id].ty } : s.t === 'house' ? { tx: s.o.hd.tx, ty: s.o.hd.ty } : s.t === 'plot' ? (([tx, ty]) => ({ tx, ty }))(plotTile(s.id)) : { tx: Math.floor(s.o.fx / T), ty: Math.floor((s.o.fy - 2) / T) });
+  const selTile = s => (s.t === 'decor' ? (s.k >= 0 && decorInst(s.id, s.k) ? decorTile(s.id, decorInst(s.id, s.k)) : { tx: -9999, ty: -9999 }) : s.t === 'fac' ? { tx: FACILITY_TILES[s.id].tx, ty: FACILITY_TILES[s.id].ty } : s.t === 'house' ? { tx: s.o.hd.tx, ty: s.o.hd.ty } : s.t === 'plot' ? (([tx, ty]) => ({ tx, ty }))(plotTile(s.id)) : s.t === 'fence' ? (([tx, ty]) => ({ tx: +tx, ty: +ty }))(s.id.split(',')) : { tx: Math.floor(s.o.fx / T), ty: Math.floor((s.o.fy - 2) / T) });
   const selFoot = s => (s.t === 'fac' ? [2, 2] : s.t === 'house' ? [2, 1] : s.t === 'decor' ? [decorBaseN(s.id), 1] : s.t === 'plot' ? [2, 2] : [1, 1]);                  // 敷地のマス数（横×縦）
   function selSpriteRect(s, tx, ty) {                         // 置いたとき、絵が覆う範囲（木は根元のマスだけで見る）
     if (s.t === 'plot') return { x: tx * T, y: ty * T, w: PLOT_PX, h: PLOT_PX };            // 畑：敷地そのもの
     if (s.t === 'fac') { const W = SPR[s.id].width, H = SPR[s.id].height; return { x: (tx + 1) * T - (W >> 1), y: (ty + 2) * T - 2 - H, w: W, h: H + 2 }; }
     if (s.t === 'house') return { x: (tx + 1) * T - (s.o.w >> 1), y: (ty + 1) * T - 1 - s.o.h, w: s.o.w, h: s.o.h };
     if (s.t === 'decor') { const sp = decorMaxSpr(s.id); return { x: tx * T + decorBaseN(s.id) * T / 2 - sp.width / 2, y: ty * T + 6, w: sp.width, h: 8 }; }   // 飾り：足もとの幅
+    if (s.t === 'fence') return { x: tx * T + 4, y: ty * T + 6, w: 8, h: 8 };            // 柵：杭の根元
     return { x: tx * T + 8 - (s.o.w >> 1), y: ty * T + 6, w: s.o.w, h: 8 };            // 木：根元の幅（左右の枝が畑・家にかかる場所は避ける）
   }
   function selOrig(s) {                                      // 持ち上げたものの、いまの場所の四角（倉庫から置くときは無し）
     if (s.t === 'decor') { if (s.k < 0 || !decorInst(s.id, s.k)) return null; const sp = decorMaxSpr(s.id), [x, y] = decorXY(s.id, decorInst(s.id, s.k)); return { x: x - sp.width / 2, y: y - sp.height, w: sp.width, h: sp.height }; }
     const c = selTile(s), [w, h] = selFoot(s); return rectOf(c.tx, c.ty, w, h);
   }
-  function selSprite(s) { return s.t === 'fac' ? SPR[s.id] : s.t === 'decor' ? decorSprite(s.id, now()) : s.t === 'plot' ? plotImg(s.id).dry : s.o.spr; }
-  function selGhostPos(s, tx, ty) { const sp = selSprite(s); if (s.t === 'decor') return [tx * T + decorBaseN(s.id) * T / 2 - sp.width / 2, ty * T + 14 - sp.height]; if (s.t === 'plot') return [tx * T, ty * T]; return s.t === 'fac' ? [(tx + 1) * T - (sp.width >> 1), (ty + 2) * T - 2 - sp.height] : s.t === 'house' ? [(tx + 1) * T - (sp.width >> 1), (ty + 1) * T - 1 - sp.height] : [tx * T + 8 - (sp.width >> 1), ty * T + 14 - sp.height]; }
+  let fenceGhostCv = null;
+  function fenceGhost() {                       // 柵の見本（杭＋右と下への板。置く場所の目印に使う）
+    if (!fenceGhostCv) { const P = SPR.post, cv = document.createElement('canvas'); cv.width = 24; cv.height = 30; const c = cv.getContext('2d'); c.drawImage(SPR.railH, 10, 15, 12, 7); c.drawImage(SPR.railV, 6, 22, 4, 8); c.drawImage(P, 8 - (P.width >> 1), 24 - P.height); fenceGhostCv = cv; }
+    return fenceGhostCv;
+  }
+  function selSprite(s) { return s.t === 'fac' ? SPR[s.id] : s.t === 'decor' ? decorSprite(s.id, now()) : s.t === 'plot' ? plotImg(s.id).dry : s.t === 'fence' ? fenceGhost() : s.o.spr; }
+  function selGhostPos(s, tx, ty) { const sp = selSprite(s); if (s.t === 'decor') return [tx * T + decorBaseN(s.id) * T / 2 - sp.width / 2, ty * T + 14 - sp.height]; if (s.t === 'plot') return [tx * T, ty * T]; if (s.t === 'fence') return [tx * T, ty * T - 10]; return s.t === 'fac' ? [(tx + 1) * T - (sp.width >> 1), (ty + 2) * T - 2 - sp.height] : s.t === 'house' ? [(tx + 1) * T - (sp.width >> 1), (ty + 1) * T - 1 - sp.height] : [tx * T + 8 - (sp.width >> 1), ty * T + 14 - sp.height]; }
   function placeBlockers(sel) {                             // 置けない場所の四角（ドット座標）。foot＝敷地だけで見る／そうでなければ絵が覆う範囲で見る。持ち上げ中のもの自身の古い場所は含めない
     const lv = townLevel(), me = selKey(sel), out = [], add = (own, kind, foot, x, y, w, h) => { if (own !== me) out.push({ kind, foot, x, y, w, h }); };
     for (let i = 0; i < PLOT_TILES.length; i++) { const [tx, ty] = plotTile(i); add('plot:' + i, '畑', false, tx * T, ty * T, PLOT_PX, PLOT_PX); }                          // 畑（これから開く分も・今の位置。持ち上げ中の畑自身は除く）
@@ -7206,7 +7284,7 @@
     for (const o of BUILDING_KEYS) { const F = FACILITY_TILES[o], r = rectOf(F.tx, F.ty, 2, 2); add('fac:' + o, 'ほかの施設', true, r.x, r.y, r.w, r.h); }   // ほかの施設（建設予定地も）
     add('', '注文掲示板', false, BOARD.x, BOARD.y, BOARD.w, BOARD.h);
     add('', '時計塔', false, LAYOUT.tower.x - 16, LAYOUT.tower.y - SPR.tower.height, 32, SPR.tower.height);
-    const F8 = LAYOUT.fence(8); add('', '畑の柵', false, F8.x0 - 5, F8.y0 - 9, F8.x1 - F8.x0 + 10, 14); add('', '畑の柵', false, F8.x0 - 5, F8.y1 - 9, F8.x1 - F8.x0 + 10, 14); add('', '畑の柵', false, F8.x0 - 5, F8.y0 - 9, 10, F8.y1 - F8.y0 + 18); add('', '畑の柵', false, F8.x1 - 5, F8.y0 - 9, 10, F8.y1 - F8.y0 + 18);
+    for (const [ftx, fty] of state.fences || []) add('fence:' + ftx + ',' + fty, '柵', true, ftx * T, fty * T, T, T);   // 柵（拡張7：パーツのあるマス。持ち上げ中の柵自身は除く）
     if (!(sel.t === 'fac' && sel.id === 'ranch')) { const P = LAYOUT.pasture; add('', '牧場の柵', true, P.x0 - 5, P.y0 - 9, P.x1 - P.x0 + 10, P.y1 - P.y0 + 18); }   // 牧場（柵と牛）。牧場そのものを動かすときは、新しい場所の柵で調べる
     for (const o of roadStatics()) if (o.nat) add('tree:' + o.id, '木や飾り', true, o.fx - 6, o.fy - 8, 12, 8);          // 木・草むら（持ち上げ中の木自身は除く）
     for (const dq of decorList()) { const sp = decorMaxSpr(dq.id); add('decor:' + dq.key, '木や飾り', true, dq.x - sp.width / 2, DECOR_FLAT[dq.id] ? dq.y - sp.height : dq.y - 8, sp.width, DECOR_FLAT[dq.id] ? sp.height : 12); }   // 飾り（持ち上げ中の飾り自身は除く）
@@ -7244,25 +7322,26 @@
     moveOkK = key; return (moveOk = set);
   }
   const moveAnchor = (sx, sy) => { const w = toWorld(sx, sy); return { tx: Math.floor(w.x / T), ty: Math.floor(w.y / T) }; };   // タップしたマスが、左上のマスになる
-  const costTip = () => '施設は建設費の50%（' + BUILDING_KEYS.map(o => BUILDINGS[o].name + facMoveCost(o) + 'G').join('・') + '）・家は' + MOVE_COST_HOUSE + 'G・木は1本' + MOVE_COST_TREE + 'G・畑は1区画' + MOVE_COST_PLOT + 'G（空の畑だけ）';
   function moveBarUpdate() {
     const s = moveSel;
     $('moveBarTip').textContent = s
       ? (s.t === 'decor' && s.k < 0 ? selName(s) + '（飾りの倉庫から）を置きます：無料／置きたい場所のマスをタップ（そのマスが左はしになります）／やめるなら「やめる」'
         : selName(s) + 'を持ち上げ中：引越し費 ' + selCost(s) + 'G（置いた時に払います）／置きたい場所のマスをタップ（そのマスが左上になります）／' + (s.t === 'decor' ? 'しまうなら「しまう」（無料）／' : '') + 'やめるなら「やめる」')
-      : '動かしたい加工施設・家・木・飾り・畑をタップして持ち上げます（引越し費：' + costTip() + '・飾りは1個' + MOVE_COST_DECOR + 'G。飾りは「しまう」ことも無料でできます）／時計塔・広場などは動かせません';
+      : fenceBuy ? '柵を買っています：草地のマスをタップ（なぞる）で、1マス' + FENCE_COST + 'Gで置きます／終わるなら「買うのをやめる」'
+      : '動かしたい加工施設・家・木・飾り・畑・柵をタップして持ち上げます（引越し費：施設は建設費の50%・家は100G・木・飾り・畑・柵は' + MOVE_COST_TREE + 'G）／時計塔・広場などは動かせません';
     $('moveCancel').style.display = s ? '' : 'none'; $('moveStow').style.display = s && s.t === 'decor' && s.k >= 0 ? '' : 'none'; $('moveBarGold').textContent = state.gold + 'G';
+    const fb = $('moveFence'); fb.style.display = s ? 'none' : ''; fb.textContent = fenceBuy ? '買うのをやめる' : '柵を買う（' + FENCE_COST + 'G）'; fb.classList.toggle('act', fenceBuy);
   }
   function setMoveMode(on) {
     on = !!on && !visit && !tutActive();
     if (on === moveMode) return moveMode;
     if (on) setRoadMode(false);
-    moveMode = on; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null; liftedDecor = null;
+    moveMode = on; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null; liftedDecor = null; liftedFence = null; fenceBuy = false; fenceStroke = null;
     document.body.classList.toggle('movemode', on); $('moveBar').style.display = on ? 'flex' : 'none'; $('moveHud').setAttribute('aria-pressed', String(on));
     if (on) {
       for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
-      toast('引越しモード：動かしたい加工施設・家・木・飾り・畑をタップしてください', 3600);
+      toast('引越しモード：動かしたい加工施設・家・木・飾り・畑・柵をタップしてください', 3600);
     } else toast('引越しモードを終わりました', 1800);
     moveBarUpdate(); return on;
   }
@@ -7277,6 +7356,7 @@
     for (const dq of decorList()) { const sp = decorMaxSpr(dq.id); if (w.x >= dq.x - sp.width / 2 && w.x < dq.x + sp.width / 2 && w.y >= dq.y - sp.height && w.y < dq.y + 3 && (!dbest || dq.y > dbest.y)) dbest = dq; }   // 飾り
     if (dbest && (!best || dbest.y >= best.fy)) return { t: 'decor', id: dbest.id, k: dbest.k };
     if (best) return { t: best.house ? 'house' : 'tree', id: best.id, o: best };
+    const fek = fenceKey(Math.floor(w.x / T), Math.floor(w.y / T)); if (FENCESET.has(fek)) return { t: 'fence', id: fek };   // 拡張7：柵のパーツ
     const pi = plotAt(sx, sy); if (pi >= 0) return { t: 'plot', id: pi };            // 拡張6：畑（空のものだけ持ち上げられる。判定は moveSelect）
     return null;
   }
@@ -7284,13 +7364,13 @@
     if (typeof sel === 'string') sel = { t: 'fac', id: sel };
     if (sel.t === 'fac' && !movable(sel.id)) { const why = bState(sel.id) === 'building' ? 'まだ建設中なので、引越しできません' : 'まだ建てていない施設は、引越しできません'; moveLog.push({ did: 'refused', t: 'fac', id: sel.id, why: 'unbuilt' }); toast(why, 2600); return false; }
     if (sel.t === 'plot' && state.plots[sel.id]) { const why = isReady(state.plots[sel.id], now()) ? '収穫できる畑は、引越しできません（先に収穫してください）' : '作物が育っている畑は、引越しできません（空の畑だけ動かせます）'; moveLog.push({ did: 'refused', t: 'plot', id: sel.id, why: 'notempty' }); toast(why, 2600); return false; }
-    moveSel = sel; moveHover = null; liftedStatic = sel.o || null; liftedDecor = sel.t === 'decor' && sel.k >= 0 ? sel.id + '#' + sel.k : null;
+    moveSel = sel; moveHover = null; liftedStatic = sel.o || null; liftedDecor = sel.t === 'decor' && sel.k >= 0 ? sel.id + '#' + sel.k : null; liftedFence = sel.t === 'fence' ? sel.id : null;
     moveLog.push({ did: 'lift', t: sel.t, id: sel.id, k: sel.k, cost: selCost(sel), gold: state.gold }); sfx('pop'); moveBarUpdate();
     toast(sel.t === 'decor' && sel.k < 0 ? selName(sel) + 'を倉庫から出しました。置きたい場所をタップ（無料）' : selName(sel) + 'を持ち上げました。引越し費は ' + selCost(sel) + 'G（置いた時に払います）', 3400); return true;
   }
   function moveCancel() {
     if (!moveSel) return false;
-    const s = moveSel; moveSel = null; moveHover = null; liftedStatic = null; liftedDecor = null; moveLog.push({ did: 'cancel', t: s.t, id: s.id, gold: state.gold }); moveBarUpdate();
+    const s = moveSel; moveSel = null; moveHover = null; liftedStatic = null; liftedDecor = null; liftedFence = null; moveLog.push({ did: 'cancel', t: s.t, id: s.id, gold: state.gold }); moveBarUpdate();
     toast(s.t === 'decor' && s.k < 0 ? selName(s) + 'は倉庫のままです' : selName(s) + 'は元の場所のままです（お金は払っていません）', 2600); return true;
   }
   function movePlace(tx, ty) {                              // 持ち上げ中のものを (tx,ty)（左上のマス）に置く。戻り値：'moved' | 'refused'
@@ -7303,14 +7383,29 @@
     if (s.t === 'fac') state.facPos = Object.assign({}, state.facPos, { [s.id]: { tx, ty } });          // 新しいオブジェクトにして、描き直し・保存の印にする
     else if (s.t === 'house') state.housePos = Object.assign({}, state.housePos, { [s.id]: { tx, ty } });
     else if (s.t === 'plot') { state.plotPos = Object.assign({}, state.plotPos, { [s.id]: { tx, ty } }); moveGen++; }          // 拡張6：畑の位置。roadsDirty で地面（畑タイル）が組み直される
+    else if (s.t === 'fence') { const [ofx, ofy] = s.id.split(',').map(Number); state.fences = state.fences.map(p => (p[0] === ofx && p[1] === ofy) ? [tx, ty] : p); moveGen++; }   // 拡張7：柵のパーツの位置
     else if (s.t === 'decor') {                             // 飾り：動かす（元の位置を新しい位置に）／倉庫から置く（新しく1個ふやす）
       const lay = layOf(), arr = (lay[s.id] || []).slice(), q = { tx, ty };
       if (s.k >= 0) arr[s.k] = q; else arr.push(q);
       state.decorLay = Object.assign({}, lay, { [s.id]: arr }); decorLayRef = state.decorLay; decorGen++; moveGen++;
     } else state.treePos = Object.assign({}, state.treePos, { [s.id]: { tx, ty } });
-    syncFacPos(); roadsDirty = true; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null; liftedDecor = null; hudSig = '';
+    syncFacPos(); roadsDirty = true; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null; liftedDecor = null; liftedFence = null; hudSig = '';
     moveLog.push({ did: 'moved', t: s.t, id: s.id, from: cur, to: { tx, ty }, cost, gold: state.gold }); save(); sfx('plant'); moveBarUpdate();
     toast(s.t === 'decor' && s.k < 0 ? selName(s) + 'を置きました（無料）' : selName(s) + 'を引越ししました（−' + cost + 'G）', 3000); return 'moved';
+  }
+  function fenceWhy(tx, ty) {                               // 柵を置けない理由（置けるなら ''）。判定は引越しの1マス物と同じ
+    const w = relocTileWhy(tx, ty); if (w) return w;
+    if (FENCESET.has(fenceKey(tx, ty))) return 'すでに柵があります';
+    const fr = rectOf(tx, ty, 1, 1);
+    for (const b of placeBlk({ t: 'fence', id: '__new__' })) if (hitRect(fr, b)) return b.foot ? (b.kind === '木や飾り' ? '木や飾りのある場所には置けません' : b.kind + 'の上には置けません') : b.kind + 'にかかるので置けません';
+    return '';
+  }
+  function fenceAct(tx, ty, loud) {                         // 柵を1マス買って置く。loud のときだけ理由を声に出す（なぞり中は記録だけ）
+    const why = fenceWhy(tx, ty);
+    if (why) { fenceLog.push({ did: 'refused', tx, ty, why }); if (loud) toast(why, 2400); return 'refused'; }
+    if (state.gold < FENCE_COST) { fenceLog.push({ did: 'refused', tx, ty, why: 'gold' }); if (loud) toast('ゴールドが足りません（柵は1マス' + FENCE_COST + 'G・いま ' + state.gold + 'G）', 2600); return 'refused'; }
+    state.gold -= FENCE_COST; state.fences = (state.fences || []).concat([[tx, ty]]); FENCESET.add(fenceKey(tx, ty)); moveGen++; roadsDirty = true;
+    fenceLog.push({ did: 'bought', tx, ty, gold: state.gold }); save(); sfx('plant'); moveBarUpdate(); return 'bought';
   }
   function moveStow() {                                     // 置いてある飾りを倉庫にしまう（無料）
     const s = moveSel; if (!s || s.t !== 'decor' || s.k < 0) return false;
@@ -7336,6 +7431,7 @@
   function openDecorStore() { if (visit || tutActive()) return; for (const id of ['warehousePanel', 'dexPanel']) $(id).style.display = 'none'; renderDecorStore(); $('decorStorePanel').style.display = 'flex'; }
   $('decorStoreClose').onclick = () => { $('decorStorePanel').style.display = 'none'; };
   document.querySelectorAll('.decorStoreOpen').forEach(b => { b.onclick = openDecorStore; });
+  $('moveFence').onclick = () => { if (!moveMode || moveSel) return; fenceBuy = !fenceBuy; fenceStroke = null; sfx('pop'); moveBarUpdate(); if (fenceBuy) toast('柵を買います：置きたい草地のマスをタップ（なぞっても置けます）。1マス' + FENCE_COST + 'G', 3200); };
   $('moveHud').onclick = () => setMoveMode(!moveMode);
   $('moveExit').onclick = () => setMoveMode(false);
   $('moveCancel').onclick = () => moveCancel();
@@ -7370,10 +7466,10 @@
     else {
       for (const k of BUILDING_KEYS) if (movable(k)) list.push({ t: 'fac', id: k });
       for (const o of visStatics) if (o.house) list.push({ t: 'house', id: o.id, o });
-      if (moveHoverObj && (moveHoverObj.t === 'tree' || moveHoverObj.t === 'decor' || moveHoverObj.t === 'plot')) list.push(moveHoverObj);
+      if (moveHoverObj && (moveHoverObj.t === 'tree' || moveHoverObj.t === 'decor' || moveHoverObj.t === 'plot' || moveHoverObj.t === 'fence')) list.push(moveHoverObj);
     }
     for (const s of list) {
-      const cost = selCost(s), wp = s.t === 'fac' ? { x: FAC[s.id].x, y: FAC[s.id].y + 3 } : s.t === 'decor' ? (s.k >= 0 && decorInst(s.id, s.k) ? (([x, y]) => ({ x, y: y + 3 }))(decorXY(s.id, decorInst(s.id, s.k))) : null) : s.t === 'plot' ? ((R) => ({ x: R.x + PLOT_PX / 2, y: R.y + PLOT_PX + 3 }))(plotRect(s.id)) : { x: s.o.fx, y: s.o.fy + 3 };
+      const cost = selCost(s), wp = s.t === 'fac' ? { x: FAC[s.id].x, y: FAC[s.id].y + 3 } : s.t === 'decor' ? (s.k >= 0 && decorInst(s.id, s.k) ? (([x, y]) => ({ x, y: y + 3 }))(decorXY(s.id, decorInst(s.id, s.k))) : null) : s.t === 'plot' ? ((R) => ({ x: R.x + PLOT_PX / 2, y: R.y + PLOT_PX + 3 }))(plotRect(s.id)) : s.t === 'fence' ? (([fx2, fy2]) => ({ x: fx2 * T + 8, y: (fy2 + 1) * T + 3 }))(s.id.split(',').map(Number)) : { x: s.o.fx, y: s.o.fy + 3 };
       if (!wp) continue;                                     // 倉庫から置くときは町にまだ無いので札なし
       const p = toScreen(wp.x, wp.y), txt = (moveSel ? '持ち上げ中 ' : '引越し ') + cost + 'G', w = c.measureText(txt).width + 12, x = p.x - w / 2, y = p.y;
       if (x > VW || x + w < 0 || y > VH || y < -20) continue;
@@ -7430,6 +7526,7 @@
       gesture = 'road'; roadStroke = null; const q = roadAt(ex(e), ey(e)); roadAct(q.tx, q.ty); if (roadStroke) roadStroke.last = q.tx + ',' + q.ty; return;
     }
     if (moveMode) {                                          // 引越しモード：施設をタップして持ち上げ → 置きたい場所のマスをタップ（押している間は置き場所の見本が出る）。畑・掲示板・時計塔などは操作できない（2本指でカメラ）
+      if (fenceBuy) { gesture = 'fencebuy'; const q = moveAnchor(ex(e), ey(e)); fenceAct(q.tx, q.ty, true); fenceStroke = { last: q.tx + ',' + q.ty }; return; }   // 拡張7：柵を買う態勢では、タップ（なぞる）で柵を置く
       if (moveSel) { gesture = 'move'; moveHover = moveAnchor(ex(e), ey(e)); return; }
       const hm = hitMove(ex(e), ey(e));
       if (hm) { gesture = 'movesel'; moveSelect(hm); return; }
@@ -7459,6 +7556,8 @@
       apply(plotAt(ex(e), ey(e)));
     } else if (gesture === 'move' && moveMode) {
       moveHover = moveAnchor(ex(e), ey(e));
+    } else if (gesture === 'fencebuy' && moveMode) {
+      const q = moveAnchor(ex(e), ey(e)); if (!fenceStroke || fenceStroke.last !== q.tx + ',' + q.ty) { fenceAct(q.tx, q.ty, false); fenceStroke && (fenceStroke.last = q.tx + ',' + q.ty); }
     } else if (gesture === 'road' && roadMode) {
       const q = roadAt(ex(e), ey(e)); if (!roadStroke || roadStroke.last !== q.tx + ',' + q.ty) { roadAct(q.tx, q.ty); roadStroke && (roadStroke.last = q.tx + ',' + q.ty); }
     }
@@ -7466,12 +7565,13 @@
   const up = e => {
     ptrs.delete(e.pointerId);
     if (ptrs.size === 0) {
-      if (gesture === 'farm') endStroke();
+      if (gesture === 'farm') { endStroke(); endPlantStroke(); }
       if (gesture === 'road') roadStroke = null;
+      if (gesture === 'fencebuy') fenceStroke = null;
       if (gesture === 'move' && moveMode && moveSel && e.type === 'pointerup') { const q = moveAnchor(ex(e), ey(e)); movePlace(q.tx, q.ty); }
       const tapped = e.type === 'pointerup' && gesture === 'pan' && pan && pan.tap && pan.moved < 8 ? pan.tap : null;
       gesture = null; mode = null; touched = new Set(); canvas.classList.remove('grabbing');
-      if (tapped === 'mv') toast('引越しできるのは加工施設・家・木・飾り・畑だけです（時計塔・広場などは動かせません）', 2600);
+      if (tapped === 'mv') toast('引越しできるのは加工施設・家・木・飾り・畑・柵だけです（時計塔・広場などは動かせません）', 2600);
       else if (tapped === 'board') openOrders(); else if (tapped === 'bell') ringBell(); else if (tapped === 'tower') openDrill(); else if (tapped && tapped.startsWith('fac:')) openFac(tapped.slice(4));
     }
     else if (gesture === 'pinch' && ptrs.size === 1) { const [q] = ptrs.values(); startPan(q.x, q.y); }
@@ -7556,6 +7656,7 @@
       cost: (t, id, k) => selCost({ t, id, k }), why: (t, id, tx, ty, k) => relocWhy({ t, id, k, o: (t === 'fac' || t === 'decor') ? undefined : statics.find(o => o.id === id) }, tx, ty), ok: (t, id, k) => [...moveOkSet({ t, id, k, o: (t === 'fac' || t === 'decor') ? undefined : statics.find(o => o.id === id) })],
       tile: k => ({ tx: FACILITY_TILES[k].tx, ty: FACILITY_TILES[k].ty }), tiles: () => JSON.parse(JSON.stringify(FACILITY_TILES)), home: () => JSON.parse(JSON.stringify(FACILITY_HOME)), pasture: () => Object.assign({}, LAYOUT.pasture), facPos: () => JSON.parse(JSON.stringify(state.facPos || {})),
       plotPos: () => JSON.parse(JSON.stringify(state.plotPos || {})), plotTile: i => plotTile(i).slice(), plotHome: i => plotTileHome(i).slice(),
+      fences: () => JSON.parse(JSON.stringify(state.fences || [])), fenceAt: (tx, ty) => FENCESET.has(fenceKey(tx, ty)), fenceWhy: (tx, ty) => fenceWhy(tx, ty), fenceAct: (tx, ty) => fenceAct(tx, ty, true), fenceBuy: () => fenceBuy, setFenceBuy: on => { fenceBuy = !!on && moveMode; moveBarUpdate(); return fenceBuy; }, fenceLog: () => fenceLog.slice(), clearFenceLog: () => { fenceLog.length = 0; },
       houses: () => statics.filter(o => o.house).map(o => ({ id: o.id, tx: o.hd.tx, ty: o.hd.ty, home: Object.assign({}, o.hd.home0), lv: o.minLv, shown: visStatics.includes(o), fx: o.fx, fy: o.fy, w: o.w, h: o.h })),
       trees: () => statics.filter(o => o.tree).map(o => ({ id: o.id, tx: Math.floor(o.fx / T), ty: Math.floor((o.fy - 2) / T), fx: o.fx, fy: o.fy, shown: visStatics.includes(o), w: o.w, h: o.h })),
       decor: () => ({ lay: JSON.parse(JSON.stringify(layOf())), list: decorList(), placed: Object.fromEntries(Object.keys(DECOR_SPOTS).map(id => [id, decorPlaced(id)])), stored: Object.fromEntries(Object.keys(DECOR_SPOTS).map(id => [id, decorStored(id)])), gen: decorGen }),
@@ -7648,7 +7749,7 @@
       fest: fest && { kind: fest.kind, n: fest.conf.length, fw: fest.fw.length, dur: fest.dur, age: performance.now() / 1000 - fest.t0 },
       gather: gather && { why: gather.why, age: performance.now() / 1000 - gather.t0 }, bell: !!bell,
       spin: towerSpin && Object.assign({ p: spinP() }, towerSpin), spinLog: spinLog.slice(), lvPanel: lastLvPanel, lvOpen: panelOpen('lvPanel'), tutDoneOpen: panelOpen('tutDonePanel'),
-      tutDone: { sub: $('tdSub').textContent, goal: $('tdGoal').textContent }, hvLog: hvLog.slice(), stroke: stroke && Object.assign({}, stroke) }),
+      tutDone: { sub: $('tdSub').textContent, goal: $('tdGoal').textContent }, hvLog: hvLog.slice(), ptLog: ptLog.slice(), stroke: stroke && Object.assign({}, stroke) }),
     levelUnlocks: lv => levelUnlocks(lv),
     unlockData: () => ({ crops: CROP_KEYS.map(k => [k, CROPS[k].name, CROPS[k].unlockLv]), buildings: BUILDING_KEYS.map(k => [k, BUILDINGS[k].name, BUILDINGS[k].unlockLv]),
       recipes: Object.keys(RECIPES).map(k => [k, RECIPES[k].product.name, RECIPES[k].unlockLv || null]), plots: [1, 2, 3, 4, 5, 6, 7, 8].map(plotsForLevel), sp: Object.assign({}, SP_UNLOCK), trade: TRADE_LV,

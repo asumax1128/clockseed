@@ -215,7 +215,7 @@ log('--- セーブ ---');
   const T=Date.now();
   const v16=base(LV[7],{gold:777,storage:{wheat:5}});v16.saveVersion=16;delete v16.roads;v16.plots=Array(24).fill(null);v16.plots[0]={crop:'wheat',plantedAt:T-1000,readyAt:T+100000};
   const pg=await boot(v16);const g=await st(pg),bk=await pg.evaluate(()=>localStorage.getItem('clockseed.save.v16.backup'));
-  ok(g.saveVersion===21&&!!bk&&JSON.parse(bk).saveVersion===16&&Array.isArray(g.roads)&&g.roads.length===0,'[v16 → v21] saveVersion 16 → 21（v17〜v20を経由）・元のセーブを退避・道は「無し」から（roads: []）');
+  ok(g.saveVersion===22&&!!bk&&JSON.parse(bk).saveVersion===16&&Array.isArray(g.roads)&&g.roads.length===0,'[v16 → v22] saveVersion 16 → 22（v17〜v21を経由）・元のセーブを退避・道は「無し」から（roads: []）');
   ok(g.gold===777&&g.storage.wheat===5&&JSON.stringify(g.plots[0])===JSON.stringify(v16.plots[0])&&g.townExp===LV[7],'[v16 → v17] ゴールド・倉庫・畑・町経験値はそのまま');
   ok((await R(pg,'own')).length===0&&!(await pg.isVisible('#roadBar')),'[v16 → v17] 道は無し・道づくりモードではない');
   await pg.context().close();

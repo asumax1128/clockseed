@@ -2253,9 +2253,10 @@
   function bTapCard(sel, i) { const at = sel.indexOf(i); if (at >= 0) sel.splice(at, 1); else if (sel.length < 2) sel.push(i); else { sel.length = 0; sel.push(i); } return sel; }
 
   // ---- 出題：えらんだティアの組から一様に。直前に出した組は避ける ----
-  function pick(tier, rng, avoid) {
-    const list = POOL.filter(p => p.tier === tier && (!avoid || avoid.indexOf(p.key) < 0));
-    const from = list.length ? list : POOL.filter(p => p.tier === tier);
+  function pick(tier, rng, avoid) {   // tier が null のときは難易度分けなし：全プールから出す
+    const inT = p => !tier || p.tier === tier;
+    const list = POOL.filter(p => inT(p) && (!avoid || avoid.indexOf(p.key) < 0));
+    const from = list.length ? list : POOL.filter(inT);
     return from[Math.floor(rng() * from.length)];
   }
   root.ClockseedTP = { POOL, TIERS, TIER_SOLUTIONS, SYM, frac, eq, fracStr, approx, leaf, node, infix, evalTree, leaves, judge, parse,
@@ -6542,13 +6543,13 @@
   function openTp() {
     if (!spOpen('TP')) return;                          // 町Lv4で解放
     $('drillPanel').style.display = 'none'; ds = null;
-    tpz = { stage: 'select', tier: '入門', mode: 'A', recent: [], earned: { sec: 0, shards: 0, ok: 0, n: 0, tickets: 0 } };
+    tpz = { stage: 'select', mode: 'A', recent: [], earned: { sec: 0, shards: 0, ok: 0, n: 0, tickets: 0 } };
     $('tpPanel').style.display = 'flex'; renderTp();
   }
   function closeTp() { tpz = null; $('tpPanel').style.display = 'none'; hudSig = ''; openDrill(); }
-  function tpNew(tier) {
-    if (tier) tpz.tier = tier;
-    const e = TPZ.pick(tpz.tier, Math.random, tpz.recent);
+  function closeTpTown() { tpz = null; $('tpPanel').style.display = 'none'; hudSig = ''; }   // 町へ直行（ドリルメニューは開かない）
+  function tpNew() {
+    const e = TPZ.pick(null, Math.random, tpz.recent);
     tpz.recent = tpz.recent.concat(e.key).slice(-8);
     Object.assign(tpz, { stage: 'play', entry: e, board: TPZ.newBoard(e.digits), inA: TPZ.newInputA(), selB: [], msg: '', msgKind: '', done: null, result: null });
     renderTp();
@@ -6564,23 +6565,19 @@
   function renderTp() {
     const el = $('tpBody');
     if (tpz.stage === 'select') {
-      const cnt = t => TPZ.POOL.filter(p => p.tier === t).length, r = state.drill.stats[TP_TYPE] || { ok: 0, n: 0 };
-      const desc = { '入門': '答え方がたくさんある組（解き方 40〜95通り）', '初級': '解き方 20〜39通りの組', '中級': '解き方 10〜19通りの組' };
-      el.innerHTML = '<div class="tp-select"><h2>テンパズル（移植版）</h2><p>4つの数を1回ずつ使い、＋−×÷で <b>10</b> を作ろう。2枚のカードを合体させていき、最後の1枚が10になれば正解。</p>' +
-        '<div class="tp-tiers">' + TPZ.TIERS.map(t => '<button class="tool pix tp-tier' + (tpz.tier === t ? ' sel' : '') + '" data-tier="' + t + '"><b>' + t + '</b><small>' + desc[t] + '</small><small>' + cnt(t) + '組</small></button>').join('') + '</div>' +
+      const r = state.drill.stats[TP_TYPE] || { ok: 0, n: 0 };
+      el.innerHTML = '<div class="tp-select"><h2>テンパズル（移植版）</h2><p>4つの数を1回ずつ使い、＋−×÷で <b>10</b> を作ろう。<br>2枚のカードを合体させていき、最後の1枚が10になれば正解。</p>' +
         '<div class="tp-modes"><span>操作方法</span>' +
         '<button class="tool pix' + (tpz.mode === 'A' ? ' sel' : '') + '" data-mode="A">A　数字 → 記号 → 数字</button>' +
         '<button class="tool pix' + (tpz.mode === 'B' ? ' sel' : '') + '" data-mode="B">B　数字2枚 → 記号</button></div>' +
-        '<p class="tp-note">1問解くごとに特殊ドリルのごほうび（' + tpSpNote() + '）。ギブアップ（答えを見る）した問題はごほうびなし・連続正解が0に。</p>' +
+        '<p class="tp-note">1問解くごとに特殊ドリルのごほうび（' + tpSpNote() + '）。<br>ギブアップ（答えを見る）した問題はごほうびなし・連続正解が0に。</p>' +
         '<div class="tp-stat">これまで 正解 ' + r.ok + ' / ' + r.n + '</div>' +
-        '<button class="tool pix act tp-go" id="tpGo">' + tpz.tier + 'で はじめる</button></div>';
-      el.querySelectorAll('[data-tier]').forEach(b => b.onclick = () => { tpz.tier = b.dataset.tier; renderTp(); });
+        '<button class="tool pix act tp-go" id="tpGo">あそぶ</button></div>';
       el.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { tpz.mode = b.dataset.mode; renderTp(); });
       $('tpGo').onclick = () => tpNew(); return;
     }
     const e = tpz.entry, b = tpz.board, A = tpz.mode === 'A', won = TPZ.isWin(b);
-    let h = '<div class="tp-head"><span class="tp-chip">' + e.tier + '</span><span class="tp-digits">' + e.digits.join('　') + '</span>' +
-      '<button class="tool pix small" id="tpTier">難易度</button></div>';
+    let h = '<div class="tp-head"><span class="tp-digits">' + e.digits.join('　') + '</span></div>';
     h += '<div class="tp-cards" id="tpCards">' + b.cards.map((c, i) => {
       const si = A ? (tpz.inA.first === i ? 0 : -1) : tpz.selB.indexOf(i);
       return '<button class="tp-card' + (si >= 0 ? ' sel' : '') + (won ? ' won' : '') + '" data-i="' + i + '"' + (tpz.done ? ' disabled' : '') + '>' + (si >= 0 && !A ? '<span class="ord">' + (si + 1) + '</span>' : '') + tpCardHTML(c.v) + '</button>';
@@ -6601,7 +6598,7 @@
     if (tpz.done === 'solved') h += '<div class="tp-done ok" id="tpDone"><b>10 ができた！</b><span>' + fmtMath(TPZ.infix(b.cards[0].e)) + ' = 10</span><small>' + tpz.result + '</small></div>';
     if (tpz.done === 'gaveup') h += '<div class="tp-done ng" id="tpDone"><b>答えの一例</b><span>' + fmtMath(TPZ.infix(TPZ.parse(e.example))) + ' = 10</span><small>ギブアップ：ごほうびなし・連続正解は0になりました</small></div>';
     h += '<div class="tp-nav">' + (tpz.done ? '' : '<button class="tool pix" id="tpGive">ギブアップ（答えを見る）</button><button class="tool pix" id="tpSkip">別の問題へ →</button>') +
-      (tpz.done ? '<button class="tool pix act" id="tpNext">次の問題へ →</button>' : '') + '</div>';
+      (tpz.done ? '<button class="tool pix act" id="tpNext">次の問題へ →</button>' : '') + '<button class="tool pix" id="tpTown">町に戻る</button></div>';
     const E = tpz.earned;
     h += '<div class="tp-foot"><span id="tpEarn">' + icon('ic_hourglass') + '+' + fmtStock(E.sec) + ' ' + icon('ic_shard') + '+' + fmtShard(E.shards) + '　解いた数 ' + E.ok + '</span><small>' + tpSpNote() + '</small></div>';
     $('tpBody').innerHTML = h;
@@ -6614,7 +6611,7 @@
     on('tpGive', () => { tpz.done = 'gaveup'; tpPay(false); renderTp(); });
     on('tpSkip', () => tpNew());
     on('tpNext', () => tpNew());
-    on('tpTier', () => { tpz.stage = 'select'; renderTp(); });
+    on('tpTown', closeTpTown);
   }
   function tpAfterMerge() {
     const b = tpz.board;
@@ -7856,7 +7853,7 @@
     trade: () => ({ visiting: !!visit, visit: visit ? visit.data : null, level: townLevel(), uid: state.trade.uid, stock: Object.assign({}, state.trade.stock), received: state.trade.received.slice(),
       decor: Object.fromEntries(CODE.DECOR.map(id => [id, state.gacha.items[id] || 0])), treeStage: treeStage(), charm: charmPoints(), myCode: myTownCode(),
       buildings: BUILDING_KEYS.filter(k => state.buildings[k]), plots: activePlots(), houses: visStatics.filter(o => o.house).length }),
-    tp: () => (tpz ? { stage: tpz.stage, tier: tpz.tier, mode: tpz.mode, key: tpz.entry && tpz.entry.key, digits: tpz.entry && tpz.entry.digits, example: tpz.entry && tpz.entry.example,
+    tp: () => (tpz ? { stage: tpz.stage, tier: tpz.entry && tpz.entry.tier, mode: tpz.mode, key: tpz.entry && tpz.entry.key, digits: tpz.entry && tpz.entry.digits, example: tpz.entry && tpz.entry.example,
       cards: tpz.board ? tpz.board.cards.map(c => TPZ.fracStr(c.v)) : null, done: tpz.done || null, msg: tpz.msg, earned: Object.assign({}, tpz.earned) } : null),
     fxfTileCenter: id => { const el = document.querySelector('#fxfGrid [data-tile-id="' + id + '"]'); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; },
     drillSetInfo: () => (ds ? { kind: ds.kind || 'set', level: ds.level, i: ds.i, set: ds.set.map(p => ({ type: p.type, level: p.level, role: p.role })) } : null),

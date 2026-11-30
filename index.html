@@ -3182,12 +3182,17 @@
      ===================================================================== */
   const $ = id => document.getElementById(id);
 
-  // ---------- 音（WebAudio で生成。外部ファイルなし） ----------
+  // ---------- 音（効果音は WebAudio で生成。BGM は曲ファイル＋生成の予備） ----------
   // 効果音：正解・不正解・植える・収穫・納品・コイン・建設完了・レベルアップ・ガチャ（レア度別）・鐘・花丸
-  // BGM：オルゴール風のループ（自作の旋律）。ブラウザの決まりで、最初のタップのあとに鳴り始める
+  // BGM：町の曲「のどかな村」（音楽の卵・takai 作）をファイルから再生し、曲に入っているループポイントでくり返す。
+  //       ファイルが読めない環境では従来のオルゴール風ループ（自作の旋律）に自動で切り替える。
+  //       ブラウザの決まりで、最初のタップのあとに鳴り始める
   const SND = (() => {
     const AC = window.AudioContext || window.webkitAudioContext;
     let ac = null, master = null, seBus = null, bgmBus = null, timer = null, nextT = 0, step = 0, unlocked = false;
+    // 町のBGM（曲ファイル）：ループポイントは曲ファイルのタグ（サンプル数）を秒に直したもの
+    const BGM_LOOP_START = 265244 / 44100, BGM_LOOP_END = (265244 + 3140578) / 44100;
+    let fileState = 'idle', fileBuf = null, fileSrc = null;   // fileState：idle→loading→ready／failed（failed のときは生成BGM）
     const log = [];                                       // 検品用：鳴らした効果音の記録（直近50件）
     const conf = () => (visit ? visit.real : state).settings;
     const hz = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -3199,6 +3204,7 @@
         seBus = ac.createGain(); seBus.gain.value = 0.5; seBus.connect(master);
         bgmBus = ac.createGain(); bgmBus.gain.value = 0; bgmBus.connect(master);
       }
+      loadBgmFile();
       if (ac.state === 'suspended') ac.resume().catch(() => {});
       return ac;
     }
@@ -3250,7 +3256,38 @@
       log.push(arg === undefined ? { name, played: ok } : { name, played: ok, arg }); if (log.length > 50) log.shift();
       return ok;
     }
-    // ----- BGM：オルゴール風の8小節ループ（ハ長調・♩=92）-----
+    // ----- 町のBGM（曲ファイル「のどかな村」） -----
+    // Safari は ogg を再生できないので、同じ曲の m4a（AAC）も置き、再生できる方を選ぶ。
+    // file:// では fetch が使えない（検品環境）ので、最初から生成BGMに倒す。
+    function loadBgmFile() {
+      if (fileState !== 'idle' || !ac) return;
+      if (location.protocol === 'file:') { fileState = 'failed'; return; }
+      fileState = 'loading';
+      let oggOk = false;
+      try { const a = document.createElement('audio'); oggOk = !!a.canPlayType && a.canPlayType('audio/ogg; codecs="vorbis"') !== ''; } catch (e) {}
+      const url = oggOk ? 'bgm-nodokana-mura.ogg' : 'bgm-nodokana-mura.m4a';
+      let settled = false;
+      const fail = () => { if (settled) return; settled = true; fileState = 'failed'; fileBuf = null; if (!timer && !fileSrc && unlocked && !titleUp && conf().bgm) startGenBgm(); };
+      fetch(url).then(r => { if (!r.ok) throw new Error('bgm http ' + r.status); return r.arrayBuffer(); }).then(ab => {
+        const done = buf => { if (settled) return; settled = true; fileBuf = buf; fileState = 'ready'; if (unlocked && !titleUp && conf().bgm && !fileSrc && !timer) startFileBgm(); };
+        try { const p = ac.decodeAudioData(ab, done, fail); if (p && p.catch) p.catch(fail); } catch (e) { fail(); }
+      }).catch(fail);
+    }
+    function startFileBgm() {
+      if (!fileBuf || fileSrc || !ac) return;
+      const s = ac.createBufferSource(); s.buffer = fileBuf; s.loop = true;
+      s.loopStart = BGM_LOOP_START; s.loopEnd = Math.min(BGM_LOOP_END, fileBuf.duration);
+      s.connect(bgmBus); fileSrc = s;
+      bgmBus.gain.cancelScheduledValues(ac.currentTime); bgmBus.gain.setValueAtTime(0.0001, ac.currentTime); bgmBus.gain.exponentialRampToValueAtTime(0.5, ac.currentTime + 1.5);
+      try { s.start(0, 0); } catch (e) { fileSrc = null; }
+    }
+    function stopFileBgm() {
+      if (!fileSrc) return;
+      const s = fileSrc; fileSrc = null;
+      s.onended = () => { try { s.disconnect(); } catch (e) {} };
+      try { s.stop(ac.currentTime + 0.35); } catch (e) { try { s.disconnect(); } catch (e2) {} }
+    }
+    // ----- BGM（予備）：オルゴール風の8小節ループ（ハ長調・♩=92）-----
     // コード進行（1小節1コード）：C → G/B → Am → Em/G → F → C/E → Dm → G（くり返し）。
     // 低音（各小節の根音）と、薄い分散和音（8分音符）の上に、主旋律（4分音符）を重ねる。root・arp・mel は MIDI の音番号（60＝中央のド）
     const BPM = 92, STEP = 60 / BPM / 2;                  // 1ステップ＝8分音符
@@ -3285,14 +3322,21 @@
         nextT += STEP; step++;
       }
     }
-    function bgmOn() {
-      if (titleUp || !conf().bgm || !unlocked || !ensure() || timer) return;   // タイトル画面のあいだは鳴らさない（「タップではじめる」で鳴り始める）
+    function startGenBgm() {                              // 生成BGM（曲ファイルが読めないときの予備）
+      if (timer || !ac) return;
       nextT = ac.currentTime + 0.1; step = 0;
       bgmBus.gain.cancelScheduledValues(ac.currentTime); bgmBus.gain.setValueAtTime(0.0001, ac.currentTime); bgmBus.gain.exponentialRampToValueAtTime(0.5, ac.currentTime + 1.5);
       schedule(); timer = setInterval(schedule, 150);
     }
+    function bgmOn() {
+      if (titleUp || !conf().bgm || !unlocked || !ensure() || timer || fileSrc) return;   // タイトル画面のあいだは鳴らさない（「タップではじめる」で鳴り始める）
+      if (fileState === 'ready') startFileBgm();
+      else if (fileState === 'failed') startGenBgm();
+      else { loadBgmFile(); if (fileState === 'failed') startGenBgm(); }   // 読み込み中：終われば loadBgmFile 側が鳴らし始める
+    }
     function bgmOff() {
       if (timer) { clearInterval(timer); timer = null; }
+      stopFileBgm();
       if (ac) { bgmBus.gain.cancelScheduledValues(ac.currentTime); bgmBus.gain.setValueAtTime(bgmBus.gain.value, ac.currentTime); bgmBus.gain.linearRampToValueAtTime(0, ac.currentTime + 0.3); }
     }
     function unlock() {                                   // 最初のタップ（またはキー）で音を使えるようにする
@@ -3318,7 +3362,7 @@
     $('seBtn').onclick = () => set('se', !conf().se);
     $('tBgm').onclick = () => set('bgm', !conf().bgm); $('tSe').onclick = () => set('se', !conf().se);   // タイトル画面でも切り替えられる
     syncButtons();
-    return { play, set, syncButtons, start: () => bgmOn(), info: () => ({ unlocked, ctx: ac ? ac.state : null, bgm: !!timer, settings: Object.assign({}, conf()), log: log.slice(), bpm: BPM, step: STEP, score: JSON.parse(JSON.stringify(SCORE)), bgmLog: bgmLog.slice() }) };
+    return { play, set, syncButtons, start: () => bgmOn(), info: () => ({ unlocked, ctx: ac ? ac.state : null, bgm: !!timer || !!fileSrc, bgmFile: { state: fileState, playing: !!fileSrc, dur: fileBuf ? fileBuf.duration : 0, loopStart: BGM_LOOP_START, loopEnd: BGM_LOOP_END }, settings: Object.assign({}, conf()), log: log.slice(), bpm: BPM, step: STEP, score: JSON.parse(JSON.stringify(SCORE)), bgmLog: bgmLog.slice() }) };
   })();
   const sfx = (name, arg) => SND.play(name, arg);
   // ---------- 出来事のログ（段階8a）：最新の1行を上の帯に流し、タップで直近30件 ----------

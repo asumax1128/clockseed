@@ -1,5 +1,5 @@
 // 拡張16「道の種類」の通しテスト
-//  ① タイトル Ver. 1.16／道バーに種類ボタン3つ（Lv8では全て有効）
+//  ① タイトル Ver. 1.18／道バーに種類ボタン3つ（Lv8では全て有効）
 //  ② 土の道：10G・保存は [x,y]・タイルは DIRT(3)
 //  ③ 石の道：30G・保存は [x,y,1]・タイルは STONE(2)
 //  ④ 道路：50G・保存は [x,y,2]・タイルは ASPHALT(12)
@@ -39,7 +39,7 @@ const { chromium } = require('playwright');
 
   // ===== Lv8：全種類 =====
   let [ctx, pg] = await boot(null);
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.16', '① タイトルは Ver. 1.16');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.18', '① タイトルは Ver. 1.18');
   await R(pg, 'set', true); await pg.waitForTimeout(150);
   const btns = await pg.locator('#roadTypes .rtype').count();
   const dis = await pg.evaluate(() => [...document.querySelectorAll('#roadTypes .rtype')].map(b => b.disabled));

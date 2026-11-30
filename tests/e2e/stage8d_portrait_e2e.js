@@ -134,11 +134,11 @@ const notice=pg=>pg.evaluate(()=>{const n=document.getElementById('rotateNotice'
  const mainUrl='file://'+mainFile+'?debug=1&intro=0';
  for(const [w,h] of [[1180,820],[1024,768],[768,1024]]){
    const snap=async u=>{const pg=await boot(w,h,save(5),{mobile:false,u});const tp=await H(pg,'towerPos');await H(pg,'lookAt',tp.x,tp.y,1.2);const tc=await H(pg,'towerCenter');await pg.mouse.click(tc.x,tc.y);await pg.waitForTimeout(400);
-     await pg.addStyleTag({content:'.lvgrid{visibility:hidden}'});await pg.waitForTimeout(100);   // ドリルの段階再編：難度ボタン（A〜E の5つ → A〜F の6つ）だけが main との違い（それを隠して比べる。6つの並びは drill_tiers_e2e で確かめる）
-     const text=await pg.evaluate(()=>document.getElementById('drillBody').innerText.replace(/\s+/g,' ').trim());
      const vis=await pg.evaluate(()=>['.dstat','.tstats','.setnote','#drillStartBtn','.lvbtn span','.lvbtn small','.sphead small','.gpity','.spbtns small'].map(s=>[s,[...document.querySelectorAll('#drillBody '+s)].some(e=>e.offsetParent!==null&&getComputedStyle(e).display!=='none')]));
+     await pg.addStyleTag({content:'.lvgrid{display:none!important}'});await pg.waitForTimeout(100);   // ドリルの段階再編：難度ボタン（A〜E の5つ → A〜F の6つ）だけが main との違い（それを隠して比べる。6つの並びは drill_tiers_e2e で確かめる）
+     const text=await pg.evaluate(()=>document.getElementById('drillBody').innerText.replace(/\s+/g,' ').trim());
      const png=await pg.locator('#drillPanel .box').screenshot({animations:'disabled'});
-     await pg.addStyleTag({content:'.lvgrid{visibility:visible}'});await pg.locator('.lvbtn').nth(2).click();await pg.waitForTimeout(200);const sel=await pg.evaluate(()=>({sel:document.querySelector('.lvbtn.sel b')?.textContent,started:!!document.querySelector('.dq-prompt')}));
+     await pg.addStyleTag({content:'.lvgrid{display:grid!important}'});await pg.locator('.lvbtn').nth(2).click();await pg.waitForTimeout(200);const sel=await pg.evaluate(()=>({sel:document.querySelector('.lvbtn.sel b')?.textContent,started:!!document.querySelector('.dq-prompt')}));
      await pg.context().close();return {text,vis,png,sel};};
    const a=await snap(mainUrl),n=await snap(url);
    ok(a.text===n.text&&JSON.stringify(a.vis)===JSON.stringify(n.vis)&&a.vis.every(([,v])=>v),'['+w+'×'+h+'] ドリルメニューの文字・説明文の表示が main と同じ（説明文あり）',a.text===n.text?'':'\n main: '+a.text.slice(0,120)+'\n new : '+n.text.slice(0,120));

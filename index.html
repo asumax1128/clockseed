@@ -671,6 +671,10 @@
   <div class="panelhd"><b id="facTitle">製粉所</b><button id="facClose" aria-label="閉じる">×</button></div>
   <div id="facBody"></div>
 </div></div>
+<div id="objPanel" class="overlay"><div class="box pix">
+  <div class="panelhd"><b id="objTitle">家</b><button id="objClose" aria-label="閉じる">×</button></div>
+  <div id="objBody"></div>
+</div></div>
 <div id="growPanel" class="overlay"><div class="box pix">
   <div class="panelhd"><b id="growTitle">育成中</b><button id="growClose" aria-label="閉じる">×</button></div>
   <div id="growBody"></div>
@@ -732,7 +736,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.14</div>
+  <div class="tver">Ver. 1.15</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
@@ -7545,7 +7549,7 @@
     moveMode = on; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null; liftedDecor = null; liftedFence = null; fenceBuy = false; fenceStroke = null;
     document.body.classList.toggle('movemode', on); $('moveBar').style.display = on ? 'flex' : 'none'; $('moveHud').setAttribute('aria-pressed', String(on));
     if (on) {
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
       toast('引越しモード：動かしたい加工施設・家・木・飾り・畑・柵をタップしてください', 3600);
     } else toast('引越しモードを終わりました', 1800);
@@ -7566,6 +7570,31 @@
     const pi = plotAt(sx, sy); if (pi >= 0) return { t: 'plot', id: pi };            // 拡張6：畑（空のものだけ持ち上げられる。判定は moveSelect）
     return null;
   }
+  function hitObj(sx, sy) {                               // 拡張15：通常時のタップ判定（家・木・飾りだけ。施設は専用パネルがある）
+    const w = toWorld(sx, sy); let best = null;
+    for (const o of visStatics) {
+      if (!(o.house || o.tree)) continue;
+      if (w.x >= o.fx - (o.w >> 1) && w.x < o.fx + (o.w >> 1) + 1 && w.y >= o.fy - o.h && w.y < o.fy + 3 && (!best || o.fy > best.fy)) best = o;
+    }
+    let dbest = null;
+    for (const dq of decorList()) { const sp = decorMaxSpr(dq.id); if (w.x >= dq.x - sp.width / 2 && w.x < dq.x + sp.width / 2 && w.y >= dq.y - sp.height && w.y < dq.y + 3 && (!dbest || dq.y > dbest.y)) dbest = dq; }
+    if (dbest && (!best || dbest.y >= best.fy)) return { t: 'decor', id: dbest.id, k: dbest.k };
+    if (best) return { t: best.house ? 'house' : 'tree', id: best.id, o: best };
+    return null;
+  }
+  let objSel = null, objTapSel = null;
+  function openObjPanel(sel) {
+    objSel = sel;
+    $('objTitle').textContent = selName(sel);
+    const info = sel.t === 'house' ? '住人の家です。' : sel.t === 'tree' ? '町の木です。' : '町の飾りです。';
+    const body = $('objBody'); body.innerHTML = '';
+    const note = document.createElement('div'); note.className = 'tnote'; note.textContent = info + '引越し費用は ' + selCost(sel) + 'G（置いた時に払います）。'; body.appendChild(note);
+    const row = document.createElement('div'); row.className = 'mact';
+    row.appendChild(Object.assign(mkBtn('引っ越す', false, () => { $('objPanel').style.display = 'none'; if (setMoveMode(true)) moveSelect(objSel); }), { id: 'objMoveBtn' }));
+    body.appendChild(row);
+    $('objPanel').style.display = 'flex';
+  }
+  $('objClose').onclick = () => { $('objPanel').style.display = 'none'; };
   function moveSelect(sel) {                                // 持ち上げる（持ち上げられないときは理由を伝える）。sel は hitMove の結果、または施設のキー
     if (typeof sel === 'string') sel = { t: 'fac', id: sel };
     if (sel.t === 'fac' && !movable(sel.id)) { const why = bState(sel.id) === 'building' ? 'まだ建設中なので、引越しできません' : 'まだ建てていない施設は、引越しできません'; moveLog.push({ did: 'refused', t: 'fac', id: sel.id, why: 'unbuilt' }); toast(why, 2600); return false; }
@@ -7740,7 +7769,11 @@
       startPan(ex(e), ey(e), 'mv'); return;
     }
     const i = plotAt(ex(e), ey(e));
-    if (i < 0) { startPan(ex(e), ey(e), hitBoard(ex(e), ey(e)) ? 'board' : hitBell(ex(e), ey(e)) ? 'bell' : (hitFac(ex(e), ey(e)) ? 'fac:' + hitFac(ex(e), ey(e)) : hitTower(ex(e), ey(e)) ? 'tower' : false)); return; }   // 区画の外 → カメラ（掲示板の上のタップは注文パネル）
+    if (i < 0) {
+      let tag = hitBoard(ex(e), ey(e)) ? 'board' : hitBell(ex(e), ey(e)) ? 'bell' : (hitFac(ex(e), ey(e)) ? 'fac:' + hitFac(ex(e), ey(e)) : hitTower(ex(e), ey(e)) ? 'tower' : false);
+      if (!tag && !tutActive()) { const os = hitObj(ex(e), ey(e)); if (os) { objTapSel = os; tag = 'obj'; } }   // 拡張15：家・木・飾りのタップで小さなパネル
+      startPan(ex(e), ey(e), tag); return;
+    }   // 区画の外 → カメラ（掲示板の上のタップは注文パネル）
     gesture = 'farm';                                         // 区画の上 → なぞり優先（カメラは動かさない）
     touched = new Set(); stroke = null; growTap = null;
     const p = state.plots[i];
@@ -7781,7 +7814,7 @@
       const tapped = e.type === 'pointerup' && gesture === 'pan' && pan && pan.tap && pan.moved < 8 ? pan.tap : null;
       gesture = null; mode = null; touched = new Set(); canvas.classList.remove('grabbing');
       if (tapped === 'mv') toast('引越しできるのは加工施設・家・木・飾り・畑・柵だけです（時計塔・広場などは動かせません）', 2600);
-      else if (tapped === 'board') openOrders(); else if (tapped === 'bell') ringBell(); else if (tapped === 'tower') openDrill(); else if (tapped && tapped.startsWith('fac:')) openFac(tapped.slice(4));
+      else if (tapped === 'board') openOrders(); else if (tapped === 'bell') ringBell(); else if (tapped === 'tower') openDrill(); else if (tapped && tapped.startsWith('fac:')) openFac(tapped.slice(4)); else if (tapped === 'obj' && objTapSel) openObjPanel(objTapSel);
     }
     else if (gesture === 'pinch' && ptrs.size === 1) { const [q] = ptrs.values(); startPan(q.x, q.y); }
   };

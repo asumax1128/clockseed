@@ -54,28 +54,31 @@ async function pick(pg,t,id,pred=()=>true){
   for(const k of list){const [x,y]=k.split(',').map(Number);if(!pred(x,y))continue;await H(pg,'camSet',x*16+8,y*16+8,1.6);await pg.waitForTimeout(60);const c=await R(pg,'tileScreen',x,y);if(await onCanvas(pg,c))return [x,y];}
   return null;}
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-const enter=async pg=>{await pg.locator('#moveHud').click();await pg.waitForTimeout(200);};
+const enter=async pg=>{await pg.locator('#editHud').click();await pg.waitForTimeout(120);await pg.locator('#moveHud').click();await pg.waitForTimeout(200);};
 
 // ===== ① 引越しモード =====
 log('--- 引越しモード ---');
 {
-  const pg=await boot(base(LV8));const btn=pg.locator('#moveHud');
-  ok(await btn.isVisible()&&(await btn.innerText())==='引越し'&&await btn.isEnabled()&&(await btn.getAttribute('aria-pressed'))==='false','[ボタン] 上の帯に「引越し」のボタン');
-  const rects=await pg.evaluate(()=>['drillHud','dexHud','tradeHud','roadHud','moveHud','logLine'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return {id,mid:Math.round(r.top+r.height/2),left:Math.round(r.left),h:Math.round(r.height)};}));
+  const pg=await boot(base(LV8));const btn=pg.locator('#editHud'),mbtn=pg.locator('#moveHud');
+  ok(await btn.isVisible()&&(await btn.innerText())==='編集'&&await btn.isEnabled()&&(await btn.getAttribute('aria-pressed'))==='false','[ボタン] 上の帯に「編集」のボタン');
+  await btn.click();await pg.waitForTimeout(150);
+  const rects=await pg.evaluate(()=>['roadHud','moveHud'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return {id,mid:Math.round(r.top+r.height/2),left:Math.round(r.left),h:Math.round(r.height)};}));
   const road=rects.find(r=>r.id==='roadHud'),mv=rects.find(r=>r.id==='moveHud');
-  ok(Math.abs(road.mid-mv.mid)<=3&&mv.left>road.left&&mv.h>=24,'[ボタン] 「道づくり」のボタンと同じ段に並ぶ（右隣）',JSON.stringify([road,mv]));
+  ok(Math.abs(road.mid-mv.mid)<=3&&mv.left>road.left&&mv.h>=24,'[ボタン] 編集バーの中に「道づくり」と「引越し」が同じ段に並ぶ（右隣）',JSON.stringify([road,mv]));
+  ok((await mbtn.innerText())==='引越し'&&await mbtn.isEnabled()&&(await mbtn.getAttribute('aria-pressed'))==='false','[ボタン] 編集バーに「引越し」のボタン');
   ok(!(await pg.isVisible('#moveBar'))&&!(await R(pg,'mode')),'[モード] 最初は引越しモードではない');
-  await btn.click();await pg.waitForTimeout(250);
+  await mbtn.click();await pg.waitForTimeout(250);
   const i=await R(pg,'info'),tip=i.tip;
-  ok(i.mode&&await pg.isVisible('#moveBar')&&(await pg.innerText('#moveBar')).includes('引越しモード中')&&(await btn.getAttribute('aria-pressed'))==='true','[モード中の表示] 「引越しモード中」の帯・ボタンが押された見た目');
+  ok(i.mode&&await pg.isVisible('#moveBar')&&(await pg.innerText('#moveBar')).includes('引越しモード中')&&(await mbtn.getAttribute('aria-pressed'))==='true','[モード中の表示] 「引越しモード中」の帯・ボタンが押された見た目');
   ok(/施設は建設費の50%/.test(tip)&&/家は100G/.test(tip)&&/木・飾り・畑・柵は10G/.test(tip)&&!BKEYS.some(k=>tip.includes(NAME[k]+SPEC_COST(k)+'G')),'[費用の表示] 持ち上げる前の案内は要約だけ（施設ごとの価格リストは無い・拡張7で圧縮）：「'+tip.slice(0,80)+'…」');
   ok(await pg.isVisible('#moveExit')&&(await pg.innerText('#moveExit'))==='引越しを終わる'&&!i.cancelShown,'[終わる] 「引越しを終わる」のボタンがある（「やめる」は持ち上げるまで出ない）');
   await pg.locator('#moveExit').click();await pg.waitForTimeout(250);
-  ok(!(await R(pg,'mode'))&&!(await pg.isVisible('#moveBar'))&&(await btn.getAttribute('aria-pressed'))==='false','[終わる] ボタンでモードを出られる');
+  ok(!(await R(pg,'mode'))&&!(await pg.isVisible('#moveBar'))&&(await mbtn.getAttribute('aria-pressed'))==='false','[終わる] ボタンでモードを出られる');
   // 道づくりとは同時に入らない
-  await btn.click();await pg.locator('#roadHud').click();await pg.waitForTimeout(200);
+  await enter(pg);
+  await pg.locator('#editHud').click();await pg.waitForTimeout(120);await pg.locator('#roadHud').click();await pg.waitForTimeout(200);
   ok(!(await R(pg,'mode'))&&await pg.evaluate(()=>window.__clockseed.road.mode()),'[道づくり] 道づくりに入ると、引越しモードは終わる');
-  await btn.click();await pg.waitForTimeout(200);
+  await enter(pg);
   ok(await R(pg,'mode')&&!await pg.evaluate(()=>window.__clockseed.road.mode()),'[道づくり] 引越しに入ると、道づくりモードは終わる');
   await pg.context().close();
   const pt=await boot(base(LV8,{tut:true}));ok(await pt.locator('#moveHud').isDisabled(),'[チュートリアル] チュートリアル中は「引越し」を使えない');await pt.context().close();
@@ -347,12 +350,12 @@ log('--- 見た目 ---');
   const dT=await pick(pg,'tree',tr.id,(x,y)=>x>=17&&x<=22&&y>=11&&y<=16);if(dT){await liftObj(pg,tr.id);await tapTile(pg,dT[0],dT[1]);}
   await pg.locator('#moveExit').click();await H(pg,'camSet',22*16,9*16,1.5);await pg.waitForTimeout(500);
   await pg.screenshot({path:O+'171_town_rearranged.png'});await pg.context().close();
-  const pp=await boot(s,{vp:{width:390,height:844},dsf:2,touch:true});await pp.locator('#moveHud').tap();await pp.waitForTimeout(300);
+  const pp=await boot(s,{vp:{width:390,height:844},dsf:2,touch:true});await pp.locator('#editHud').tap();await pp.waitForTimeout(150);await pp.locator('#moveHud').tap();await pp.waitForTimeout(300);
   await H(pp,'camSet',22*16,7*16,1.4);await pp.waitForTimeout(300);
   const tc=await R(pp,'facScreen','jam');await pp.touchscreen.tap(tc.x,tc.y);await pp.waitForTimeout(300);
-  const lay=await pp.evaluate(()=>{const g=id=>document.getElementById(id).getBoundingClientRect();const bar=g('moveBar'),hud=g('moveHud'),ex=g('moveExit'),ca=g('moveCancel');return {bar:[bar.left,bar.right,bar.bottom],W:innerWidth,H:innerHeight,sw:document.documentElement.scrollWidth,hudL:hud.left,hudR:hud.right,hudH:hud.height,exH:ex.height,caH:ca.height,top:g('topBand').bottom};});
+  const lay=await pp.evaluate(()=>{const g=id=>document.getElementById(id).getBoundingClientRect();const bar=g('moveBar'),hud=g('editHud'),ex=g('moveExit'),ca=g('moveCancel');return {bar:[bar.left,bar.right,bar.bottom],W:innerWidth,H:innerHeight,sw:document.documentElement.scrollWidth,hudL:hud.left,hudR:hud.right,hudH:hud.height,exH:ex.height,caH:ca.height,top:g('topBand').bottom};});
   ok(lay.bar[0]>=0&&lay.bar[1]<=lay.W&&lay.sw<=lay.W&&lay.bar[2]<lay.H,'[スマホ縦] 引越しの帯が画面に収まる・ページが横にはみ出さない',JSON.stringify(lay));
-  ok(lay.hudL>=0&&lay.hudR<=lay.W&&lay.hudH>=36,'[スマホ縦] 「引越し」ボタンが画面に収まる（高さ '+Math.round(lay.hudH)+'px）');
+  ok(lay.hudL>=0&&lay.hudR<=lay.W&&lay.hudH>=36,'[スマホ縦] 「編集」ボタンが画面に収まる（高さ '+Math.round(lay.hudH)+'px）');
   ok(lay.exH>=44&&lay.caH>=44,'[スマホ縦] 「引越しを終わる」「やめる」は押しやすい大きさ（高さ '+Math.round(lay.exH)+'・'+Math.round(lay.caH)+'px）');
   ok((await R(pp,'sel'))&&(await R(pp,'sel')).id==='jam','[スマホ縦] 指でタップして持ち上げられる');
   // 指で押している間に置き場所を動かして、離したところに置く

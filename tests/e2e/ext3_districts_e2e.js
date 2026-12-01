@@ -153,7 +153,7 @@ log('--- v15 のセーブ ---');
     const v15=base(exp,{storage:{wheat:7}});v15.saveVersion=15;v15.plots=Array(24).fill(null);v15.plots[0]={crop:'wheat',plantedAt:T-1000,readyAt:T+100000};
     const pg=await boot(v15);const x=await X(pg),g=await st(pg),bk=await pg.evaluate(()=>localStorage.getItem('clockseed.save.v15.backup'));
     let wantLv=1;while(need(wantLv+1)<=exp)wantLv++;const nOpen=wantLv<9?0:Math.floor((wantLv-9)/2)+1;
-    ok(g.saveVersion===21&&!!bk&&JSON.parse(bk).saveVersion===15&&JSON.parse(bk).townExp===exp,'['+label+'] saveVersion 15 → 21（v16〜v20を経由）・元のセーブ（町経験値 '+exp+'）を退避');
+    ok(g.saveVersion===22&&!!bk&&JSON.parse(bk).saveVersion===15&&JSON.parse(bk).townExp===exp,'['+label+'] saveVersion 15 → 22（v16〜v21を経由）・元のセーブ（町経験値 '+exp+'）を退避');
     ok(g.townExp===exp&&x.exp===exp,'['+label+'] 町経験値は減らない：'+exp+' → '+g.townExp);
     ok(x.lv===wantLv&&x.open.length===nOpen&&x.plots===plotsAt(wantLv)&&g.plots.length>=x.plots&&JSON.stringify(g.plots[0])===JSON.stringify(v15.plots[0])&&g.storage.wheat===7,'['+label+'] 町Lv'+x.lv+'・開いた区画 '+x.open.length+'（'+x.open.map(d=>d.name).join('・')+'）・畑 '+x.plots+'・畑と倉庫はそのまま');
     const t=await pg.innerText('#expText');ok(t===exp+'/'+need(wantLv+1)&&!/MAX/.test(t),'['+label+'] 上の帯「'+t+'」');
@@ -186,7 +186,9 @@ for(const [w,h,name,dsf] of [[1180,820,'タブレット横',1],[390,844,'スマ�
   for(let i=0;i<20&&await pg.locator('#zoomOut').isEnabled();i++){await pg.locator('#zoomOut').click();await pg.waitForTimeout(40);}await pg.waitForTimeout(900);
   const x=await X(pg),S=x.zoom*x.base;
   const fitW=x.mapPx.w*S<=x.view.w+1,fitH=x.mapPx.h*S<=x.view.h+1,fill=Math.abs(x.mapPx.w*S-x.view.w)<2||Math.abs(x.mapPx.h*S-x.view.h)<2;
-  ok(Math.abs(x.zoom-x.zoomMin)<1e-6&&fitW&&fitH&&fill,'['+name+'] Lv15：最小ズームで地図全体が収まる（地図 '+(x.boundsTiles.x1-x.boundsTiles.x0)+'×'+(x.boundsTiles.y1-x.boundsTiles.y0)+'マス＝'+x.mapPx.w+'×'+x.mapPx.h+'ドット・最小ズーム '+x.zoomMin.toFixed(3)+'（画面の1ドット＝'+S.toFixed(3)+'px）・Lv8 の最小ズームは '+xa.zoomMin.toFixed(3)+'）');
+  // 拡張26：スマホ（幅600以下）では最小ズームは「地図の縦が全部入る」倍率（横はパンで見る）になったので、縦の収まりだけを見る
+  const fitOk=w<=600?(fitH&&Math.abs(x.mapPx.h*S-x.view.h)<2):(fitW&&fitH&&fill);
+  ok(Math.abs(x.zoom-x.zoomMin)<1e-6&&fitOk,'['+name+'] Lv15：最小ズームで地図が'+(w<=600?'縦に':'全体')+'収まる（地図 '+(x.boundsTiles.x1-x.boundsTiles.x0)+'×'+(x.boundsTiles.y1-x.boundsTiles.y0)+'マス＝'+x.mapPx.w+'×'+x.mapPx.h+'ドット・最小ズーム '+x.zoomMin.toFixed(3)+'（画面の1ドット＝'+S.toFixed(3)+'px）・Lv8 の最小ズームは '+xa.zoomMin.toFixed(3)+'）');
   REPORT.push({name,lv:15,tiles:(x.boundsTiles.x1-x.boundsTiles.x0)+'×'+(x.boundsTiles.y1-x.boundsTiles.y0),px:x.mapPx.w+'×'+x.mapPx.h,zoomMin:+x.zoomMin.toFixed(4),zoomMinLv8:+xa.zoomMin.toFixed(4),view:x.view});
   if(w>600)await pg.screenshot({path:O+'151_lv15_whole_map_tablet.png'});else await pg.screenshot({path:O+'151_lv15_whole_map_phone.png'});
   ok(!!x.tag&&x.tag.text===x.next.name+'　町Lv'+x.next.openLv+'でひらく','['+name+'] まだ開いていない区画に「'+(x.tag&&x.tag.text)+'」の札');

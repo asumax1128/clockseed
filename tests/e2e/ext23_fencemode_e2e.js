@@ -1,5 +1,5 @@
 // 拡張23「柵モード（なぞって一気に置く・片付ける）」の通しテスト
-//  ① Ver. 1.25／「柵」ボタンとバー
+//  ① Ver. 1.26／「柵」ボタンとバー
 //  ② なぞり設置：空き地のストロークでまとめて置ける（1マス10G）
 //  ③ なぞり撤去：自分の柵のストロークでまとめて片付く（無料）
 //  ④ ストロークの種類は最初の1マスで決まる（設置中に柵をなぞっても消えない）
@@ -24,8 +24,10 @@ const { chromium } = require('playwright');
   const gold = () => pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).gold);
   const nFences = async () => (await R(pg, 'fences')).length;
 
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.25', '① タイトルは Ver. 1.25');
-  ok(await pg.locator('#fenceHud').isVisible(), '① 「柵」ボタンが見える');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.26', '① タイトルは Ver. 1.26');
+  ok(await pg.locator('#editHud').isVisible(), '① 「編集」ボタンが見える');
+  await pg.locator('#editHud').click(); await pg.waitForTimeout(150);
+  ok(await pg.locator('#fenceHud').isVisible(), '① 編集バーに「柵」ボタンが見える');
   const n0 = await nFences();
   ok(n0 === 40, '① Lv3の柵は40枚', n0);
 
@@ -72,9 +74,11 @@ const { chromium } = require('playwright');
   const p1 = await scr(free[0][0], free[0][1]), p2 = await scr(free[1][0], free[1][1]);
   await pg.mouse.move(p1.x, p1.y); await pg.mouse.down(); await pg.mouse.move(p2.x, p2.y, { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(250);
   ok(await R(pg, 'fenceAt', free[0][0], free[0][1]) && await R(pg, 'fenceAt', free[1][0], free[1][1]), '⑤ マウスのなぞりで2枚置ける');
+  await pg.locator('#editHud').click(); await pg.waitForTimeout(120);
   await pg.locator('#roadHud').click(); await pg.waitForTimeout(250);
   ok(!(await FM(pg, 'mode')) && await pg.evaluate(() => window.__clockseed.road.mode()), '⑤ 道づくりに入ると柵モードを抜ける');
-  await pg.locator('#roadHud').click(); await pg.waitForTimeout(200);
+  await pg.locator('#roadExit').click(); await pg.waitForTimeout(200);
+  await pg.locator('#editHud').click(); await pg.waitForTimeout(120);
   await pg.locator('#fenceHud').click(); await pg.waitForTimeout(200);
   await FM(pg, 'resetStroke');
   for (const [x, y] of [free[0], free[1]]) await FM(pg, 'act', x, y);   // ⑤で置いた2枚を片付ける
@@ -83,6 +87,7 @@ const { chromium } = require('playwright');
   // ===== ⑥ ゴールド不足 =====
   await pg.evaluate(() => { const sv = JSON.parse(localStorage.getItem('clockseed.save')); sv.gold = 15; localStorage.setItem('clockseed.save', JSON.stringify(sv)); });
   await pg.goto(url); await pg.waitForTimeout(600);
+  await pg.locator('#editHud').click(); await pg.waitForTimeout(120);
   await pg.locator('#fenceHud').click(); await pg.waitForTimeout(250);
   await R(pg, 'clearFenceLog');
   await FM(pg, 'resetStroke');

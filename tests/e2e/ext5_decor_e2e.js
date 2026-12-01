@@ -35,7 +35,7 @@ const onCanvas=(pg,c)=>pg.evaluate(([x,y])=>{const e=document.elementFromPoint(x
 async function tapTile(pg,tx,ty){await H(pg,'camSet',tx*16+8,ty*16+8,1.6);await pg.waitForTimeout(150);const c=await R(pg,'tileScreen',tx,ty);if(!await onCanvas(pg,c))return false;await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(90);return true;}
 async function liftDecor(pg,key){const q=(await R(pg,'decor')).list.find(d=>d.key===key);await H(pg,'camSet',q.x,q.y-8,1.6);await pg.waitForTimeout(150);const c=await R(pg,'decorScreen',key);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(120);}
 async function pick(pg,t,id,k,pred=()=>true){const list=await R(pg,'ok',t,id,k);for(const kk of list){const [x,y]=kk.split(',').map(Number);if(!pred(x,y))continue;await H(pg,'camSet',x*16+8,y*16+8,1.6);await pg.waitForTimeout(60);const c=await R(pg,'tileScreen',x,y);if(await onCanvas(pg,c))return [x,y];}return null;}
-const enter=async pg=>{await pg.locator('#moveHud').click();await pg.waitForTimeout(200);};
+const enter=async pg=>{await pg.locator('#editHud').click();await pg.waitForTimeout(120);await pg.locator('#moveHud').click();await pg.waitForTimeout(200);};
 const charm=pg=>H(pg,'decorInfo').then(d=>d.charm);
 const decor=pg=>R(pg,'decor');
 

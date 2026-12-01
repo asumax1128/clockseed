@@ -1,5 +1,5 @@
 // 拡張19（フェーズ3）「釣り」の通しテスト
-//  ① Ver. 1.28／魚10種・魚料理3品のデータ／魚も魚料理も注文に出ない
+//  ① Ver. 1.29／魚10種・魚料理3品のデータ／魚も魚料理も注文に出ない
 //  ② 条件（季節・時間帯）の判定と、スポットごとの候補
 //  ③ 町Lv4では開かない／Lv5で開く
 //  ④ 竿を仕掛ける（30分・結果は仕掛けた時点で決まる）→引き上げて倉庫へ
@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
 
   // ===== ① データと注文の除外 =====
   let [ctx, pg] = await boot(s => { s.townExp = 1100; s.buildings.kitchen = built(); });
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.28', '① タイトルは Ver. 1.28');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.29', '① タイトルは Ver. 1.29');
   const C = await H(pg, 'constants');
   ok(['shioyaki', 'kanroni', 'meuniere'].every(k => C.RECIPES[k] && C.RECIPES[k].building === 'kitchen'), '① 魚料理3品はキッチンのレシピ');
   ok(['dojou', 'oikawa', 'funa', 'wakasagi', 'koi', 'ayu', 'namazu', 'bass', 'nijimasu', 'unagi'].every(k => C.ITEMS[k] && C.ITEMS[k].price > 0), '① 魚10種が単価つきで登録されている');

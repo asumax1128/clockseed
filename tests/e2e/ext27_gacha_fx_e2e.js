@@ -1,5 +1,5 @@
 // 拡張27「ガチャ演出の修正」の通しテスト
-//  ① Ver. 1.28
+//  ① Ver. 1.29
 //  ② 集合フェーズ：全員が歩ききる前に、時間で勝手に進まない（4秒ルールの廃止）。全員そろえば wait へ進む
 //  ③ 10連の2個目以降（pop）も空から落ちる分だけ時間がかかる（カードまで約1.05秒）
 //  ④ 「スキップ」ボタン：10連で表示され、押すと一気に結果一覧へ。単発では出ない
@@ -30,7 +30,7 @@ const { chromium } = require('playwright');
   };
 
   let [ctx, pg] = await boot();
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.28', '① タイトルは Ver. 1.28');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.29', '① タイトルは Ver. 1.29');
   await pg.evaluate(() => document.getElementById('gachaHud').click()); await pg.waitForTimeout(200);
 
   // ===== ② 集合は時間で進まない =====

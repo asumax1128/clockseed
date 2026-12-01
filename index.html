@@ -777,7 +777,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.24</div>
+  <div class="tver">Ver. 1.25</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
@@ -6060,6 +6060,7 @@
     tickFac();
     tickMine();
     tickFish();
+    devSettleInstant();
     tickSkip();
     tickGrow();
     requestAnimationFrame(frame);
@@ -8182,6 +8183,19 @@
   const DEV_PIN_HASH = 1508451;
   const devHash = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
   let devUnlocked = false, verTaps = [];
+  let devInstant = false;   // 拡張25：即完成（セッション限り。セーブには残らない）
+  function devSettleInstant() {   // 進行中タイマーの完了時刻を全部「いま」に寄せる（植付け・建設・進化・加工・掘削・釣り）
+    if (!devInstant) return;
+    const t = now(); let changed = false;
+    for (let i = 0; i < activePlots(); i++) { const p = state.plots[i]; if (p && p.readyAt > t) { p.readyAt = t; changed = true; } }
+    for (const k of BUILDING_KEYS) { const b = state.buildings[k]; if (!b) continue;
+      if (b.builtAt > t) { b.builtAt = t; changed = true; }
+      if (b.up && b.up.readyAt > t) { b.up.readyAt = t; changed = true; }
+      for (const j of b.jobs) if (j.readyAt > t) { j.readyAt = t; changed = true; } }
+    if (state.mine && state.mine.floors) for (const f of Object.values(state.mine.floors)) for (const c of f.cells) if (c.s === 1 && c.at > t) { c.at = t; changed = true; }
+    if (state.fish && state.fish.spots) for (const sp of state.fish.spots) if (sp && sp.at > t) { sp.at = t; changed = true; }
+    if (changed) save();
+  }
   document.querySelector('.tver').addEventListener('click', e => { e.stopPropagation();
     const t = Date.now(); verTaps = verTaps.filter(x => t - x < 3000); verTaps.push(t);
     if (verTaps.length < 5 || devUnlocked) return;
@@ -8194,7 +8208,7 @@
   function renderDev() {
     const body = $('devBody'); body.innerHTML = '';
     const note = document.createElement('div'); note.className = 'tnote';
-    note.textContent = '実機テスト用です。町レベルと、条件（季節・時間帯・天気）の判定だけを変えます。時計塔とタイマーは実時刻のままです。上書きはセーブに残ります（パネルを開くには毎回合言葉が要ります）。';
+    note.textContent = '実機テスト用です。町レベル・条件（季節・時間帯・天気）・ゴールド・アイテム・即完成を変えられます。時計塔は実時刻のままです。レベルと条件の上書きはセーブに残ります（パネルを開くには毎回合言葉が要ります）。即完成はページを読み直すとOFFに戻ります。';
     body.appendChild(note);
     const lvRow = document.createElement('div'); lvRow.className = 'frow';
     const lvName = document.createElement('span'); lvName.className = 'fname'; lvName.textContent = '町レベル：Lv' + townLevel(); lvRow.appendChild(lvName);
@@ -8221,6 +8235,24 @@
     const t = now();
     nowRow.textContent = 'いまの判定：季節 ' + seasonOf(t) + '／時間帯 ' + bandOf(t) + '／天気 ' + weatherOf(t);
     body.appendChild(nowRow);
+    const goldRow = document.createElement('div'); goldRow.className = 'frow';
+    const gName = document.createElement('span'); gName.className = 'fname'; gName.textContent = 'ゴールド：' + String(state.gold) + ' G'; goldRow.appendChild(gName);
+    const addGold = (n, id) => { const b = mkBtn('+' + String(n), false, () => { state.gold += n; save(); hudSig = ''; renderDev(); }); b.id = id; goldRow.appendChild(b); };
+    addGold(1000, 'devGold1k'); addGold(10000, 'devGold10k'); addGold(100000, 'devGold100k');
+    const g0 = mkBtn('0にする', false, () => { state.gold = 0; save(); hudSig = ''; renderDev(); }); g0.id = 'devGold0'; goldRow.appendChild(g0);
+    body.appendChild(goldRow);
+    const itemRow = document.createElement('div'); itemRow.className = 'frow';
+    const iName = document.createElement('span'); iName.className = 'fname'; iName.textContent = 'アイテム'; itemRow.appendChild(iName);
+    const all10 = mkBtn('全アイテム +10', false, () => { for (const k of ITEM_KEYS) state.storage[k] = (state.storage[k] || 0) + 10; save(); hudSig = ''; toast('全アイテムを +10 しました', 2000); }); all10.id = 'devItems10'; itemRow.appendChild(all10);
+    const sh100 = mkBtn('カケラ +100', false, () => { state.drill.shards += 100; save(); hudSig = ''; renderDev(); }); sh100.id = 'devShards100'; itemRow.appendChild(sh100);
+    const tk5 = mkBtn('チケット +5', false, () => { state.drill.tickets += 5; save(); hudSig = ''; renderDev(); }); tk5.id = 'devTickets5'; itemRow.appendChild(tk5);
+    const shName = document.createElement('span'); shName.className = 'tnote'; shName.textContent = 'カケラ ' + String(state.drill.shards) + '／チケット ' + state.drill.tickets + '枚'; itemRow.appendChild(shName);
+    body.appendChild(itemRow);
+    const instRow = document.createElement('div'); instRow.className = 'frow';
+    const inName = document.createElement('span'); inName.className = 'fname'; inName.textContent = '即完成'; instRow.appendChild(inName);
+    const instBtn = mkBtn(devInstant ? 'ON（植付け・加工・建設・掘削・釣りがすぐ終わる）' : 'OFF', false, () => { devInstant = !devInstant; renderDev(); });
+    instBtn.id = 'devInstantBtn'; if (devInstant) instBtn.classList.add('act'); instRow.appendChild(instBtn);
+    body.appendChild(instRow);
     const reset = mkBtn('条件の上書きを全部「自動」に戻す', false, () => { state.dev = { season: null, band: null, weather: null }; save(); renderDev(); });
     reset.id = 'devReset'; body.appendChild(reset);
   }
@@ -8580,7 +8612,7 @@
     fishCenter: () => scr(264, 322),
     fish: () => JSON.parse(JSON.stringify(state.fish)),
     fishCond: t => ({ season: seasonOf(t || now()), band: bandOf(t || now()), weather: weatherOf(t || now()) }),
-    dev: () => JSON.parse(JSON.stringify(state.dev)), devUnlocked: () => devUnlocked,
+    dev: () => JSON.parse(JSON.stringify(state.dev)), devUnlocked: () => devUnlocked, devInstant: () => devInstant,
     fishCand: (i, t) => fishCandidates(i, t || now()),
     avail: k => itemAvailable(k, townLevel(), state.buildings, state.gacha),
     millCenter: () => window.__clockseed.facCenter('mill'),

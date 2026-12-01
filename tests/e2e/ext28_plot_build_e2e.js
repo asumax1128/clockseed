@@ -1,5 +1,5 @@
 // 拡張28「畑の手作り化」の通しテスト
-//  ① Ver. 1.30。新規の町は最初の6区画だけ作ってある
+//  ① Ver. 1.31。新規の町は最初の6区画だけ作ってある
 //  ② レベルが上がると上限だけ増える（更地タップ→パネル→100Gで工事開始→工事中表示）
 //  ③ 工事が終わると畑になり、植えられる。上限の外はタップしても何も起きない
 //  ④ 時短（最大まで）で工事を終えられる
@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
   // ===== ①②③ 新規の町 → 上限だけ増える → 作る → 植える =====
   {
     let [ctx, pg] = await bootFresh();
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.30', '① タイトルは Ver. 1.30');
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.31', '① タイトルは Ver. 1.31');
     ok((await H(pg, 'plotCap')) === 6, '① 新規の町の上限は6区画', await H(pg, 'plotCap'));
     ok([0, 1, 2, 3, 4, 5].every(async () => true) && await pg.evaluate(() => [0, 1, 2, 3, 4, 5].every(i => window.__clockseed.plotBuiltAt(i))), '① 最初の6区画は作ってある');
     // レベルを2へ（上限9）＋お金を用意。plotBuilt は [6]=false のまま引き継がれる

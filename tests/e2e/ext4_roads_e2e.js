@@ -122,7 +122,7 @@ log('--- 敷けない場所 ---');
   const eastGrass=await p9.evaluate(([E])=>{const ok=new Set(window.__clockseed.road.ok());for(let y=E.rect.y0;y<E.rect.y1;y++)for(let x=E.rect.x0;x<E.rect.x1;x++)if(ok.has(x+','+y))return [x,y];return null;},[E]);
   ok(!!eastGrass,'[新区画] 開いた東の区画の草地は敷ける（例：'+eastGrass+'）');
   const wild=[N.rect.x0+3,N.rect.y0+3],why=await R(p9,'why',wild[0],wild[1]);
-  ok(/まだ開いていない/.test(why),'[新区画] まだ開いていない南の区画には敷けない：「'+why+'」');
+  ok(/まだ開いていない/.test(why),'[新区画] まだ開いていない北の区画には敷けない：「'+why+'」');
   await H(p9,'camSet',eastGrass[0]*16+8,eastGrass[1]*16+8,1);await p9.waitForTimeout(300);
   await tap(p9,eastGrass[0],eastGrass[1]);const s9=await st(p9);
   ok(s9.roads.length===1&&s9.roads[0][0]===eastGrass[0],'[新区画] 東の区画の草地に実際に敷けた（'+s9.gold+'G）');

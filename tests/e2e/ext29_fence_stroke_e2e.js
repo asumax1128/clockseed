@@ -1,5 +1,5 @@
-// Ver. 1.30「柵ストローク修正」の通しテスト
-//  ① Ver. 1.30
+// Ver. 1.31「柵ストローク修正」の通しテスト
+//  ① Ver. 1.31
 //  ② 速いなぞり（マウスを一気に飛ばす）でも、間のマスに全部柵が置ける（補間）
 //  ③ 既存の柵の上からなぞり始めて空き地に出ると「並べる」になる（先頭の柵は消えない）
 //  ④ 柵の上を続けてなぞれば今までどおり片付け／タップ単体でも1枚片付く
@@ -31,7 +31,7 @@ const { chromium } = require('playwright');
     return null;
   }, n);
 
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.30', '① タイトルは Ver. 1.30');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.31', '① タイトルは Ver. 1.31');
 
   // ===== ② 補間：5マスを一気に飛ばす =====
   const row = await freeRow(5);

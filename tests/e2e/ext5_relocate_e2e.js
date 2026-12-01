@@ -36,7 +36,7 @@ function base(exp,o={}){const s=clone(FRESH),T=Date.now();s.tutorial.done=o.tut?
   for(const k of BKEYS)s.buildings[k]={startedAt:T-9e6,builtAt:T-8e6,jobs:[],lv:1};
   for(const [k,v] of Object.entries(o.blds||{}))Object.assign(s.buildings[k],v);
   for(const f of ['roads','facPos','housePos','treePos'])if(o[f])s[f]=o[f];return s;}
-const LV8=2800,LV9=4000;
+const LV8=2800,LV9=4000,LV11=7600;
 const toast=pg=>pg.innerText('#toast').catch(()=>'');
 const lastLog=async pg=>{const l=await R(pg,'log');return l[l.length-1];};
 // 見える位置へカメラを向けてからタップ
@@ -247,10 +247,10 @@ log('--- 隣接ボーナス ---');
 // ===== ⑦ 牧場と牛 =====
 log('--- 牧場と牛 ---');
 {
-  const pg=await boot(base(LV9));await enter(pg);
+  const pg=await boot(base(LV11));await enter(pg);   // 拡張31：Lv9 では牧場の置き場所は丘の列だけ（東の区画が細い）。遠くへ動かす検証は西・北が開いた Lv11 で
   const home=await R(pg,'tile','ranch'),p0=await R(pg,'pasture');
   const dest=await pick(pg,'fac','ranch',(x,y)=>dist([x,y],[home.tx,home.ty])>=6);
-  ok(!!dest,'[置ける場所] 牧場は柵の場所も含めて空いている所にだけ置ける（町Lv9：'+(await R(pg,'ok','fac','ranch')).length+'か所・例 '+dest+'）');
+  ok(!!dest,'[置ける場所] 牧場は柵の場所も含めて空いている所にだけ置ける（町Lv11：'+(await R(pg,'ok','fac','ranch')).length+'か所・例 '+dest+'）');
   const g0=(await st(pg)).gold;await liftFac(pg,'ranch');await tapTile(pg,dest[0],dest[1]);
   const t1=await R(pg,'tile','ranch'),p1=await R(pg,'pasture'),s=await st(pg);
   const dx=(dest[0]-home.tx)*16,dy=(dest[1]-home.ty)*16;
@@ -294,7 +294,7 @@ log('--- セーブ ---');
   ok(BKEYS.every(k=>tiles[k].tx===home[k].tx&&tiles[k].ty===home[k].ty)&&(await R(pg,'houses')).every(h=>h.tx===h.home.tx&&h.ty===h.home.ty)&&(await R(pg,'trees')).every(t=>t.fx!==undefined)&&g.gold===777&&g.storage.wheat===5&&g.roads.length===2,'[v17 → v18] 施設・家・木は今までどおりの位置・ゴールド・倉庫・自作の道もそのまま');
   await pg.context().close();
   // 引越しした位置が、保存・再読み込みで残る
-  const p2=await boot(base(LV9,{gold:5000}));await enter(p2);
+  const p2=await boot(base(LV11,{gold:5000}));await enter(p2);   // 拡張31：牧場の遠くの置き場所は Lv11 から（同上）
   const h=(await R(p2,'houses')).find(x=>x.id==='h0'),tr=(await R(p2,'trees')).find(t=>t.shown),rh=await R(p2,'tile','ranch'),kh=await R(p2,'tile','kitchen');
   const dK=await pick(p2,'fac','kitchen',(x,y)=>dist([x,y],[kh.tx,kh.ty])>=6&&y>=6&&y<=16);await liftFac(p2,'kitchen');await tapTile(p2,dK[0],dK[1]);
   const dH=await pick(p2,'house','h0',(x,y)=>dist([x,y],[h.tx,h.ty])>=6&&y>=6&&y<=16);await liftObj(p2,'h0');await tapTile(p2,dH[0],dH[1]);

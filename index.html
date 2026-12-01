@@ -721,6 +721,10 @@
   <div class="panelhd"><b id="growTitle">育成中</b><button id="growClose" aria-label="閉じる">×</button></div>
   <div id="growBody"></div>
 </div></div>
+<div id="plotBuildPanel" class="overlay"><div class="box pix">
+  <div class="panelhd"><b id="pbTitle">畑を作る</b><button id="pbClose" aria-label="閉じる">×</button></div>
+  <div id="pbBody"></div>
+</div></div>
 <div id="drillPanel" class="overlay"><div class="box pix dbox">
   <div class="panelhd"><b id="drillTitle">時計塔のドリル</b><button id="drillClose" aria-label="閉じる">×</button></div>
   <div id="drillBody"></div>
@@ -778,7 +782,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.27</div>
+  <div class="tver">Ver. 1.28</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
@@ -2596,6 +2600,7 @@
   }
   const townLevelOf = exp => { let lv = 1; while (lv < 100000 && exp >= townExpNeed(lv + 1)) lv++; return lv; };
   const PLOTS_BY_LV = [6, 9, 12, 14, 16, 18, 20, 24];                     // 町Lvごとの畑の上限（Lv8 まで）。Lv9 以降は新区画で増える（plotsForLevel）
+  const PLOT_BUILD_COST = 100, PLOT_BUILD_MS = 60000;                    // 拡張28：畑は自分で作る（100G・約1分）。上限までは更地として見える
   const DIST_FIRST_LV = 9, DIST_PLOTS_OPEN = 8, DIST_PLOTS_GROW = 4;      // 拡張3：奇数Lvで区画が開く（畑8・家2）、次の偶数Lvで畑4・家1が増える
   const plotsForLevel = lv => (lv <= 8 ? PLOTS_BY_LV[Math.max(1, lv) - 1]
     : 24 + (DIST_PLOTS_OPEN + DIST_PLOTS_GROW) * Math.floor((lv - DIST_FIRST_LV) / 2) + ((lv - DIST_FIRST_LV) % 2 ? DIST_PLOTS_OPEN + DIST_PLOTS_GROW : DIST_PLOTS_OPEN));
@@ -2860,11 +2865,13 @@
                  storage: {}, gold: 0, townExp: 0, orders: [], orderIds: [], nextOrder: null, buildings: {}, drill: freshDrill(), gacha: window.ClockseedGacha.freshState(),
                  buffs: freshBuffs(), helpers: freshHelpers(), decor: { treeAt: 0 }, roads: [], facPos: {}, housePos: {}, treePos: {}, plotPos: {}, fences: null,
                  trade: { uid: window.ClockseedCode.randomId(6), stock: {}, received: [] },
+                 plotWip: {},
                  mine: freshMine(),
                  fish: freshFish(),
                  museum: freshMuseum(),
                  dev: { season: null, band: null, weather: null },
                  tutorial: freshTutorial(), settings: { bgm: true, se: true }, seenAt: Date.now() };
+    st.plotBuilt = Array(MAX_PLOTS).fill(false); for (let i = 0; i < 6; i++) st.plotBuilt[i] = true;   // 拡張28：新しい町は最初の6区画だけ作ってある
     for (const k of ITEM_KEYS) st.storage[k] = 0;
     for (const k of BUILDING_KEYS) st.buildings[k] = null;
     // 新しいセーブ：チュートリアル用に最初の2件を固定（小麦×3・にんじん×3）。3件目はふつうの注文
@@ -2896,6 +2903,18 @@
           if (isFinite(p.skipMs) && p.skipMs > 0) s.plots[i].skipMs = p.skipMs;      // 時短で前倒しした量（元の所要時間を保つため）
           if (p.v && VARIANTS[p.v] && VARIANTS[p.v].crop === p.crop) s.plots[i].v = p.v;   // 変種（version 8〜）
         }
+      }
+      // 拡張28：作ってある畑と工事中。plotBuilt が無い旧セーブは「上限まで全部作ってある」として移行する（今ある畑は全部そのまま残る）
+      s.plotBuilt = Array(Math.max(MAX_PLOTS, open)).fill(false);
+      if (Array.isArray(d.plotBuilt)) { for (let i = 0; i < open; i++) s.plotBuilt[i] = d.plotBuilt[i] === true; }
+      else for (let i = 0; i < open; i++) s.plotBuilt[i] = true;
+      for (let i = 0; i < open; i++) if (s.plots[i]) s.plotBuilt[i] = true;   // 作物が植わっている畑は、作ってある扱いにする
+      s.plotWip = {};
+      if (d.plotWip && typeof d.plotWip === 'object' && !Array.isArray(d.plotWip)) for (const id of Object.keys(d.plotWip)) {
+        const w = d.plotWip[id], i = +id;
+        if (!Number.isInteger(i) || i < 0 || i >= open || s.plotBuilt[i] || !w || !isFinite(w.startedAt) || !isFinite(w.readyAt)) continue;
+        s.plotWip[i] = { startedAt: w.startedAt, readyAt: w.readyAt };
+        if (isFinite(w.skipMs) && w.skipMs > 0) s.plotWip[i].skipMs = w.skipMs;
       }
       for (const k of ITEM_KEYS) s.storage[k] = nat(d.storage && d.storage[k]);
       for (const k of BUILDING_KEYS) {                // 施設：建設と加工は終了時刻（timestamp）で持つ
@@ -3064,6 +3083,8 @@
   const now = () => Date.now();
   const townLevel = () => townLevelOf(state.townExp);
   const activePlots = () => plotsForLevel(townLevel());
+  const plotBuiltAt = i => i >= 0 && i < activePlots() && !!(state.plotBuilt && state.plotBuilt[i]);   // 拡張28：作ってある畑か（上限の内側だけ）
+  const plotWipAt = i => (state.plotWip && state.plotWip[i]) || null;                                  // 拡張28：工事中なら工事データ、でなければ null
   function progress(p, t) {           // 0..1
     const total = p.readyAt - p.plantedAt;
     if (total <= 0) return 1;
@@ -3078,7 +3099,7 @@
   const unlockedVariants = crop => variantsOf(crop).filter(variantPlantable);
   const plantAnims = new Map();   // 植えたばかりの畑（芽が弾んで出る演出。畑の番号→植えた時刻）
   function plant(i, crop, v) {
-    if (i < 0 || i >= activePlots() || state.plots[i] || !CROPS[crop] || CROPS[crop].unlockLv > townLevel()) return false;
+    if (i < 0 || i >= activePlots() || !plotBuiltAt(i) || state.plots[i] || !CROPS[crop] || CROPS[crop].unlockLv > townLevel()) return false;   // 拡張28：作っていない畑には植えられない
     if (v && !(VARIANTS[v] && VARIANTS[v].crop === crop && variantPlantable(v))) return false;   // 変種は解放済みか、ストックがあるものだけ
     if (v && !state.gacha.items[v]) { state.trade.stock[v] -= 1; if (!state.trade.stock[v]) delete state.trade.stock[v]; }   // 未解放ならストックを1つ使う
     const t = now();
@@ -3104,6 +3125,24 @@
     save(); return { key, n, fx };
   }
   const stageOf = (p, t) => !p ? 0 : t >= p.readyAt ? 3 : progress(p, t) >= 0.5 ? 2 : 1;
+  // 拡張28：畑を作る（100G・約1分）。完了の反映はフレーム側の settlePlotBuilds
+  function startPlotBuild(i) {
+    if (i < 0 || i >= activePlots() || plotBuiltAt(i) || plotWipAt(i) || state.gold < PLOT_BUILD_COST) return false;
+    const t = now();
+    state.gold -= PLOT_BUILD_COST;
+    if (!state.plotWip) state.plotWip = {};
+    state.plotWip[i] = { startedAt: t, readyAt: t + PLOT_BUILD_MS / FAST };
+    save(); return true;
+  }
+  function settlePlotBuilds(t) {
+    if (!state.plotWip) return;
+    let done = false;
+    for (const id of Object.keys(state.plotWip)) {
+      const w = state.plotWip[id];
+      if (w && t >= w.readyAt) { state.plotBuilt[+id] = true; delete state.plotWip[id]; done = true; }
+    }
+    if (done) { roadsDirty = true; save(); }   // 地面（畑タイル）を組み直す
+  }
 
   // ---------- 施設：建設と加工（どちらも終了時刻ベース） ----------
   const bState = (key, t = now()) => { const b = state.buildings[key]; return !b ? 'none' : t >= b.builtAt ? 'built' : 'building'; };
@@ -3296,6 +3335,11 @@
       const p = state.plots[i];
       if (p && t < p.readyAt) out.push({ id: 'plot:' + i, kind: 'plot', ref: p, start: p.plantedAt, ready: p.readyAt, skip: p.skipMs || 0,
         label: plotName(i) + 'の畑：' + CROPS[p.crop].name, icon: CROPS[p.crop].icon });
+    }
+    for (const id of Object.keys(state.plotWip || {})) {   // 拡張28：畑の工事も時短の対象（ref は readyAt を持つので shiftTimer がそのまま効く）
+      const i = +id, w = state.plotWip[id];
+      if (w && t < w.readyAt) out.push({ id: 'plotbuild:' + i, kind: 'plotbuild', ref: w, start: w.startedAt, ready: w.readyAt, skip: w.skipMs || 0,
+        label: plotName(i) + 'の畑の工事', icon: 'ic_sprout' });
     }
     for (const k of BUILDING_KEYS) {
       const b = state.buildings[k];
@@ -5019,7 +5063,7 @@
       fillT({ x: LAYOUT.bridge.x, y: RIVER.y, w: LAYOUT.bridge.w, h: RIVER.h }, TILE.BRIDGE);
     }
     const outField = [];   // 拡張6：引越し先が区画側（地面の範囲の外）の畑は、あとで DOVR に入れる
-    for (let i = 0, n = Math.min(plotsForLevel(lv), PLOT_TILES.length); i < n; i++) { const [x, y] = plotTile(i); if (x >= ground.x0 && y >= ground.y0 && x + 1 < ground.x0 + ground.w && y + 1 < ground.y0 + ground.h) fillT({ x, y, w: 2, h: 2 }, TILE.FIELD); else outField.push([x, y]); }
+    for (let i = 0, n = Math.min(plotsForLevel(lv), PLOT_TILES.length); i < n; i++) { if (!state.plotBuilt[i]) continue; const [x, y] = plotTile(i); if (x >= ground.x0 && y >= ground.y0 && x + 1 < ground.x0 + ground.w && y + 1 < ground.y0 + ground.h) fillT({ x, y, w: 2, h: 2 }, TILE.FIELD); else outField.push([x, y]); }   // 拡張28：作ってある畑だけ土にする（更地は草のまま）
     // 拡張3：開いた区画（道・通路・畑・橋・石段）。Lv8 以下では何もしない（町の見た目は今までと同じ）
     DOVR = new Map(); DOPEN = openDistricts(lv); DEXT = lv >= DIST_FIRST_LV;
     const put = (r, v) => { for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) DOVR.set(x + ',' + y, v); };
@@ -5027,7 +5071,7 @@
       const grown = D.growLv <= lv;
       D.roads.forEach(r => put(r, TILE.STONE));
       if (grown) D.aisles.forEach(r => put(r, TILE.DIRT));
-      for (let j = 0, m = grown ? 12 : 8; j < m; j++) { const [x, y] = plotTile(24 + DOPEN.indexOf(D) * 12 + j); put({ x, y, w: 2, h: 2 }, TILE.FIELD); }   // 拡張6：畑の今の位置（本町から動いてきた畑も、ここの畑が本町へ動いた場合も、位置は plotTile が決める）
+      for (let j = 0, m = grown ? 12 : 8; j < m; j++) { const gi = 24 + DOPEN.indexOf(D) * 12 + j; if (!state.plotBuilt[gi]) continue; const [x, y] = plotTile(gi); put({ x, y, w: 2, h: 2 }, TILE.FIELD); }   // 拡張6：畑の今の位置（位置は plotTile が決める）。拡張28：作ってある畑だけ
       for (const [x, y, v] of D.special) DOVR.set(x + ',' + y, TILE[v]);
     }
     for (const [x, y] of outField) put({ x, y, w: 2, h: 2 }, TILE.FIELD);   // 拡張6：本町から区画側へ動いた畑
@@ -5209,6 +5253,22 @@
   }
   const PLOT_IMG = [];                                   // 区画ごとの土の絵（必要になったときに作る。新区画の畑も同じ）
   const plotImg = i => PLOT_IMG[i] || (PLOT_IMG[i] = { wet: bakePlot(true, WORLD_SEED + 100 + i), dry: bakePlot(false, WORLD_SEED + 200 + i) });
+  function drawPlotSite(c, R, i, t) {           // 拡張28：まだ作っていない畑の予定地（更地＝点線＋看板）と、工事中の見た目（乾いた土＋杭と縄＋進み具合）
+    const w = plotWipAt(i);
+    if (w) {
+      c.globalAlpha = .92; c.drawImage(plotImg(i).dry, R.x, R.y); c.globalAlpha = 1;
+      px(c, R.x + 2, R.y + 2, '#5a3a22', 2, 6); px(c, R.x + PLOT_PX - 4, R.y + 2, '#5a3a22', 2, 6);
+      px(c, R.x + 2, R.y + 3, '#e8dcc0', PLOT_PX - 4, 1);
+      const pr = Math.min(1, Math.max(0, (t - w.startedAt) / Math.max(1, w.readyAt - w.startedAt)));
+      px(c, R.x + 3, R.y + PLOT_PX - 5, 'rgba(40,25,15,.75)', 26, 4);
+      px(c, R.x + 4, R.y + PLOT_PX - 4, '#e8b23a', Math.round(24 * pr), 2);
+    } else {
+      c.save(); c.strokeStyle = 'rgba(94,60,36,.85)'; c.lineWidth = 1; c.setLineDash([4, 3]);
+      c.strokeRect(R.x + 1.5, R.y + 1.5, PLOT_PX - 3, PLOT_PX - 3); c.restore();
+      px(c, R.x + 4, R.y + PLOT_PX - 12, '#5a3a22', 2, 8);
+      px(c, R.x + 1, R.y + PLOT_PX - 17, '#a4763f', 8, 6); px(c, R.x + 2, R.y + PLOT_PX - 16, '#e8dcc0', 6, 1); px(c, R.x + 2, R.y + PLOT_PX - 14, '#e8dcc0', 6, 1);
+    }
+  }
   for (let i = 0; i < PLOT_TILES.length; i++) plotImg(i);
 
   // ---------- 立つ物（y ソート対象） ----------
@@ -5943,6 +6003,7 @@
     state.plots.forEach((p, i) => {
       if (i >= AP) return;
       const R = plotRect(i), st = stageOf(p, t);
+      if (!plotBuiltAt(i)) { drawPlotSite(ctx, R, i, t); return; }   // 拡張28：更地・工事中は土を描かない
       ctx.drawImage(p ? plotImg(i).wet : plotImg(i).dry, R.x, R.y);
       if (!p) return;
       const s = SPR[(p.v ? 'v_' + p.v + '_' : p.crop) + st], pa = st === 1 ? plantAnims.get(i) : 0, pk = pa ? (ts - pa) / .3 : 1;
@@ -5996,6 +6057,7 @@
     state.plots.forEach((p, i) => {
       if (i >= AP) return;
       const R = plotRect(i), st = stageOf(p, t);
+      if (!plotBuiltAt(i)) return;   // 拡張28：更地・工事中に、植えられる印は出さない
       if (plotNearRiver(i, builtLevel)) {                          // 川沿い（育成10%短縮）のしるし
         px(ctx, R.x + 26, R.y + 2, '#3f86bd', 3, 4); px(ctx, R.x + 27, R.y + 1, '#3f86bd'); px(ctx, R.x + 27, R.y + 3, '#d8f0ff');
       }
@@ -6065,11 +6127,13 @@
     tutTick(t);
     updateHud();
     tickFac();
+    settlePlotBuilds(t);
     tickMine();
     tickFish();
     devSettleInstant();
     tickSkip();
     tickGrow();
+    tickPlotBuild();
     requestAnimationFrame(frame);
   }
 
@@ -7501,6 +7565,42 @@
     const el = $('growRem'); if (el) el.textContent = fmtTime(p.readyAt - now());
   }
   $('growClose').onclick = () => { $('growPanel').style.display = 'none'; };
+  // ---------- 更地・工事中の畑をタップしたときのパネル（拡張28） ----------
+  let pbPlot = -1;
+  function openPlotBuild(i) { pbPlot = i; renderPlotBuild(); $('plotBuildPanel').style.display = 'flex'; }
+  function renderPlotBuild() {
+    const i = pbPlot, body = $('pbBody'); if (i < 0) return;
+    const w = plotWipAt(i);
+    $('pbTitle').textContent = plotName(i) + 'の畑';
+    body.innerHTML = '';
+    const add = (html, cls) => { const d = document.createElement('div'); d.className = cls || 'mline'; d.innerHTML = html; body.appendChild(d); return d; };
+    if (w) {
+      add('工事中　残り <b id="pbRem">' + fmtTime(w.readyAt - now()) + '</b>　時短ストック ' + fmtStock(state.drill.stock) + '／チケット ' + state.drill.tickets + '枚');
+      const act = add('', 'mact');
+      const done = r => {
+        if (r) toast(plotName(i) + 'の畑の工事：−' + fmtTime(r.ms) + (r.done ? ' 完了！' : ''));
+        if (plotBuiltAt(i)) $('plotBuildPanel').style.display = 'none'; else renderPlotBuild();
+      };
+      const skipBtn = (label, cut) => mkBtn(label, false, () => { const r = applySkip('plotbuild:' + i, cut); done(r); });
+      act.appendChild(skipBtn('−1分', 60000));
+      act.appendChild(skipBtn('最大まで', 'max'));
+      if (state.drill.tickets > 0) act.appendChild(mkBtn('チケットで即完了', false, () => { const r = useTicket('plotbuild:' + i); done(r); }));
+      add('ストックは、残りが25%を切ると2倍かかります（追い込み区間）', 'mline sub');
+    } else {
+      add('ここは更地です。畑を作ると、作物を植えられるようになります');
+      add('かかるお金 <b>' + PLOT_BUILD_COST + 'G</b>（今 ' + state.gold + 'G）／工事は約1分です');
+      const act = add('', 'mact');
+      const b = mkBtn('畑を作る（' + PLOT_BUILD_COST + 'G）', state.gold < PLOT_BUILD_COST, () => { if (startPlotBuild(i)) { sfx('pop'); renderPlotBuild(); } });
+      b.id = 'pbBuildBtn';
+      act.appendChild(b);
+    }
+  }
+  function tickPlotBuild() {
+    if ($('plotBuildPanel').style.display !== 'flex' || pbPlot < 0) return;
+    if (plotBuiltAt(pbPlot)) { $('plotBuildPanel').style.display = 'none'; toast(plotName(pbPlot) + 'の畑ができました！'); return; }
+    const el = $('pbRem'); if (el && plotWipAt(pbPlot)) el.textContent = fmtTime(plotWipAt(pbPlot).readyAt - now());
+  }
+  $('pbClose').onclick = () => { $('plotBuildPanel').style.display = 'none'; };
   function openSkip(fac) {
     skipFilter = fac || null;
     $('drillPanel').style.display = 'none'; ds = null;
@@ -7586,7 +7686,7 @@
     if (crops.length) parts.push('作物：' + names(crops));
     if (facs.length) parts.push('施設：' + names(facs));
     if (recs.length) parts.push('レシピ：' + names(recs));
-    if (plots) parts.push('畑 +' + plots + '区画（計' + plotsForLevel(lv) + '）');
+    if (plots) parts.push('畑の上限 +' + plots + '区画（計' + plotsForLevel(lv) + '区画まで作れます）');   // 拡張28：増えるのは上限だけ
     if (REGION_TEXT[lv]) parts.push(REGION_TEXT[lv] + 'が広がりました');
     if (lv >= DIST_FIRST_LV && (lv - DIST_FIRST_LV) % 2 === 0) parts.push(district((lv - DIST_FIRST_LV) / 2).name + 'がひらきました');
     if (houses) parts.push('家が' + houses + '軒ふえました');
@@ -7600,7 +7700,7 @@
     BUILDING_KEYS.filter(k => BUILDINGS[k].unlockLv === lv).forEach(k => add('施設', k, BUILDINGS[k].name));
     Object.keys(RECIPES).filter(k => RECIPES[k].unlockLv === lv && !RECIPES[k].museum).forEach(k => add('レシピ', k, RECIPES[k].product.name, RECIPES[k].product.icon));
     const plots = plotsForLevel(lv) - plotsForLevel(lv - 1);
-    if (plots) add('畑', 'plots', '+' + plots + '区画（全部で' + plotsForLevel(lv) + '区画）', 'ic_sprout');
+    if (plots) add('畑', 'plots', '上限 +' + plots + '区画（全部で' + plotsForLevel(lv) + '区画まで作れます）', 'ic_sprout');   // 拡張28
     Object.keys(SP_UNLOCK).filter(k => SP_UNLOCK[k] === lv).forEach(k => add('特殊ドリル', k, k === 'FXF' ? 'FACTOR×FACTOR' : 'テンパズル', null, '時計塔のドリルから遊べます')) ;
     if (TRADE_LV === lv) add('交換掲示板', 'trade', '町のコード・変種のギフトを交換できる', null, '上の「交換掲示板」ボタンから開けます');
     if (FISH_UNLOCK_LV === lv) add('釣り', 'fishing', '釣り', null, '川辺の看板をタップ。竿を仕掛けて30分で引き上げられます');   // 拡張22：段階9の一覧に無かった仕組み＋やり方
@@ -8208,6 +8308,7 @@
     if (state.mine && state.mine.floors) for (const f of Object.values(state.mine.floors)) for (const c of f) if (c.s === 1 && c.at > t) { c.at = t; changed = true; }
     if (state.mine && state.mine.digs) { state.mine.digs = 0; }   // テスト中は1日の掘削上限を外す
     if (state.fish && state.fish.spots) for (const sp of state.fish.spots) if (sp && sp.at > t) { sp.at = t; changed = true; }
+    if (state.plotWip) for (const id of Object.keys(state.plotWip)) { const w = state.plotWip[id]; if (w && w.readyAt > t) { w.readyAt = t; changed = true; } }   // 拡張28：畑の工事
     if (changed) save();
     } catch (e) { /* テスト専用機能の失敗で画面ループを止めない */ }
   }
@@ -8336,6 +8437,7 @@
   function moveSelect(sel) {                                // 持ち上げる（持ち上げられないときは理由を伝える）。sel は hitMove の結果、または施設のキー
     if (typeof sel === 'string') sel = { t: 'fac', id: sel };
     if (sel.t === 'fac' && !movable(sel.id)) { const why = bState(sel.id) === 'building' ? 'まだ建設中なので、引越しできません' : 'まだ建てていない施設は、引越しできません'; moveLog.push({ did: 'refused', t: 'fac', id: sel.id, why: 'unbuilt' }); toast(why, 2600); return false; }
+    if (sel.t === 'plot' && !plotBuiltAt(sel.id)) { moveLog.push({ did: 'refused', t: 'plot', id: sel.id, why: 'notbuilt' }); toast('まだ作っていない畑は、引越しできません', 2600); return false; }   // 拡張28
     if (sel.t === 'plot' && state.plots[sel.id]) { const why = isReady(state.plots[sel.id], now()) ? '収穫できる畑は、引越しできません（先に収穫してください）' : '作物が育っている畑は、引越しできません（空の畑だけ動かせます）'; moveLog.push({ did: 'refused', t: 'plot', id: sel.id, why: 'notempty' }); toast(why, 2600); return false; }
     moveSel = sel; moveHover = null; liftedStatic = sel.o || null; liftedDecor = sel.t === 'decor' && sel.k >= 0 ? sel.id + '#' + sel.k : null; liftedFence = sel.t === 'fence' ? sel.id : null;
     moveLog.push({ did: 'lift', t: sel.t, id: sel.id, k: sel.k, cost: selCost(sel), gold: state.gold }); sfx('pop'); moveBarUpdate();
@@ -8540,6 +8642,7 @@
     gesture = 'farm';                                         // 区画の上 → なぞり優先（カメラは動かさない）
     touched = new Set(); stroke = null; growTap = null;
     const p = state.plots[i];
+    if (!plotBuiltAt(i)) { mode = null; if (!tutActive()) openPlotBuild(i); return; }   // 拡張28：更地・工事中は植え付けではなく、畑づくりのパネル
     if (!p) {
       if (!selected) { openPopup(i); mode = null; return; }
       mode = 'plant';
@@ -8621,6 +8724,7 @@
   const scr = (wx, wy) => { const p = toScreen(wx, wy); return { x: p.x, y: p.y + CY0 }; };   // 検品用：画面（クライアント）座標
   if (DEBUG) window.__clockseed = {
     plotCenter: i => { const R = plotRect(i); return scr(R.x + R.w / 2, R.y + R.h / 2); },
+    plotBuiltAt: i => plotBuiltAt(i), plotWip: () => JSON.parse(JSON.stringify(state.plotWip || {})), plotCap: () => activePlots(), startPlotBuild: i => startPlotBuild(i),
     worldToScreen: scr,
     boardCenter: () => scr(BOARD.cx, BOARD.top + 10),
     facCenter: k => scr(FAC[k].x, FAC[k].y - (bState(k) === 'none' ? 8 : 20)),

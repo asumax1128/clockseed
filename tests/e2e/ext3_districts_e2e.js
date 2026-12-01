@@ -26,7 +26,7 @@ let pg0=await boot(null);const FRESH=await st(pg0);const C=await H(pg0,'constant
 const NEED=[0,30,120,300,600,1100,1800,2800,4000,5600,7600,10200];
 const need=lv=>{while(NEED.length<lv)NEED.push(Math.round(NEED[NEED.length-1]*1.35/100)*100);return NEED[lv-1];};
 const plotsAt=lv=>lv<=8?[6,9,12,14,16,18,20,24][lv-1]:24+12*Math.floor((lv-9)/2)+((lv-9)%2?12:8);
-function base(exp,o={}){const s=clone(FRESH),T=Date.now();s.tutorial.done=true;s.tutorial.step=10;s.townExp=exp;s.gold=o.gold||1000;
+function base(exp,o={}){const s=clone(FRESH),T=Date.now();s.tutorial.done=true;s.tutorial.step=10;s.townExp=exp;s.gold=o.gold||1000;delete s.plotBuilt;delete s.plotWip;   // 拡張28：このテストの種は「そのレベルまで育った町」＝旧セーブ扱い（移行で上限まで作ってある）
   for(const k of Object.keys(s.storage))s.storage[k]=0;Object.assign(s.storage,o.storage||{});
   if(o.plots)s.plots=o.plots;if(o.gacha)s.gacha=o.gacha;return s;}
 const X=pg=>H(pg,'ext3');
@@ -63,7 +63,7 @@ const ORDER=['東の区画','南の区画','北の区画','東の奥の区画'];
     const addP=x.plots-before.plots,addH=x.houses-before.houses;
     ok(x.lv===lv&&x.plots===plotsAt(lv)&&addP===(odd?8:4)&&addH===(odd?2:1),'[Lv'+lv+'] 畑 '+before.plots+'→'+x.plots+'（+'+addP+'）・家 '+before.houses+'→'+x.houses+'（+'+addH+'）');
     ok(x.open.map(d=>d.name).join()===ORDER.slice(0,Math.floor((lv-9)/2)+1).join(),'[Lv'+lv+'] 開いている区画：'+x.open.map(d=>d.name).join('・')+'（次は '+x.next.name+'）');
-    const want=odd?['新区画:'+D+'がひらきました','畑:+8区画（全部で'+x.plots+'区画）','町:家が2軒ふえました']:['区画:'+D+'が広がりました','畑:+4区画（全部で'+x.plots+'区画）','町:家が1軒ふえました'];
+    const want=odd?['新区画:'+D+'がひらきました','畑:上限 +8区画（全部で'+x.plots+'区画まで作れます）','町:家が2軒ふえました']:['区画:'+D+'が広がりました','畑:上限 +4区画（全部で'+x.plots+'区画まで作れます）','町:家が1軒ふえました'];
     ok(panel.lvOpen&&want.every(w=>rows.includes(w))&&!panel.lvPanel.big,'[Lv'+lv+'] レベルアップのパネル：'+rows.join('／'));
     if(lv===9){await pg.screenshot({path:O+'150_lv9_panel.png'});}
     await pg.locator('#lvPanel').click({position:{x:10,y:10}}).catch(()=>{});await pg.waitForTimeout(100);

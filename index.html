@@ -56,7 +56,9 @@
   .stock{display:flex;align-items:center;gap:4px}
   .stock img{width:26px;height:26px}
 
-  #palette{display:flex;gap:4px 10px;flex-wrap:wrap;justify-content:center}
+  #palette{display:flex;gap:4px 10px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 4px;width:100%;box-sizing:border-box}
+  #palette>*{flex-shrink:0}
+  #palette>:first-child{margin-left:auto}#palette>:last-child{margin-right:auto}
   #variantPop{position:fixed;z-index:66;display:none;gap:6px;flex-wrap:wrap;max-width:94vw;background:#fff6e0;border:3px solid #8a4a1e;border-radius:12px;padding:8px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
   #mineGrid{display:grid;gap:6px;justify-content:center;margin:10px 0}
   #museumBody .msec{font-weight:bold;margin:12px 0 4px;color:#7a4a21}
@@ -274,17 +276,17 @@
   .spbtns .tp-entry{background:#e0f5ea}.spbtns .tp-entry b{font-size:13px;line-height:1.25}
   .spbtns .fxf-entry{background:#e8e4ff}
   #tradeHud{padding:6px 10px;font-size:13px}#tradeHud.locked{opacity:.6;font-size:11px}
-  #roadHud,#moveHud{padding:6px 10px;font-size:13px}#roadHud[aria-pressed="true"],#moveHud[aria-pressed="true"]{background:#ffe9a8;box-shadow:inset 0 0 0 3px #e0a23a}#roadHud:disabled,#moveHud:disabled{opacity:.55}
+  #roadHud,#moveHud,#fenceHud,#editHud{padding:6px 10px;font-size:13px}#roadHud[aria-pressed="true"],#moveHud[aria-pressed="true"],#fenceHud[aria-pressed="true"],#editHud[aria-pressed="true"]{background:#ffe9a8;box-shadow:inset 0 0 0 3px #e0a23a}#roadHud:disabled,#moveHud:disabled,#fenceHud:disabled,#editHud:disabled{opacity:.55}
   /* 道づくりモード（拡張4）：上に帯を出し、畑・作物ボタンは操作できない見た目に */
-  #roadBar,#moveBar,#fenceBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--topH,86px) + 6px);z-index:30;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 16px);padding:6px 8px 6px 14px;background:#fff1c8;color:#5a3a22;box-shadow:0 0 0 3px #e0a23a,0 4px 10px #0006;border-radius:10px}
+  #roadBar,#moveBar,#fenceBar,#editBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--topH,86px) + 6px);z-index:30;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 16px);padding:6px 8px 6px 14px;background:#fff1c8;color:#5a3a22;box-shadow:0 0 0 3px #e0a23a,0 4px 10px #0006;border-radius:10px}
   #decorStoreList .drow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed #c8b290}#decorStoreList .drow img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}#decorStoreList .drow .dn{flex:1;font-weight:bold}#decorStoreList .drow .dn small{display:block;font-weight:normal;font-size:11px;color:#7a5a3a}#decorStoreList .dcnt{font-weight:bold;white-space:nowrap}#decorStoreList .dempty{padding:14px 6px;text-align:center;color:#7a5a3a}#decorStorePanel .box{max-height:80vh;overflow:auto;max-width:520px;width:100%}#decorStoreList .drow .dn{text-align:left}
-  #moveBar{position:static;transform:none;margin:4px 0 2px;max-width:none;z-index:auto}
+  #moveBar,#editBar{position:static;transform:none;margin:4px 0 2px;max-width:none;z-index:auto}
   #roadBar .rbt,#moveBar .rbt,#fenceBar .rbt{display:flex;flex-direction:column;gap:1px;min-width:0}#roadBar b,#moveBar b,#fenceBar b{font-size:15px;color:#a8541a}#roadBar small,#moveBar small,#fenceBar small{font-size:12px;line-height:1.3}
   #roadBar .rbg,#moveBar .rbg,#fenceBar .rbg{flex:none;font-weight:bold;font-size:14px;white-space:nowrap}#roadBar button,#moveBar button,#fenceBar button{flex:none;min-height:44px;min-width:44px;padding:4px 12px;font-size:14px}
   #roadBar,#fenceBar{flex-wrap:wrap;width:min(1060px,calc(100vw - 16px))}#roadBar .rbt,#fenceBar .rbt{flex:1 1 160px}
   #roadTypes{display:flex;gap:6px;flex:none}#roadBar .rtype[aria-pressed="true"]{background:#ffd98a;box-shadow:inset 0 0 0 2px #a8541a}#roadBar .rtype:disabled{opacity:.55}
   body.roadmode #palette,body.roadmode #variantPop,body.movemode #palette,body.movemode #variantPop,body.fencemode #palette,body.fencemode #variantPop{opacity:.45;pointer-events:none}body.roadmode #world,body.movemode #world,body.fencemode #world{cursor:crosshair}
-  @media (max-width:600px){#roadBar,#moveBar{flex-wrap:wrap;justify-content:flex-end;padding:6px 8px}#roadBar .rbt,#moveBar .rbt{flex:1 1 100%}#roadBar small,#moveBar small{font-size:11px}}
+  @media (max-width:600px){#roadBar,#moveBar,#editBar{flex-wrap:wrap;justify-content:flex-end;padding:6px 8px}#roadBar .rbt,#moveBar .rbt{flex:1 1 100%}#roadBar small,#moveBar small{font-size:11px}}
   .tradebox{max-width:720px;width:calc(100% - 32px)}
   .tsec{border-top:2px dashed #d8c39a;padding:8px 2px 10px}.tsec:first-of-type{border-top:0}
   .tsec h3{margin:2px 0 4px;font-size:16px}.tnote{font-size:12px;color:var(--ink-soft);margin:2px 0 6px}
@@ -434,12 +436,12 @@
     #dexHud{order:6;flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:13px}
     #gachaHud{order:7;flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:13px}
     #tradeHud{order:8;flex:0 1 auto;min-width:0;min-height:40px;padding:2px 8px;font-size:12px;white-space:normal;line-height:1.15;text-align:center}#tradeHud.locked{font-size:10px}
-    #roadHud,#moveHud{order:8;flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:12px}
+    #roadHud,#moveHud,#fenceHud,#editHud{flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:12px}
     #tradeHud .tlk{display:block;font-size:9px;opacity:.85}
     #drillHud img,#dexHud img,#gachaHud img{width:16px;height:16px}#drillHud span,#dexHud span,#gachaHud span{gap:2px}
     #logLine{order:8;flex:1 1 100%;max-width:none;min-width:0;min-height:40px;font-size:13px;padding:2px 10px}
     #visitBar{order:0;flex:1 1 100%;align-self:auto;flex-wrap:wrap;gap:6px 10px;padding:6px 10px;font-size:14px}#visitBar .tool{min-height:40px}
-    #moveBar{order:30;flex:1 1 100%}
+    #moveBar{order:30;flex:1 1 100%}#editBar{order:29;flex:1 1 100%}
     body.visiting #topbar{display:contents}
     /* 下の帯：作物ボタンは横スクロール、案内文は折り返して全文 */
     #botBand{align-items:stretch;gap:2px;padding:2px 4px 4px}
@@ -484,7 +486,7 @@
   @media (max-height:520px) and (min-width:601px){
     #topBrk{display:block;order:5;flex:1 1 100%;height:0}
     #town{order:1}#gold{order:2}#warehouse{order:3;flex:1 1 0}#sndBtns{order:4}
-    #drillHud{order:6;flex:0 0 auto}#dexHud{order:7}#gachaHud{order:8}#tradeHud{order:9}#roadHud{order:9}#moveHud{order:9}#logLine{order:10;flex:1 1 0}
+    #drillHud{order:6;flex:0 0 auto}#dexHud{order:7}#gachaHud{order:8}#tradeHud{order:9}#editHud{order:9}#logLine{order:10;flex:1 1 0}
     #palette .tool small{display:none}#palette .tool{min-height:42px;padding:2px 10px 2px 6px}
     #tutBar{padding:3px 8px 3px 10px;font-size:13px}
     #zoomBtns{flex-direction:row}
@@ -647,14 +649,13 @@
     </button>
     <button id="devHud" class="pix" style="display:none" title="テストモード（実機テスト用）"><span>テスト</span></button>
     <button id="tradeHud" class="pix" title="交換掲示板（町のコード・変種のギフト）"><span id="tradeHudText">交換掲示板</span></button>
-    <button id="roadHud" class="pix" aria-pressed="false" title="道づくり（草地に道を敷く・1マス10G）"><span id="roadHudText">道づくり</span></button>
-    <button id="fenceHud" class="pix" aria-pressed="false" title="柵モード（なぞって一気に置く・片付ける）"><span id="fenceHudText">柵</span></button>
-    <button id="moveHud" class="pix" aria-pressed="false" title="引越し（施設・家・木・飾り・畑を別の空き地へ動かす）"><span id="moveHudText">引越し</span></button>
+    <button id="editHud" class="pix" aria-pressed="false" title="町の編集（道づくり・柵・引越し）"><span>編集</span></button>
     <button id="logLine" class="pix" title="最近の出来事（タップで履歴）"><span class="lgi">▸</span><span id="logText">出来事がここに流れます</span></button>
     <span id="sndBtns"><button id="bgmBtn" class="pix sndbtn" aria-pressed="true" title="BGM（音楽）のオン・オフ">♪ BGM</button><button id="seBtn" class="pix sndbtn" aria-pressed="true" title="効果音のオン・オフ">♬ <span class="sfull">効果音</span><span class="sshort">SE</span></button></span>
   </div>
 <span id="topBrk" aria-hidden="true"></span>
 <div id="visitBar" class="pix" style="display:none"><span id="visitText"></span><button class="tool pix act" id="visitEnd">見学を終わる</button></div>
+<div id="editBar" class="pix" style="display:none"><span class="rbt"><b>町の編集</b></span><button id="roadHud" class="pix" aria-pressed="false" title="道づくり（草地に道を敷く・1マス10G）"><span id="roadHudText">道づくり</span></button><button id="fenceHud" class="pix" aria-pressed="false" title="柵モード（なぞって一気に置く・片付ける）"><span id="fenceHudText">柵</span></button><button id="moveHud" class="pix" aria-pressed="false" title="引越し（施設・家・木・飾り・畑を別の空き地へ動かす）"><span id="moveHudText">引越し</span></button></div>
 <div id="moveBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b>引越しモード中</b><small id="moveBarTip"></small></span><span id="moveBarGold" class="rbg"></span><button id="moveFence" class="tool pix" style="display:none">柵を買う（10G）</button><button id="moveStow" class="tool pix" style="display:none">しまう（無料）</button><button id="moveCancel" class="tool pix" style="display:none">やめる</button><button id="moveExit" class="tool pix act">引越しを終わる</button></div>
 </div>
 <canvas id="world" aria-label="みんなのときまきタウンの町（畑と時計塔）"></canvas>
@@ -777,7 +778,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.25</div>
+  <div class="tver">Ver. 1.26</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
@@ -5430,7 +5431,8 @@
   const frameBounds = () => { const b = BOUNDS(Math.min(8, townLevel())); return { x0: b.x0 * T, y0: b.y0 * T, x1: b.x1 * T, y1: b.y1 * T }; };   // 拡張3：起動時・レベルアップ時の構図は今までどおり（町の中心）
   const zoomMinOf = b => Math.min(ZOOM_MAX, Math.min(VW / ((b.x1 - b.x0) * BASE), VH / ((b.y1 - b.y0) * BASE)));
   const frameMin = () => innerWidth <= 600 ? zoomMinOf(frameBounds()) : (() => { const b = frameBounds(); return Math.min(ZOOM_MAX, Math.max(0.7, VW / ((b.x1 - b.x0) * BASE), VH / ((b.y1 - b.y0) * BASE))); })();   // 段階7までの下限（町が帯を埋める倍率）
-  const zoomMin = () => { const b = curBounds(); return Math.min(ZOOM_MAX, Math.min(VW / ((b.x1 - b.x0) * BASE), VH / ((b.y1 - b.y0) * BASE))); };
+  const zoomMin = () => { const b = curBounds(), fitH = VH / ((b.y1 - b.y0) * BASE);   // 拡張26：スマホ（小さい画面）は縦フィットが下限＝最小時は縦スクロールなし・横パンだけ
+    return Math.min(ZOOM_MAX, (innerWidth <= 600 || innerHeight <= 520) ? fitH : Math.min(VW / ((b.x1 - b.x0) * BASE), fitH)); };
   const toWorld = (sx, sy) => ({ x: (sx - VW / 2) / scale() + cam.x, y: (sy - VH / 2) / scale() + cam.y });
   const toScreen = (wx, wy) => ({ x: (wx - cam.x) * scale() + VW / 2, y: (wy - cam.y) * scale() + VH / 2 });
   function clampCam(fb) {                                  // fb：構図用の範囲（拡張3：自動の構図は Lv8 までの町の範囲で決める）
@@ -5439,7 +5441,7 @@
     cam.x = hw * 2 >= b.x1 - b.x0 ? (b.x0 + b.x1) / 2 : Math.min(b.x1 - hw, Math.max(b.x0 + hw, cam.x));
     cam.y = hh * 2 >= b.y1 - b.y0 ? (b.y0 + b.y1) / 2 : Math.min(b.y1 - hh, Math.max(b.y0 + hh, cam.y));
   }
-  let camUser = false, prevVW = 0;                         // camUser：自分でカメラを動かした（向きが変わっても構図を直さない）
+  let camUser = false, prevVW = 0, prevVH = 0;             // camUser：自分でカメラを動かした（向きが変わっても構図を直さない）
   function resize() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
     const tH = Math.ceil($('topBand').getBoundingClientRect().height), bH = Math.ceil($('botBand').getBoundingClientRect().height);
@@ -5452,19 +5454,22 @@
     buildLightCache();
     clampCam();
     if (prevVW && Math.abs(VW - prevVW) >= 100 && !camUser && typeof initialCamera === 'function') initialCamera();   // 向きが変わったら、はじめの構図に直す（カメラを動かすまで）
-    prevVW = VW;
+    if (prevVH && Math.abs(VH - prevVH) >= 8 && !camUser && !camTarget && !editBarOpen && !roadMode && !fenceMode && !moveMode && typeof initialCamera === 'function') initialCamera();   // 拡張26：帯の高さは読み込み直後に少し動く（パレットやフォントの確定）。高さが落ち着くまで、はじめの構図を決め直す（編集モード中は直さない）
+    prevVW = VW; prevVH = VH;
   }
   function framing() {            // 時計塔と畑の両方が入るカメラ（現在のカメラは変えずに目標値だけ返す）
     const keep = { x: cam.x, y: cam.y, zoom: cam.zoom };
     // 時計塔・畑・解放済みの施設が入る範囲（上下は UI の分だけ余白）。広すぎるときは下限倍率で中央を映す
     const { x0, y0, x1, y1 } = contentBox(), padTop = 14, padBot = 12;   // 上下の帯の外に描くので、余白は少しだけ
-    const S = Math.min((VW - 32) / (x1 - x0), (VH - padTop - padBot) / (y1 - y0));
-    cam.zoom = Math.max(S / BASE, frameMin());           // 自動の構図は、町が帯を埋める倍率より引かない（手で縮小すれば町全体まで引ける）
     const fb = frameBounds();                            // 拡張3：Lv9 以降も、構図は Lv8 までの町の範囲で決める（今までと同じ初期表示）
+    const cx0 = Math.max(x0, fb.x0), cy0 = Math.max(y0, fb.y0), cx1 = Math.min(x1, fb.x1), cy1 = Math.min(y1, fb.y1);   // 構図に入れる中身も Lv8 までの範囲に限る（区画が増えても初期表示が変わらない）
+    const S = Math.min((VW - 32) / (cx1 - cx0), (VH - padTop - padBot) / (cy1 - cy0));
+    cam.zoom = Math.max(S / BASE, frameMin());           // 自動の構図は、町が帯を埋める倍率より引かない（手で縮小すれば町全体まで引ける）
+    if (isCompact()) cam.zoom = VH / ((fb.y1 - fb.y0) * BASE);   // 拡張26：小さい画面では、はじめの構図はいつも「町の縦が全部入る」倍率（横はパンで見る）。町の大きさによらず同じ構図になる（拡張3の決まり）
     clampCam(fb);
     const s2 = scale();
-    cam.x = (x0 + x1) / 2;
-    cam.y = (y0 + y1) / 2 - (padTop - padBot) / 2 / s2;
+    cam.x = (cx0 + cx1) / 2;
+    cam.y = (cy0 + cy1) / 2 - (padTop - padBot) / 2 / s2;
     clampCam(fb);
     const r = { x: cam.x, y: cam.y, zoom: cam.zoom };
     Object.assign(cam, keep);
@@ -5904,8 +5909,10 @@
     ctx.imageSmoothingEnabled = false;
   }
   let lastT = performance.now();
+  let bootFramed = false;   // 拡張26：帯の高さが確定した最初のフレームで、はじめの構図を一度だけ決め直す（読み込み直後の VH は未確定なことがある）
   function frame(tms) {
     const dt = Math.min(.1, (tms - lastT) / 1000); lastT = tms;
+    if (!bootFramed) { bootFramed = true; if (!camUser && !camTarget) initialCamera(); }
     const t = now(), ts = tms / 1000;
     if (state.roads !== ownRoadsRef) { syncOwnRoads(); roadsDirty = true; }      // 見学から戻った・セーブを読み直した
     reconcileDecor();                                                              // 飾りの置き場（初めて手に入れた飾りを置く・持っている数より多い置き場を減らす）
@@ -6051,7 +6058,7 @@
     drawFacChips(t);
     drawMoveTags();
     drawDistrictTag();
-    { const off = !!visit || tutActive(); if (off !== roadBtnOff) { roadBtnOff = off; $('roadHud').disabled = off; } if (off && roadMode) setRoadMode(false); if (off !== moveBtnOff) { moveBtnOff = off; $('moveHud').disabled = off; } if (off && moveMode) setMoveMode(false); if (off !== fenceBtnOff) { fenceBtnOff = off; $('fenceHud').disabled = off; } if (off && fenceMode) setFenceMode(false); }   // 見学中・チュートリアル中は道づくり・引越し・柵モードできない
+    { const off = !!visit || tutActive(); if (off !== roadBtnOff) { roadBtnOff = off; $('roadHud').disabled = off; } if (off && roadMode) setRoadMode(false); if (off !== moveBtnOff) { moveBtnOff = off; $('moveHud').disabled = off; } if (off && moveMode) setMoveMode(false); if (off !== fenceBtnOff) { fenceBtnOff = off; $('fenceHud').disabled = off; } if (off && fenceMode) setFenceMode(false); if (off !== editBtnOff) { editBtnOff = off; $('editHud').disabled = off; } if (off && editBarOpen) setEditBar(false); }   // 見学中・チュートリアル中は道づくり・引越し・柵モードできない
 
     watchEvents(t);                                    // 出来事のログ（お手伝いの自動受け取りより先に見る）
     if (!visit) helperTick(t);                         // 見学中はお手伝い（自動の受け取り・通知）も止める
@@ -7777,7 +7784,8 @@
   // ---------- 道づくりモード（拡張4） ----------
   // 草地のマスをタップ（なぞる）で道を敷く（1マス ROAD_COST）。自分で敷いた道は、タップで取り除ける（返金なし）。
   // 敷けるのは、開いている区画・町の中の草地だけ。畑・施設・家・川・広場・既存の道・木・飾り・柵・牧場・これから畑や道ができる予定地の上には敷けない。
-  let roadMode = false, roadBtnOff = false, roadStroke = null;                  // roadStroke：なぞり中の動き { kind:'build'|'remove'|'retype', n, said:Set }
+  let roadMode = false, roadBtnOff = false, roadStroke = null;
+  let editBarOpen = false, editBtnOff = false;   // 拡張26：編集バー（道・柵・引越しの入口）                  // roadStroke：なぞり中の動き { kind:'build'|'remove'|'retype', n, said:Set }
   let roadType = 0;                                          // 拡張16：いま選んでいる道の種類（ROAD_TYPES の番号）
   function renderRoadTypes() {
     const box = $('roadTypes'); if (!box) return; box.innerHTML = '';
@@ -7835,6 +7843,7 @@
     if (on === roadMode) return roadMode;
     if (on) { setMoveMode(false); setFenceMode(false); }
     roadMode = on; roadStroke = null;
+    if (on) setEditBar(false);
     document.body.classList.toggle('roadmode', on); $('roadBar').style.display = on ? 'flex' : 'none'; $('roadHud').setAttribute('aria-pressed', String(on));
     if (on) {
       renderRoadTypes(); roadTip();
@@ -7883,6 +7892,7 @@
     if (on === fenceMode) return fenceMode;
     if (on) { setRoadMode(false); setMoveMode(false); }
     fenceMode = on; fStroke = null;
+    if (on) setEditBar(false);
     document.body.classList.toggle('fencemode', on); $('fenceBar').style.display = on ? 'flex' : 'none'; $('fenceHud').setAttribute('aria-pressed', String(on));
     if (on) {
       for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'museumPanel']) { $(id).style.display = 'none'; }
@@ -8026,6 +8036,7 @@
     if (on === moveMode) return moveMode;
     if (on) { setRoadMode(false); setFenceMode(false); }
     moveMode = on; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null; liftedDecor = null; liftedFence = null; fenceBuy = false; fenceStroke = null;
+    if (on) setEditBar(false);
     document.body.classList.toggle('movemode', on); $('moveBar').style.display = on ? 'flex' : 'none'; $('moveHud').setAttribute('aria-pressed', String(on));
     if (on) {
       for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'museumPanel']) { $(id).style.display = 'none'; }
@@ -8399,6 +8410,8 @@
   document.querySelectorAll('.decorStoreOpen').forEach(b => { b.onclick = openDecorStore; });
   $('moveFence').onclick = () => { if (!moveMode || moveSel) return; fenceBuy = !fenceBuy; fenceStroke = null; sfx('pop'); moveBarUpdate(); if (fenceBuy) toast('柵を買います：置きたい草地のマスをタップ（なぞっても置けます）。1マス' + FENCE_COST + 'G', 3200); };
   $('moveHud').onclick = () => setMoveMode(!moveMode);
+  function setEditBar(on) { editBarOpen = !!on; $('editBar').style.display = on ? 'flex' : 'none'; $('editHud').setAttribute('aria-pressed', String(!!on)); }
+  $('editHud').onclick = () => setEditBar(!editBarOpen);
   $('moveExit').onclick = () => setMoveMode(false);
   $('moveCancel').onclick = () => moveCancel();
   $('moveStow').onclick = () => moveStow();
@@ -8612,7 +8625,7 @@
     fishCenter: () => scr(264, 322),
     fish: () => JSON.parse(JSON.stringify(state.fish)),
     fishCond: t => ({ season: seasonOf(t || now()), band: bandOf(t || now()), weather: weatherOf(t || now()) }),
-    dev: () => JSON.parse(JSON.stringify(state.dev)), devUnlocked: () => devUnlocked, devInstant: () => devInstant,
+    dev: () => JSON.parse(JSON.stringify(state.dev)), devUnlocked: () => devUnlocked, devInstant: () => devInstant, editBar: () => ({ open: editBarOpen, display: $('editBar').style.display }),
     fishCand: (i, t) => fishCandidates(i, t || now()),
     avail: k => itemAvailable(k, townLevel(), state.buildings, state.gacha),
     millCenter: () => window.__clockseed.facCenter('mill'),

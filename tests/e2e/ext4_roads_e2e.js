@@ -38,18 +38,22 @@ const toastTxt=pg=>pg.innerText('#toast').catch(()=>'');
 log('--- 道づくりモード ---');
 {
   const pg=await boot(base(LV[7]));
-  const btn=pg.locator('#roadHud');
-  ok(await btn.isVisible()&&(await btn.innerText())==='道づくり'&&await btn.isEnabled()&&(await btn.getAttribute('aria-pressed'))==='false','[ボタン] 上の帯に「道づくり」のボタン（他のボタンと並ぶ）');
-  const rects=await pg.evaluate(()=>['drillHud','dexHud','tradeHud','roadHud','logLine'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return {id,top:Math.round(r.top+r.height/2),left:Math.round(r.left),h:Math.round(r.height)};}));
+  const btn=pg.locator('#editHud'),rbtn=pg.locator('#roadHud');
+  ok(await btn.isVisible()&&(await btn.innerText())==='編集'&&await btn.isEnabled()&&(await btn.getAttribute('aria-pressed'))==='false','[ボタン] 上の帯に「編集」のボタン（他のボタンと並ぶ）');
+  const rects=await pg.evaluate(()=>['drillHud','dexHud','tradeHud','editHud','logLine'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return {id,top:Math.round(r.top+r.height/2),left:Math.round(r.left),h:Math.round(r.height)};}));
   ok(rects.every(r=>Math.abs(r.top-rects[0].top)<=6&&r.h>=24),'[ボタン] 図鑑・交換掲示板・出来事の欄と同じ段に並ぶ',JSON.stringify(rects.map(r=>r.id+':'+r.top)));
   ok(!(await pg.isVisible('#roadBar'))&&!(await R(pg,'mode')),'[モード] 最初は道づくりモードではない（帯なし）');
-  await btn.click();await pg.waitForTimeout(250);
+  await btn.click();await pg.waitForTimeout(150);
+  ok(await pg.isVisible('#editBar')&&await rbtn.isVisible()&&(await rbtn.innerText())==='道づくり','[ボタン] 「編集」を押すと、道づくり・柵・引越しのバーが出る');
+  await rbtn.click();await pg.waitForTimeout(250);
   const i=await R(pg,'info');const bar=(await pg.locator('#roadBar').innerText()).replace(/\s+/g,' ');
-  ok(i.mode&&await pg.isVisible('#roadBar')&&/道づくりモード中/.test(bar)&&/1マス10G/.test(bar)&&/取り除く/.test(bar)&&(await btn.getAttribute('aria-pressed'))==='true','[モード中の表示] 「道づくりモード中」の帯（1マス10G・取り除けること）・ボタンが押された見た目',bar.slice(0,60));
+  ok(i.mode&&await pg.isVisible('#roadBar')&&/道づくりモード中/.test(bar)&&/1マス10G/.test(bar)&&/取り除く/.test(bar)&&(await rbtn.getAttribute('aria-pressed'))==='true','[モード中の表示] 「道づくりモード中」の帯（1マス10G・取り除けること）・ボタンが押された見た目',bar.slice(0,60));
   ok(await pg.isVisible('#roadExit')&&(await pg.innerText('#roadExit'))==='道づくりを終わる','[終わる] 「道づくりを終わる」のボタンがある');
   await pg.locator('#roadExit').click();await pg.waitForTimeout(250);
-  ok(!(await R(pg,'mode'))&&!(await pg.isVisible('#roadBar'))&&(await btn.getAttribute('aria-pressed'))==='false','[終わる] ボタンでモードを出られる（帯が消える）');
-  await btn.click();await btn.click();await pg.waitForTimeout(200);
+  ok(!(await R(pg,'mode'))&&!(await pg.isVisible('#roadBar'))&&(await rbtn.getAttribute('aria-pressed'))==='false','[終わる] ボタンでモードを出られる（帯が消える）');
+  await btn.click();await pg.waitForTimeout(120);await rbtn.click();await pg.waitForTimeout(200);
+  ok(await R(pg,'mode'),'[ボタン] 編集バーから道づくりに入れる');
+  await btn.click();await pg.waitForTimeout(120);await rbtn.click();await pg.waitForTimeout(200);
   ok(!(await R(pg,'mode')),'[ボタン] もう一度ボタンを押しても出られる');
   await pg.context().close();
   const pt=await boot(base(LV[3],{tut:true}));
@@ -61,7 +65,7 @@ log('--- 道づくりモード ---');
 log('--- 敷く・払う ---');
 let FREE;   // 何もない草地の連続マス（なぞる用）
 {
-  const pg=await boot(base(LV[7],{gold:1000}));await pg.locator('#roadHud').click();await pg.waitForTimeout(200);
+  const pg=await boot(base(LV[7],{gold:1000}));await pg.locator('#editHud').click();await pg.waitForTimeout(120);await pg.locator('#roadHud').click();await pg.waitForTimeout(200);
   const okSet=await R(pg,'ok');const has=(x,y)=>okSet.includes(x+','+y);
   // 広場の下の草地（x=0〜5, y=9）から東へ：検算用の道
   const row=[[1,9],[2,9],[3,9],[4,9],[5,9]];
@@ -81,7 +85,7 @@ let FREE;   // 何もない草地の連続マス（なぞる用）
   // ゴールドが足りない
   await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));});
   await pg.context().close();
-  const p2=await boot(base(LV[7],{gold:25}));await p2.locator('#roadHud').click();await p2.waitForTimeout(200);
+  const p2=await boot(base(LV[7],{gold:25}));await p2.locator('#editHud').click();await p2.waitForTimeout(120);await p2.locator('#roadHud').click();await p2.waitForTimeout(200);
   await tap(p2,1,9);await tap(p2,2,9);await tap(p2,3,9);
   s=await st(p2);const t=await toastTxt(p2),l=await R(p2,'log');
   ok(s.gold===5&&s.roads.length===2&&l[l.length-1].did==='refused'&&l[l.length-1].why==='gold','[足りない] ゴールド 25G で3マス目は敷けない：2マスで 5G が残る（敷けた '+s.roads.length+'マス）');
@@ -89,14 +93,14 @@ let FREE;   // 何もない草地の連続マス（なぞる用）
   const p3gold=(await st(p2)).gold;await tap(p2,3,9);ok((await st(p2)).gold===p3gold&&(await st(p2)).roads.length===2,'[足りない] もう一度試しても、お金は減らず・敷けない');
   await p2.context().close();
   // ちょうど10G：1マス敷けて 0G
-  const p4=await boot(base(LV[7],{gold:10}));await p4.locator('#roadHud').click();await p4.waitForTimeout(200);await tap(p4,1,9);await tap(p4,2,9);
+  const p4=await boot(base(LV[7],{gold:10}));await p4.locator('#editHud').click();await p4.waitForTimeout(120);await p4.locator('#roadHud').click();await p4.waitForTimeout(200);await tap(p4,1,9);await tap(p4,2,9);
   s=await st(p4);ok(s.gold===0&&s.roads.length===1,'[ちょうど] 10G ならちょうど1マス敷けて 0G');await p4.context().close();
 }
 
 // ===== ③ 敷けない場所 =====
 log('--- 敷けない場所 ---');
 {
-  const pg=await boot(base(LV[7],{gold:1000}));await pg.locator('#roadHud').click();await pg.waitForTimeout(200);
+  const pg=await boot(base(LV[7],{gold:1000}));await pg.locator('#editHud').click();await pg.waitForTimeout(120);await pg.locator('#roadHud').click();await pg.waitForTimeout(200);
   const info=await H(pg,'mapInfo'),road=await H(pg,'roadInfo'),bl=await H(pg,'blockers');
   const tileOf=r=>[Math.floor((r.x+r.w/2)/16),Math.floor((r.y+r.h/2)/16)];
   const plot=bl.find(r=>r.kind==='plot'),fac=bl.find(r=>r.kind==='fac'&&r.k==='mill'),house=bl.find(r=>r.kind==='house'&&r.lv<=8);
@@ -113,7 +117,7 @@ log('--- 敷けない場所 ---');
   ok((await R(pg,'ok')).every(k=>{const [x,y]=k.split(',').map(Number);return !road.main.includes(k)&&!(x>=1&&x<=5&&y>=5&&y<=8);}),'[敷ける場所] 敷けるとされたマスに、既存の道・広場は含まれない（'+(await R(pg,'ok')).length+' マス）');
   await pg.context().close();
   // 開いていない区画・開いた区画
-  const p9=await boot(base(4000,{gold:1000}));await p9.locator('#roadHud').click();await p9.waitForTimeout(200);
+  const p9=await boot(base(4000,{gold:1000}));await p9.locator('#editHud').click();await p9.waitForTimeout(120);await p9.locator('#roadHud').click();await p9.waitForTimeout(200);
   const x9=await H(p9,'ext3'),E=x9.open[0],N=x9.next;
   const eastGrass=await p9.evaluate(([E])=>{const ok=new Set(window.__clockseed.road.ok());for(let y=E.rect.y0;y<E.rect.y1;y++)for(let x=E.rect.x0;x<E.rect.x1;x++)if(ok.has(x+','+y))return [x,y];return null;},[E]);
   ok(!!eastGrass,'[新区画] 開いた東の区画の草地は敷ける（例：'+eastGrass+'）');
@@ -128,7 +132,7 @@ log('--- 敷けない場所 ---');
 // ===== ④ 取り除く =====
 log('--- 取り除く ---');
 {
-  const pg=await boot(base(LV[7],{gold:1000,roads:[[1,9],[2,9],[3,9]]}));await pg.locator('#roadHud').click();await pg.waitForTimeout(200);
+  const pg=await boot(base(LV[7],{gold:1000,roads:[[1,9],[2,9],[3,9]]}));await pg.locator('#editHud').click();await pg.waitForTimeout(120);await pg.locator('#roadHud').click();await pg.waitForTimeout(200);
   const g0=(await st(pg)).gold;await tap(pg,2,9);let s=await st(pg);
   ok(s.roads.length===2&&!s.roads.some(r=>r[0]===2&&r[1]===9)&&s.gold===g0,'[取り除く] 自分で敷いた道をタップ → 取り除ける。返金なし（ゴールド '+g0+'G のまま）');
   ok((await R(pg,'why',2,9))==='','[取り除く] 取り除いたマスは、また敷ける');
@@ -143,7 +147,7 @@ log('--- 取り除く ---');
   ok(s.roads.length===0&&s.gold===g0&&/取り除けません/.test(t),'[取り除けない] 最初からある道（石畳・畑の通路）は取り除けない：「'+t+'」');
   await pg.context().close();
   // 区画の道（Lv9）
-  const p9=await boot(base(4000,{gold:1000}));await p9.locator('#roadHud').click();await p9.waitForTimeout(200);
+  const p9=await boot(base(4000,{gold:1000}));await p9.locator('#editHud').click();await p9.waitForTimeout(120);await p9.locator('#roadHud').click();await p9.waitForTimeout(200);
   const E=(await H(p9,'ext3')).open[0],r0=E.roads[0];await H(p9,'camSet',r0.x*16+8,r0.y*16+8,1);await p9.waitForTimeout(300);
   await tap(p9,r0.x,r0.y);const t9=await toastTxt(p9);const s9=await st(p9);
   ok(s9.roads.length===0&&/取り除けません/.test(t9),'[取り除けない] 区画の道も取り除けない');await p9.context().close();
@@ -164,7 +168,7 @@ log('--- 住人が歩く ---');
   ok(onDisc.length===0&&offNet.length===0,'[歩かない] つながっていない道は歩かない（その上の記録 '+onDisc.length+' 点）。歩いた点はすべて、広場とつながった道の上（外れ '+offNet.length+'）');
   await pg.context().close();
   // つなぐ：つながっていなかった道を、広場の道につなげると歩く網に入る。切ると外れる
-  const p2=await boot(base(LV[7],{gold:1000,roads:[[0,9],[1,9]]}));await p2.locator('#roadHud').click();await p2.waitForTimeout(200);
+  const p2=await boot(base(LV[7],{gold:1000,roads:[[0,9],[1,9]]}));await p2.locator('#editHud').click();await p2.waitForTimeout(120);await p2.locator('#roadHud').click();await p2.waitForTimeout(200);
   await tap(p2,1,9);   // 取り除いて切る
   let r2=await H(p2,'roadInfo');ok(!r2.main.includes('0,9')&&r2.all.includes('0,9'),'[切る] 広場との間の1マスを取り除くと、残りの道は網から外れる（歩かない）');
   await H(p2,'walkClear');await H(p2,'ringBell');await p2.waitForTimeout(3300);
@@ -186,7 +190,7 @@ log('--- モード中の通常操作 ---');
   const s=base(LV[7],{gold:1000,storage:{wheat:3}});const pg=await boot(s);
   // 作物を選んでおいてから、道づくりモードへ → 選択は外れ、作物ボタンは押せない
   await pg.locator('#palette [data-crop="wheat"]').click();await pg.waitForTimeout(100);
-  await pg.locator('#roadHud').click();await pg.waitForTimeout(250);
+  await pg.locator('#editHud').click();await pg.waitForTimeout(120);await pg.locator('#roadHud').click();await pg.waitForTimeout(250);
   const pe=await pg.evaluate(()=>getComputedStyle(document.getElementById('palette')).pointerEvents);
   ok(pe==='none'&&(await pg.locator('#palette .sel,#palette [data-crop].sel').count())===0,'[作物ボタン] モード中は作物ボタンが押せない見た目で、選んでいた作物は外れる');
   const c=await H(pg,'plotCenter',0);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(150);
@@ -205,7 +209,7 @@ log('--- モード中の通常操作 ---');
   await pg.locator('#facClose').click();await pg.mouse.click(bc.x,bc.y);await pg.waitForTimeout(250);ok(await pg.isVisible('#ordersPanel'),'[戻る] 注文掲示板も開く');
   await pg.context().close();
   // 2本指のカメラ操作はできる（ズームボタン）
-  const p2=await boot(base(LV[7]));await p2.locator('#roadHud').click();await p2.waitForTimeout(200);const z0=(await H(p2,'zoomInfo')).zoom;await p2.locator('#zoomIn').click();await p2.waitForTimeout(400);
+  const p2=await boot(base(LV[7]));await p2.locator('#editHud').click();await p2.waitForTimeout(120);await p2.locator('#roadHud').click();await p2.waitForTimeout(200);const z0=(await H(p2,'zoomInfo')).zoom;await p2.locator('#zoomIn').click();await p2.waitForTimeout(400);
   ok((await H(p2,'zoomInfo')).zoom>z0&&await R(p2,'mode'),'[カメラ] モード中も、ズームボタンで拡大できる');await p2.context().close();
 }
 
@@ -220,7 +224,7 @@ log('--- セーブ ---');
   ok((await R(pg,'own')).length===0&&!(await pg.isVisible('#roadBar')),'[v16 → v17] 道は無し・道づくりモードではない');
   await pg.context().close();
   // 敷いた道が、保存・再読み込みで残る（見た目も同じ）
-  const p2=await boot(base(LV[7],{gold:500}));await p2.locator('#roadHud').click();await p2.waitForTimeout(200);
+  const p2=await boot(base(LV[7],{gold:500}));await p2.locator('#editHud').click();await p2.waitForTimeout(120);await p2.locator('#roadHud').click();await p2.waitForTimeout(200);
   const cells=[[1,9],[2,9],[3,9],[3,10],[3,11]];for(const [x,y] of cells)await tap(p2,x,y);
   await p2.locator('#roadExit').click();await p2.waitForTimeout(400);
   const before=await st(p2),shotA=await p2.screenshot({clip:{x:0,y:380,width:300,height:240}});
@@ -230,7 +234,7 @@ log('--- セーブ ---');
   const diff=await p2.evaluate(async([a,b])=>{const load=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u;});const [x,y]=await Promise.all([load('data:image/png;base64,'+a),load('data:image/png;base64,'+b)]);const cv=document.createElement('canvas');cv.width=x.width;cv.height=x.height;const c=cv.getContext('2d');c.drawImage(x,0,0);const d1=c.getImageData(0,0,cv.width,cv.height).data;c.clearRect(0,0,cv.width,cv.height);c.drawImage(y,0,0);const d2=c.getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=0;i<d1.length;i+=4)if(Math.abs(d1[i]-d2[i])+Math.abs(d1[i+1]-d2[i+1])+Math.abs(d1[i+2]-d2[i+2])>60)n++;return n;},[shotA.toString('base64'),shotB.toString('base64')]);
   ok(diff<600,'[保存] 再読み込みの前後で、道のまわりの見た目が同じ（違う画素 '+diff+'／'+300*240+'。動く草花ぶんの揺れだけ）');
   const o2=await R(p2,'own');ok(cells.every(([x,y])=>o2.includes(x+','+y)),'[保存] 敷いた道のマスは、再読み込みのあとも自分の道として取り除ける');
-  await p2.locator('#roadHud').click();await p2.waitForTimeout(200);await tap(p2,3,11);ok((await st(p2)).roads.length===cells.length-1,'[保存] 再読み込みのあとでも、取り除ける');
+  await p2.locator('#editHud').click();await p2.waitForTimeout(120);await p2.locator('#roadHud').click();await p2.waitForTimeout(200);await tap(p2,3,11);ok((await st(p2)).roads.length===cells.length-1,'[保存] 再読み込みのあとでも、取り除ける');
   await p2.context().close();
   // 壊れたセーブ：roads の中身が不正でも読み込める
   const bad=base(LV[7]);bad.saveVersion=17;bad.roads=[[1,9],[1,9],'x',[1.5,2],[null,3],[2,9],[9999999,1]];const p3=await boot(bad);const gb=await st(p3);
@@ -247,12 +251,12 @@ log('--- 見た目 ---');
   roads.push([4,11],[5,11],[2,11],[1,11]);   // 交差
   const s=base(LV[7],{gold:1000,roads});
   const pg=await boot(s,{dsf:2});await H(pg,'camSet',5*16,13*16,1.6);await pg.waitForTimeout(700);await pg.screenshot({path:O+'160_own_roads_town.png'});
-  await pg.locator('#roadHud').click();await H(pg,'camSet',5*16,13*16,1.6);await pg.waitForTimeout(500);await pg.screenshot({path:O+'161_road_mode_tablet.png'});await pg.context().close();
-  const pp=await boot(s,{vp:{width:390,height:844},dsf:2,touch:true});await pp.waitForTimeout(500);await pp.locator('#roadHud').tap();await H(pp,'camSet',4*16,12*16,1.6);await pp.waitForTimeout(500);
+  await pg.locator('#editHud').click();await pg.waitForTimeout(120);await pg.locator('#roadHud').click();await H(pg,'camSet',5*16,13*16,1.6);await pg.waitForTimeout(500);await pg.screenshot({path:O+'161_road_mode_tablet.png'});await pg.context().close();
+  const pp=await boot(s,{vp:{width:390,height:844},dsf:2,touch:true});await pp.waitForTimeout(500);await pp.locator('#editHud').tap();await pp.waitForTimeout(150);await pp.locator('#roadHud').tap();await H(pp,'camSet',4*16,12*16,1.6);await pp.waitForTimeout(500);
   const bar=await pp.evaluate(()=>{const r=document.getElementById('roadBar').getBoundingClientRect();return {l:r.left,r:r.right,t:r.top,b:r.bottom,W:innerWidth,H:innerHeight,sw:document.documentElement.scrollWidth};});
   ok(bar.l>=0&&bar.r<=bar.W&&bar.sw<=bar.W&&bar.b<bar.H,'[スマホ縦] 道づくりの帯が画面に収まる・ページが横にはみ出さない',JSON.stringify(bar));
-  const hud=await pp.evaluate(()=>{const r=document.getElementById('roadHud').getBoundingClientRect();return {w:r.width,h:r.height,l:r.left,r:r.right,W:innerWidth};});
-  ok(hud.h>=36&&hud.l>=0&&hud.r<=hud.W,'[スマホ縦] 「道づくり」ボタンが画面に収まる（高さ '+Math.round(hud.h)+'px）',JSON.stringify(hud));
+  const hud=await pp.evaluate(()=>{const r=document.getElementById('editHud').getBoundingClientRect();return {w:r.width,h:r.height,l:r.left,r:r.right,W:innerWidth};});
+  ok(hud.h>=36&&hud.l>=0&&hud.r<=hud.W,'[スマホ縦] 「編集」ボタンが画面に収まる（高さ '+Math.round(hud.h)+'px）',JSON.stringify(hud));
   const ex=await pp.evaluate(()=>{const r=document.getElementById('roadExit').getBoundingClientRect();return {w:r.width,h:r.height};});ok(ex.h>=44,'[スマホ縦] 「道づくりを終わる」は押しやすい大きさ（高さ '+Math.round(ex.h)+'px）');
   // 指でなぞって敷く（タッチ）
   const cdp=await pp.context().newCDPSession(pp);const A=await R(pp,'tileScreen',1,9),B=await R(pp,'tileScreen',3,9);

@@ -1,5 +1,5 @@
 // 拡張17（フェーズ1）「特産品」の通しテスト
-//  ① タイトル Ver. 1.25／レシピ4品のデータ（施設・材料・時間・単価・解放Lv）
+//  ① タイトル Ver. 1.26／レシピ4品のデータ（施設・材料・時間・単価・解放Lv）
 //  ② ジャム詰め合わせ：材料を消費して開始でき、完成を受け取ると倉庫に入る
 //  ③ パンの詰め合わせ・特産ランチセットも開始できる
 //  ④ 特産ケーキセット：町Lv8では「町Lv9で解放」で開始できない／Lv9では開始できる
@@ -30,7 +30,7 @@ const { chromium } = require('playwright');
 
   // ===== ① データ =====
   let [ctx, pg] = await boot({});
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.25', '① タイトルは Ver. 1.25');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.26', '① タイトルは Ver. 1.26');
   const C = await H(pg, 'constants'), R = C.RECIPES;
   const want = {
     jamset: ['jam', 8, 3600e3, 1300, { sjam: 2, gjam: 1 }],

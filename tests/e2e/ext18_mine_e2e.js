@@ -1,5 +1,5 @@
 // 拡張18（フェーズ2）「採掘＋かまど」の通しテスト
-//  ① Ver. 1.21／かまど・鉱物レシピ6品・素材6種のデータ／素材と鉱物加工品は注文に出ない
+//  ① Ver. 1.22／かまど・鉱物レシピ6品・素材6種のデータ／素材と鉱物加工品は注文に出ない
 //  ② 町Lv5では鉱山は開かない／Lv6で開き、B1階は3×3
 //  ③ 掘削：開始できる・同時3つまで・終わると素材が倉庫に入る
 //  ④ 階段を開けると降りられる／エレベーターで戻れる／深い帯はグリッドが広がる（B6=4×4・B11=5×5）
@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
 
   // ===== ① データと注文の除外 =====
   let [ctx, pg] = await boot(s => { s.townExp = 4000; s.buildings.mill = built(); s.buildings.furnace = built(); });
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.21', '① タイトルは Ver. 1.21');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.22', '① タイトルは Ver. 1.22');
   const C = await H(pg, 'constants');
   ok(C.BUILDINGS.furnace && C.BUILDINGS.furnace.unlockLv === 6 && C.BUILDINGS.furnace.cost === 1200, '① かまど（Lv6・1200G）');
   const mineral = ['copper_bar', 'iron_bar', 'silver_bar', 'gold_bar', 'iron_tools', 'gold_ornament'];

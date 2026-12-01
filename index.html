@@ -782,7 +782,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.30</div>
+  <div class="tver">Ver. 1.31</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
@@ -2608,13 +2608,19 @@
     while (LV_EXP_CACHE.length < lv) LV_EXP_CACHE.push(Math.round(LV_EXP_CACHE[LV_EXP_CACHE.length - 1] * 1.35 / 100) * 100);
     return LV_EXP_CACHE[lv - 1];
   }
-  const townLevelOf = exp => { let lv = 1; while (lv < 100000 && exp >= townExpNeed(lv + 1)) lv++; return lv; };
+  const TOWN_LV_MAX = 25;                              // 拡張31：町Lvの上限は25（地理再編の決定）
+  const townLevelOf = exp => { let lv = 1; while (lv < TOWN_LV_MAX && exp >= townExpNeed(lv + 1)) lv++; return lv; };
   const PLOTS_BY_LV = [6, 9, 12, 14, 16, 18, 20, 24];                     // 町Lvごとの畑の上限（Lv8 まで）。Lv9 以降は新区画で増える（plotsForLevel）
   const PLOT_BUILD_COST = 100, PLOT_BUILD_MS = 60000;                    // 拡張28：畑は自分で作る（100G・約1分）。上限までは更地として見える
-  const DIST_FIRST_LV = 9, DIST_PLOTS_OPEN = 8, DIST_PLOTS_GROW = 4;      // 拡張3：奇数Lvで区画が開く（畑8・家2）、次の偶数Lvで畑4・家1が増える
+  const DIST_FIRST_LV = 9;                                               // 拡張31：新区画は Lv9〜15 に毎レベル1つずつ（全7区画・広がる段階はなし）
+  const DIST_PLOTS = [8, 8, 16, 8, 16, 8, 16];                           // 区画ごとの畑の数（東・北・西・東の奥・西の奥・東の奥2・西の奥2）
+  const DIST_PLOT_CUM = DIST_PLOTS.map((_, d) => DIST_PLOTS.slice(0, d + 1).reduce((a, b) => a + b, 0));
+  const DIST_PLOT_OFF = DIST_PLOTS.map((_, d) => 24 + DIST_PLOTS.slice(0, d).reduce((a, b) => a + b, 0));   // 区画の畑の先頭の番号
+  const DIST_COUNT = DIST_PLOTS.length;
   const plotsForLevel = lv => (lv <= 8 ? PLOTS_BY_LV[Math.max(1, lv) - 1]
-    : 24 + (DIST_PLOTS_OPEN + DIST_PLOTS_GROW) * Math.floor((lv - DIST_FIRST_LV) / 2) + ((lv - DIST_FIRST_LV) % 2 ? DIST_PLOTS_OPEN + DIST_PLOTS_GROW : DIST_PLOTS_OPEN));
-  const openDistrictCount = lv => (lv < DIST_FIRST_LV ? 0 : Math.floor((lv - DIST_FIRST_LV) / 2) + 1);
+    : 24 + DIST_PLOT_CUM[Math.min(Math.max(lv, DIST_FIRST_LV), DIST_FIRST_LV + DIST_COUNT - 1) - DIST_FIRST_LV]);
+  const openDistrictCount = lv => (lv < DIST_FIRST_LV ? 0 : Math.min(DIST_COUNT, lv - DIST_FIRST_LV + 1));
+  const distOfPlot = i => { let d = 0; while (d < DIST_COUNT - 1 && i >= DIST_PLOT_OFF[d] + DIST_PLOTS[d]) d++; return d; };   // 畑の番号 → 区画
   const buildingBuilt = (bs, key, t = Date.now()) => !!(bs && bs[key] && t >= bs[key].builtAt);
   // 注文・倉庫に出せるか：作物は町Lv。加工品は「施設が完成」「レシピが町Lvで解放済み」「材料が全て手に入る」の3つ
   // （材料までさかのぼって確かめるので、作れない品物の注文は出ない）
@@ -2638,59 +2644,69 @@
                       [15, 19], [18, 19],                        // Lv7：川沿い
                       [3, 19], [6, 19], [21, 19], [24, 19]];     // Lv8：川沿い
   const RIVER = { y: 21, h: 2, lv: 5 };                         // 川（Lv5〜）：タイル行21〜22の全幅
-  // ---------- 町Lv9以降の新区画（拡張3） ----------
-  // 区画 d（0,1,2,…）は Lv 9+2d で開き、Lv 10+2d で育つ。向きは 東 → 南 → 北 の順にくり返し、2巡目からは「〜の奥」として外側へ足していく。
-  //   東：x 32+16k〜（y 0〜18）。町の東の道（y=7）を東へのばしてつながる
-  //   南：y 24+12k〜（x 0〜32）。広場の西のはし（x=0）から南へ（川に橋）。川沿いの畑の通路は広場とつながっていないので使わない
-  //   北：y -18-12k〜（x 0〜32）。広場の上（y=4）から x=4 を北へ（丘の崖に石段）
-  // 畑は 2×2 を道の上下に4つずつ（開いたとき8つ）＋育ったときに土の通路ぞいに4つ。家は開いたとき2軒＋育ったとき1軒。川からは離れている（川沿いの短縮はない）
-  const DIST_DIRS = ['E', 'S', 'N'], DIST_LABEL = { E: '東', S: '南', N: '北' };
+  // ---------- 町Lv9以降の新区画（拡張3→拡張31で地理再編） ----------
+  // 拡張31：区画は反時計回り（東→北→西→東の奥→西の奥→…）。縦の成長は北（Lv10）で打ち止め、最後は x −34〜42 × y −12〜24 の長方形になる
+  // 北の区画の rect は最終幅いっぱい（西・東の区画の北端の行も丘になるように。若い区画が tileAt で優先される）
+  const DIST_DEFS = [
+    { dir: 'E', label: '東', tile: 'GRASS', rect: { x0: 32, y0: -6, x1: 36, y1: 24 },
+      roads: [{ x: 31, y: 7, w: 5, h: 1 }],
+      aisles: [-4, -1, 2, 11, 15, 19].map(y => ({ x: 32, y, w: 4, h: 1 })).concat([{ x: 35, y: -6, w: 1, h: 30 }]),
+      plots: [-6, -3, 0, 5, 9, 13, 17, 20].map(y => [33, y]),
+      houses: [{ tx: 33, ty: 4 }], special: [], far: [35, 7] },
+    { dir: 'N', label: '北', tile: 'HILL', rect: { x0: -34, y0: -12, x1: 42, y1: -5 },
+      roads: [{ x: 4, y: -8, w: 1, h: 13 }, { x: 4, y: -8, w: 32, h: 1 }],
+      aisles: [{ x: 0, y: -9, w: 36, h: 1 }],
+      plots: [6, 12, 18, 24, 30].map(x => [x, -11]).concat([9, 15, 27].map(x => [x, -7])),
+      houses: [{ tx: 0, ty: -11 }, { tx: 20, ty: -11 }, { tx: 27, ty: -11 }, { tx: 34, ty: -11 }], special: [[4, -1, 'STAIRS']], far: [23, -8] },
+    { dir: 'W', label: '西', tile: 'GRASS', rect: { x0: -12, y0: -12, x1: 0, y1: 24 },
+      roads: [{ x: -12, y: 7, w: 13, h: 1 }],
+      aisles: [-3, 0, 3, 11, 15, 19].map(y => ({ x: -12, y, w: 7, h: 1 })).concat([{ x: -12, y: -6, w: 1, h: 30 }]),
+      plots: [-11, -8].flatMap(x => [-5, -2, 1, 5, 9, 13, 17, 20].map(y => [x, y])),
+      houses: [{ tx: -3, ty: -5 }, { tx: -3, ty: 1 }, { tx: -3, ty: 10 }, { tx: -3, ty: 14 }, { tx: -3, ty: 19 }], special: [], far: [-12, 7] },
+    { dir: 'E', label: '東の奥', tile: 'GRASS', rect: { x0: 36, y0: -12, x1: 39, y1: 24 },
+      roads: [{ x: 35, y: 7, w: 4, h: 1 }],
+      aisles: [-4, -1, 2, 11, 15, 19].map(y => ({ x: 36, y, w: 3, h: 1 })).concat([{ x: 36, y: -6, w: 1, h: 30 }]),
+      plots: [-6, -3, 0, 5, 9, 13, 17, 20].map(y => [37, y]),
+      houses: [{ tx: 37, ty: 4 }], special: [], far: [38, 7] },
+    { dir: 'W', label: '西の奥', tile: 'GRASS', rect: { x0: -23, y0: -12, x1: -12, y1: 24 },
+      roads: [{ x: -23, y: 7, w: 23, h: 1 }],
+      aisles: [-3, 0, 3, 11, 15, 19].map(y => ({ x: -23, y, w: 7, h: 1 })).concat([{ x: -23, y: -6, w: 1, h: 30 }]),
+      plots: [-22, -19].flatMap(x => [-5, -2, 1, 5, 9, 13, 17, 20].map(y => [x, y])),
+      houses: [{ tx: -14, ty: -5 }, { tx: -14, ty: 1 }, { tx: -14, ty: 10 }, { tx: -14, ty: 14 }, { tx: -14, ty: 19 }], special: [], far: [-23, 7] },
+    { dir: 'E', label: '東の奥2', tile: 'GRASS', rect: { x0: 39, y0: -12, x1: 42, y1: 24 },
+      roads: [{ x: 38, y: 7, w: 4, h: 1 }],
+      aisles: [-4, -1, 2, 11, 15, 19].map(y => ({ x: 39, y, w: 3, h: 1 })).concat([{ x: 39, y: -6, w: 1, h: 30 }]),
+      plots: [-6, -3, 0, 5, 9, 13, 17, 20].map(y => [40, y]),
+      houses: [{ tx: 40, ty: 4 }], special: [], far: [41, 7] },
+    { dir: 'W', label: '西の奥2', tile: 'GRASS', rect: { x0: -34, y0: -12, x1: -23, y1: 24 },
+      roads: [{ x: -34, y: 7, w: 11, h: 1 }],
+      aisles: [-3, 0, 3, 11, 15, 19].map(y => ({ x: -34, y, w: 7, h: 1 })).concat([{ x: -34, y: -6, w: 1, h: 30 }]),
+      plots: [-33, -30].flatMap(x => [-5, -2, 1, 5, 9, 13, 17, 20].map(y => [x, y])),
+      houses: [{ tx: -25, ty: -5 }, { tx: -25, ty: 1 }, { tx: -25, ty: 10 }, { tx: -25, ty: 19 }], special: [], far: [-34, 7] },
+  ];
   const districtCache = [];
   function district(d) {
+    if (d < 0 || d >= DIST_COUNT) return null;
     if (districtCache[d]) return districtCache[d];
-    const dir = DIST_DIRS[d % 3], k = Math.floor(d / 3), label = DIST_LABEL[dir] + (k === 0 ? '' : k === 1 ? 'の奥' : 'の奥' + k);
-    const openLv = DIST_FIRST_LV + 2 * d, D = { d, dir, k, label, name: label + 'の区画', openLv, growLv: openLv + 1, roads: [], aisles: [], plots: [], houses: [], special: [] };
-    const R = (x, y, w, h) => ({ x, y, w, h });
-    if (dir === 'E') {
-      const x0 = 32 + 16 * k; D.rect = { x0, y0: 0, x1: x0 + 16, y1: 18 }; D.tile = 'GRASS';
-      D.roads.push(R(x0 - 1, 7, 16, 1));                                   // 東の道（前の区画・町の東の道の続き）
-      D.aisles.push(R(x0 + 14, 8, 1, 3), R(x0 + 1, 11, 14, 1));          // 育ったとき：縦の通路と、3段目の畑の通路
-      for (const ty of [5, 8]) for (const dx of [1, 4, 7, 10]) D.plots.push([x0 + dx, ty]);
-      for (const dx of [1, 4, 7, 10]) D.plots.push([x0 + dx, 12]);
-      D.houses.push({ tx: x0 + 3, ty: 3 }, { tx: x0 + 9, ty: 3 }, { tx: x0 + 6, ty: 16 });
-      D.far = [x0 + 14, 7];
-    } else if (dir === 'S') {
-      const y0 = 24 + 12 * k, from = k === 0 ? 8 : y0 - 7; D.rect = { x0: 0, y0, x1: 32, y1: y0 + 12 }; D.tile = 'GRASS';
-      D.roads.push(R(0, from, 1, y0 + 4 - from), R(0, y0 + 4, 23, 1));    // 広場の西のはし（x=0）を南へ（最初の区画は川に橋）→ 区画の道
-      D.aisles.push(R(22, y0 + 5, 1, 2), R(10, y0 + 7, 13, 1));
-      for (const ty of [y0 + 2, y0 + 5]) for (const x of [10, 13, 16, 19]) D.plots.push([x, ty]);
-      for (const x of [10, 13, 16, 19]) D.plots.push([x, y0 + 8]);
-      D.houses.push({ tx: 25, ty: y0 + 3 }, { tx: 28, ty: y0 + 3 }, { tx: 4, ty: y0 + 9 });
-      if (k === 0) for (let y = RIVER.y; y < RIVER.y + RIVER.h; y++) D.special.push([0, y, 'BRIDGE']);
-      D.far = [22, y0 + 4];
-    } else {
-      const y1 = -6 - 12 * k, y0 = y1 - 12, to = k === 0 ? 4 : y1 + 6; D.rect = { x0: 0, y0, x1: 32, y1 }; D.tile = 'HILL';
-      D.roads.push(R(4, y0 + 8, 1, to - (y0 + 8) + 1), R(4, y0 + 7, 15, 1)); // 広場の上から x=4 を北へ（最初の区画は丘の崖に石段）→ 区画の道
-      D.aisles.push(R(18, y0 + 5, 1, 2), R(6, y0 + 4, 13, 1));
-      for (const ty of [y0 + 5, y0 + 8]) for (const x of [6, 9, 12, 15]) D.plots.push([x, ty]);
-      for (const x of [6, 9, 12, 15]) D.plots.push([x, y0 + 2]);
-      D.houses.push({ tx: 22, ty: y0 + 6 }, { tx: 25, ty: y0 + 6 }, { tx: 22, ty: y0 + 2 });
-      if (k === 0) D.special.push([4, -1, 'STAIRS']);
-      D.far = [18, y0 + 7];
-    }
-    D.houses.forEach((h, j) => { h.lv = j < 2 ? openLv : openLv + 1; h.v = (d + j) % 3; h.district = d; h.hid = 'd' + d + '-' + j; });
+    const def = DIST_DEFS[d], openLv = DIST_FIRST_LV + d;
+    const D = { d, dir: def.dir, k: Math.floor(d / 3), label: def.label, name: def.label + 'の区画', openLv, growLv: openLv,
+      rect: Object.assign({}, def.rect), tile: def.tile,
+      roads: def.roads.map(r => Object.assign({}, r)), aisles: def.aisles.map(r => Object.assign({}, r)),
+      plots: def.plots.map(p => p.slice()), houses: def.houses.map(h => Object.assign({}, h)),
+      special: def.special.map(p => p.slice()), far: def.far.slice() };
+    D.houses.forEach((h, j) => { h.lv = openLv; h.v = (d + j) % 3; h.district = d; h.hid = 'd' + d + '-' + j; });
     return (districtCache[d] = D);
   }
   const openDistricts = lv => Array.from({ length: openDistrictCount(lv) }, (_, d) => district(d));
-  const plotTileHome = i => (i < PLOT_TILES.length ? PLOT_TILES[i] : district(Math.floor((i - 24) / 12)).plots[(i - 24) % 12]);   // 畑の元の位置
+  const plotTileHome = i => (i < PLOT_TILES.length ? PLOT_TILES[i] : district(distOfPlot(i)).plots[i - DIST_PLOT_OFF[distOfPlot(i)]]);   // 畑の元の位置
   const plotTile = i => { const q = state.plotPos && state.plotPos[i]; return q ? [q.tx, q.ty] : plotTileHome(i); };              // 拡張6：引越しした畑は plotPos の位置。畑の名前は番号に付くので、畑と一緒に動く
-  const districtHousesAt = lv => (lv < DIST_FIRST_LV ? [] : district(Math.floor((lv - DIST_FIRST_LV) / 2)).houses.filter(h => h.lv === lv));
+  const districtHousesAt = lv => (lv < DIST_FIRST_LV || lv >= DIST_FIRST_LV + DIST_COUNT ? [] : district(lv - DIST_FIRST_LV).houses.filter(h => h.lv === lv));
   // 畑の区画の名前（位置から）：本畑は列 A・B・C・D（西→東）と行 1〜4（北→南）で「A1」、川沿いの列（タイル行19）は西から「川1」「川2」…
   const RIVER_ROW = 19, MAIN_XS = [...new Set(PLOT_TILES.filter(p => p[1] !== RIVER_ROW).map(p => p[0]))].sort((a, b) => a - b),
         MAIN_YS = [...new Set(PLOT_TILES.filter(p => p[1] !== RIVER_ROW).map(p => p[1]))].sort((a, b) => a - b),
         RIVER_XS = PLOT_TILES.filter(p => p[1] === RIVER_ROW).map(p => p[0]).sort((a, b) => a - b);
   const PLOT_NAMES = PLOT_TILES.map(([x, y]) => y === RIVER_ROW ? '川' + (RIVER_XS.indexOf(x) + 1) : 'ABCDEFGH'[MAIN_XS.indexOf(x)] + (MAIN_YS.indexOf(y) + 1));
-  const plotName = i => (i < PLOT_NAMES.length ? PLOT_NAMES[i] : district(Math.floor((i - 24) / 12)).label + ((i - 24) % 12 + 1));   // 新区画の畑は「東1」〜「東12」「南の奥3」など
+  const plotName = i => (i < PLOT_NAMES.length ? PLOT_NAMES[i] : district(distOfPlot(i)).label + (i - DIST_PLOT_OFF[distOfPlot(i)] + 1));   // 新区画の畑は「東1」〜「東8」「西の奥3」など
   // 施設の敷地（2×2タイルの左上）
   const FACILITY_TILES = { mill: { tx: 15, ty: 2 }, kitchen: { tx: 12, ty: 2 }, bakery: { tx: 22, ty: 4 }, jam: { tx: 24, ty: 4 },
                            restaurant: { tx: 22, ty: 9 }, cake: { tx: 27, ty: 9 }, ranch: { tx: 9, ty: -5 }, dairy: { tx: 13, ty: -5 }, coop: { tx: 17, ty: -5 }, furnace: { tx: 18, ty: 2 } };
@@ -3809,7 +3825,7 @@
   function BOUNDS(lv) {
     if (lv < DIST_FIRST_LV) return BOUNDS0(lv);
     const b = Object.assign({}, BOUNDS0(8)), n = openDistrictCount(lv);
-    for (let d = 0; d <= n; d++) { const r = district(d).rect; b.x0 = Math.min(b.x0, r.x0); b.y0 = Math.min(b.y0, r.y0); b.x1 = Math.max(b.x1, r.x1); b.y1 = Math.max(b.y1, r.y1); }
+    for (let d = 0; d <= n && d < DIST_COUNT; d++) { const r = district(d).rect; b.x0 = Math.min(b.x0, r.x0); b.y0 = Math.min(b.y0, r.y0); b.x1 = Math.max(b.x1, r.x1); b.y1 = Math.max(b.y1, r.y1); }
     return b;
   }
   const WORLD_SEED = 20261127;        // 自然物の配置シード（セーブには含めない）
@@ -5087,7 +5103,7 @@
       const grown = D.growLv <= lv;
       D.roads.forEach(r => put(r, TILE.STONE));
       if (grown) D.aisles.forEach(r => put(r, TILE.DIRT));
-      for (let j = 0, m = grown ? 12 : 8; j < m; j++) { const gi = 24 + DOPEN.indexOf(D) * 12 + j; if (!state.plotBuilt[gi]) continue; const [x, y] = plotTile(gi); put({ x, y, w: 2, h: 2 }, TILE.FIELD); }   // 拡張6：畑の今の位置（位置は plotTile が決める）。拡張28：作ってある畑だけ
+      for (let j = 0; j < D.plots.length; j++) { const gi = DIST_PLOT_OFF[D.d] + j; if (!state.plotBuilt[gi]) continue; const [x, y] = plotTile(gi); put({ x, y, w: 2, h: 2 }, TILE.FIELD); }   // 拡張6：畑の今の位置（位置は plotTile が決める）。拡張28：作ってある畑だけ
       for (const [x, y, v] of D.special) DOVR.set(x + ',' + y, TILE[v]);
     }
     for (const [x, y] of outField) put({ x, y, w: 2, h: 2 }, TILE.FIELD);   // 拡張6：本町から区画側へ動いた畑
@@ -5737,7 +5753,7 @@
   let districtTagInfo = null;
   function drawDistrictTag() {
     districtTagInfo = null;
-    const lv = builtLevel; if (lv < DIST_FIRST_LV || visit) return;
+    const lv = builtLevel; if (lv < DIST_FIRST_LV || visit || openDistrictCount(lv) >= DIST_COUNT) return;
     const D = district(openDistrictCount(lv)), r = D.rect, p = toScreen((r.x0 + r.x1) / 2 * T, (r.y0 + r.y1) / 2 * T);
     const txt = D.name + '　町Lv' + D.openLv + 'でひらく', c = ctx;
     c.save(); c.font = 'bold 13px system-ui,sans-serif';
@@ -6182,9 +6198,9 @@
     if (sig === hudSig) return;
     hudSig = sig;
     $('lvText').textContent = '町Lv' + lv;
-    const need = townExpNeed(lv + 1), base = townExpNeed(lv);   // 次のLvに必要な累計経験値（拡張3：上限なし。「MAX」は出さない）
-    $('expFill').style.width = (100 * (exp - base) / (need - base)).toFixed(1) + '%';
-    $('expText').textContent = exp + '/' + need;
+    const need = townExpNeed(lv + 1), base = townExpNeed(lv);   // 次のLvに必要な累計経験値（拡張31：上限 Lv25 では「MAX」）
+    $('expFill').style.width = (lv >= TOWN_LV_MAX ? 100 : 100 * (exp - base) / (need - base)).toFixed(1) + '%';
+    $('expText').textContent = lv >= TOWN_LV_MAX ? 'MAX' : exp + '/' + need;
     $('sGold').textContent = state.gold;
     // 見える品目が7つまでなら全て並べる。それより多いときは作物・牛乳だけ並べ、加工品は「加工品 ×合計」にまとめる
     const vis = ITEM_KEYS.filter(itemVisible), compact = vis.length > 7;
@@ -7704,12 +7720,12 @@
     if (recs.length) parts.push('レシピ：' + names(recs));
     if (plots) parts.push('畑の上限 +' + plots + '区画（計' + plotsForLevel(lv) + '区画まで作れます）');   // 拡張28：増えるのは上限だけ
     if (REGION_TEXT[lv]) parts.push(REGION_TEXT[lv] + 'が広がりました');
-    if (lv >= DIST_FIRST_LV && (lv - DIST_FIRST_LV) % 2 === 0) parts.push(district((lv - DIST_FIRST_LV) / 2).name + 'がひらきました');
+    if (lv >= DIST_FIRST_LV && lv < DIST_FIRST_LV + DIST_COUNT) parts.push(district(lv - DIST_FIRST_LV).name + 'がひらきました');
     if (houses) parts.push('家が' + houses + '軒ふえました');
     return '町Lv' + lv + '！ ' + parts.join('／');
   }
   // その町Lvで新しく解放されたもの（段階9：レベルアップのパネルの一覧。tests/e2e/stage9 が全レベル分をデータと照合する）
-  const FEST_LV = LAYOUT.festLv;                    // 拡張3：町Lvに上限はない。Lv8（祭り）は節目の演出としてそのまま
+  const FEST_LV = LAYOUT.festLv;                    // 拡張31：町Lvの上限は25。Lv8（祭り）は節目の演出としてそのまま
   function levelUnlocks(lv) {
     const out = [], add = (kind, key, name, ic, desc) => out.push({ kind, key, name, icon: ic || null, desc: desc || null });
     CROP_KEYS.filter(k => CROPS[k].unlockLv === lv).forEach(k => add('作物', k, CROPS[k].name, CROPS[k].icon));
@@ -7724,8 +7740,7 @@
     if (MUSEUM_UNLOCK_LV === lv) add('博物館', 'museum', '博物館', null, '北の丘の西の建物。作った物や採った物を寄贈して、町の図鑑を埋められます');   // 拡張24
     ROAD_TYPES.forEach((rt, ri) => { if (ri > 0 && rt.unlockLv === lv) add('道', 'road' + ri, rt.name, null, '「道づくり」で選べます'); });
     if (REGION_TEXT[lv]) add('町', 'region', REGION_TEXT[lv] + 'が広がりました');
-    if (lv >= DIST_FIRST_LV && (lv - DIST_FIRST_LV) % 2 === 0) add('新区画', 'district', district((lv - DIST_FIRST_LV) / 2).name + 'がひらきました');   // 拡張3：奇数Lv
-    else if (lv > DIST_FIRST_LV) add('区画', 'grow', district((lv - DIST_FIRST_LV - 1) / 2).name + 'が広がりました');                        // 拡張3：偶数Lv
+    if (lv >= DIST_FIRST_LV && lv < DIST_FIRST_LV + DIST_COUNT) add('新区画', 'district', district(lv - DIST_FIRST_LV).name + 'がひらきました');   // 拡張31：Lv9〜15 は毎レベル新しい区画
     const houses = LAYOUT.houses.filter(h => h.lv === lv).length + districtHousesAt(lv).length;
     if (houses) add('町', 'houses', '家が' + houses + '軒ふえました');
     return out;
@@ -7923,7 +7938,7 @@
     const lv = townLevel(), out = [], add = (x, y, w, h) => out.push({ x, y, w, h });
     for (let i = 0; i < PLOT_TILES.length; i++) { const [tx, ty] = plotTile(i); add(tx * T, ty * T, PLOT_PX, PLOT_PX); }                 // 畑（これから開く分も・今の位置）
     const ds = openDistricts(lv);
-    for (const D of ds) { D.plots.forEach((_, j) => { const [tx, ty] = plotTile(24 + ds.indexOf(D) * 12 + j); add(tx * T, ty * T, PLOT_PX, PLOT_PX); }); D.houses.forEach(h => { const sp = SPR['house' + h.v], fx = (h.tx + 1) * T, fy = (h.ty + 1) * T - 1; add(fx - (sp.width >> 1), fy - sp.height, sp.width, sp.height); }); }
+    for (const D of ds) { D.plots.forEach((_, j) => { const [tx, ty] = plotTile(DIST_PLOT_OFF[ds.indexOf(D)] + j); add(tx * T, ty * T, PLOT_PX, PLOT_PX); }); D.houses.forEach(h => { const sp = SPR['house' + h.v], fx = (h.tx + 1) * T, fy = (h.ty + 1) * T - 1; add(fx - (sp.width >> 1), fy - sp.height, sp.width, sp.height); }); }
     for (const r of LAYOUT.path.concat(LAYOUT.aisle)) add(r.x * T, r.y * T, r.w * T, r.h * T);   // これからできる道・通路
     for (const D of ds) D.roads.concat(D.aisles).forEach(r => add(r.x * T, r.y * T, r.w * T, r.h * T));
     add(LAYOUT.plaza.x * T, LAYOUT.plaza.y * T, LAYOUT.plaza.w * T, LAYOUT.plaza.h * T);
@@ -8112,10 +8127,10 @@
     const lv = townLevel(), me = selKey(sel), out = [], add = (own, kind, foot, x, y, w, h) => { if (own !== me) out.push({ kind, foot, x, y, w, h }); };
     for (let i = 0; i < PLOT_TILES.length; i++) { const [tx, ty] = plotTile(i); add('plot:' + i, '畑', false, tx * T, ty * T, PLOT_PX, PLOT_PX); }                          // 畑（これから開く分も・今の位置。持ち上げ中の畑自身は除く）
     const ds = openDistricts(lv);
-    for (const D of ds) D.plots.forEach((_, j) => { const gi = 24 + ds.indexOf(D) * 12 + j; const [tx, ty] = plotTile(gi); add('plot:' + gi, '畑', false, tx * T, ty * T, PLOT_PX, PLOT_PX); });
+    for (const D of ds) D.plots.forEach((_, j) => { const gi = DIST_PLOT_OFF[ds.indexOf(D)] + j; const [tx, ty] = plotTile(gi); add('plot:' + gi, '畑', false, tx * T, ty * T, PLOT_PX, PLOT_PX); });
     for (const o of statics) if (o.house) add('house:' + o.id, '家', false, o.fx - (o.w >> 1), o.fy - o.h, o.w, o.h);   // 家（いまの位置）
     for (const r of LAYOUT.path.concat(LAYOUT.aisle)) add('', '道', true, r.x * T, r.y * T, r.w * T, r.h * T);        // これからできる道・通路
-    for (let d = 0, n = openDistrictCount(lv) + 8; d < n; d++) district(d).roads.concat(district(d).aisles).forEach(r => add('', '道', true, r.x * T, r.y * T, r.w * T, r.h * T));   // 区画の道（先の区画のぶんも：あとで道が通る場所をふさがない）
+    for (let d = 0; d < DIST_COUNT; d++) district(d).roads.concat(district(d).aisles).forEach(r => add('', '道', true, r.x * T, r.y * T, r.w * T, r.h * T));   // 区画の道（先の区画のぶんも：あとで道が通る場所をふさがない）
     add('', '広場', true, LAYOUT.plaza.x * T, LAYOUT.plaza.y * T, LAYOUT.plaza.w * T, LAYOUT.plaza.h * T);
     for (const o of BUILDING_KEYS) { const F = FACILITY_TILES[o], r = rectOf(F.tx, F.ty, 2, 2); add('fac:' + o, 'ほかの施設', true, r.x, r.y, r.w, r.h); }   // ほかの施設（建設予定地も）
     add('', '注文掲示板', false, BOARD.x, BOARD.y, BOARD.w, BOARD.h);
@@ -8364,7 +8379,7 @@
     body.appendChild(note);
     const lvRow = document.createElement('div'); lvRow.className = 'frow';
     const lvName = document.createElement('span'); lvName.className = 'fname'; lvName.textContent = '町レベル：Lv' + townLevel(); lvRow.appendChild(lvName);
-    const setLv = n => { if (n >= 1) { state.townExp = townExpNeed(n); save(); hudSig = ''; renderDev(); } };
+    const setLv = n => { if (n >= 1 && n <= TOWN_LV_MAX) { state.townExp = townExpNeed(n); save(); hudSig = ''; renderDev(); } };
     const down = mkBtn('Lv−', false, () => setLv(townLevel() - 1)); down.id = 'devLvDown'; if (townLevel() <= 1) down.disabled = true; lvRow.appendChild(down);
     const up = mkBtn('Lv＋', false, () => setLv(townLevel() + 1)); up.id = 'devLvUp'; lvRow.appendChild(up);
     const lvNote = document.createElement('span'); lvNote.className = 'tnote'; lvNote.textContent = 'レベルを下げると畑や施設の表示が減ります（データは消えません）'; lvRow.appendChild(lvNote);
@@ -8806,7 +8821,7 @@
     lookAt: (x, y, z) => { camTarget = null; cam.zoom = z; cam.x = x; cam.y = y; },                                                                                                          // 検品用：指定の位置を映す（見た目だけ）
     ext3: () => { const lv = townLevel(), b = BOUNDS(lv), n = openDistrictCount(lv);   // 拡張3：区画・地図の大きさ・ズーム
       const dinfo = D => ({ d: D.d, dir: D.dir, label: D.label, name: D.name, openLv: D.openLv, growLv: D.growLv, rect: Object.assign({}, D.rect), roads: D.roads, aisles: D.aisles, plots: D.plots.map(p => p.slice()), houses: D.houses.map(h => Object.assign({}, h)), far: D.far.slice() });
-      return { lv, exp: state.townExp, need: townExpNeed(lv + 1), plots: activePlots(), plotsArr: state.plots.length, open: Array.from({ length: n }, (_, d) => dinfo(district(d))), next: dinfo(district(n)),
+      return { lv, exp: state.townExp, need: townExpNeed(lv + 1), plots: activePlots(), plotsArr: state.plots.length, open: Array.from({ length: n }, (_, d) => dinfo(district(d))), next: n < DIST_COUNT ? dinfo(district(n)) : null,
         boundsTiles: b, mapPx: { w: (b.x1 - b.x0) * T, h: (b.y1 - b.y0) * T }, zoom: cam.zoom, zoomMin: zoomMin(), base: BASE, view: { w: VW, h: VH }, tag: districtTagInfo,
         houses: visStatics.filter(o => o.house).length, districtHouses: visStatics.filter(o => o.house && o.district !== undefined).length, names: Array.from({ length: activePlots() }, (_, i) => plotName(i)) }; },
     reloc: { mode: () => moveMode, set: on => setMoveMode(on), sel: () => (moveSel ? { t: moveSel.t, id: moveSel.id } : null), select: (t, id, k) => moveSelect(typeof t === 'string' && id === undefined ? t : { t, id, k, o: (t === 'fac' || t === 'decor') ? undefined : statics.find(o => o.id === id) }), cancel: () => moveCancel(),

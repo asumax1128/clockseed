@@ -1,5 +1,5 @@
-// 拡張13「図鑑の文言磨き（堀井さん風）＋Ver. 1.28」の通しテスト
-//  ① タイトルに Ver. 1.28 と出る
+// 拡張13「図鑑の文言磨き（堀井さん風）＋Ver. 1.29」の通しテスト
+//  ① タイトルに Ver. 1.29 と出る
 //  ② 図鑑の各カテゴリで、新しい説明文が表示される（旧文は残っていない）
 const {chromium}=require('playwright');
 (async()=>{
@@ -10,7 +10,7 @@ const ctx=await b.newContext({viewport:{width:1180,height:820}});
 const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
 // ① タイトル
 await pg.goto('file:///home/user/clockseed/index.html?debug=1');await pg.waitForTimeout(500);
-ok((await pg.locator('#titleScreen .tver').innerText())==='Ver. 1.28','[タイトル] Ver. 1.28 と出る');
+ok((await pg.locator('#titleScreen .tver').innerText())==='Ver. 1.29','[タイトル] Ver. 1.29 と出る');
 // ② 図鑑（所持扱いのセーブを用意）
 await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));s.tutorial.done=true;s.tutorial.step=10;
   s.gacha.dex={sd01:1,dc14:1,hp11:1,cs09:1};s.gacha.items={sd01:1,dc14:1,hp11:1,cs09:1};localStorage.setItem('clockseed.save',JSON.stringify(s));});

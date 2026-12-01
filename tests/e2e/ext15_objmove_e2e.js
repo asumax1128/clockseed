@@ -1,5 +1,5 @@
-// 拡張15「家・木・飾りのパネルに『引っ越す』＋Ver. 1.28」の通しテスト
-//  ① タイトルに Ver. 1.28 と出る
+// 拡張15「家・木・飾りのパネルに『引っ越す』＋Ver. 1.29」の通しテスト
+//  ① タイトルに Ver. 1.29 と出る
 //  ② 家をタップ → 小さなパネル（費用100G）→「引っ越す」で持ち上がり、置くと housePos と gold が変わる
 //  ③ 木をタップ → パネル（費用10G）→ 持ち上がる
 //  ④ 飾り（木のベンチ）をタップ → パネル → 持ち上がる
@@ -15,7 +15,7 @@ const H=(f,...a)=>pg.evaluate(([f,a])=>window.__clockseed[f](...a),[f,a]);
 const R=(f,...a)=>pg.evaluate(([f,a])=>window.__clockseed.reloc[f](...a),[f,a]);
 const st=()=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')));
 await pg.goto('file:///home/user/clockseed/index.html?debug=1');await pg.waitForTimeout(500);
-ok((await pg.locator('#titleScreen .tver').innerText())==='Ver. 1.28','[タイトル] Ver. 1.28 と出る');
+ok((await pg.locator('#titleScreen .tver').innerText())==='Ver. 1.29','[タイトル] Ver. 1.29 と出る');
 await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));s.tutorial.done=true;s.tutorial.step=10;
   s.gold=5000;s.townExp=600;s.gacha.items={dc01:1};s.gacha.dex={dc01:1};localStorage.setItem('clockseed.save',JSON.stringify(s));});
 await pg.goto('file:///home/user/clockseed/index.html?debug=1&intro=0');await pg.waitForTimeout(500);

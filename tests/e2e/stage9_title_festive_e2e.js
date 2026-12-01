@@ -112,7 +112,7 @@ function expectRows(lv){const r=[];
   for(const [k,n,l] of DATA.crops)if(l===lv)r.push('作物:'+n);
   for(const [k,n,l] of DATA.buildings)if(l===lv)r.push('施設:'+n);
   for(const [k,n,l] of DATA.recipes)if(l===lv)r.push('レシピ:'+n);
-  const d=DATA.plots[lv-1]-(lv>1?DATA.plots[lv-2]:DATA.plots[0]);if(d)r.push('畑:+'+d+'区画（全部で'+DATA.plots[lv-1]+'区画）');
+  const d=DATA.plots[lv-1]-(lv>1?DATA.plots[lv-2]:DATA.plots[0]);if(d)r.push('畑:上限 +'+d+'区画（全部で'+DATA.plots[lv-1]+'区画まで作れます）');
   for(const [k,l] of Object.entries(DATA.sp))if(l===lv)r.push('特殊ドリル:'+(k==='FXF'?'FACTOR×FACTOR':'テンパズル')+'時計塔のドリルから遊べます');   // 拡張22：やり方の説明が名前と同じspanに入る
   if(DATA.trade===lv)r.push('交換掲示板:町のコード・変種のギフトを交換できる上の「交換掲示板」ボタンから開けます');
   if(lv===5)r.push('釣り:釣り川辺の看板をタップ。竿を仕掛けて30分で引き上げられます');

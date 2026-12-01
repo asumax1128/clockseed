@@ -28,7 +28,7 @@ const { chromium } = require('playwright');
   const BKEYS = ['mill', 'kitchen', 'bakery', 'ranch', 'dairy', 'jam', 'restaurant', 'cake'];
   let pg0 = await boot(null); const FRESH = await st(pg0); const C = await H(pg0, 'constants'); await pg0.context().close();
   const LV8 = 2800, LV9 = 4000;
-  function base(exp, o = {}) { const s = clone(FRESH), T = Date.now(); s.tutorial.done = true; s.tutorial.step = 10; s.townExp = exp; s.gold = o.gold !== undefined ? o.gold : 5000;
+  function base(exp, o = {}) { const s = clone(FRESH), T = Date.now(); delete s.plotBuilt; delete s.plotWip;   /* 拡張28：種は旧セーブ扱い（移行で上限まで作ってある） */ s.tutorial.done = true; s.tutorial.step = 10; s.townExp = exp; s.gold = o.gold !== undefined ? o.gold : 5000;
     for (const k of BKEYS) s.buildings[k] = { startedAt: T - 9e6, builtAt: T - 8e6, jobs: [], lv: 1 };
     if (o.plots) for (const [i, p] of Object.entries(o.plots)) s.plots[i] = p; return s; }
   const enter = async pg => { await R(pg, 'set', true); await pg.waitForTimeout(120); };

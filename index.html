@@ -782,7 +782,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.28</div>
+  <div class="tver">Ver. 1.29</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
@@ -7984,6 +7984,18 @@
     state.gold -= sel.cost; state.roads = state.roads.concat([roadType ? [tx, ty, roadType] : [tx, ty]]);
     roadStroke.n++; roadLog.push({ tx, ty, did: 'built', gold: state.gold, type: roadType }); roadsDirty = true; save(); sfx('plant'); hudSig = ''; roadBarGold(); return 'built';
   }
+  function strokeLine(x0, y0, x1, y1) {                     // 拡張29：なぞりの補間。(x0,y0)から(x1,y1)までのマス列（始点は含まない）。タッチでは pointermove がまばらにしか届かず、そのままでは間のマスを飛ばしてしまう
+    const out = [], dx = x1 - x0, dy = y1 - y0, steps = Math.max(Math.abs(dx), Math.abs(dy));
+    for (let s = 1; s <= steps; s++) out.push([Math.round(x0 + dx * s / steps), Math.round(y0 + dy * s / steps)]);
+    return out;
+  }
+  function strokeTiles(lastStr, q, act) {                   // 前回のマスから今回のマスまで、間のマスも全部 act する。戻り値は新しい last
+    if (!lastStr) { act(q.tx, q.ty); return q.tx + ',' + q.ty; }
+    const [lx, ly] = lastStr.split(',').map(Number);
+    if (lx === q.tx && ly === q.ty) return lastStr;
+    for (const [tx, ty] of strokeLine(lx, ly, q.tx, q.ty)) act(tx, ty);
+    return q.tx + ',' + q.ty;
+  }
   $('roadHud').onclick = () => setRoadMode(!roadMode);
 
   // ---------- 柵モード（拡張23）：なぞって一気に置く・片付ける ----------
@@ -8009,9 +8021,17 @@
     state.fences = (state.fences || []).filter(p => fenceKey(p[0], p[1]) !== k); FENCESET.delete(k); moveGen++; roadsDirty = true;
     fenceLog.push({ did: 'removed', tx, ty, gold: state.gold }); save(); sfx('pop'); return 'removed';
   }
-  function fenceModeAct(tx, ty) {                            // 1マスぶん。ストロークの種類は最初の1マスで決まる（道と同じ）
-    if (!fStroke) fStroke = { kind: FENCESET.has(fenceKey(tx, ty)) ? 'remove' : 'build', n: 0, said: new Set(), last: null };
-    if (fStroke.kind === 'remove') { if (fenceRemove(tx, ty) === 'removed') { fStroke.n++; fenceBarGold(); } return; }
+  function fenceModeAct(tx, ty) {                            // 1マスぶん。ストロークの種類は最初の1マスで決まる（道と同じ）。ただし下の拡張29の切り替えがある
+    if (!fStroke) fStroke = { kind: FENCESET.has(fenceKey(tx, ty)) ? 'remove' : 'build', n: 0, said: new Set(), last: null, first: tx + ',' + ty };
+    if (fStroke.kind === 'remove') {
+      // 拡張29：柵からなぞり始めて、置ける空き地に出たら「並べる」に切り替える（先頭で消した1枚は元に戻す）。柵を継ぎ足すときの自然な始め方なので、片付けに化けないようにする
+      if (fStroke.n === 1 && !FENCESET.has(fenceKey(tx, ty)) && fenceWhy(tx, ty) === '') {
+        const fp = fStroke.first.split(',').map(Number);
+        state.fences = (state.fences || []).concat([[fp[0], fp[1]]]); FENCESET.add(fenceKey(fp[0], fp[1])); moveGen++; roadsDirty = true; save();
+        fenceLog.push({ did: 'restored', tx: fp[0], ty: fp[1] });
+        fStroke.kind = 'build'; fStroke.n = 0;
+      } else { if (fenceRemove(tx, ty) === 'removed') { fStroke.n++; fenceBarGold(); } return; }
+    }
     const r = fenceAct(tx, ty, false);                       // 置くほうは拡張7の購入処理をそのまま使う（理由は記録だけ）
     if (r === 'bought') { fStroke.n++; fenceBarGold(); }
     else { const last = fenceLog[fenceLog.length - 1]; if (last && last.why === 'gold' && !fStroke.said.has('gold')) { fStroke.said.add('gold'); toast('ゴールドが足りません（柵は1マス' + FENCE_COST + 'G）', 2400); } }
@@ -8663,11 +8683,11 @@
     } else if (gesture === 'move' && moveMode) {
       moveHover = moveAnchor(ex(e), ey(e));
     } else if (gesture === 'fencebuy' && moveMode) {
-      const q = moveAnchor(ex(e), ey(e)); if (!fenceStroke || fenceStroke.last !== q.tx + ',' + q.ty) { fenceAct(q.tx, q.ty, false); fenceStroke && (fenceStroke.last = q.tx + ',' + q.ty); }
+      const q = moveAnchor(ex(e), ey(e)); if (fenceStroke) fenceStroke.last = strokeTiles(fenceStroke.last, q, (tx, ty) => fenceAct(tx, ty, false));   // 拡張29：間のマスも処理する
     } else if (gesture === 'fencemode' && fenceMode) {
-      const q = roadAt(ex(e), ey(e)); if (!fStroke || fStroke.last !== q.tx + ',' + q.ty) { fenceModeAct(q.tx, q.ty); fStroke && (fStroke.last = q.tx + ',' + q.ty); }
+      const q = roadAt(ex(e), ey(e)); if (fStroke) fStroke.last = strokeTiles(fStroke.last, q, fenceModeAct);   // 拡張29：間のマスも処理する
     } else if (gesture === 'road' && roadMode) {
-      const q = roadAt(ex(e), ey(e)); if (!roadStroke || roadStroke.last !== q.tx + ',' + q.ty) { roadAct(q.tx, q.ty); roadStroke && (roadStroke.last = q.tx + ',' + q.ty); }
+      const q = roadAt(ex(e), ey(e)); if (roadStroke) roadStroke.last = strokeTiles(roadStroke.last, q, roadAct);   // 拡張29：間のマスも処理する
     }
   });
   const up = e => {

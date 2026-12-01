@@ -756,7 +756,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.19</div>
+  <div class="tver">Ver. 1.20</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
@@ -2734,7 +2734,9 @@
   // スポットは川の北岸に3つ。釣果は「仕掛けた時点」の季節・時間帯・天気で決まる。天気は日替わりシード（この先の清掃フェーズでも使う）
   const FISH_UNLOCK_LV = 5, FISH_MS = 30 * 60 * 1000;
   const FISH_SPOTS = [{ name: '西の川辺' }, { name: '橋のそば' }, { name: '東の川辺' }];
-  const seasonOf = t => { const m = new Date(t).getMonth() + 1; return m >= 3 && m <= 5 ? '春' : m >= 6 && m <= 8 ? '夏' : m >= 9 && m <= 11 ? '秋' : '冬'; };
+  // 季節は週替わり（拡張20で福山が決定）：月曜0時に 冬→春→夏→秋 と巡る。全プレイヤー共通。2026-11-30（月）の週＝冬
+  const SEASON_EPOCH = new Date(2026, 10, 30).getTime(), SEASON_CYCLE = ['冬', '春', '夏', '秋'];
+  const seasonOf = t => { const wk = Math.floor((t - SEASON_EPOCH) / (7 * 864e5)); return SEASON_CYCLE[((wk % 4) + 4) % 4]; };
   const bandOf = t => { const h = new Date(t).getHours(); return h >= 5 && h < 10 ? '朝' : h >= 10 && h < 16 ? '昼' : h >= 16 && h < 19 ? '夕' : '夜'; };
   const weatherOf = t => { const d = localDay(t); let h = 0; for (let i = 0; i < d.length; i++) h = (h * 31 + d.charCodeAt(i)) >>> 0; const x = (h % 100) / 100; return x < .5 ? '晴れ' : x < .8 ? 'くもり' : '雨'; };
   // spots: そのスポットだけ（null=どこでも）／seasons・bands・weathers: その条件だけ（null=いつでも）／w: 重み
@@ -7936,7 +7938,7 @@
     const F = state.fish, t = now();
     const body = $('fishBody'); body.innerHTML = '';
     const cond = document.createElement('div'); cond.className = 'tnote';
-    cond.textContent = '季節：' + seasonOf(t) + '／時間帯：' + bandOf(t) + '／今日の天気：' + weatherOf(t) + '（天気は日替わり）。釣果は仕掛けた時点の条件で決まります';
+    cond.textContent = '今週の季節：' + seasonOf(t) + '（月曜に変わります）／時間帯：' + bandOf(t) + '／今日の天気：' + weatherOf(t) + '（天気は日替わり）。釣果は仕掛けた時点の条件で決まります';
     body.appendChild(cond);
     if (fishMsg) { const m = document.createElement('div'); m.className = 'tnote'; m.innerHTML = fishMsg; body.appendChild(m); }
     FISH_SPOTS.forEach((sp, i) => {

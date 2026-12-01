@@ -571,6 +571,8 @@
   .celeb .clist{list-style:none;margin:12px 0 4px;padding:0;text-align:left;display:flex;flex-direction:column;gap:6px}
   .celeb .clist li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:#fff6e0;box-shadow:inset 0 0 0 2px #e8d2a4;font-size:15px;animation:crow .4s both}
   .celeb .clist li .ck{flex:none;font-size:12px;font-weight:bold;color:#fff;background:#b8743a;border-radius:6px;padding:1px 6px}
+  .celeb .clist li .cwrap{display:flex;flex-direction:column;gap:1px}
+  .celeb .clist li .cdesc{font-size:12px;color:#8a6a45;line-height:1.35}
   .celeb .clist li img.px{width:22px;height:22px;flex:none}
   .celeb .cgoal{margin-top:12px;padding:8px 12px;border-radius:8px;background:#fff6e0;box-shadow:inset 0 0 0 2px #e0b04a;font-weight:bold;color:#5a3a22;font-size:15px}
   .celeb .ctap{margin-top:12px;font-size:12px;color:#8a6a4a;animation:tblink 1.6s ease-in-out infinite}
@@ -763,7 +765,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.21</div>
+  <div class="tver">Ver. 1.22</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
@@ -7439,14 +7441,17 @@
   // その町Lvで新しく解放されたもの（段階9：レベルアップのパネルの一覧。tests/e2e/stage9 が全レベル分をデータと照合する）
   const FEST_LV = LAYOUT.festLv;                    // 拡張3：町Lvに上限はない。Lv8（祭り）は節目の演出としてそのまま
   function levelUnlocks(lv) {
-    const out = [], add = (kind, key, name, ic) => out.push({ kind, key, name, icon: ic || null });
+    const out = [], add = (kind, key, name, ic, desc) => out.push({ kind, key, name, icon: ic || null, desc: desc || null });
     CROP_KEYS.filter(k => CROPS[k].unlockLv === lv).forEach(k => add('作物', k, CROPS[k].name, CROPS[k].icon));
     BUILDING_KEYS.filter(k => BUILDINGS[k].unlockLv === lv).forEach(k => add('施設', k, BUILDINGS[k].name));
     Object.keys(RECIPES).filter(k => RECIPES[k].unlockLv === lv).forEach(k => add('レシピ', k, RECIPES[k].product.name, RECIPES[k].product.icon));
     const plots = plotsForLevel(lv) - plotsForLevel(lv - 1);
     if (plots) add('畑', 'plots', '+' + plots + '区画（全部で' + plotsForLevel(lv) + '区画）', 'ic_sprout');
-    Object.keys(SP_UNLOCK).filter(k => SP_UNLOCK[k] === lv).forEach(k => add('特殊ドリル', k, k === 'FXF' ? 'FACTOR×FACTOR' : 'テンパズル'));
-    if (TRADE_LV === lv) add('交換掲示板', 'trade', '町のコード・変種のギフトを交換できる');
+    Object.keys(SP_UNLOCK).filter(k => SP_UNLOCK[k] === lv).forEach(k => add('特殊ドリル', k, k === 'FXF' ? 'FACTOR×FACTOR' : 'テンパズル', null, '時計塔のドリルから遊べます')) ;
+    if (TRADE_LV === lv) add('交換掲示板', 'trade', '町のコード・変種のギフトを交換できる', null, '上の「交換掲示板」ボタンから開けます');
+    if (FISH_UNLOCK_LV === lv) add('釣り', 'fishing', '釣り', null, '川辺の看板をタップ。竿を仕掛けて30分で引き上げられます');   // 拡張22：段階9の一覧に無かった仕組み＋やり方
+    if (MINE_UNLOCK_LV === lv) add('採掘', 'mining', '採掘', null, '北の丘の鉱山をタップ。岩盤を掘ると鉱石が手に入ります');
+    ROAD_TYPES.forEach((rt, ri) => { if (ri > 0 && rt.unlockLv === lv) add('道', 'road' + ri, rt.name, null, '「道づくり」で選べます'); });
     if (REGION_TEXT[lv]) add('町', 'region', REGION_TEXT[lv] + 'が広がりました');
     if (lv >= DIST_FIRST_LV && (lv - DIST_FIRST_LV) % 2 === 0) add('新区画', 'district', district((lv - DIST_FIRST_LV) / 2).name + 'がひらきました');   // 拡張3：奇数Lv
     else if (lv > DIST_FIRST_LV) add('区画', 'grow', district((lv - DIST_FIRST_LV - 1) / 2).name + 'が広がりました');                        // 拡張3：偶数Lv
@@ -7499,10 +7504,10 @@
     $('lvTitle').textContent = '町がLv' + lv + 'になった！';
     $('lvSub').textContent = big ? '町じゅうがお祭りに！ 祭り広場がひらきました' : rows.length ? '新しくできるようになったこと' : '町がにぎやかになりました';
     $('lvList').classList.toggle('many', rows.length > 10);
-    $('lvList').innerHTML = rows.map((u, k) => '<li style="animation-delay:' + (.15 + Math.min(k, 10) * .08).toFixed(2) + 's"><span class="ck">' + (lv - from > 1 ? 'Lv' + u.lv + ' ' : '') + u.kind + '</span>' + (u.icon ? icon(u.icon) : '') + '<span>' + u.name + '</span></li>').join('');
+    $('lvList').innerHTML = rows.map((u, k) => '<li style="animation-delay:' + (.15 + Math.min(k, 10) * .08).toFixed(2) + 's"><span class="ck">' + (lv - from > 1 ? 'Lv' + u.lv + ' ' : '') + u.kind + '</span>' + (u.icon ? icon(u.icon) : '') + '<span class="cwrap"><span>' + u.name + '</span>' + (u.desc ? '<span class="cdesc">' + u.desc + '</span>' : '') + '</span></li>').join('');
     $('lvPanel').classList.toggle('big', big);
     $('lvPanel').style.display = 'flex';
-    lastLvPanel = { lv, from, big, rows: rows.map(u => ({ lv: u.lv, kind: u.kind, key: u.key, name: u.name })) };
+    lastLvPanel = { lv, from, big, rows: rows.map(u => ({ lv: u.lv, kind: u.kind, key: u.key, name: u.name, desc: u.desc || null })) };
   }
   function tutFinished(T) {                             // チュートリアル完了：鐘＋完了のパネル＋次の目標（1行）
     const tk = T.tickets ? '（チュートリアルチケット 残り' + T.tickets + '枚）' : '';

@@ -1,5 +1,5 @@
 // 拡張23「柵モード（なぞって一気に置く・片付ける）」の通しテスト
-//  ① Ver. 1.29／「柵」ボタンとバー
+//  ① Ver. 1.30／「柵」ボタンとバー
 //  ② なぞり設置：空き地のストロークでまとめて置ける（1マス10G）
 //  ③ なぞり撤去：自分の柵のストロークでまとめて片付く（無料）
 //  ④ ストロークの種類は最初の1マスで決まる（設置中に柵をなぞっても消えない）
@@ -24,7 +24,7 @@ const { chromium } = require('playwright');
   const gold = () => pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).gold);
   const nFences = async () => (await R(pg, 'fences')).length;
 
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.29', '① タイトルは Ver. 1.29');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.30', '① タイトルは Ver. 1.30');
   ok(await pg.locator('#editHud').isVisible(), '① 「編集」ボタンが見える');
   await pg.locator('#editHud').click(); await pg.waitForTimeout(150);
   ok(await pg.locator('#fenceHud').isVisible(), '① 編集バーに「柵」ボタンが見える');

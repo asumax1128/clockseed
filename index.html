@@ -68,6 +68,8 @@
   .frow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:2px dotted #c9a86a;padding:8px 2px}
   .frow .fname{font-weight:bold;min-width:5.5em}
   #fishPanel .box{max-height:calc(100dvh - 24px);overflow-y:auto}
+  #devPanel .box{max-height:calc(100dvh - 24px);overflow-y:auto}
+  #devPanel .tool.act{background:#8a5a20;color:#fff}
   .vbtn{padding:3px 10px 3px 6px;font-size:14px;gap:5px}
   .vbtn img{width:24px;height:24px}
   .vbtn small{display:block;font-size:10px;opacity:.8}
@@ -634,6 +636,7 @@
     <button id="gachaHud" class="pix" title="ガチャ（カケラで引く）">
       <span><img class="px" data-icon="ic_shard" alt="ガチャ"><span class="dxl">ガチャ</span></span>
     </button>
+    <button id="devHud" class="pix" style="display:none" title="テストモード（実機テスト用）"><span>テスト</span></button>
     <button id="tradeHud" class="pix" title="交換掲示板（町のコード・変種のギフト）"><span id="tradeHudText">交換掲示板</span></button>
     <button id="roadHud" class="pix" aria-pressed="false" title="道づくり（草地に道を敷く・1マス10G）"><span id="roadHudText">道づくり</span></button>
     <button id="moveHud" class="pix" aria-pressed="false" title="引越し（施設・家・木・飾り・畑を別の空き地へ動かす）"><span id="moveHudText">引越し</span></button>
@@ -694,6 +697,10 @@
 <div id="fishPanel" class="overlay"><div class="box pix">
   <div class="panelhd"><b>釣り</b><button id="fishClose" aria-label="閉じる">×</button></div>
   <div id="fishBody"></div>
+</div></div>
+<div id="devPanel" class="overlay"><div class="box pix">
+  <div class="panelhd"><b>テストモード</b><button id="devClose" aria-label="閉じる">×</button></div>
+  <div id="devBody"></div>
 </div></div>
 <div id="growPanel" class="overlay"><div class="box pix">
   <div class="panelhd"><b id="growTitle">育成中</b><button id="growClose" aria-label="閉じる">×</button></div>
@@ -756,7 +763,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.20</div>
+  <div class="tver">Ver. 1.21</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
@@ -2736,9 +2743,9 @@
   const FISH_SPOTS = [{ name: '西の川辺' }, { name: '橋のそば' }, { name: '東の川辺' }];
   // 季節は週替わり（拡張20で福山が決定）：月曜0時に 冬→春→夏→秋 と巡る。全プレイヤー共通。2026-11-30（月）の週＝冬
   const SEASON_EPOCH = new Date(2026, 10, 30).getTime(), SEASON_CYCLE = ['冬', '春', '夏', '秋'];
-  const seasonOf = t => { const wk = Math.floor((t - SEASON_EPOCH) / (7 * 864e5)); return SEASON_CYCLE[((wk % 4) + 4) % 4]; };
-  const bandOf = t => { const h = new Date(t).getHours(); return h >= 5 && h < 10 ? '朝' : h >= 10 && h < 16 ? '昼' : h >= 16 && h < 19 ? '夕' : '夜'; };
-  const weatherOf = t => { const d = localDay(t); let h = 0; for (let i = 0; i < d.length; i++) h = (h * 31 + d.charCodeAt(i)) >>> 0; const x = (h % 100) / 100; return x < .5 ? '晴れ' : x < .8 ? 'くもり' : '雨'; };
+  const seasonOf = t => (state.dev && state.dev.season) || SEASON_CYCLE[((Math.floor((t - SEASON_EPOCH) / (7 * 864e5)) % 4) + 4) % 4];   // 拡張21：テストモードの上書きがあればそちら
+  const bandOf = t => { if (state.dev && state.dev.band) return state.dev.band; const h = new Date(t).getHours(); return h >= 5 && h < 10 ? '朝' : h >= 10 && h < 16 ? '昼' : h >= 16 && h < 19 ? '夕' : '夜'; };
+  const weatherOf = t => { if (state.dev && state.dev.weather) return state.dev.weather; const d = localDay(t); let h = 0; for (let i = 0; i < d.length; i++) h = (h * 31 + d.charCodeAt(i)) >>> 0; const x = (h % 100) / 100; return x < .5 ? '晴れ' : x < .8 ? 'くもり' : '雨'; };
   // spots: そのスポットだけ（null=どこでも）／seasons・bands・weathers: その条件だけ（null=いつでも）／w: 重み
   const FISH_TABLE = {
     dojou:    { spots: null, seasons: null, bands: null, weathers: null, w: 30 },
@@ -2790,6 +2797,7 @@
                  trade: { uid: window.ClockseedCode.randomId(6), stock: {}, received: [] },
                  mine: freshMine(),
                  fish: freshFish(),
+                 dev: { season: null, band: null, weather: null },
                  tutorial: freshTutorial(), settings: { bgm: true, se: true }, seenAt: Date.now() };
     for (const k of ITEM_KEYS) st.storage[k] = 0;
     for (const k of BUILDING_KEYS) st.buildings[k] = null;
@@ -2942,6 +2950,12 @@
           const n = df.nushi[k];
           if (n && typeof n.first === 'string') F.nushi[k] = { first: n.first, count: Math.max(1, Math.min(9999, nat(n.count) || 1)) };
         }
+      }
+      // テストモードの上書き（拡張21。古いセーブには無い → 初期値のまま）
+      if (d.dev && typeof d.dev === 'object') {
+        if (['春', '夏', '秋', '冬'].includes(d.dev.season)) s.dev.season = d.dev.season;
+        if (['朝', '昼', '夕', '夜'].includes(d.dev.band)) s.dev.band = d.dev.band;
+        if (['晴れ', 'くもり', '雨'].includes(d.dev.weather)) s.dev.weather = d.dev.weather;
       }
       // 消耗品の予約・お手伝いの記録（version 7 以前には無い → 初期値）
       if (d.buffs) for (const k of Object.keys(s.buffs)) s.buffs[k] = nat(d.buffs[k]);
@@ -7980,6 +7994,54 @@
     renderFish();
   }
 
+  // ---------- テストモード（拡張21） ----------
+  // 解錠：タイトル画面の版表示を3秒以内に5回タップ→合言葉（数字4桁）。合言葉はハッシュで持つ（平文では置かない）
+  const DEV_PIN_HASH = 1508451;
+  const devHash = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
+  let devUnlocked = false, verTaps = [];
+  document.querySelector('.tver').addEventListener('click', e => { e.stopPropagation();
+    const t = Date.now(); verTaps = verTaps.filter(x => t - x < 3000); verTaps.push(t);
+    if (verTaps.length < 5 || devUnlocked) return;
+    verTaps = [];
+    const pin = window.prompt('テストモードの合言葉（数字4桁）を入力してください');
+    if (pin !== null && devHash(pin.trim()) === DEV_PIN_HASH) { devUnlocked = true; $('devHud').style.display = ''; toast('テストモードを開きました（上の「テスト」ボタン）', 2600); }
+  });
+  $('devHud').onclick = () => { renderDev(); $('devPanel').style.display = 'flex'; };
+  $('devClose').onclick = () => { $('devPanel').style.display = 'none'; };
+  function renderDev() {
+    const body = $('devBody'); body.innerHTML = '';
+    const note = document.createElement('div'); note.className = 'tnote';
+    note.textContent = '実機テスト用です。町レベルと、条件（季節・時間帯・天気）の判定だけを変えます。時計塔とタイマーは実時刻のままです。上書きはセーブに残ります（パネルを開くには毎回合言葉が要ります）。';
+    body.appendChild(note);
+    const lvRow = document.createElement('div'); lvRow.className = 'frow';
+    const lvName = document.createElement('span'); lvName.className = 'fname'; lvName.textContent = '町レベル：Lv' + townLevel(); lvRow.appendChild(lvName);
+    const setLv = n => { if (n >= 1) { state.townExp = townExpNeed(n); save(); hudSig = ''; renderDev(); } };
+    const down = mkBtn('Lv−', false, () => setLv(townLevel() - 1)); down.id = 'devLvDown'; if (townLevel() <= 1) down.disabled = true; lvRow.appendChild(down);
+    const up = mkBtn('Lv＋', false, () => setLv(townLevel() + 1)); up.id = 'devLvUp'; lvRow.appendChild(up);
+    const lvNote = document.createElement('span'); lvNote.className = 'tnote'; lvNote.textContent = 'レベルを下げると畑や施設の表示が減ります（データは消えません）'; lvRow.appendChild(lvNote);
+    body.appendChild(lvRow);
+    const condRow = (label, key, values) => {
+      const row = document.createElement('div'); row.className = 'frow';
+      const nm = document.createElement('span'); nm.className = 'fname'; nm.textContent = label; row.appendChild(nm);
+      [null, ...values].forEach(v => {
+        const b = mkBtn(v === null ? '自動' : v, false, () => { state.dev[key] = v; save(); renderDev(); });
+        if (state.dev[key] === v) b.classList.add('act');
+        b.id = 'dev_' + key + '_' + (v === null ? 'auto' : v);
+        row.appendChild(b);
+      });
+      body.appendChild(row);
+    };
+    condRow('季節', 'season', ['春', '夏', '秋', '冬']);
+    condRow('時間帯', 'band', ['朝', '昼', '夕', '夜']);
+    condRow('天気', 'weather', ['晴れ', 'くもり', '雨']);
+    const nowRow = document.createElement('div'); nowRow.className = 'tnote';
+    const t = now();
+    nowRow.textContent = 'いまの判定：季節 ' + seasonOf(t) + '／時間帯 ' + bandOf(t) + '／天気 ' + weatherOf(t);
+    body.appendChild(nowRow);
+    const reset = mkBtn('条件の上書きを全部「自動」に戻す', false, () => { state.dev = { season: null, band: null, weather: null }; save(); renderDev(); });
+    reset.id = 'devReset'; body.appendChild(reset);
+  }
+
   function hitObj(sx, sy) {                               // 拡張15：通常時のタップ判定（家・木・飾りだけ。施設は専用パネルがある）
     const w = toWorld(sx, sy); let best = null;
     for (const o of visStatics) {
@@ -8281,6 +8343,7 @@
     fishCenter: () => scr(264, 322),
     fish: () => JSON.parse(JSON.stringify(state.fish)),
     fishCond: t => ({ season: seasonOf(t || now()), band: bandOf(t || now()), weather: weatherOf(t || now()) }),
+    dev: () => JSON.parse(JSON.stringify(state.dev)), devUnlocked: () => devUnlocked,
     fishCand: (i, t) => fishCandidates(i, t || now()),
     avail: k => itemAvailable(k, townLevel(), state.buildings, state.gacha),
     millCenter: () => window.__clockseed.facCenter('mill'),
@@ -8409,7 +8472,7 @@
   $('resetNo').onclick = () => { $('resetConfirm').style.display = 'none'; };
   $('resetConfirm').addEventListener('pointerdown', e => { if (e.target === $('resetConfirm')) $('resetConfirm').style.display = 'none'; });
   $('resetYes').onclick = wipeAndRestart;
-  TS.addEventListener('click', e => { if (e.target.closest('.tsnd') || e.target.closest('.tbtns')) return; startDefault(); });
+  TS.addEventListener('click', e => { if (e.target.closest('.tsnd') || e.target.closest('.tbtns') || e.target.closest('.tver')) return; startDefault(); });
   document.addEventListener('keydown', e => { if (titleUp && $('resetConfirm').style.display !== 'flex' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); startDefault(); } });
   if (DEBUG) Object.assign(window.__clockseed, {
     stage9: () => ({ intro: INTRO, titleUp, hadSave: HAD_SAVE, titleLog: titleLog.slice(), titleShown: TS.style.display !== 'none',

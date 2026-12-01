@@ -782,7 +782,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.29</div>
+  <div class="tver">Ver. 1.30</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
@@ -2443,6 +2443,7 @@
     kitchen: { name: 'キッチン', unlockLv: 2, cost: 150, buildMs: 5 * 60 * 1000, buildText: '板を打っています…' },
     bakery:     { name: 'パン屋',     unlockLv: 3, cost: 300,  buildMs: 10 * 60 * 1000,  buildText: 'かまどを据えています…' },
     ranch:      { name: '牧場',       unlockLv: 4, cost: 400,  buildMs: 15 * 60 * 1000,  buildText: '牛舎を建てています…' },
+    coop:       { name: '養鶏場',     unlockLv: 5, cost: 600,  buildMs: 20 * 60 * 1000,  buildText: '鶏小屋を建てています…' },
     dairy:      { name: '乳製品工房', unlockLv: 4, cost: 500,  buildMs: 20 * 60 * 1000,  buildText: '樽を運び込んでいます…' },
     jam:        { name: 'ジャム工房', unlockLv: 5, cost: 800,  buildMs: 30 * 60 * 1000,  buildText: '大鍋を据えています…' },
     restaurant: { name: 'レストラン', unlockLv: 6, cost: 1500, buildMs: 60 * 60 * 1000,  buildText: 'テーブルを並べています…' },
@@ -2468,6 +2469,10 @@
                 product: { key: 'jambread', name: 'ジャムパン', icon: 'ic_jambread', qty: 1, price: 290, orderExp: 40, orderQty: [2, 5] } },
     milk:     { building: 'ranch', inputs: {}, ms: 12 * 60 * 1000,                           // 材料なしレシピ（牧場）
                 product: { key: 'milk', name: '牛乳', icon: 'ic_milk', qty: 3, price: 35, orderExp: 12, orderQty: [3, 9] } },
+    egg:      { building: 'coop', inputs: {}, ms: 10 * 60 * 1000,                            // 材料なしレシピ（養鶏場・拡張30）。採卵は速い周期
+                product: { key: 'egg', name: '卵', icon: 'ic_egg', qty: 3, price: 30, orderExp: 12, orderQty: [3, 9] } },
+    chicken:  { building: 'coop', inputs: {}, ms: 45 * 60 * 1000,                            // 材料なしレシピ（養鶏場・拡張30）。肉用は遅い周期
+                product: { key: 'chicken', name: '鶏肉', icon: 'ic_chicken', qty: 2, price: 110, orderExp: 18, orderQty: [2, 6] } },
     cheese:   { building: 'dairy', inputs: { milk: 2 }, ms: 10 * 60 * 1000,
                 product: { key: 'cheese', name: 'チーズ', icon: 'ic_cheese', qty: 1, price: 110, orderExp: 25, orderQty: [2, 6] } },
     butter:   { building: 'dairy', inputs: { milk: 2 }, ms: 6 * 60 * 1000,
@@ -2480,6 +2485,10 @@
                 product: { key: 'pizza', name: 'ピザ', icon: 'ic_pizza', qty: 1, price: 340, orderExp: 45, orderQty: [1, 3] } },
     ppie:     { building: 'restaurant', inputs: { flour: 1, pumpkin: 1, butter: 1 }, ms: 12 * 60 * 1000,
                 product: { key: 'ppie', name: 'かぼちゃパイ', icon: 'ic_ppie', qty: 1, price: 380, orderExp: 45, orderQty: [1, 3] } },
+    oyakodon: { building: 'restaurant', unlockLv: 6, inputs: { chicken: 1, egg: 1, rice: 1 }, ms: 25 * 60 * 1000,
+                product: { key: 'oyakodon', name: '親子丼', icon: 'ic_oyako', qty: 1, price: 520, orderExp: 50, orderQty: [1, 3] } },
+    karaage:  { building: 'restaurant', unlockLv: 6, inputs: { chicken: 1, flour: 1 }, ms: 15 * 60 * 1000,
+                product: { key: 'karaage', name: 'からあげ', icon: 'ic_karaage', qty: 1, price: 380, orderExp: 45, orderQty: [1, 3] } },
     gcake:    { building: 'cake', inputs: { flour: 2, butter: 1, gjam: 1 }, ms: 15 * 60 * 1000,
                 product: { key: 'gcake', name: 'ぶどうケーキ', icon: 'ic_gcake', qty: 1, price: 620, orderExp: 50, orderQty: [1, 3] } },
     // 長時間の加工品（拡張2）。特上版は拡張1の仕組みで自動的に対象になる
@@ -2546,10 +2555,11 @@
   const PRICE_MODS = { tsauce: [['sd04', 10], ['sd15', 15]], fries: [['sd12', 10]], sjam: [['sd06', 15]], gjam: [['sd08', 15]], bread: [['sd09', 15]], jambread: [['sd09', 15]] };
   const GARDENER_MOD = 5, MOD_CAP = 15;              // 伝説の庭師（hp09）：全ての変種の生売り価格+5%（上限の計算に含める）
   // 特上品（拡張1）：変種を材料に加工したもの、または材料に特上品を使ったものは、「特上」版の品になる（例：まる小麦 → 特上小麦粉、特上小麦粉 → 特上パン）。
-  // 特上版は加工品だけ（レシピのデータから全て作る）。作物そのもの・牛乳（材料なし）にはない。図鑑の項目ではない。注文には出ず、材料・納品にだけ使う
+  // 特上版は加工品だけ（レシピのデータから全て作る）。作物そのもの・材料なしの生産品（牛乳・卵・鶏肉）にはない。図鑑の項目ではない。注文には出ず、材料・納品にだけ使う
   const PREMIUM_PRICE_PCT = 150, PREMIUM_EXP_PCT = 120;   // 特上品の単価＝通常品×1.5（切り上げ）／特上品を納品した注文の町経験値＋20%（切り上げ）
+  const NO_PREMIUM = new Set(['milk', 'egg', 'chicken']);   // 材料なしの生産品は特上にならない（変える材料がないため）
   for (const r of Object.values(RECIPES)) {
-    const pr = r.product; if (pr.key === 'milk') continue;
+    const pr = r.product; if (NO_PREMIUM.has(pr.key)) continue;
     ITEMS['pr_' + pr.key] = { name: '特上' + pr.name, icon: pr.icon, price: pr.price, orderExp: pr.orderExp, orderQty: pr.orderQty, unlockLv: 1, premium: pr.key };
   }
   const premiumOf = k => (ITEMS['pr_' + k] ? 'pr_' + k : null);                 // 通常品 k の特上版のキー（なければ null）
@@ -2683,7 +2693,7 @@
   const plotName = i => (i < PLOT_NAMES.length ? PLOT_NAMES[i] : district(Math.floor((i - 24) / 12)).label + ((i - 24) % 12 + 1));   // 新区画の畑は「東1」〜「東12」「南の奥3」など
   // 施設の敷地（2×2タイルの左上）
   const FACILITY_TILES = { mill: { tx: 15, ty: 2 }, kitchen: { tx: 12, ty: 2 }, bakery: { tx: 22, ty: 4 }, jam: { tx: 24, ty: 4 },
-                           restaurant: { tx: 22, ty: 9 }, cake: { tx: 27, ty: 9 }, ranch: { tx: 9, ty: -5 }, dairy: { tx: 13, ty: -5 }, furnace: { tx: 18, ty: 2 } };
+                           restaurant: { tx: 22, ty: 9 }, cake: { tx: 27, ty: 9 }, ranch: { tx: 9, ty: -5 }, dairy: { tx: 13, ty: -5 }, coop: { tx: 17, ty: -5 }, furnace: { tx: 18, ty: 2 } };
   const FACILITY_HOME = JSON.parse(JSON.stringify(FACILITY_TILES));   // 拡張5：施設の引越し前の位置。動かした位置は state.facPos（FACILITY_TILES はそれを写して使う）
   // ---------- 隣接ルール（10%短縮）----------
   // 所要時間 × 0.9。ミリ秒未満は切り上げ（＝短縮は10%を超えない）。例：120000 → 108000、?fast=7 の 17142.86 → 15429
@@ -3216,7 +3226,7 @@
     if (!r || r.building !== key || bState(key) !== 'built' || !slotsFree(key) || evolving(key) || (r.unlockLv || 1) > townLevel() || !canCraft(rk)) return false;
     const t = now(), ms = jobMs(key, rk, t);
     const plans = Object.entries(r.inputs).map(([k, n]) => planFor(k, n));
-    const prem = r.product.key !== 'milk' && plans.some(pl => pl.some(([ik]) => ik.startsWith('v_') || ik.startsWith('pr_')));   // 変種か特上品が1つでも材料に使われたら、出来上がりは特上（ジョブ開始時に決める）
+    const prem = !NO_PREMIUM.has(r.product.key) && plans.some(pl => pl.some(([ik]) => ik.startsWith('v_') || ik.startsWith('pr_')));   // 変種か特上品が1つでも材料に使われたら、出来上がりは特上（ジョブ開始時に決める）
     for (const pl of plans) for (const [ik, m] of pl) state.storage[ik] -= m;
     b.jobs.push(prem ? { recipe: rk, startedAt: t, readyAt: t + ms, premium: true } : { recipe: rk, startedAt: t, readyAt: t + ms });
     save(); return true;
@@ -4597,6 +4607,10 @@
     ic_pumpkin: ['.....tt.....', '.....tj.....', '...&%%%%&...', '..&%w%%%%&..', '.&%w%&%%&%&.', '.&%%%&%%&%&.', '.&%%%&%%&%&.', '.&%%%&%%&%&.', '..&%%&%%&&..', '...&&&&&&...', '............', '............'],
     ic_grape: ['......jj....', '.....Vj.....', '...666666...', '..66766676..', '..67666766..', '...666666...', '...676676...', '....6666....', '....6766....', '.....66.....', '............', '............'],
     ic_milk: ['.....AA.....', '....BAAB....', '....BLLB....', '...BLLLLB...', '..BLLLLLLB..', '..BLAAAALB..', '..BLAAAALB..', '..BLLLLLLB..', '..BLLLLLLB..', '..BL~LLLLB..', '..BL~~LLLB..', '...BBBBBB...'],
+    ic_egg: ['............', '.....LL.....', '....LLLL....', '...LLLLLL...', '...LwLLLL...', '..LwwLLLLL..', '..LLLLLLLL..', '..LLLLLLFL..', '...LLLLFF...', '....FFFF....', '............', '............'],
+    ic_chicken: ['............', '....QQQQ....', '...QQQQQQ...', '..QQwQQQQQ..', '..QQQQQQZQ..', '...QQQQQQ...', '....QQZZ....', '.....LL.....', '....LLLL....', '....L..L....', '............', '............'],
+    ic_oyako: ['............', '............', '..LLLLLLLL..', '.LzLQQLzLLL.', 'LLLLLLLLLLLL', '..vvvvvvvv..', '...vvvvvv...', '....vvvv....', '...0....0...', '............', '............', '............'],
+    ic_karaage: ['............', '............', '...%%..%%...', '..%zz%.%z%..', '..%%%%.%%...', '...%%..%%...', '..%%%%%%%%..', '.%z%%%%%%z%.', '.%%%%%%%%%%.', '..&&&&&&&&..', '............', '............'],
     ic_bread: ['............', '............', '....oooo....', '..ooyyyyoo..', '.oyywyyyyyo.', '.oyoyyoyyoo.', '.oyyyyyyyyo.', '.oyyyyyyyyo.', '.oYYYYYYYYo.', '..oooooooo..', '............', '............'],
     ic_jambread: ['............', '............', '....oooo....', '..ooyyyyoo..', '.oyywyyyyyo.', '.oy####yyyo.', '.oy####yyyo.', '.oyyyyyyyyo.', '.oYYYYYYYYo.', '..oooooooo..', '............', '............'],
     ic_cheese: ['............', '............', '........88..', '......8888..', '....888888..', '..88888888..', '..89888988..', '..88898888..', '..88888898..', '..99999999..', '............', '............'],
@@ -4757,6 +4771,8 @@
   SPR_SRC.restaurant = makeShop({ wall: ['a', 'b', 'B'], roof: ['J', 'j', 'e', 'E'], chimney: true, awning: ['e', 'L'],
     sign: ['.~~~~.', '~L@8L~', '~L8@L~', '.~~~~.'],
     extra: (g, rect) => { rect(2, 34, 3, 4, 'W'); rect(1, 33, 5, 1, 'I'); rect(31, 34, 3, 4, 'W'); rect(30, 33, 5, 1, 'I'); } });   // 外のテーブル
+  SPR_SRC.coop = makeShop({ wall: ['a', 'b', 'B'], roof: ['%', '&', 'o', 'x'],
+    sign: ['..LL..', '.LLLL.', '.LwLL.', '..LL..'] });   // 養鶏場（拡張30）：テラコッタ屋根＋卵の看板
   SPR_SRC.furnace = makeShop({ wall: ['~', 'b', 'n'], roof: ['v', 'v', '0', 'x'], chimney: true, door: '0',
     sign: ['......', '.zzzz.', '.zzzz.', '......'],
     extra: (g, rect) => { rect(21, 30, 6, 8, 'X'); rect(22, 32, 4, 5, '0'); rect(23, 34, 2, 3, '%'); g[33][24] = 'z'; } });   // 窯口の炎
@@ -4781,7 +4797,7 @@
     return gridRows(g);
   })();
   // 新しい施設の建設中・予定地は共通の絵
-  for (const k of ['bakery', 'ranch', 'dairy', 'jam', 'restaurant', 'cake', 'furnace']) { SPR_SRC[k + '_wip'] = SPR_SRC.kitchen_wip; SPR_SRC[k + '_site'] = SPR_SRC.mill_site; }
+  for (const k of ['bakery', 'ranch', 'dairy', 'jam', 'restaurant', 'cake', 'furnace', 'coop']) { SPR_SRC[k + '_wip'] = SPR_SRC.kitchen_wip; SPR_SRC[k + '_site'] = SPR_SRC.mill_site; }
   // 家（32×32）：町Lvで増える。屋根と壁の色で3種
   function makeHouse(roof, wall) {
     const W = 32, H = 32, g = mkGrid(W, H);
@@ -6147,7 +6163,7 @@
     const cap = k[0].toUpperCase() + k.slice(1), wrap = document.createElement('span');
     wrap.className = 'stock'; wrap.id = 'stock' + cap; wrap.title = ITEMS[k].name;
     wrap.innerHTML = '<img class="px' + (ITEMS[k].premium ? ' prem' : '') + '" src="' + iconURL(ITEMS[k].icon) + '" alt="' + ITEMS[k].name + '"><span id="s' + cap + '">0</span>';
-    $('stocks').appendChild(wrap); stockEls[k] = { wrap, num: wrap.lastChild, proc: (!!ITEMS[k].recipe || !!ITEMS[k].premium) && k !== 'milk' };
+    $('stocks').appendChild(wrap); stockEls[k] = { wrap, num: wrap.lastChild, proc: (!!ITEMS[k].recipe || !!ITEMS[k].premium) && !NO_PREMIUM.has(k) };
   }
   const procChip = document.createElement('span');
   procChip.className = 'stock'; procChip.id = 'stockProc'; procChip.title = '加工品（倉庫パネルで一覧）';
@@ -6426,7 +6442,7 @@
           (haveFor(ik) >= n ? '' : 'short') + '">' + haveFor(ik) + '/' + n + '</span>' +
           (variantStockOf(ik) > 0 ? '<span class="vsplit">（通常 ' + state.storage[ik] + '＋変種 ' + variantStockOf(ik) + '）</span>' : '') +
           (premiumStockOf(ik) > 0 ? '<span class="vsplit">（通常 ' + state.storage[ik] + '＋特上 ' + premiumStockOf(ik) + '）</span>' : '')).join(' ＋ ');
-        const willPrem = ok && pr.key !== 'milk' && Object.entries(r.inputs).some(([ik, n]) => planFor(ik, n).some(([x]) => x.startsWith('v_') || ITEMS[x].premium));   // いま始めると特上になるか
+        const willPrem = ok && !NO_PREMIUM.has(pr.key) && Object.entries(r.inputs).some(([ik, n]) => planFor(ik, n).some(([x]) => x.startsWith('v_') || ITEMS[x].premium));   // いま始めると特上になるか
         const outName = willPrem ? '特上' + pr.name : pr.name, outPrice = willPrem ? Math.floor((pr.price * PREMIUM_PRICE_PCT + 99) / 100) : pr.price;
         const row = document.createElement('div'); row.className = 'mrow';
         row.innerHTML = '<div class="recipe">' + ins + ' → ' + iconImg(willPrem ? 'pr_' + pr.key : pr.key) + '<span>' + (willPrem ? '<b class="ptag">特上</b>' : '') + pr.name + ' ×' + pr.qty +

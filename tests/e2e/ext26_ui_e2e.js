@@ -1,5 +1,5 @@
 // 拡張26「UI統合」の通しテスト
-//  ① Ver. 1.26
+//  ① Ver. 1.27
 //  ② PCでも作物パレットは1行（横スクロール、2行にならない）
 //  ③ 道・柵・引越しは「編集」ボタン1つに統合（バーから各モードへ入れる）
 //  ④ スマホの縮小下限は「縦が全て入る倍率」：最小時は縦パンできず、横パンだけできる
@@ -24,7 +24,7 @@ const { chromium } = require('playwright');
 
   // ===== PC =====
   let [ctx, pg] = await boot({ width: 1180, height: 820 }, 2800);   // Lv8
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.26', '① タイトルは Ver. 1.26');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.27', '① タイトルは Ver. 1.27');
   if (await pg.locator('#titleScreen').isVisible()) { await pg.evaluate(() => document.getElementById('titleContinue').click()); await pg.waitForTimeout(500); }
   // ② パレット1行
   const pal = await pg.evaluate(() => {

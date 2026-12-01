@@ -62,12 +62,12 @@
   #variantPop{position:fixed;z-index:66;display:none;gap:6px;flex-wrap:wrap;max-width:94vw;background:#fff6e0;border:3px solid #8a4a1e;border-radius:12px;padding:8px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
   #mineGrid{display:grid;gap:6px;justify-content:center;margin:10px 0}
   #museumBody .msec{font-weight:bold;margin:12px 0 4px;color:#7a4a21}
-  #museumBody .mgrid{display:flex;flex-wrap:wrap;gap:6px}
-  .mchip{display:flex;flex-direction:column;align-items:center;gap:2px;width:78px;padding:6px 2px;background:#fff8ea;border:2px solid #e0c9a0;border-radius:8px;font-size:11px;text-align:center}
+  #museumBody .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
+  .mchip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;background:#fff8ea;border:2px solid #e0c9a0;border-radius:8px;font-size:11px;text-align:center}
   .mchip img{width:30px;height:30px;image-rendering:pixelated}
   .mchip .mst{font-size:10px;color:#8a6a45}
   .mchip.done{border-color:#8fbc6a;background:#f2f9e8}
-  .mchip button{font-size:11px;padding:2px 4px;min-height:30px;max-width:100%;white-space:nowrap}
+  #museumBody .mchip button{font-size:12px;padding:2px 4px;min-height:30px;max-width:100%;white-space:nowrap}
   #mineGrid .mcell{width:56px;height:56px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px;line-height:1.15}
   #mineGrid .mcell span{white-space:nowrap}
   #mineGrid .mcell img{width:24px;height:24px}
@@ -380,7 +380,7 @@
   #gachaCount{position:absolute;top:12px;left:16px;color:#fff6e0;font-weight:bold;font-size:18px}
   #gachaHint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);color:#fff6e0;font-size:15px;white-space:nowrap;animation:ghint 1.2s ease-in-out infinite}
   @keyframes ghint{50%{opacity:.45}}
-  #gachaAll{position:absolute;top:8px;right:12px;font-size:14px;padding:5px 12px}
+  #gachaAll{position:absolute;top:8px;right:12px;font-size:16px;font-weight:bold;padding:9px 18px}
   .gdup{font-size:11px;color:#3f7d2c;font-weight:bold;margin-top:3px}
   .gcard.big{width:min(320px,80vw);margin:12px auto;padding:14px 12px}
   .gcard.big .gic{width:84px;height:84px}
@@ -745,7 +745,7 @@
   <div class="row" style="justify-content:center;gap:12px"><button class="tool pix act" id="skipYes">スキップする</button><button class="tool pix" id="skipNo">やめる</button></div>
 </div></div>
 <div id="gachaFx" style="display:none" aria-live="polite"><canvas id="gachaCv" aria-label="カプセルマシンの演出"></canvas><div id="gachaCard"></div><div id="gachaFlash"></div>
-  <div id="gachaCount"></div><div id="gachaHint"></div><button id="gachaAll" class="tool pix">まとめて見る</button></div>
+  <div id="gachaCount"></div><div id="gachaHint"></div><button id="gachaAll" class="tool pix">スキップ</button></div>
 <div id="logPanel" class="overlay"><div class="box pix logbox">
   <div class="panelhd"><b>出来事の履歴 <small id="logCount"></small></b><button id="logClose" aria-label="閉じる">×</button></div>
   <div id="logList"></div>
@@ -778,7 +778,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.26</div>
+  <div class="tver">Ver. 1.27</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
@@ -7203,7 +7203,7 @@
       ov().style.display = 'flex'; $('gachaAll').style.display = res.length > 1 ? '' : 'none';
       $('gachaCard').innerHTML = ''; $('gachaCard').className = '';
       $('gachaCount').textContent = res.length > 1 ? '1 / ' + res.length : '';
-      $('gachaHint').textContent = '人が集まっています…（タップでスキップ）';
+      $('gachaHint').textContent = '人が集まっています…（タップで早く進める）';
       sfx('bell');
       const loop = () => { if (!fx) return; draw(); fx.raf = requestAnimationFrame(loop); };
       fx.raf = requestAnimationFrame(loop);
@@ -7236,7 +7236,7 @@
       if (fx.phase === 'drop') { setPhase('burst'); burstAt(40, 30, fx.signs.key); burstSound(fx.signs.key); return; }
       if (fx.phase === 'burst' || fx.phase === 'pop') { card(); return; }
       if (fx.phase === 'card') {
-        if (fx.i + 1 < fx.res.length) { fx.i++; fx.carded = false; fx.popped = false; fx.parts = []; $('gachaCard').innerHTML = ''; $('gachaCard').className = ''; setPhase('pop'); }
+        if (fx.i + 1 < fx.res.length) { fx.i++; fx.carded = false; fx.popped = false; fx.parts = []; $('gachaCard').innerHTML = ''; $('gachaCard').className = ''; setPhase('pop'); sfx('whoosh'); $('gachaHint').textContent = ''; }
         else finish();
       }
     }
@@ -7340,17 +7340,18 @@
           const dx = p.tx - p.x, step = 40 / 60;
           if (Math.abs(dx) <= step) { p.x = p.tx; p.arrived = true; } else { p.x += Math.sign(dx) * step; all = false; }
         }
-        if (all || t > 4) { for (const p of fx.people) { p.x = p.tx; p.arrived = true; } toWait(); }
+        if (all) toWait();   // 拡張27：集まりきる前に時間で進めない（ワープさせない）。タップでスキップは tap() 側に従来どおり
       }
       if (fx.phase === 'drop' && t >= .55) { setPhase('burst'); burstAt(40, 30, sg.key); burstSound(sg.key); }
       if (fx.phase === 'burst' && t >= .6) card();
       if (fx.phase === 'pop') {
-        if (t >= .24 && !fx.popped) { fx.popped = true; burstAt(140, 118, fx.res[fx.i].rarity); burstSound(fx.res[fx.i].rarity); }
-        if (t >= .8) card();
+        if (t >= .45 && !fx.popped) { fx.popped = true; burstAt(140, 118, fx.res[fx.i].rarity); burstSound(fx.res[fx.i].rarity); }
+        if (t >= 1.05) card();
       }
       scene(c, nightF);
       if (fx.phase === 'drop') { const u = Math.min(1, t / .55); capsule(c, 40, -16 + 46 * u * u, 13, sg.key, nowS(), 0); }
-      if (fx.phase === 'pop' && !fx.popped) { c.save(); c.translate(140, 118); c.rotate(Math.sin(t * 40) * .15); c.translate(-140, -118); capsule(c, 140, 118, 11, fx.res[fx.i].rarity, nowS(), 0); c.restore(); }
+      if (fx.phase === 'pop' && !fx.popped) { const u = Math.min(1, t / .45); capsule(c, 140, -16 + 134 * u * u, 11, fx.res[fx.i].rarity, nowS(), 0); }   // 拡張27：2個目以降も空から落ちる
+      if (fx.phase === 'pop' && fx.popped && (fx.res[fx.i].rarity === 'SR' || fx.res[fx.i].rarity === 'UR')) rays(c, nowS(), fx.res[fx.i].rarity, 140, 118);
       if (fx.phase === 'burst' && (sg.key === 'SR' || sg.key === 'UR')) rays(c, nowS(), sg.key, 40, 30);
       const dt = 1 / 60, tt = nowS();
       for (const p of fx.parts) {
@@ -8197,15 +8198,18 @@
   let devInstant = false;   // 拡張25：即完成（セッション限り。セーブには残らない）
   function devSettleInstant() {   // 進行中タイマーの完了時刻を全部「いま」に寄せる（植付け・建設・進化・加工・掘削・釣り）
     if (!devInstant) return;
+    try {
     const t = now(); let changed = false;
     for (let i = 0; i < activePlots(); i++) { const p = state.plots[i]; if (p && p.readyAt > t) { p.readyAt = t; changed = true; } }
     for (const k of BUILDING_KEYS) { const b = state.buildings[k]; if (!b) continue;
       if (b.builtAt > t) { b.builtAt = t; changed = true; }
       if (b.up && b.up.readyAt > t) { b.up.readyAt = t; changed = true; }
       for (const j of b.jobs) if (j.readyAt > t) { j.readyAt = t; changed = true; } }
-    if (state.mine && state.mine.floors) for (const f of Object.values(state.mine.floors)) for (const c of f.cells) if (c.s === 1 && c.at > t) { c.at = t; changed = true; }
+    if (state.mine && state.mine.floors) for (const f of Object.values(state.mine.floors)) for (const c of f) if (c.s === 1 && c.at > t) { c.at = t; changed = true; }
+    if (state.mine && state.mine.digs) { state.mine.digs = 0; }   // テスト中は1日の掘削上限を外す
     if (state.fish && state.fish.spots) for (const sp of state.fish.spots) if (sp && sp.at > t) { sp.at = t; changed = true; }
     if (changed) save();
+    } catch (e) { /* テスト専用機能の失敗で画面ループを止めない */ }
   }
   document.querySelector('.tver').addEventListener('click', e => { e.stopPropagation();
     const t = Date.now(); verTaps = verTaps.filter(x => t - x < 3000); verTaps.push(t);

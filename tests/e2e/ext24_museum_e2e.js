@@ -1,5 +1,5 @@
 // 拡張24「博物館（町の図鑑・バンドル）」の通しテスト
-//  ① Ver. 1.26／カタログ75品目（作物27・加工品31・素材6・魚11）
+//  ① Ver. 1.27／カタログ75品目（作物27・加工品31・素材6・魚11）
 //  ② Lv5では開かず、Lv6で開く
 //  ③ 寄贈で在庫−1・登録され、川の幸バンドルで500G
 //  ④ 畑の恵みでカケラ20、加工の匠でチケット1枚
@@ -34,7 +34,7 @@ const { chromium } = require('playwright');
   await setSave(s);
   await pg.goto(url); await pg.waitForTimeout(600);
 
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.26', '① タイトルは Ver. 1.26');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.27', '① タイトルは Ver. 1.27');
   const inf0 = await info();
   ok(inf0.total === 75 && inf0.cats.join() === '27,31,6,11', '① カタログは75品目（作物27・加工品31・素材6・魚11）', JSON.stringify(inf0.cats));
   ok(inf0.bundles.length === 6 && inf0.donated === 0 && !inf0.recipeOpen, '① バンドル6つ・登録0・フルコース未解放');

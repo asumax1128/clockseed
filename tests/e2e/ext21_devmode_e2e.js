@@ -1,5 +1,5 @@
 // 拡張21「テストモード」の通しテスト
-//  ① Ver. 1.24／最初は「テスト」ボタンが見えない
+//  ① Ver. 1.25／最初は「テスト」ボタンが見えない
 //  ② 版表示を5回タップ→合言葉：間違えると開かない、正しいと開く
 //  ③ 季節・時間帯・天気の上書きが条件判定に効く（雨でヌシが候補に入る）
 //  ④ 町レベルをボタンで変えられる（経験値がしきい値になる）
@@ -29,7 +29,7 @@ const { chromium } = require('playwright');
   const tapVer5 = async pg => { for (let i = 0; i < 5; i++) { await pg.locator('.tver').click(); await pg.waitForTimeout(60); } await pg.waitForTimeout(300); };
 
   let [ctx, pg] = await boot();
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.24', '① タイトルは Ver. 1.24');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.25', '① タイトルは Ver. 1.25');
   ok(await pg.locator('#devHud').isHidden(), '① 最初は「テスト」ボタンが見えない');
   // ===== ② 合言葉 =====
   pinAnswer = '9999';

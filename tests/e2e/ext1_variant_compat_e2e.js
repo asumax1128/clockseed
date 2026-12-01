@@ -51,13 +51,13 @@ const WHEAT_V=VKEYS.filter(sd=>VAR[sd].crop==='wheat');
 // ===== ① 加工レシピ =====
 log('--- 加工レシピ ---');
 ok(JSON.stringify(WHEAT_V)==='["sd01","sd09"]','[前提] 小麦の変種は '+WHEAT_V.join('・'));
-// 特上版の品目：全レシピ分（牛乳を除く）がデータから作られ、作物・牛乳にはない
+// 特上版の品目：全レシピ分（材料なしの生産品＝牛乳・卵・鶏肉を除く）がデータから作られ、作物・材料なし生産品にはない
 {
   const keys=Object.keys(REC),prods=keys.map(r=>REC[r].product.key);
-  const expectPrem=prods.filter(k=>k!=='milk');
+  const expectPrem=prods.filter(k=>!['milk','egg','chicken'].includes(k));
   const got=Object.keys(C.ITEMS).filter(k=>k.startsWith('pr_')).map(k=>k.slice(3));
-  ok(JSON.stringify(got.sort())===JSON.stringify(expectPrem.slice().sort())&&expectPrem.length===prods.length-1,'[特上版の品目] 加工品の全レシピ '+expectPrem.length+' 種に特上版がある（レシピのデータから）：'+got.join('・'));
-  ok(!Object.keys(CROPS).some(k=>C.ITEMS['pr_'+k])&&!C.ITEMS.pr_milk,'[特上版の品目] 作物そのものと牛乳には特上版がない');
+  ok(JSON.stringify(got.sort())===JSON.stringify(expectPrem.slice().sort())&&expectPrem.length===prods.length-3,'[特上版の品目] 加工品の全レシピ '+expectPrem.length+' 種に特上版がある（レシピのデータから）：'+got.join('・'));
+  ok(!Object.keys(CROPS).some(k=>C.ITEMS['pr_'+k])&&!C.ITEMS.pr_milk&&!C.ITEMS.pr_egg&&!C.ITEMS.pr_chicken,'[特上版の品目] 作物そのものと材料なしの生産品（牛乳・卵・鶏肉）には特上版がない');
   ok(expectPrem.every(k=>C.ITEMS['pr_'+k].price===C.ITEMS[k].price),'[特上版の品目] 基本価格は通常品と同じ（単価の×1.5 は実際の取引で確かめる）');
 }
 {
@@ -343,7 +343,7 @@ log('--- 壊しテスト ---');
     ['消費が変種から先になる（元作物が後）',"    take(k);\n    if (CROPS[k]) for (const sd of variantsOf(k)) { if (!n) break; take('v_' + sd); }","    if (CROPS[k]) for (const sd of variantsOf(k)) { if (!n) break; take('v_' + sd); }\n    take(k);",'order'],
     ['元作物が0だと、変種があっても加工できない',"const haveFor = k => state.storage[k] + (CROPS[k] ? variantsOf(k).reduce(","const haveFor = k => state.storage[k] + (false && CROPS[k] ? variantsOf(k).reduce(",'recipe'],
     ['注文に変種を混ぜられない（元作物だけで判定）',"if (!o || haveFor(o.crop) < o.qty) return false;","if (!o || state.storage[o.crop] < o.qty) return false;",'deliver'],
-    ['変種を材料にしても特上にならない（通常品ができる）',"const prem = r.product.key !== 'milk' && plans.some(","const prem = false && plans.some(",'prem'],
+    ['変種を材料にしても特上にならない（通常品ができる）',"const prem = !NO_PREMIUM.has(r.product.key) && plans.some(","const prem = false && plans.some(",'prem'],
     ['特上品を通常品の代わりに使えない（所持の合計に入らない）',"+ (premiumOf(k) ? state.storage[premiumOf(k)] : 0);   // 通常品＋変種","+ 0;   // 通常品＋変種",'chain'],
     ['特上品を納品しても町経験値が増えない',"exp: prem ? premiumExp(e0) : e0, premium: prem","exp: e0, premium: prem",'premExp'],
     ['特上品の単価が通常品と同じ（×1.0）',"const PREMIUM_PRICE_PCT = 150,","const PREMIUM_PRICE_PCT = 100,",'premPrice'],

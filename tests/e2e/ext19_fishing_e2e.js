@@ -1,5 +1,5 @@
 // 拡張19（フェーズ3）「釣り」の通しテスト
-//  ① Ver. 1.19／魚10種・魚料理3品のデータ／魚も魚料理も注文に出ない
+//  ① Ver. 1.20／魚10種・魚料理3品のデータ／魚も魚料理も注文に出ない
 //  ② 条件（季節・時間帯）の判定と、スポットごとの候補
 //  ③ 町Lv4では開かない／Lv5で開く
 //  ④ 竿を仕掛ける（30分・結果は仕掛けた時点で決まる）→引き上げて倉庫へ
@@ -32,21 +32,21 @@ const { chromium } = require('playwright');
 
   // ===== ① データと注文の除外 =====
   let [ctx, pg] = await boot(s => { s.townExp = 1100; s.buildings.kitchen = built(); });
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.19', '① タイトルは Ver. 1.19');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.20', '① タイトルは Ver. 1.20');
   const C = await H(pg, 'constants');
   ok(['shioyaki', 'kanroni', 'meuniere'].every(k => C.RECIPES[k] && C.RECIPES[k].building === 'kitchen'), '① 魚料理3品はキッチンのレシピ');
   ok(['dojou', 'oikawa', 'funa', 'wakasagi', 'koi', 'ayu', 'namazu', 'bass', 'nijimasu', 'unagi'].every(k => C.ITEMS[k] && C.ITEMS[k].price > 0), '① 魚10種が単価つきで登録されている');
   ok(await pg.evaluate(() => ['ayu', 'unagi', 'shioyaki', 'meuniere'].every(k => window.__clockseed.avail(k) === false)), '① 魚も魚料理も注文に出ない');
   // ===== ② 条件と候補（冬の朝で固定） =====
-  const tWinter = new Date(2026, 0, 15, 8, 0).getTime();
+  const tWinter = new Date(2026, 11, 2, 8, 0).getTime();   // 拡張20：季節は週替わり。2026-11-30の週＝冬
   const cond = await H(pg, 'fishCond', tWinter);
-  ok(cond.season === '冬' && cond.band === '朝', '② 1月15日8時は 冬・朝', JSON.stringify(cond));
+  ok(cond.season === '冬' && cond.band === '朝', '② 12月2日8時は 冬（11/30の週）・朝', JSON.stringify(cond));
   const cand0 = await H(pg, 'fishCand', 0, tWinter), cand2 = await H(pg, 'fishCand', 2, tWinter);
   ok(cand0.includes('wakasagi') && cand0.includes('dojou') && !cand0.includes('ayu') && !cand0.includes('unagi'), '② 冬の朝の候補（ワカサギ○・アユ×・ウナギ×）', cand0.join(','));
   ok(!cand2.includes('nijimasu') && !cand0.includes('bass'), '② スポット限定（ニジマスは西だけ・バスは東だけ）');
-  const tNight = new Date(2026, 6, 20, 22, 0).getTime();
+  const tNight = new Date(2026, 11, 16, 22, 0).getTime();   // 12月14日の週＝夏
   const candN = await H(pg, 'fishCand', 1, tNight);
-  ok(candN.includes('unagi') && candN.includes('namazu') && !candN.includes('oikawa'), '② 夏の夜の候補（ウナギ・ナマズ○・オイカワ×）', candN.join(','));
+  ok(candN.includes('unagi') && candN.includes('namazu') && !candN.includes('oikawa'), '② 夏（12/14の週）の夜の候補（ウナギ・ナマズ○・オイカワ×）', candN.join(','));
   await ctx.close();
 
   // ===== ③ 解放レベル =====

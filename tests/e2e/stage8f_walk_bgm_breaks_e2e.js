@@ -56,7 +56,7 @@ for(const lv of [1,4,8]){
   const r=await pg.evaluate(()=>{const C=window.__clockseed,L=C.walkLog().filter(e=>/^folk/.test(e.id)),info=C.roadInfo(),main=new Set(info.main),bl=C.blockers().filter(x=>x.kind!=='house'||x.lv<=info.lv);
     let off=0,hit=null;for(const e of L){if(!main.has(Math.floor(e.x/16)+','+Math.floor(e.y/16)))off++;const h=bl.find(r=>e.x>=r.x&&e.x<r.x+r.w&&e.y>=r.y&&e.y<r.y+r.h);if(h&&!hit)hit=h.kind;}
     const ids=[...new Set(L.map(e=>e.id))],ends=ids.map(id=>{const q=L.filter(e=>e.id===id);const last=q[q.length-1];return [Math.floor(last.x/16),Math.floor(last.y/16)];});
-    return {n:L.length,off,hit,ids:ids.length,ends,inPlaza:ends.every(([x,y])=>x>=1&&x<=5&&y>=5&&y<=8)};});
+    return {n:L.length,off,hit,ids:ids.length,ends,inPlaza:ends.every(([x,y])=>x>=0&&x<=6&&y>=4&&y<=9)};});   /* 拡張34：広場は (0,4)〜(6,9) */
   ok(r.n>100&&r.ids===4&&r.off===0&&!r.hit,'[町Lv'+lv+'] 鐘で集まる町の人4人：'+r.n+'点すべてが道のマスの上・畑／施設／家に入らない（外れ '+r.off+'）');
   ok(r.inPlaza,'[町Lv'+lv+'] 集まった場所は広場の石畳（最寄りの道のマス）',JSON.stringify(r.ends));await pg.context().close();}
 // 歩いた記録をスクリーンショットに（赤い点＝歩いた位置、うす緑＝道のマス）

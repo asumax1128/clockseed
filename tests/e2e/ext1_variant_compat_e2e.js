@@ -182,7 +182,7 @@ const rowOf=(pg,i)=>pg.locator('.orow[data-i="'+i+'"]');
   const before=await st(pg);await row.locator('.act').click();await pg.waitForTimeout(250);const after=await st(pg);
   const dGold=after.gold-before.gold,dExp=after.townExp-before.townExp;
   ok(dGold===wantGold&&wantGold!==oldGold,'[代金] 検算：元作物2×'+unit('wheat')+'G ＋ まる小麦2×'+unit('v_sd01')+'G ＋ sd09 1×'+unit('v_sd09')+'G ＝ '+sumUnits+'G → ×1.3 を切り上げ＝'+wantGold+'G（実際 +'+dGold+'G。元作物だけの計算なら '+oldGold+'G）');
-  ok(dExp===C.ITEMS.wheat.orderExp,'[経験値] 町の経験値は注文単位のまま（+'+dExp+'）');
+  ok(dExp===Math.ceil(C.ITEMS.wheat.orderExp*1.3-1e-9),'[経験値] 町の経験値は注文単位のまま（拡張34：町Lv8倍率 ×1.3 で +'+dExp+'）');
   ok(after.storage.wheat===0&&after.storage.v_sd01===0&&after.storage.v_sd09===0,'[消費] 元作物2→変種 sd01 2→sd09 1 の順にすべて消費');
   await pg.context().close();
 }
@@ -238,7 +238,7 @@ const prUnit=k=>Math.floor((unit(k)*150+99)/100);   // 特上品の単価＝通�
   // 検算の例：小麦粉×3 の注文に、通常の小麦粉1＋特上小麦粉2
   const pg=await boot(base({mill:built({lv:1})},{storage:{flour:1,pr_flour:2},orders:[ORD('flour',3),ORD('carrot',3),ORD('potato',3)]}));
   await openBoard(pg);const row=rowOf(pg,0),txt=(await row.innerText()).replace(/\s+/g,' ');
-  const sum=1*unit('flour')+2*prUnit('flour'),wantGold=gold13(sum),oldGold=gold13(3*unit('flour')),oldExp=C.ITEMS.flour.orderExp,wantExp=Math.ceil(oldExp*1.2-1e-9);
+  const sum=1*unit('flour')+2*prUnit('flour'),wantGold=gold13(sum),oldGold=gold13(3*unit('flour')),oldExp=C.ITEMS.flour.orderExp,wantExp=Math.ceil(Math.ceil(oldExp*1.3-1e-9)*1.2-1e-9);   /* 拡張34：町Lv倍率 ×1.3 のあとに特上 +20% */
   ok(/倉庫に 3個（通常 1＋特上 2）/.test(txt),'[表示] 倉庫に 3個（通常 1＋特上 2）',txt.slice(0,70));
   ok(/特上品を使います：特上小麦粉×2/.test(txt)&&/住人が喜ぶ/.test(txt)&&/特上\+20%/.test(txt),'[表示] 「特上品を使います：特上小麦粉×2（住人が喜ぶ：町経験値 +20%…）」と、報酬の横に「特上+20%」');
   ok(await row.locator('.act').isEnabled()&&(await row.locator('.act').innerText())==='納品（特上品を使う）','[表示] 合計で足りていれば押せる・ボタンは「納品（特上品を使う）」');
@@ -259,12 +259,12 @@ const prUnit=k=>Math.floor((unit(k)*150+99)/100);   // 特上品の単価＝通�
   await openBoard(pg);const row=rowOf(pg,0),txt=(await row.innerText()).replace(/\s+/g,' ');
   ok(!/特上品を使います/.test(txt)&&!/特上\+20%/.test(txt)&&(await row.locator('.act').innerText())==='納品','[特上なし] 通常の小麦粉だけで足りるなら、特上品は使わず「納品」（特上+20% なし）');
   const b=await st(pg);await row.locator('.act').click();await pg.waitForTimeout(250);const a=await st(pg);
-  ok(a.townExp-b.townExp===C.ITEMS.flour.orderExp&&a.gold-b.gold===gold13(3*unit('flour'))&&a.storage.pr_flour===2&&a.storage.flour===2&&!(await H(pg,'log')).some(e=>/特上品に住人/.test(e.text)),'[特上なし] 経験値 +'+C.ITEMS.flour.orderExp+'（そのまま）・代金 '+gold13(3*unit('flour'))+'G・特上品は減らない・ログなし');
+  ok(a.townExp-b.townExp===Math.ceil(C.ITEMS.flour.orderExp*1.3-1e-9)&&a.gold-b.gold===gold13(3*unit('flour'))&&a.storage.pr_flour===2&&a.storage.flour===2&&!(await H(pg,'log')).some(e=>/特上品に住人/.test(e.text)),'[特上なし] 経験値 +'+Math.ceil(C.ITEMS.flour.orderExp*1.3-1e-9)+'（特上ボーナスなし・町Lv8倍率のみ）・代金 '+gold13(3*unit('flour'))+'G・特上品は減らない・ログなし');
   await pg.context().close();
   // 特上品だけ（通常品0）：特上品で納品できる
   const p2=await boot(base({mill:built({lv:1})},{storage:{flour:0,pr_flour:3},orders:[ORD('flour',3),ORD('carrot',3),ORD('potato',3)]}));
   await openBoard(p2);const b2=await st(p2);await rowOf(p2,0).locator('.act').click();await p2.waitForTimeout(250);const a2=await st(p2);
-  ok(a2.gold-b2.gold===gold13(3*prUnit('flour'))&&a2.townExp-b2.townExp===Math.ceil(C.ITEMS.flour.orderExp*1.2-1e-9)&&a2.storage.pr_flour===0,'[特上品だけ] 通常品が0でも、特上品で納品できる：代金 '+gold13(3*prUnit('flour'))+'G・町経験値 +'+(a2.townExp-b2.townExp));
+  ok(a2.gold-b2.gold===gold13(3*prUnit('flour'))&&a2.townExp-b2.townExp===Math.ceil(Math.ceil(C.ITEMS.flour.orderExp*1.3-1e-9)*1.2-1e-9)&&a2.storage.pr_flour===0,'[特上品だけ] 通常品が0でも、特上品で納品できる：代金 '+gold13(3*prUnit('flour'))+'G・町経験値 +'+(a2.townExp-b2.townExp));
   await p2.context().close();
   // 倉庫から売る：特上品は単価×1.5
   const p3=await boot(base({mill:built({lv:1})},{storage:{flour:2,pr_flour:2}}));await p3.locator('#warehouse').click();await p3.waitForTimeout(200);
@@ -278,7 +278,7 @@ log('--- 変種を持っていない通常プレイ ---');
 {
   const MAIN='/tmp/clockseed_main_ext1.html';fs.writeFileSync(MAIN,cp.execSync('git -C /home/user/clockseed show origin/main:index.html',{maxBuffer:64e6}));
   fs.copyFileSync('/home/user/clockseed/title-logo.webp','/tmp/title-logo.webp');
-  const sv=()=>base({mill:built({lv:1}),kitchen:built({lv:1})},{storage:{wheat:6,carrot:5,potato:4,flour:3},orders:[ORD('wheat',3),ORD('carrot',3),ORD('potato',3)]});
+  const sv=()=>{const s=base({mill:built({lv:1}),kitchen:built({lv:1})},{storage:{wheat:6,carrot:5,potato:4,flour:3},orders:[ORD('wheat',3),ORD('carrot',3),ORD('potato',3)]});s.townExp=300;return s;};   // 拡張34の町Lv倍率が掛からない Lv4 で main と比べる
   const drive=async file=>{
     const pg=await boot(sv(),{file});const out={};
     await openBoard(pg);out.orders=(await pg.locator('#orderList').innerText()).replace(/\s+/g,' ');
@@ -334,7 +334,7 @@ log('--- 壊しテスト ---');
     // 特上品を含む注文：町経験値 +20%・代金は特上の単価（×1.5）
     pg=await boot(base({mill:built({lv:1})},{storage:{flour:1,pr_flour:2},orders:[ORD('flour',3),ORD('carrot',3),ORD('potato',3)]}),{file});await openBoard(pg);
     const b1=await st(pg);await rowOf(pg,0).locator('.act').click({timeout:3000}).catch(()=>{});await pg.waitForTimeout(250);const a1=await st(pg);
-    r.premExp=a1.townExp-b1.townExp===Math.ceil(C.ITEMS.flour.orderExp*1.2-1e-9);
+    r.premExp=a1.townExp-b1.townExp===Math.ceil(Math.ceil(C.ITEMS.flour.orderExp*1.3-1e-9)*1.2-1e-9);
     r.premPrice=a1.gold-b1.gold===gold13(unit('flour')+2*prUnit('flour'));await pg.context().close();
     return r;}
   const real='/tmp/clockseed_ext1_real.html';fs.writeFileSync(real,SRC);fs.copyFileSync('/home/user/clockseed/title-logo.webp','/tmp/title-logo.webp');

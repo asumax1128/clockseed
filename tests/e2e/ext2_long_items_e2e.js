@@ -145,7 +145,7 @@ log('--- 新品目の注文 ---');
                {k:'yakiimo',q:2,stor:{yakiimo:2},unit:330},{k:'onigiri',q:2,stor:{onigiri:2},unit:400},{k:'melcake',q:1,stor:{melcake:1},unit:1200}];
   for(const c of cases){
     const pg=await boot(base(8,allBuilt(),{storage:c.stor,orders:[ORD(c.k,c.q),ORD('wheat',3),ORD('carrot',3)]}));await openBoard(pg);
-    const row=rowOf(pg,0),txt=(await row.innerText()).replace(/\s+/g,' ');const want=gold13(c.unit*c.q),wantExp=C.ITEMS[c.k].orderExp;
+    const row=rowOf(pg,0),txt=(await row.innerText()).replace(/\s+/g,' ');const want=gold13(c.unit*c.q),wantExp=Math.ceil(C.ITEMS[c.k].orderExp*1.3-1e-9);   // 拡張34：町Lv8の注文倍率 ×1.3
     ok(await row.locator('.act').isEnabled()&&(await row.locator('.act').innerText())==='納品'&&txt.includes(String(want)),'['+C.ITEMS[c.k].name+'×'+c.q+'] 注文が成立：単価 '+c.unit+'G×'+c.q+'×1.3＝'+want+'G の表示と、「納品」が押せる');
     const b0=await st(pg);await row.locator('.act').click();await pg.waitForTimeout(250);const a0=await st(pg);
     ok(a0.gold-b0.gold===want&&a0.townExp-b0.townExp===wantExp&&a0.storage[c.k]===0,'['+C.ITEMS[c.k].name+'×'+c.q+'] 納品：+'+(a0.gold-b0.gold)+'G（'+want+'）・町経験値 +'+(a0.townExp-b0.townExp)+'（'+wantExp+'）');
@@ -158,7 +158,7 @@ log('--- 新品目の注文 ---');
   // 特上品を含む注文（拡張1の規則）：特上焼きいも1＋焼きいも1 → 単価 330＋ceil(330×1.5)=495
   const p2=await boot(base(8,allBuilt(),{storage:{yakiimo:1,pr_yakiimo:1},orders:[ORD('yakiimo',2),ORD('wheat',3),ORD('carrot',3)]}));await openBoard(p2);
   const row2=rowOf(p2,0),t2=(await row2.innerText()).replace(/\s+/g,' ');
-  const sum=330+Math.floor((330*150+99)/100),want2=gold13(sum),exp2=Math.ceil(40*1.2-1e-9);
+  const sum=330+Math.floor((330*150+99)/100),want2=gold13(sum),exp2=Math.ceil(Math.ceil(40*1.3-1e-9)*1.2-1e-9);   /* 拡張34：町Lv倍率 ×1.3 のあとに特上 +20% */
   ok(/特上品を使います：特上焼きいも×1/.test(t2)&&t2.includes('特上+20%'),'[特上品] 特上焼きいもを使う注文の表示（「特上品を使います：特上焼きいも×1」「特上+20%」）');
   const b2=await st(p2);await row2.locator('.act').click();await p2.waitForTimeout(250);const a2=await st(p2);
   ok(a2.gold-b2.gold===want2&&a2.townExp-b2.townExp===exp2&&a2.storage.yakiimo===0&&a2.storage.pr_yakiimo===0,'[特上品] 検算：焼きいも1×330G＋特上焼きいも1×495G＝'+sum+'G → ×1.3 を切り上げ＝'+want2+'G（実際 +'+(a2.gold-b2.gold)+'G）・町経験値 '+40+' → '+exp2+'（+20%）');
@@ -196,7 +196,7 @@ log('--- 特上版 ---');
 log('--- 既存だけのプレイ ---');
 {
   const MAIN='/tmp/clockseed_main_ext2.html';
-  const sv=()=>base(5,{mill:built(),kitchen:built(),bakery:built()},{storage:{wheat:6,carrot:5,potato:4,flour:3,tomato:3,juice:2},orders:[ORD('wheat',3),ORD('carrot',3),ORD('juice',2)]});
+  const sv=()=>base(4,{mill:built(),kitchen:built(),bakery:built()},{storage:{wheat:6,carrot:5,potato:4,flour:3,tomato:3,juice:2},orders:[ORD('wheat',3),ORD('carrot',3),ORD('juice',2)]});   /* 拡張34の町Lv倍率が掛からない Lv4 で main と比べる */
   const drive=async file=>{
     const pg=await boot(sv(),{file});const out={};
     out.palette=(await pg.locator('#palette').innerText()).replace(/\s+/g,' ');
@@ -207,10 +207,10 @@ log('--- 既存だけのプレイ ---');
     await pg.locator('#facJob_juice').click();await pg.waitForTimeout(150);const c=await st(pg);out.after={carrot:c.storage.carrot,jobs:c.buildings.kitchen.jobs.length,ms:c.buildings.kitchen.jobs[0]&&Math.round(c.buildings.kitchen.jobs[0].readyAt-c.buildings.kitchen.jobs[0].startedAt)};
     await pg.context().close();return out;};
   const mine=await drive(FILE),theirs=await drive('file://'+MAIN);
-  ok(mine.palette===theirs.palette,'[変わらない] 作物の選択（パレット）が main と同じ（町Lv5）',mine.palette.slice(0,50));
+  ok(mine.palette===theirs.palette,'[変わらない] 作物の選択（パレット）が main と同じ（町Lv4）',mine.palette.slice(0,50));
   ok(mine.orders===theirs.orders,'[変わらない] 注文パネルの文字が main と同じ');
   ok(JSON.stringify(mine.delta)===JSON.stringify(theirs.delta)&&mine.delta.gold>0,'[変わらない] 納品の代金・経験値・消費が main と同じ',JSON.stringify(mine.delta));
-  const stripNew=t=>t.replace(/(?:さつまいも|米) \d+\/2 → (?:焼きいも|おにぎり) ×1 加工 \S+ ／ 単価 \d+G ／ 経験値 \d+ 町Lv7で解放 ?/g,'').replace(/(?:アユ|フナ|ニジマス) \d+\/\d+ → (?:魚の塩焼き|フナの甘露煮|ニジマスのムニエル) ×1 加工 \S+ ／ 単価 \d+G ／ 経験値 \d+ (?:材料が足りません|加工開始|町Lv6で解放) ?/g,'').replace(/にんじん \d+\/1 ＋ トマト \d+\/1 ＋ じゃがいも \d+\/1 → 野菜スープ ×1 加工 \S+ ／ 単価 \d+G ／ 経験値 \d+ (?:材料が足りません|加工開始) ?/g,'').replace(/卵 \d+\/1 ＋ 牛乳 \d+\/1 → オムレツ ×1 加工 \S+ ／ 単価 \d+G ／ 経験値 \d+ (?:材料が足りません|加工開始) ?/g,'').replace(/ ?引っ越す/g,'');   // 拡張19の魚料理3行も比較から除く（塩焼き・甘露煮はLv5で解放済み＝材料不足の行、ムニエルは町Lv6で解放の行）   // 解放前のレシピは、ほかのレシピと同じく「町Lv○で解放」の行で並ぶ（段階8aまでと同じ見せ方）。拡張8で増えた「引っ越す」ボタンも比較から除く
+  const stripNew=t=>t.replace(/(?:さつまいも|米) \d+\/2 → (?:焼きいも|おにぎり) ×1 加工 \S+ ／ 単価 \d+G ／ 経験値 \d+ 町Lv7で解放 ?/g,'').replace(/(?:アユ|フナ|ニジマス) \d+\/\d+ → (?:魚の塩焼き|フナの甘露煮|ニジマスのムニエル) ×1 加工 \S+ ／ 単価 \d+G ／ 経験値 \d+ (?:材料が足りません|加工開始|町Lv6で解放|町Lv5で解放) ?/g,'').replace(/にんじん \d+\/1 ＋ トマト \d+\/1 ＋ じゃがいも \d+\/1 → 野菜スープ ×1 加工 \S+ ／ 単価 \d+G ／ 経験値 \d+ (?:材料が足りません|加工開始) ?/g,'').replace(/卵 \d+\/1 ＋ 牛乳 \d+\/1 → オムレツ ×1 加工 \S+ ／ 単価 \d+G ／ 経験値 \d+ (?:材料が足りません|加工開始|町Lv5で解放) ?/g,'').replace(/ ?引っ越す/g,'');   // 拡張19の魚料理3行も比較から除く（塩焼き・甘露煮はLv5で解放済み＝材料不足の行、ムニエルは町Lv6で解放の行）   // 解放前のレシピは、ほかのレシピと同じく「町Lv○で解放」の行で並ぶ（段階8aまでと同じ見せ方）。拡張8で増えた「引っ越す」ボタンも比較から除く
   ok(/焼きいも/.test(mine.kitchen)&&/町Lv7で解放/.test(mine.kitchen)&&stripNew(mine.kitchen).trim()===stripNew(theirs.kitchen).trim(),'[変わらない] キッチンのパネルの文字（レシピ・時間・単価）は main と同じ。違いは、新しいレシピの行（拡張2の2つ＋拡張19の魚料理3つ＋拡張33の料理2つ）だけ');
   ok(JSON.stringify(mine.after)===JSON.stringify(theirs.after),'[変わらない] 加工の材料の消費・加工時間も同じ',JSON.stringify(mine.after));
 }

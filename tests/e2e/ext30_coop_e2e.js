@@ -1,5 +1,5 @@
-// Ver. 1.35「養鶏場」の通しテスト
-//  ① Ver. 1.35／データ（養鶏場・レシピ・特上なし・博物館）
+// Ver. 1.36「養鶏場」の通しテスト
+//  ① Ver. 1.36／データ（養鶏場・レシピ・特上なし・博物館）
 //  ② 養鶏場を建てる（600G・丘の並び）
 //  ③ 卵（10分×3）と鶏肉（45分×2）が材料なしで作れる
 //  ④ レストランで親子丼・からあげが作れる
@@ -27,7 +27,7 @@ const { chromium } = require('playwright');
   await pg.goto(url); await pg.waitForTimeout(600);
 
   // ===== ① データ =====
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.35', '① タイトルは Ver. 1.35');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.36', '① タイトルは Ver. 1.36');
   const C = await H('constants');
   ok(C.BUILDINGS.coop && C.BUILDINGS.coop.unlockLv === 5 && C.BUILDINGS.coop.cost === 600, '① 養鶏場は町Lv5・600G', JSON.stringify(C.BUILDINGS.coop));
   ok(Object.keys(C.RECIPES).length === 37, '① レシピは37品（拡張33で+2）', Object.keys(C.RECIPES).length);

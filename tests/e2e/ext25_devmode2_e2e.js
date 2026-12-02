@@ -1,5 +1,5 @@
 // 拡張25「テストモード拡張」の通しテスト
-//  ① Ver. 1.37
+//  ① Ver. 1.38
 //  ② ゴールドをボタンで増減できる（+10,000／0／+1,000）
 //  ③ 全アイテム+10／カケラ+100／チケット+5
 //  ④ 即完成ON：育成中の畑と加工ジョブの完了時刻が「いま」に寄る
@@ -29,7 +29,7 @@ const { chromium } = require('playwright');
   const getSave = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
 
   let [ctx, pg] = await boot();
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.37', '① タイトルは Ver. 1.37');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.38', '① タイトルは Ver. 1.38');
   await tapVer5(pg);
   ok(await H(pg, 'devUnlocked'), '② 合言葉で解錠される');
   await startGame(pg);

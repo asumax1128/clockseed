@@ -103,15 +103,15 @@ for(const hh of ['12:00','17:59','18:00','23:30','05:59','06:00']){await pg.cloc
 log('[lamp]',lamps.join(' / '));
 // 季節
 const seas=[];const gsig={};
-for(const m of ['01','03','05','06','08','09','11','12']){await pg.clock.setFixedTime(new Date('2026-'+m+'-15T12:00:00').getTime());await load(base({gacha:gacha({dc06:1,dc13:1})}));
+for(const [dt,en,ja] of [['2026-11-30','winter','冬'],['2026-12-07','spring','春'],['2026-12-14','summer','夏'],['2026-12-21','autumn','秋']]){await pg.clock.setFixedTime(new Date(dt+'T12:00:00').getTime());await load(base({gacha:gacha({dc06:1,dc13:1})}));
   await pg.evaluate(()=>window.__clockseed.lookAt(166,50,2));await pg.waitForTimeout(250);const i=await info();
   const p=await pg.evaluate(()=>window.__clockseed.worldToScreen(166,48));const sig=(await pg.screenshot({clip:{x:p.x-30,y:p.y-30,width:60,height:40}})).toString('base64');
-  (gsig[i.season]=gsig[i.season]||new Set()).add(sig.length>0?sig:'');seas.push(m+'月→'+i.season);}
+  (gsig[i.season]=gsig[i.season]||new Set()).add(sig.length>0?sig:'');seas.push(ja+'→'+i.season+(i.season===en?'':'(期待'+en+')'));}
 log('[season]',seas.join(' / '));
-const shotSeason=[];for(const m of ['04','07','10','01']){await pg.clock.setFixedTime(new Date('2026-'+m+'-15T12:00:00').getTime());await load(base({gacha:gacha({dc06:3,dc13:1})}));
+const shotSeason=[];for(const dt of ['2026-12-07','2026-12-14','2026-12-21','2026-11-30']){await pg.clock.setFixedTime(new Date(dt+'T12:00:00').getTime());await load(base({gacha:gacha({dc06:3,dc13:1})}));
   await pg.evaluate(()=>window.__clockseed.lookAt(150,62,0.6));await pg.waitForTimeout(250);const p=await pg.evaluate(()=>window.__clockseed.worldToScreen(158,52));shotSeason.push((await pg.screenshot({clip:{x:p.x-130,y:p.y-120,width:260,height:170}})).toString('base64'));}
 log('[season] 4 images distinct',new Set(shotSeason).size,'(4)');
-await (async()=>{const q=await ctx.newPage();await q.setContent('<body style="margin:0;background:#2f4a2c;display:flex;gap:6px;padding:6px;font:bold 15px sans-serif;color:#fff">'+shotSeason.map((b,k)=>'<div style="text-align:center"><img src="data:image/png;base64,'+b+'" style="width:260px;height:170px;display:block">'+['春（3〜5月）','夏（6〜8月）','秋（9〜11月）','冬（12〜2月）'][k]+'</div>').join('')+'</body>');
+await (async()=>{const q=await ctx.newPage();await q.setContent('<body style="margin:0;background:#2f4a2c;display:flex;gap:6px;padding:6px;font:bold 15px sans-serif;color:#fff">'+shotSeason.map((b,k)=>'<div style="text-align:center"><img src="data:image/png;base64,'+b+'" style="width:260px;height:170px;display:block">'+['春（週替わり）','夏（週替わり）','秋（週替わり）','冬（週替わり）'][k]+'</div>').join('')+'</body>');
 await q.setViewportSize({width:1080,height:210});await q.screenshot({path:O+'16_seasons.png'});await q.close();})();
 log('JS errors',errs.length,errs.slice(0,5));
 await b.close();})();

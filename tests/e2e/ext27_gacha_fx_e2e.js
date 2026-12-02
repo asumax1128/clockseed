@@ -1,5 +1,5 @@
 // 拡張27「ガチャ演出の修正」の通しテスト
-//  ① Ver. 1.34
+//  ① Ver. 1.35
 //  ② 集合フェーズ：全員が歩ききる前に、時間で勝手に進まない（4秒ルールの廃止）。全員そろえば wait へ進む
 //  ③ 10連の2個目以降（pop）も空から落ちる分だけ時間がかかる（カードまで約1.05秒）
 //  ④ 「スキップ」ボタン：10連で表示され、押すと一気に結果一覧へ。単発では出ない
@@ -30,7 +30,7 @@ const { chromium } = require('playwright');
   };
 
   let [ctx, pg] = await boot();
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.34', '① タイトルは Ver. 1.34');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.35', '① タイトルは Ver. 1.35');
   await pg.evaluate(() => document.getElementById('gachaHud').click()); await pg.waitForTimeout(200);
 
   // ===== ② 集合は時間で進まない =====
@@ -94,7 +94,8 @@ const { chromium } = require('playwright');
     // 建物：粉ひき所の建設がすぐ終わる
     const fc = await pg.evaluate(() => window.__clockseed.facCenter('mill'));
     await pg.mouse.click(fc.x, fc.y); await pg.waitForTimeout(400);
-    await pg.evaluate(() => document.getElementById('facBuildBtn').click()); await pg.waitForTimeout(800);
+    await pg.evaluate(() => document.getElementById('facBuildBtn').click()); await pg.waitForTimeout(300);
+    await pg.evaluate(() => { const H = window.__clockseed, home = H.reloc.home().mill; H.reloc.place(home.tx, home.ty); }); await pg.waitForTimeout(800);
     let sv = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
     ok(sv.buildings.mill && sv.buildings.mill.builtAt <= Date.now() + 1000, '⑤ 即完成ONで建物がすぐ建つ', sv.buildings.mill && sv.buildings.mill.builtAt - Date.now());
     await pg.evaluate(() => { document.getElementById('facPanel').style.display = 'none'; });

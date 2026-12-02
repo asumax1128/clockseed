@@ -1,5 +1,5 @@
-// Ver. 1.33「養鶏場」の通しテスト
-//  ① Ver. 1.33／データ（養鶏場・レシピ・特上なし・博物館）
+// Ver. 1.35「養鶏場」の通しテスト
+//  ① Ver. 1.35／データ（養鶏場・レシピ・特上なし・博物館）
 //  ② 養鶏場を建てる（600G・丘の並び）
 //  ③ 卵（10分×3）と鶏肉（45分×2）が材料なしで作れる
 //  ④ レストランで親子丼・からあげが作れる
@@ -27,7 +27,7 @@ const { chromium } = require('playwright');
   await pg.goto(url); await pg.waitForTimeout(600);
 
   // ===== ① データ =====
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.33', '① タイトルは Ver. 1.33');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.35', '① タイトルは Ver. 1.35');
   const C = await H('constants');
   ok(C.BUILDINGS.coop && C.BUILDINGS.coop.unlockLv === 5 && C.BUILDINGS.coop.cost === 600, '① 養鶏場は町Lv5・600G', JSON.stringify(C.BUILDINGS.coop));
   ok(Object.keys(C.RECIPES).length === 37, '① レシピは37品（拡張33で+2）', Object.keys(C.RECIPES).length);
@@ -44,6 +44,7 @@ const { chromium } = require('playwright');
   ok(await pg.locator('#facPanel').isVisible(), '② 養鶏場のパネルが開く');
   ok(await pg.locator('#facBuildBtn').isVisible(), '② 「建設開始」ボタンがある');
   await pg.evaluate(() => document.querySelector('#facBuildBtn').click()); await pg.waitForTimeout(300);
+  await pg.evaluate(() => { const H = window.__clockseed, home = H.reloc.home().coop; H.reloc.place(home.tx, home.ty); }); await pg.waitForTimeout(300);
   let s = await save();
   ok(!!s.buildings.coop && (await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).gold)) === 4400, '② 建設開始で −600G', s.gold);
   s.buildings.coop.builtAt = 1; s.buildings.coop.startedAt = 0; await setSave(s);

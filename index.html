@@ -788,7 +788,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.34</div>
+  <div class="tver">Ver. 1.35</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -6504,8 +6504,9 @@
       add('<b>' + B.name + '</b>を建てますか？');
       add('建設費 ' + goldImg + B.cost + 'G ／ 建設時間 ' + (B.buildMs / 60000) + '分');
       add('所持金 ' + goldImg + state.gold + 'G', 'mline sub');
+      add('「建設開始」を押すと、置く場所を選べます。ほかの施設と隣り合う場所だと、加工が少し速くなります', 'mline sub');
       const act = add('', 'mact');
-      act.appendChild(state.gold >= B.cost ? Object.assign(mkBtn('建設開始', false, () => { if (startBuild(k)) renderFac(); }), { id: 'facBuildBtn' })
+      act.appendChild(state.gold >= B.cost ? Object.assign(mkBtn('建設開始', false, () => { if (tutActive() || visit) { if (startBuild(k)) renderFac(); } else enterBuildPlace(k); }), { id: 'facBuildBtn' })
                                            : mkBtn('あと' + (B.cost - state.gold) + 'G 必要', true));
     } else if (st === 'building') {
       $('facTitle').textContent = B.name + '（建設中）';
@@ -8199,6 +8200,7 @@
   let fenceBuy = false, fenceStroke = null; const fenceLog = [];   // 拡張7：「柵を買う」態勢と、その記録（検品用）
   const facMoveCost = k => Math.ceil(BUILDINGS[k].cost * MOVE_RATE / 10) * 10;
   let moveMode = false, moveBtnOff = false, moveSel = null, moveHover = null, moveHoverObj = null;   // moveSel：持ち上げ中 { t:'fac'|'house'|'tree', id, o?（家・木の描く物） }、moveHover：置き場所 { tx, ty }
+  let buildPlace = null;   // 拡張35：建設の配置中は、その施設のキー（moveSel は { t:'fac', id, build:true }）
   const moveLog = [];                                       // 検品用：持ち上げた・置いた・やめた・断った記録
   const movable = k => facUnlocked(k) && bState(k) === 'built';
   const hitRect = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -8285,7 +8287,8 @@
   function moveBarUpdate() {
     const s = moveSel;
     $('moveBarTip').textContent = s
-      ? (s.t === 'decor' && s.k < 0 ? selName(s) + '（飾りの倉庫から）を置きます：無料／置きたい場所のマスをタップ（そのマスが左はしになります）／やめるなら「やめる」'
+      ? (s.build ? selName(s) + 'の建設場所を決めます：建設費 ' + BUILDINGS[s.id].cost + 'G（置いた時に払います）／置きたい場所のマスをタップ（そのマスが左上になります）／やめるなら「やめる」'
+        : s.t === 'decor' && s.k < 0 ? selName(s) + '（飾りの倉庫から）を置きます：無料／置きたい場所のマスをタップ（そのマスが左はしになります）／やめるなら「やめる」'
         : selName(s) + 'を持ち上げ中：引越し費 ' + selCost(s) + 'G（置いた時に払います）／置きたい場所のマスをタップ（そのマスが左上になります）／' + (s.t === 'decor' ? 'しまうなら「しまう」（無料）／' : '') + 'やめるなら「やめる」')
       : fenceBuy ? '柵を買っています：草地のマスをタップ（なぞる）で、1マス' + FENCE_COST + 'Gで置きます／終わるなら「買うのをやめる」'
       : '動かしたい加工施設・家・木・飾り・畑・柵をタップして持ち上げます（引越し費：施設は建設費の50%・家は100G・木・飾り・畑・柵は' + MOVE_COST_TREE + 'G）／時計塔・広場などは動かせません';
@@ -8296,7 +8299,7 @@
     on = !!on && !visit && !tutActive();
     if (on === moveMode) return moveMode;
     if (on) { setRoadMode(false); setFenceMode(false); }
-    moveMode = on; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null; liftedDecor = null; liftedFence = null; fenceBuy = false; fenceStroke = null;
+    moveMode = on; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null; liftedDecor = null; liftedFence = null; fenceBuy = false; fenceStroke = null; buildPlace = null;
     if (on) setEditBar(false);
     document.body.classList.toggle('movemode', on); $('moveBar').style.display = on ? 'flex' : 'none'; $('moveHud').setAttribute('aria-pressed', String(on));
     if (on) {
@@ -8594,6 +8597,16 @@
     $('objPanel').style.display = 'flex';
   }
   $('objClose').onclick = () => { $('objPanel').style.display = 'none'; };
+  function enterBuildPlace(key) {   // 拡張35：建設開始の前に、置く場所を選ぶ（引越しモードの仕組みを流用。費用は置いた時に建設費として払う）
+    const B = BUILDINGS[key];
+    if (!B || townLevel() < B.unlockLv || state.buildings[key] || state.gold < B.cost || visit || tutActive()) return false;
+    $('facPanel').style.display = 'none';
+    if (!setMoveMode(true)) return false;
+    buildPlace = key; moveSel = { t: 'fac', id: key, build: true }; moveHover = { tx: FACILITY_TILES[key].tx, ty: FACILITY_TILES[key].ty };
+    moveBarUpdate();
+    toast(B.name + 'を建てる場所を決めてください：置きたい場所のマスをタップ（そのマスが左上になります）。建設費は置いた時に払います', 4200);
+    return true;
+  }
   function moveSelect(sel) {                                // 持ち上げる（持ち上げられないときは理由を伝える）。sel は hitMove の結果、または施設のキー
     if (typeof sel === 'string') sel = { t: 'fac', id: sel };
     if (sel.t === 'fac' && !movable(sel.id)) { const why = bState(sel.id) === 'building' ? 'まだ建設中なので、引越しできません' : 'まだ建てていない施設は、引越しできません'; moveLog.push({ did: 'refused', t: 'fac', id: sel.id, why: 'unbuilt' }); toast(why, 2600); return false; }
@@ -8605,12 +8618,24 @@
   }
   function moveCancel() {
     if (!moveSel) return false;
-    const s = moveSel; moveSel = null; moveHover = null; liftedStatic = null; liftedDecor = null; liftedFence = null; moveLog.push({ did: 'cancel', t: s.t, id: s.id, gold: state.gold }); moveBarUpdate();
+    const s = moveSel;
+    if (s.build) { buildPlace = null; moveSel = null; moveHover = null; moveLog.push({ did: 'cancel', t: 'fac', id: s.id, build: true, gold: state.gold }); setMoveMode(false); toast(selName(s) + 'の建設をやめました（お金は払っていません）', 2600); return true; }
+    moveSel = null; moveHover = null; liftedStatic = null; liftedDecor = null; liftedFence = null; moveLog.push({ did: 'cancel', t: s.t, id: s.id, gold: state.gold }); moveBarUpdate();
     toast(s.t === 'decor' && s.k < 0 ? selName(s) + 'は倉庫のままです' : selName(s) + 'は元の場所のままです（お金は払っていません）', 2600); return true;
   }
   function movePlace(tx, ty) {                              // 持ち上げ中のものを (tx,ty)（左上のマス）に置く。戻り値：'moved' | 'refused'
     const s = moveSel; if (!s) return 'refused';
     const cost = selCost(s), cur = selTile(s), say = (m, why) => { moveLog.push({ did: 'refused', t: s.t, id: s.id, why, tx, ty }); toast(m, 3000); return 'refused'; };
+    if (s.build) {   // 拡張35：建設の配置。ホーム以外の場所なら facPos に記録し、建設費を払って建設を始める
+      const B = BUILDINGS[s.id], whyB = relocWhy(s, tx, ty); if (whyB) return say(whyB + '（ほかの場所を選べます）', 'where:' + whyB);
+      if (state.gold < B.cost) return say('ゴールドが足りません（' + B.name + 'の建設は ' + B.cost + 'G・いま ' + state.gold + 'G）', 'gold');
+      const home = FACILITY_HOME[s.id];
+      if (tx !== home.tx || ty !== home.ty) state.facPos = Object.assign({}, state.facPos, { [s.id]: { tx, ty } });
+      buildPlace = null; moveSel = null; moveHover = null; moveHoverObj = null; syncFacPos(); roadsDirty = true;
+      setMoveMode(false);
+      if (startBuild(s.id)) { moveLog.push({ did: 'built-place', t: 'fac', id: s.id, to: { tx, ty }, cost: B.cost, gold: state.gold }); toast(B.name + 'の建設を始めました（−' + B.cost + 'G）', 3000); return 'moved'; }
+      return 'refused';
+    }
     if (s.t !== 'decor' || s.k >= 0) if (cur.tx === tx && cur.ty === ty) return say('今の場所です。別のマスを選ぶか、「やめる」を押してください', 'same');
     const why = relocWhy(s, tx, ty); if (why) return say(why + '（持ち上げたまま、ほかの場所を選べます）', 'where:' + why);
     if (state.gold < cost) return say('ゴールドが足りません（' + selName(s) + 'の引越しは ' + cost + 'G・いま ' + state.gold + 'G）', 'gold');
@@ -8935,7 +8960,7 @@
       return { lv, exp: state.townExp, need: townExpNeed(lv + 1), plots: activePlots(), plotsArr: state.plots.length, open: Array.from({ length: n }, (_, d) => dinfo(district(d))), next: n < DIST_COUNT ? dinfo(district(n)) : null,
         boundsTiles: b, mapPx: { w: (b.x1 - b.x0) * T, h: (b.y1 - b.y0) * T }, zoom: cam.zoom, zoomMin: zoomMin(), base: BASE, view: { w: VW, h: VH }, tag: districtTagInfo,
         houses: visStatics.filter(o => o.house).length, districtHouses: visStatics.filter(o => o.house && o.district !== undefined).length, names: Array.from({ length: activePlots() }, (_, i) => plotName(i)) }; },
-    reloc: { mode: () => moveMode, set: on => setMoveMode(on), sel: () => (moveSel ? { t: moveSel.t, id: moveSel.id } : null), select: (t, id, k) => moveSelect(typeof t === 'string' && id === undefined ? t : { t, id, k, o: (t === 'fac' || t === 'decor') ? undefined : statics.find(o => o.id === id) }), cancel: () => moveCancel(),
+    reloc: { mode: () => moveMode, build: () => buildPlace, enterBuild: k => enterBuildPlace(k), place: (tx, ty) => movePlace(tx, ty), set: on => setMoveMode(on), sel: () => (moveSel ? { t: moveSel.t, id: moveSel.id } : null), select: (t, id, k) => moveSelect(typeof t === 'string' && id === undefined ? t : { t, id, k, o: (t === 'fac' || t === 'decor') ? undefined : statics.find(o => o.id === id) }), cancel: () => moveCancel(),
       cost: (t, id, k) => selCost({ t, id, k }), why: (t, id, tx, ty, k) => relocWhy({ t, id, k, o: (t === 'fac' || t === 'decor') ? undefined : statics.find(o => o.id === id) }, tx, ty), ok: (t, id, k) => [...moveOkSet({ t, id, k, o: (t === 'fac' || t === 'decor') ? undefined : statics.find(o => o.id === id) })],
       tile: k => ({ tx: FACILITY_TILES[k].tx, ty: FACILITY_TILES[k].ty }), tiles: () => JSON.parse(JSON.stringify(FACILITY_TILES)), home: () => JSON.parse(JSON.stringify(FACILITY_HOME)), pasture: () => Object.assign({}, LAYOUT.pasture), facPos: () => JSON.parse(JSON.stringify(state.facPos || {})),
       plotPos: () => JSON.parse(JSON.stringify(state.plotPos || {})), plotTile: i => plotTile(i).slice(), plotHome: i => plotTileHome(i).slice(),

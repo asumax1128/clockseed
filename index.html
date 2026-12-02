@@ -801,7 +801,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.37</div>
+  <div class="tver">Ver. 1.38</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -2841,6 +2841,11 @@
   const seasonOf = t => (state.dev && state.dev.season) || SEASON_CYCLE[((Math.floor((t - SEASON_EPOCH) / (7 * 864e5)) % 4) + 4) % 4];   // 拡張21：テストモードの上書きがあればそちら
   const bandOf = t => { if (state.dev && state.dev.band) return state.dev.band; const h = new Date(t).getHours(); return h >= 5 && h < 10 ? '朝' : h >= 10 && h < 16 ? '昼' : h >= 16 && h < 19 ? '夕' : '夜'; };
   const weatherOf = t => { if (state.dev && state.dev.weather) return state.dev.weather; const d = localDay(t); let h = 0; for (let i = 0; i < d.length; i++) h = (h * 31 + d.charCodeAt(i)) >>> 0; const x = (h % 100) / 100; return x < .5 ? '晴れ' : x < .8 ? 'くもり' : '雨'; };
+  // 拡張38：週替わり季節の英語キー／冬の「雨」は雪として降る（釣りの判定は weatherOf のまま変えない）
+  const SEASON_EN = { '冬': 'winter', '春': 'spring', '夏': 'summer', '秋': 'autumn' };
+  const seasonEn = (t = now()) => SEASON_EN[seasonOf(t)] || 'summer';
+  const snowing = t => seasonOf(t) === '冬' && weatherOf(t) === '雨';
+  const weatherDisp = t => snowing(t) ? '雪' : weatherOf(t);
   // spots: そのスポットだけ（null=どこでも）／seasons・bands・weathers: その条件だけ（null=いつでも）／w: 重み
   const FISH_TABLE = {
     dojou:    { spots: null, seasons: null, bands: null, weathers: null, w: 30 },
@@ -4994,6 +4999,58 @@
     SPR['v_' + sd + '_ic'] = recolor(SPR[CROPS[c].icon], L, true);
   }
 
+  // ---------- 昼夜の色味と季節の見た目（拡張38） ----------
+  // 色味は実時刻で徐々に移る（朝の金・夕の橙・夜の青暗さ0.34）。テストモードで時間帯を固定したときは、その帯の色味で止める
+  const TINT_KEYS = [[0, 18, 28, 86, .34], [270, 18, 28, 86, .34], [330, 255, 190, 90, .10], [480, 0, 0, 0, 0], [930, 0, 0, 0, 0], [1020, 255, 120, 40, .16], [1125, 150, 84, 64, .25], [1170, 18, 28, 86, .34], [1440, 18, 28, 86, .34]];
+  const BAND_TINT = { '朝': [255, 190, 90, .10], '昼': [0, 0, 0, 0], '夕': [255, 120, 40, .16], '夜': [18, 28, 86, .34] };
+  function tintAt(t) {
+    if (state.dev && state.dev.band) return (BAND_TINT[state.dev.band] || BAND_TINT['昼']).slice();
+    const d = new Date(t), m = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
+    for (let i = 1; i < TINT_KEYS.length; i++) { const a = TINT_KEYS[i - 1], b = TINT_KEYS[i];
+      if (m <= b[0]) { const f = (m - a[0]) / Math.max(1, b[0] - a[0]); return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f, a[4] + (b[4] - a[4]) * f]; } }
+    return [18, 28, 86, .34];
+  }
+  // 雪かぶり：各列の一番上のドットから depth ドットを雪色にする（屋根・木のてっぺんに雪が積もる形）。輪郭の濃色は残す
+  function snowCap(src, depth) {
+    const w = src.width, h = src.height, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d'); cx.drawImage(src, 0, 0);
+    const im = cx.getImageData(0, 0, w, h), d = im.data;
+    for (let x = 0; x < w; x++) { let y0 = -1;
+      for (let y = 0; y < h; y++) if (d[(y * w + x) * 4 + 3] > 0) { y0 = y; break; }
+      if (y0 < 0) continue;
+      for (let k = 0; k < (depth || 2); k++) { const y = y0 + k; if (y >= h) break; const o = (y * w + x) * 4; if (!d[o + 3]) break;
+        if ((d[o] + d[o + 1] + d[o + 2]) / 765 < .10) continue;
+        const s = k === 0 ? [255, 255, 255] : [223, 233, 242]; d[o] = s[0]; d[o + 1] = s[1]; d[o + 2] = s[2]; } }
+    cx.putImageData(im, 0, 0); return cv;
+  }
+  // 葉の色替え：緑のドットだけを季節の色へ（春＝新緑＋桜の粒、秋＝紅葉、冬＝落葉色）
+  function leafShift(src, mode) {
+    const w = src.width, h = src.height, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d'); cx.drawImage(src, 0, 0);
+    const im = cx.getImageData(0, 0, w, h), d = im.data;
+    const hsl = (r, g, b) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 510; let H = 0, S = 0;
+      if (mx !== mn) { const dd = mx - mn; S = l > .5 ? dd / (510 - mx - mn) : dd / (mx + mn); H = mx === r ? 60 * (((g - b) / dd) % 6) : mx === g ? 60 * ((b - r) / dd + 2) : 60 * ((r - g) / dd + 4); if (H < 0) H += 360; }
+      return [H, S, l]; };
+    const rgb = (H, S, l) => { const f = n => { const k = (n + H / 30) % 12, a = S * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return [f(0), f(8), f(4)]; };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 4; if (!d[o + 3]) continue;
+      const [H, S, L] = hsl(d[o], d[o + 1], d[o + 2]);
+      if (!(H >= 50 && H <= 175 && S > .12 && L > .07)) continue;
+      const hv = hash2(x, y, 7)();
+      let t = null;
+      if (mode === 'spring') { if (hv < .10) t = hv < .05 ? [246, 183, 198] : [250, 205, 216]; else t = rgb(Math.min(150, H + 16), S, Math.min(.85, L * 1.14)); }
+      else if (mode === 'autumn') t = rgb(10 + hv * 30, Math.min(1, S * 1.08), L * .97);
+      else t = rgb(32, S * .22, L * .92);
+      d[o] = t[0]; d[o + 1] = t[1]; d[o + 2] = t[2]; }
+    cx.putImageData(im, 0, 0); return cv;
+  }
+  for (const k of ['house0', 'house1', 'house2', 'mine', 'museum'].concat(BUILDING_KEYS)) if (SPR[k]) SPR[k + '_win'] = snowCap(SPR[k]);
+  SPR.oak_spring = leafShift(SPR.oak, 'spring'); SPR.oak_autumn = leafShift(SPR.oak, 'autumn'); SPR.oak_winter = snowCap(leafShift(SPR.oak, 'winter'));
+  SPR.pine_winter = snowCap(SPR.pine);
+  for (const b of ['bush', 'bushB']) { SPR[b + '_spring'] = leafShift(SPR[b], 'spring'); SPR[b + '_autumn'] = leafShift(SPR[b], 'autumn'); SPR[b + '_winter'] = snowCap(leafShift(SPR[b], 'winter')); }
+  // 夜に光る窓の位置（絵の左上からのドット座標）
+  const WIN_PTS = { house0: [[20, 22]], house1: [[20, 22]], house2: [[20, 22]], mill: [[18, 26]], kitchen: [[24, 26]], ranch: [[18, 13]],
+    bakery: [[23, 28]], dairy: [[23, 28]], jam: [[23, 28]], restaurant: [[23, 28]], coop: [[23, 28]], cake: [[23, 28]], furnace: [[23, 28]] };
+
   // ---------- 飾り（段階5.6）：14種のドット絵。固定の表示位置に、所持数に応じて最大3か所 ----------
   const DECOR_SPR = (() => {
     const out = {};
@@ -5196,16 +5253,23 @@
   layoutGround(8);                    // 木・花の配置は最大レベルの地面で決める（レベルが上がっても位置が変わらない）
 
   const px = (c, x, y, col, w = 1, h = 1) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  let BAKE_SEASON = '夏';   // 拡張38：地面を焼いた時点の季節（週替わり）。季節が変わると焼き直す
+  const GRASS_PAL = {
+    '春': { b: '#8fbc58', d: '#7cab4c', l: '#a5d06a', t: '#68a047', tl: '#bde182', hb: '#a5cc66', hd: '#94ba58', hl: '#c2e184', edge: '#84b454' },
+    '夏': { b: '#86b552', d: '#76a547', l: '#9cc862', t: '#5f8d3c', tl: '#b3d874', hb: '#9cc35c', hd: '#8ab04f', hl: '#b6d977', edge: '#7aa94b' },
+    '秋': { b: '#b3a054', d: '#a08e46', l: '#c6b468', t: '#8a743a', tl: '#d8c078', hb: '#bfae60', hd: '#ac9c52', hl: '#d4c47e', edge: '#a5944c' },
+    '冬': { b: '#edf1f2', d: '#dde5e8', l: '#ffffff', t: '#ccd9de', tl: '#ffffff', hb: '#f2f6f6', hd: '#e2eaec', hl: '#ffffff', edge: '#dfe7ea' },
+  };
   function paintGrass(c, ox, oy, r, hill) {
-    const v = Math.floor(r() * 3);                   // 3種のバリエーション（丘は少し明るい黄緑）
-    px(c, ox, oy, hill ? '#9cc35c' : '#86b552', T, T);
-    for (let k = 0; k < 16; k++) px(c, ox + Math.floor(r() * T), oy + Math.floor(r() * T), hill ? '#8ab04f' : '#76a547');
-    for (let k = 0; k < 9; k++) px(c, ox + Math.floor(r() * T), oy + Math.floor(r() * T), hill ? '#b6d977' : '#9cc862');
+    const P = GRASS_PAL[BAKE_SEASON] || GRASS_PAL['夏'], v = Math.floor(r() * 3);                   // 3種のバリエーション（丘は少し明るい）
+    px(c, ox, oy, hill ? P.hb : P.b, T, T);
+    for (let k = 0; k < 16; k++) px(c, ox + Math.floor(r() * T), oy + Math.floor(r() * T), hill ? P.hd : P.d);
+    for (let k = 0; k < 9; k++) px(c, ox + Math.floor(r() * T), oy + Math.floor(r() * T), hill ? P.hl : P.l);
     if (v === 1) for (let k = 0; k < 2; k++) {        // 草の房
       const x = ox + 2 + Math.floor(r() * 11), y = oy + 3 + Math.floor(r() * 10);
-      px(c, x, y, '#5f8d3c'); px(c, x + 2, y, '#5f8d3c'); px(c, x + 1, y + 1, '#5f8d3c'); px(c, x + 1, y - 1, '#b3d874');
+      px(c, x, y, P.t); px(c, x + 2, y, P.t); px(c, x + 1, y + 1, P.t); px(c, x + 1, y - 1, P.tl);
     }
-    if (v === 2) for (let k = 0; k < 7; k++) px(c, ox + Math.floor(r() * T), oy + Math.floor(r() * T), '#acd56e', 2, 1);
+    if (v === 2) for (let k = 0; k < 7; k++) px(c, ox + Math.floor(r() * T), oy + Math.floor(r() * T), P.l, 2, 1);
   }
   function paintDirt(c, ox, oy, r) {
     px(c, ox, oy, '#b98b5c', T, T);
@@ -5261,11 +5325,12 @@
     for (let k = 0; k < 4; k++) { px(c, ox + 2, oy + k * 4, '#d8ceb6', 12, 3); px(c, ox + 2, oy + k * 4 + 3, '#9a8e76', 12, 1); }
   }
   function paintWater(c, ox, oy, r, x, y) {
-    px(c, ox, oy, '#5ea7d6', T, T);
-    for (let k = 0; k < 3; k++) px(c, ox + Math.floor(r() * 12), oy + 2 + Math.floor(r() * 12), '#8fc7e8', 3 + Math.floor(r() * 3), 1);
-    for (let k = 0; k < 2; k++) px(c, ox + Math.floor(r() * 12), oy + 2 + Math.floor(r() * 12), '#4a93c8', 4, 1);
+    const ICE = BAKE_SEASON === '冬';   // 拡張38：冬は川が凍る
+    px(c, ox, oy, ICE ? '#c3dcee' : '#5ea7d6', T, T);
+    for (let k = 0; k < 3; k++) px(c, ox + Math.floor(r() * 12), oy + 2 + Math.floor(r() * 12), ICE ? '#e6f2fa' : '#8fc7e8', 3 + Math.floor(r() * 3), 1);
+    for (let k = 0; k < 2; k++) px(c, ox + Math.floor(r() * 12), oy + 2 + Math.floor(r() * 12), ICE ? '#a9cbe4' : '#4a93c8', 4, 1);
     const isW = (xx, yy) => tileAt(xx, yy) === TILE.WATER || tileAt(xx, yy) === TILE.BRIDGE;
-    if (!isW(x, y - 1)) { px(c, ox, oy, '#c9b07c', T, 2); px(c, ox, oy + 2, '#3f86bd', T, 1); }   // 岸
+    if (!isW(x, y - 1)) { px(c, ox, oy, '#c9b07c', T, 2); px(c, ox, oy + 2, ICE ? '#9db8c8' : '#3f86bd', T, 1); }   // 岸
     if (!isW(x, y + 1)) { px(c, ox, oy + T - 2, '#c9b07c', T, 2); }
   }
   function paintBridge(c, ox, oy, r, x, y) {
@@ -5275,8 +5340,8 @@
     px(c, ox, oy, '#6b4a2c', 1, T); px(c, ox + T - 1, oy, '#6b4a2c', 1, T);
   }
   function paintWild(c, ox, oy, r, x, y) {          // まだ開いていない土地（拡張3）：茂みと木立の森
-    px(c, ox, oy, '#4f7a3a', T, T);
-    for (let k = 0; k < 18; k++) px(c, ox + Math.floor(r() * T), oy + Math.floor(r() * T), r() < .5 ? '#456c33' : '#5c8a43');
+    px(c, ox, oy, BAKE_SEASON === '冬' ? '#e6edef' : '#4f7a3a', T, T);
+    for (let k = 0; k < 18; k++) px(c, ox + Math.floor(r() * T), oy + Math.floor(r() * T), BAKE_SEASON === '冬' ? (r() < .5 ? '#cfdce1' : '#f4f8f9') : (r() < .5 ? '#456c33' : '#5c8a43'));
     if ((x * 7 + y * 13) % 3 !== 0) {                // こんもりした木の頭
       const cx = ox + 4 + Math.floor(r() * 8), cy = oy + 4 + Math.floor(r() * 8);
       px(c, cx - 4, cy - 2, '#2f5a2a', 9, 6); px(c, cx - 3, cy - 4, '#2f5a2a', 7, 9); px(c, cx - 3, cy - 3, '#3e7032', 6, 5); px(c, cx - 1, cy - 3, '#5d9645', 3, 2);
@@ -5290,6 +5355,7 @@
     for (let k = 0; k < 8; k++) px(c, ox + Math.floor(r() * T), oy + Math.floor(r() * T), '#c6bda9');
   }
   function bakeGround(lv) {
+    BAKE_SEASON = seasonOf(now());   // 拡張38：焼く時点の季節で地面の色が決まる
     const B = BOUNDS(lv), cv = document.createElement('canvas');
     cv.width = (B.x1 - B.x0) * T; cv.height = (B.y1 - B.y0) * T;
     const c = cv.getContext('2d');
@@ -5313,13 +5379,13 @@
         const isG = own ? (xx, yy) => { const q = tileAt(xx, yy); return q === TILE.GRASS || q === TILE.HILL; } : (xx, yy) => tileAt(xx, yy) === TILE.GRASS;
         for (let k = 0; k < T; k++) {
           const d = () => (r() < .45 ? 1 : r() < .35 ? 2 : 0);
-          if (isG(x, y - 1)) px(c, ox + k, oy, '#86b552', 1, d());
-          if (isG(x, y + 1)) { const dd = d(); px(c, ox + k, oy + T - dd, '#7aa94b', 1, dd); }
-          if (isG(x - 1, y)) px(c, ox, oy + k, '#86b552', d(), 1);
-          if (isG(x + 1, y)) { const dd = d(); px(c, ox + T - dd, oy + k, '#7aa94b', dd, 1); }
+          if (isG(x, y - 1)) px(c, ox + k, oy, GRASS_PAL[BAKE_SEASON].b, 1, d());
+          if (isG(x, y + 1)) { const dd = d(); px(c, ox + k, oy + T - dd, GRASS_PAL[BAKE_SEASON].edge, 1, dd); }
+          if (isG(x - 1, y)) px(c, ox, oy + k, GRASS_PAL[BAKE_SEASON].b, d(), 1);
+          if (isG(x + 1, y)) { const dd = d(); px(c, ox + T - dd, oy + k, GRASS_PAL[BAKE_SEASON].edge, dd, 1); }
         }
         if (own) {                                                       // 隣り合う2辺がどちらも草のとき（道の端・角）は、角を丸く
-          const gN = isG(x, y - 1), gS = isG(x, y + 1), gW = isG(x - 1, y), gE = isG(x + 1, y), g1 = '#86b552', g2 = '#7aa94b';
+          const gN = isG(x, y - 1), gS = isG(x, y + 1), gW = isG(x - 1, y), gE = isG(x + 1, y), g1 = GRASS_PAL[BAKE_SEASON].b, g2 = GRASS_PAL[BAKE_SEASON].edge;
           if (gN && gW) { px(c, ox, oy, g1, 3, 1); px(c, ox, oy + 1, g1, 2, 1); px(c, ox, oy + 2, g1, 1, 1); }
           if (gN && gE) { px(c, ox + T - 3, oy, g1, 3, 1); px(c, ox + T - 2, oy + 1, g1, 2, 1); px(c, ox + T - 1, oy + 2, g1, 1, 1); }
           if (gS && gW) { px(c, ox, oy + T - 1, g2, 3, 1); px(c, ox, oy + T - 2, g2, 2, 1); px(c, ox, oy + T - 3, g2, 1, 1); }
@@ -5412,12 +5478,12 @@
   // 鉱山の入口（北の丘。町Lv6で開くが、絵は最初から置いて「この先に何かある」を見せる）
   {
     const s = SPR.mine, x = LAYOUT.mine.x - (s.width >> 1), y = LAYOUT.mine.y - s.height;
-    statics.push({ y: LAYOUT.mine.y, shadow: [LAYOUT.mine.x, LAYOUT.mine.y - 1, 20, 4], draw: c => c.drawImage(s, x, y) });
+    statics.push({ y: LAYOUT.mine.y, shadow: [LAYOUT.mine.x, LAYOUT.mine.y - 1, 20, 4], draw: c => c.drawImage(seasonEn(now()) === 'winter' ? (SPR.mine_win || s) : s, x, y) });
   }
   // 博物館（北の丘の西。町Lv6で開くが、絵は最初から置く。拡張24）
   {
     const s = SPR.museum, x = LAYOUT.museum.x - (s.width >> 1), y = LAYOUT.museum.y - s.height;
-    statics.push({ y: LAYOUT.museum.y, shadow: [LAYOUT.museum.x, LAYOUT.museum.y - 1, 20, 4], draw: c => c.drawImage(s, x, y) });
+    statics.push({ y: LAYOUT.museum.y, shadow: [LAYOUT.museum.x, LAYOUT.museum.y - 1, 20, 4], draw: c => c.drawImage(seasonEn(now()) === 'winter' ? (SPR.museum_win || s) : s, x, y) });
   }
   // 釣りスポット（川の北岸に3つ。釣れたら「！」を出す。拡張19）
   const FISH_PX = [88, 232, 376];   // 拡張34：川沿いの畑と重ならないよう、畑の列の隙間（タイル5・14・23の中央）へ
@@ -5487,8 +5553,8 @@
         placed.push([tx, ty]); n--;
         const s = SPR[kind], fx = tx * T + 8 + Math.floor(r() * 5) - 2, fy = ty * T + 14;
         const big = kind !== 'bush' && kind !== 'bushB';
-        const o = { y: fy, fx, fy, nat: true, w: s.width, h: s.height, shadow: [fx + 1, fy - 1, big ? 9 : 5, big ? 3 : 2], tree: big, id: 't' + (treeSeq++), spr: s, home: { fx, fy } };   // 拡張5：木（oak・pine）は引越しできる。id は固定シードで並ぶ順番
-        o.draw = c => { const l = liftedStatic === o; if (l) { c.save(); c.globalAlpha = .4; } c.drawImage(s, o.fx - (s.width >> 1), o.fy - s.height); if (l) c.restore(); };
+        const o = { y: fy, fx, fy, nat: true, w: s.width, h: s.height, shadow: [fx + 1, fy - 1, big ? 9 : 5, big ? 3 : 2], tree: big, kind, id: 't' + (treeSeq++), spr: s, home: { fx, fy } };   // 拡張5：木（oak・pine）は引越しできる。id は固定シードで並ぶ順番
+        o.draw = c => { const l = liftedStatic === o; if (l) { c.save(); c.globalAlpha = .4; } const ss = SPR[o.kind + '_' + seasonEn(now())] || s; c.drawImage(ss, o.fx - (ss.width >> 1), o.fy - ss.height); if (l) c.restore(); };   // 拡張38：季節の絵
         statics.push(o);
       }
     };
@@ -5498,7 +5564,7 @@
   const pushHouse = h => {
     const s = SPR['house' + h.v]; h.home0 = h.home0 || { tx: h.tx, ty: h.ty };           // 拡張5：家は引越しできる（home0＝元の場所）。位置は h・statics の両方を applyMovedStatic が書き換える
     const o = { y: 0, fx: 0, fy: 0, minLv: h.lv, house: true, district: h.district, hd: h, id: h.hid, w: s.width, h: s.height, spr: s, shadow: [0, 0, 15, 3.5] };
-    o.draw = c => { const l = liftedStatic === o; if (l) { c.save(); c.globalAlpha = .4; } c.drawImage(s, o.fx - (s.width >> 1), o.fy - s.height); if (l) c.restore(); };
+    o.draw = c => { const l = liftedStatic === o; if (l) { c.save(); c.globalAlpha = .4; } const ss = seasonEn(now()) === 'winter' ? (SPR['house' + h.v + '_win'] || s) : s; c.drawImage(ss, o.fx - (ss.width >> 1), o.fy - ss.height); if (l) c.restore(); };   // 拡張38：冬は屋根に雪
     statics.push(o); applyMovedStatic(o);
   };
   LAYOUT.houses.forEach((h, i) => { h.hid = 'h' + i; });
@@ -5592,9 +5658,9 @@
   // ---------- 漂う花びら・光の粒 ----------
   const particles = (() => {
     const r = rngFrom(WORLD_SEED + 11), list = [];
-    for (let k = 0; k < 80; k++) list.push({
+    for (let k = 0; k < 120; k++) list.push({
       x: WORLD.x0 * T + r() * ground.w * T, y: WORLD.y0 * T + r() * ground.h * T, ph: r() * 6.28,
-      kind: k < 40 ? 'petal' : 'mote', sp: .6 + r() * .8, col: r() < .7 ? '#f8b7c6' : '#fff1d6',
+      kind: k < 40 ? 'petal' : k < 80 ? 'mote' : 'snow', sp: .6 + r() * .8, col: r() < .7 ? '#f8b7c6' : '#fff1d6',
     });
     return list;
   })();
@@ -5602,6 +5668,7 @@
     const X0 = WORLD.x0 * T, Y0 = WORLD.y0 * T, W = ground.w * T, H = ground.h * T;
     for (const p of particles) {
       if (p.kind === 'petal') { p.x += (5 + 3 * Math.sin(t * .7 + p.ph)) * p.sp * dt; p.y += (2.2 + 1.5 * Math.sin(t * 1.3 + p.ph)) * p.sp * dt; }
+      else if (p.kind === 'snow') { p.x += Math.sin(t * .8 + p.ph) * 3.5 * p.sp * dt; p.y += (8 + 3 * Math.sin(t * .6 + p.ph)) * p.sp * dt; }
       else { p.x += Math.sin(t * .3 + p.ph) * 1.6 * dt; p.y -= 1.2 * p.sp * dt; }
       if (p.x > X0 + W + 4) p.x -= W + 8; if (p.x < X0 - 4) p.x += W + 8;
       if (p.y > Y0 + H + 4) p.y -= H + 8; if (p.y < Y0 - 4) p.y += H + 8;
@@ -5742,11 +5809,12 @@
   }
   // 進化の見た目：Lv3 は金色がかった建物（キャッシュ）＋飾り。Lv2 は花のプランターと旗、Lv3 はさらに金の旗・ちょうちん・石の土台
   const LV_SPR = {};
-  function lvSprite(k, spr, L) {
+  function lvSprite(k, spr, L, ck) {
     if (L < 3) return spr;
-    if (!LV_SPR[k]) { const c = document.createElement('canvas'); c.width = spr.width; c.height = spr.height; const g = c.getContext('2d');
-      g.drawImage(spr, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,206,96,0.16)'; g.fillRect(0, 0, c.width, c.height); LV_SPR[k] = c; }
-    return LV_SPR[k];
+    const K = ck || k;   // 拡張38：冬絵など、土台の絵ごとにキャッシュを分ける
+    if (!LV_SPR[K]) { const c = document.createElement('canvas'); c.width = spr.width; c.height = spr.height; const g = c.getContext('2d');
+      g.drawImage(spr, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,206,96,0.16)'; g.fillRect(0, 0, c.width, c.height); LV_SPR[K] = c; }
+    return LV_SPR[K];
   }
   function drawLvDeco(c, k, L, x, top, y, ts) {
     if (L >= 3) { px(c, x - 1, y - 1, '#cbb68c', 38, 2); px(c, x - 1, y - 1, '#e8dcb8', 38, 1); }        // 石の土台
@@ -5772,7 +5840,8 @@
     const ts = performance.now() / 1000;
     for (const k of BUILDING_KEYS) {
       if (!facUnlocked(k)) continue;
-      const L = facLv(k, t), f = FAC[k], st = bState(k, t), spr = st === 'none' ? SPR[k + '_site'] : st === 'building' ? SPR[k + '_wip'] : lvSprite(k, SPR[k], L);
+      const L = facLv(k, t), f = FAC[k], st = bState(k, t), w38 = st === 'built' && seasonEn(t) === 'winter';
+      const spr = st === 'none' ? SPR[k + '_site'] : st === 'building' ? SPR[k + '_wip'] : lvSprite(k, w38 ? (SPR[k + '_win'] || SPR[k]) : SPR[k], L, w38 ? k + '_win' : k);   // 拡張38：冬は屋根に雪
       const x = f.left, evo = st === 'built' && evolving(k, t);
       objs.push({ y: f.y, shadow: st === 'none' ? null : [f.x, f.y - 1, 15, 3.5],
         draw: c => {
@@ -5956,7 +6025,7 @@
   const treeDays = (t = now()) => state.decor.treeAt ? Math.max(0, dayIndex(t) - dayIndex(state.decor.treeAt)) : 0;
   const TREE_STAGE_JA = ['苗', '若木', '中木', '大木', '完成形'];
   const treeStage = (t = now()) => { const d = treeDays(t); return d >= 30 ? 4 : d >= 23 ? 3 : d >= 15 ? 2 : d >= 7 ? 1 : 0; };
-  const decorSprite = (id, t) => id === 'dc14' ? SPR['d_dc14_' + treeStage(t)] : id === 'dc06' || id === 'dc13' ? SPR['d_' + id + '_' + seasonNow(t)]
+  const decorSprite = (id, t) => id === 'dc14' ? SPR['d_dc14_' + treeStage(t)] : id === 'dc06' || id === 'dc13' ? SPR['d_' + id + '_' + seasonEn(t)]
     : id === 'dc05' ? SPR[lampOn(t) ? 'd_dc05_on' : 'd_dc05'] : SPR['d_' + id];
   // 飾りの置き場（拡張5）：state.decorLay[id]＝町に置いてある飾り（1個ずつ）。{ s：はじめの場所の番号 } か、動かした・倉庫から置いた { tx, ty }（左はしの足もとのマス）。
   // 持っている数 − 置いてある数 ＝ 飾りの倉庫（未配置）。decorLay が無い（version 17 以前・見学）ときは、今までどおり所持数に応じて最大3か所に置いた姿から始める。金の鐘（dc08）は時計塔のものなので対象外
@@ -6071,11 +6140,16 @@
       g.addColorStop(0, 'rgba(255,214,130,.55)'); g.addColorStop(.35, 'rgba(255,190,100,.22)'); g.addColorStop(1, 'rgba(255,180,90,0)');
       c.fillStyle = g; c.fillRect(cx - r, cy - r, r * 2, r * 2);
     }
+    // 拡張38：家と施設の窓明かり・時計塔の文字盤（色味の上に描くので、夜でも灯りが立つ）
+    const glow = (x, y, r, a) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,214,140,' + a + ')'); g.addColorStop(1, 'rgba(255,190,100,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); };
+    for (const o of visStatics) if (o.house) for (const [wx, wy] of (WIN_PTS['house' + o.hd.v] || [])) glow(o.fx - (o.w >> 1) + wx, o.fy - o.h + wy, 8, .5);
+    for (const k of BUILDING_KEYS) { if (bState(k, t) !== 'built') continue; const f = FAC[k]; for (const [wx, wy] of (WIN_PTS[k] || [])) glow(f.left + wx, f.top + wy, 8, .5); }
+    glow(LAYOUT.tower.x - (SPR.tower.width >> 1) + TOWER.faceCx, LAYOUT.tower.y - SPR.tower.height + TOWER.faceCy, 11, .55);
     c.globalCompositeOperation = 'source-over';
   }
 
   // ---------- 描画 ----------
-  let GROUND = null, builtLevel = 0, visStatics = [];
+  let GROUND = null, builtLevel = 0, builtSeason = '', visStatics = [];
   function rebuildWorld() {            // 町レベルが変わったとき：地面・柵・見える物（木・家・屋台）を作り直す
     if (state.roads !== ownRoadsRef) syncOwnRoads();
     const lv = townLevel(), B = curBounds();
@@ -6085,7 +6159,7 @@
     GROUND = bakeGround(lv);
     fenceObjs = buildFencePieces();   // 拡張7：畑の柵はパーツの集合から（牧場の柵は従来どおり輪のまま別に描く）
     visStatics = statics.filter(o => (o.minLv || 1) <= lv && (o.fx === undefined || (o.fx >= B.x0 - 4 && o.fx <= B.x1 + 4 && o.fy >= B.y0 + 8 && o.fy <= B.y1 + 4)) && !(o.nat && decorBlocks(o)) && !onDistrictGround(o, lv));
-    builtLevel = lv;
+    builtLevel = lv; builtSeason = seasonOf(now());
   }
   syncOwnRoads(); syncFacPos();
   rebuildWorld();
@@ -6107,6 +6181,7 @@
     if (state.roads !== ownRoadsRef) { syncOwnRoads(); roadsDirty = true; }      // 見学から戻った・セーブを読み直した
     reconcileDecor();                                                              // 飾りの置き場（初めて手に入れた飾りを置く・持っている数より多い置き場を減らす）
     if (state.facPos !== facPosRef || state.housePos !== housePosRef || state.treePos !== treePosRef) { syncFacPos(); roadsDirty = true; }   // 引越し・見学・読み込みで施設・家・木の位置が変わった
+    if (seasonOf(t) !== builtSeason) roadsDirty = true;   // 拡張38：季節が変わったら地面を作り直す
     if (townLevel() !== builtLevel || roadsDirty) { roadsDirty = false; rebuildWorld(); }
     const AP = activePlots();
     if (facRunning('mill', t)) millAngle += dt * 0.55;
@@ -6226,10 +6301,15 @@
     });
     drawLampLight(ctx, ts, t);
     drawTutArrow(ctx, ts);
-    // 花びら
+    // 花びら（雪の日は、代わりに雪が降る：拡張38）
+    const SNW38 = snowing(t);
     for (const p of particles) if (p.kind === 'petal') {
+      if (SNW38) continue;
       const flip = Math.sin(ts * 3 + p.ph) > 0;
       px(ctx, Math.round(p.x), Math.round(p.y), p.col, flip ? 2 : 1, flip ? 1 : 2);
+    }
+    if (SNW38) for (const p of particles) if (p.kind === 'snow') {
+      px(ctx, Math.round(p.x), Math.round(p.y), '#ffffff', 2, 2); px(ctx, Math.round(p.x) - 1, Math.round(p.y) - 1, '#e8f1f6', 1, 1);
     }
 
     // 光の演出（画面空間）
@@ -6238,6 +6318,8 @@
     ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = LIGHT.sun; ctx.fillRect(0, 0, VW, VH);
     ctx.fillStyle = LIGHT.haze; ctx.fillRect(0, 0, VW, VH);
     ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = LIGHT.vig; ctx.fillRect(0, 0, VW, VH);
+    const TT38 = tintAt(t);                                     // 拡張38：昼夜の色味（光の演出の上に掛ける＝承認サンプルと同じ重なり順。UIは暗くならない）
+    if (TT38[3] > 0.003) { ctx.fillStyle = 'rgba(' + Math.round(TT38[0]) + ',' + Math.round(TT38[1]) + ',' + Math.round(TT38[2]) + ',' + TT38[3].toFixed(3) + ')'; ctx.fillRect(0, 0, VW, VH); }
     // 光の粒（ふんわり発光）
     ctx.globalCompositeOperation = 'lighter';
     for (const p of particles) if (p.kind === 'mote') {
@@ -7601,7 +7683,7 @@
   // 飾りのアイコン：個別のスプライトを正方形に収める（世界樹は今の成長段階、季節物は今の季節）
   const decorIconCache = {};
   function decorIconURL(id) {
-    const sp = decorSprite(id, now()) || SPR.d_bell, key = id + ':' + sp.width + 'x' + sp.height + ':' + (id === 'dc06' || id === 'dc13' ? seasonNow() : '');
+    const sp = decorSprite(id, now()) || SPR.d_bell, key = id + ':' + sp.width + 'x' + sp.height + ':' + (id === 'dc06' || id === 'dc13' ? seasonEn() : '');
     if (!decorIconCache[key]) {
       const S = Math.max(sp.width, sp.height) + 2, cv = document.createElement('canvas'); cv.width = S; cv.height = S;
       cv.getContext('2d').drawImage(id === 'dc08' ? SPR.d_bell : sp, Math.round((S - sp.width) / 2), S - 1 - sp.height);
@@ -8438,7 +8520,7 @@
     const F = state.fish, t = now();
     const body = $('fishBody'); body.innerHTML = '';
     const cond = document.createElement('div'); cond.className = 'tnote';
-    cond.textContent = '今週の季節：' + seasonOf(t) + '（月曜に変わります）／時間帯：' + bandOf(t) + '／今日の天気：' + weatherOf(t) + '（天気は日替わり）。釣果は仕掛けた時点の条件で決まります';
+    cond.textContent = '今週の季節：' + seasonOf(t) + '（月曜に変わります）／時間帯：' + bandOf(t) + '／今日の天気：' + weatherDisp(t) + '（天気は日替わり）。釣果は仕掛けた時点の条件で決まります';
     body.appendChild(cond);
     if (fishMsg) { const m = document.createElement('div'); m.className = 'tnote'; m.innerHTML = fishMsg; body.appendChild(m); }
     FISH_SPOTS.forEach((sp, i) => {
@@ -8539,7 +8621,7 @@
     condRow('天気', 'weather', ['晴れ', 'くもり', '雨']);
     const nowRow = document.createElement('div'); nowRow.className = 'tnote';
     const t = now();
-    nowRow.textContent = 'いまの判定：季節 ' + seasonOf(t) + '／時間帯 ' + bandOf(t) + '／天気 ' + weatherOf(t);
+    nowRow.textContent = 'いまの判定：季節 ' + seasonOf(t) + '／時間帯 ' + bandOf(t) + '／天気 ' + weatherDisp(t);
     body.appendChild(nowRow);
     const goldRow = document.createElement('div'); goldRow.className = 'frow';
     const gName = document.createElement('span'); gName.className = 'fname'; gName.textContent = 'ゴールド：' + String(state.gold) + ' G'; goldRow.appendChild(gName);
@@ -8969,6 +9051,9 @@
     fishCenter: () => scr(232, 322),
     fish: () => JSON.parse(JSON.stringify(state.fish)),
     fishCond: t => ({ season: seasonOf(t || now()), band: bandOf(t || now()), weather: weatherOf(t || now()) }),
+    tint: t => tintAt(t || now()), seasonEn: t => seasonEn(t || now()), snowing: t => snowing(t || now()),
+    groundPx: (wx, wy) => { const g = GROUND.cv.getContext('2d'), d = g.getImageData(Math.round(wx - GROUND.x), Math.round(wy - GROUND.y), 1, 1).data; return [d[0], d[1], d[2]]; },
+    groundMode: () => { const g = GROUND.cv.getContext('2d'), d = g.getImageData(0, 0, GROUND.cv.width, GROUND.cv.height).data, cnt = {}; for (let i = 0; i < d.length; i += 28) { const k = d[i] + ',' + d[i + 1] + ',' + d[i + 2]; cnt[k] = (cnt[k] || 0) + 1; } return Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => [k.split(',').map(Number), n]); },
     dev: () => JSON.parse(JSON.stringify(state.dev)), devUnlocked: () => devUnlocked, devInstant: () => devInstant, editBar: () => ({ open: editBarOpen, display: $('editBar').style.display }),
     fishCand: (i, t) => fishCandidates(i, t || now()),
     fishRoll: (i, mult) => fishRoll(i, now(), mult),
@@ -9056,7 +9141,7 @@
     viewport: () => { const b = curBounds(); return { w: VW, h: VH, top: CY0, bottom: CY0 + VH, topBand: $('topBand').getBoundingClientRect().height, botBand: $('botBand').getBoundingClientRect().height, mapX0: b.x0, mapY0: b.y0, mapW: b.x1, mapH: b.y1, zoomMin: zoomMin() }; },
     camera: () => ({ x: cam.x, y: cam.y, zoom: cam.zoom }),
     decorInfo: () => ({ shown: Object.fromEntries(Object.keys(DECOR_SPOTS).concat('dc08').map(id => [id, decorShown(id)])), charm: charmPoints(), bonus: charmBonus(),
-      treeDays: treeDays(), treeStage: treeStage(), season: seasonNow(), lampOn: lampOn(), bell: !!bell, bellPos: scr(bellPos().x, bellPos().y + 4),
+      treeDays: treeDays(), treeStage: treeStage(), season: seasonEn(), lampOn: lampOn(), bell: !!bell, bellPos: scr(bellPos().x, bellPos().y + 4),
       spots: DECOR_SPOTS, treesHidden: statics.filter(o => o.nat && decorBlocks(o)).length }),
     spriteSizes: () => Object.fromEntries(Object.entries(SPR).map(([k, v]) => [k, [v.width, v.height]])),
   };

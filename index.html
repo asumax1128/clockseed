@@ -42,7 +42,7 @@
       inset 0 4px 0 0 var(--panel-hi),inset 0 -4px 0 0 var(--panel-lo),0 8px 0 0 #0003}
 
   #topbar{display:flex;align-items:center;gap:0 8px;flex-wrap:wrap}
-  #title{padding:4px 12px;font-size:20px;font-weight:bold;letter-spacing:.14em;display:flex;align-items:center;gap:8px;white-space:nowrap}
+  #title{padding:4px 12px;font-size:20px;font-weight:bold;letter-spacing:.14em;display:flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer}   /* 拡張34：タップでタイトルへ戻る */
   #title img{width:24px;height:24px}
   #fastBadge{background:#b8503c;color:#fff4e4;padding:1px 6px;font-size:11px;letter-spacing:.05em;display:none}
   #town{margin-right:auto;display:flex;align-items:center;gap:8px;padding:4px 12px;font-weight:bold;font-size:17px;white-space:nowrap}
@@ -788,9 +788,14 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.33</div>
+  <div class="tver">Ver. 1.34</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
+<div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
+  <div class="q" id="titleQ">タイトル画面に戻りますか？</div>
+  <div class="hint" style="margin:6px 0 10px">町のデータはそのまま残ります。「つづきから」ですぐに戻れます</div>
+  <div class="row" style="justify-content:center;gap:12px"><button class="tool pix act" id="titleYes">タイトルへ戻る</button><button class="tool pix" id="titleNo">やめる</button></div>
+</div></div>
 <div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
   <div class="q" id="resetQ">今のデータは消えます。本当に最初から始めますか？</div>
   <div class="hint" style="margin:6px 0 10px">町のデータ・ドリルの成績・集めたものがすべて消え、元に戻せません</div>
@@ -3527,8 +3532,11 @@
   const orderGold = items => Math.floor((items.reduce((a, [k, n]) => a + unitPrice(k) * n, 0) * 13 + 9) / 10);
   // 特上品を1つでも納品した注文は、町の経験値 +20%（切り上げ）。魅力 → 特上 → ブーストの順
   const premiumExp = exp => Math.ceil(exp * PREMIUM_EXP_PCT / 100 - 1e-9);
+  // 拡張34：注文の町経験値は町のレベルで増える（魅力のあと・特上の前に掛ける。行商人の特別注文にも同じ倍率）
+  const LV_EXP_MUL = lv => lv >= 21 ? 3 : lv >= 17 ? 2.5 : lv >= 13 ? 2 : lv >= 9 ? 1.6 : lv >= 5 ? 1.3 : 1;
+  const lvExp = exp => Math.ceil(exp * LV_EXP_MUL(townLevel()) - 1e-9);
   function orderReward(o) {
-    const items = orderItems(o), prem = items.some(([k]) => ITEMS[k].premium), e0 = tutExp(o, charmExp(ITEMS[o.crop].orderExp));
+    const items = orderItems(o), prem = items.some(([k]) => ITEMS[k].premium), e0 = tutExp(o, lvExp(charmExp(ITEMS[o.crop].orderExp)));
     return { gold: orderGold(items), exp: prem ? premiumExp(e0) : e0, premium: prem };
   }
   const BOOST_RATE = 1.5;                            // 注文ブースト券：次の納品1件だけ町経験値+50%（端数切り上げ）
@@ -3560,7 +3568,7 @@
     save(); return true;
   }
   const peddlerOrder = () => { const P = state.helpers.peddler; return P && P.day === localDay() ? P : null; };   // その日だけ有効
-  const peddlerReward = P => ({ gold: Math.floor((unitPrice(P.crop) * P.qty * 15 + 9) / 10), exp: charmExp(ITEMS[P.crop].orderExp * 2) });
+  const peddlerReward = P => ({ gold: Math.floor((unitPrice(P.crop) * P.qty * 15 + 9) / 10), exp: lvExp(charmExp(ITEMS[P.crop].orderExp * 2)) });
   function deliverPeddler() {
     const P = peddlerOrder();
     if (!P || state.storage[P.crop] < P.qty) return false;
@@ -3885,7 +3893,7 @@
   const WORLD_SEED = 20261127;        // 自然物の配置シード（セーブには含めない）
   const ZOOM_MAX = 1.5;                                    // 下限は zoomMin()（町全体が中央の帯に収まる倍率）
   const LAYOUT = {
-    plaza: { x: 1, y: 5, w: 5, h: 4 },                 // 広場（タイル）。Lv8で祭り広場
+    plaza: { x: 0, y: 4, w: 7, h: 6 },                 // 広場（タイル）。Lv8で祭り広場。拡張34で一回り大きく
     festLv: 8,
     path:  [{ x: 6, y: 7, w: 3, h: 1, lv: 1 },        // 石畳の道
             { x: 21, y: 7, w: 10, h: 1, lv: 3 }, { x: 26, y: 3, w: 1, h: 4, lv: 3 }, { x: 26, y: 8, w: 1, h: 4, lv: 3 },   // 東の加工エリア
@@ -3896,8 +3904,8 @@
     hill: { y0: -6, y1: -1, stairsX: 7, lv: 4 },       // 北の丘（y=-1 は崖、stairsX に石段）
     bridge: { x: 15, w: 2 },
     tower: { x: 56, y: 118 },                          // 時計塔の足元（ドット座標）
-    mine: { x: 264, y: -32 },                          // 鉱山の入口の足元（ドット座標。北の丘の東寄り、拡張18）
-    museum: { x: 88, y: -32 },                         // 博物館の足元（ドット座標。北の丘の西、拡張24）
+    mine: { x: 318, y: -32 },                          // 鉱山の入口の足元（ドット座標。拡張34で養鶏場の東隣へ移設）
+    museum: { x: 409, y: -32 },                        // 博物館の足元（ドット座標。拡張34で丘の東の空き地へ移設。牧場の放牧地と丘への道の両方から離す）
     board: { x: 82, y: 138 },                          // 注文掲示板の足元（ドット座標）
     facBubble: { kitchen: -1, bakery: -1 },            // 完成品の吹き出しを出す側（既定は右）
     fence: lv => ({ x0: 136, x1: lv >= 3 ? 328 : 280, y0: 76, y1: lv >= 4 ? 268 : lv >= 2 ? 220 : 172, gates: { w: [108, 140], e: lv >= 3 ? [108, 140] : null } }),
@@ -3910,8 +3918,8 @@
   };
   const PASTURE_HOME = Object.assign({}, LAYOUT.pasture);
   // 木を置かない範囲（タイル）：広場・道・畑・川沿いの畑・施設・家のまわり
-  LAYOUT.keepClear = [{ x: 0, y: 4, w: 7, h: 6 }, { x: 6, y: 0, w: 3, h: 9 }, { x: 7, y: 4, w: 15, h: 14 }, { x: 0, y: 17, w: 32, h: 4 },
-                      { x: 20, y: 2, w: 12, h: 11 }, { x: 4, y: -6, w: 14, h: 6 }, { x: 14, y: -6, w: 6, h: 5 }]
+  LAYOUT.keepClear = [{ x: 0, y: 4, w: 7, h: 7 },   /* 拡張34：広場が y4〜9 に広がった分、南の1行も木を生やさない */ { x: 6, y: 0, w: 3, h: 9 }, { x: 7, y: 4, w: 15, h: 14 }, { x: 0, y: 17, w: 32, h: 4 },
+                      { x: 20, y: 2, w: 12, h: 11 }, { x: 4, y: -6, w: 14, h: 6 }, { x: 14, y: -6, w: 6, h: 5 }, { x: 18, y: -6, w: 4, h: 6 }, { x: 24, y: -6, w: 4, h: 6 }]   // 拡張34：鉱山・博物館の移設先
     .concat(Object.values(FACILITY_TILES).map(f => ({ x: f.tx - 1, y: f.ty - 1, w: 4, h: 4 })))
     .concat(LAYOUT.houses.map(h => ({ x: h.tx - 1, y: h.ty - 2, w: 4, h: 4 })));
   const PLOT_PX = 2 * T;
@@ -4732,7 +4740,7 @@
   // 釣りスポットの標識（20×18）：魚の絵の木の看板
   SPR_SRC.fishspot = ['....................', '..WWWWWWWWWWWWWW....', '.WAAAAAAAAAAAAAAW...', '.WA..AA....AA...W...', '.WAAAAA..AAAAAA.W...', '.WA..AA....AA...W...', '.WAAAAAAAAAAAAAAW...', '..WWWWWWWWWWWWWW....', '.......XX...........', '.......XX...........', '.......XX...........', '.......XX...........', '......XXXX..........', '....................', '....................', '....................', '....................', '....................'];
   // 鉱山の入口（40×44）：岩山に開いた洞口＋木の支柱＋ランタン
-  SPR_SRC.mine = ['........................................', '........................................', '.................~~v~~~.................', '................~~~~~~~~................', '................~~~~~~~~................', '...............~~~~~~~~~~...............', '..............~~~~~~~~~~~~..............', '..............~~v~~~~~~~~~..............', '.............~~~~~~~~~~~~~~.............', '.............~~~~~~~~~~~~~~.............', '.............~~~~~~~~~~~v~~.............', '............~~~~~~~~~~~~~~~~............', '............~~vW00000000W~~~............', '...........~~~WW00000000WW~~~...........', '...........~~~WW00000000WW~~~...........', '...........~~~WW00000000WW~~~...........', '..........~~~~WW00000000WW~~~~..........', '..........~~vzWW00000000WW~v~~..........', '.........~~~zzz0000000000WW~~~~.........', '.........~~~~zW0000000000WW~~~~.........', '.........~~~~WW0000000000WW~~~~.........', '........~~~~~WW0000000000WW~~~~~........', '........~~v~~WW0000000000WW~~~~~........', '........~~~~~WW0000000000WW~~~~~........', '.......~~~~~WW000000000000WW~~v~~.......', '.......~~~~~WW000000000000WW~~~~~.......', '.......~~~~~WW000000000000WW~~~~~.......', '.......~~v~~WW000000000000WW~~~~~.......', '......~~~~~~WW000000000000WW~~~~~~......', '......~~~~~~WW000000000000WW~~~~~~......', '......~~~~~WW00000000000000WW~~~~~......', '.....~~~~~~WW00000000000000WW~~~v~~.....', '.....~~v~~~WW00000000000000WW~~~~~~.....', '.....~~~~~~WW00000000000000WW~~~~~~.....', '....~~~~~~~WW00000000000000WW~~~~~~~....', '....~~~~~~~WW00000000000000WW~~~~~~~....', '....~~~~~~WW0000000000000000WW~~~~~~....', '....~~v~~~WW0000000000000000WW~~~~~~....', '...~~~~~~~WW0000000000000000WW~~~~v~~...', '...~~~~~~~WW0000000000000000WW~~~~~~~...', '...~~~~~~~WW0000000000000000WW~~~~~~~...', '..~~~~~~~WW000000000000000000WW~~~~~~~..', '........................................', '........................................'];
+  SPR_SRC.mine = ['........................................', '........................................', '.................~~v~~~.................', '................~~~~~~~~................', '................~~~~~~~~................', '...............~~~~~~~~~~...............', '..............~~~~~~~~~~~~..............', '..............~~v~~~~~~~~~..............', '.............~~~~~~~~~~~~~~.............', '.............~~~~~~~~~~~~~~.............', '.............~~~~~~~~~~~v~~.............', '............~~~~~~~~~~~~~~~~............', '............~~vW00000000W~~~............', '...........~~~WW00000000WW~~~...........', '...........~~~WW00000000WW~~~...........', '...........~~~WW00000000WW~~~...........', '..........~~~~WW00000000WW~~~~..........', '..........~~vzWW00000000WW~v~~..........', '.........~~~zzz0000000000WW~~~~.........', '.........~~~~zW0000000000WW~~~~.........', '.........~~~~WW0000000000WW~~~~.........', '........~~~~~WW0000000000WW~~~~~........', '........~~v~~WW0000000000WW~~~~~........', '........~~~~~WW0000000000WW~~~~~........', '.......~~~~~WW000000000000WW~~v~~.......', '.......~~~~~WW000000000000WW~~~~~.......', '.......~~~~~WW000000000000WW~~~~~.......', '.......~~v~~WW000000000000WW~~~~~.......', '......~~~~~~WW000000000000WW~~~~~~......', '......~~~~~~WW000000000000WW~~~~~~......', '......~~~~~WW00000000000000WW~~~~~......', '.....~~~~~~WW00000000000000WW~~~v~~.....', '.tttttttt~~WW00000000000000WW~~~~~~.....', '.tT0TT0Tt~~WW00000000000000WW~~~~~~.....', '.tTT00TTt~~WW00000000000000WW~~~~~~~....', '.tttttttt~~WW00000000000000WW~~~~~~~....', '....tt~~~~WW0000000000000000WW~~~~~~....', '....ttv~~~WW0000000000000000WW~tttttttt.', '...~tt~~~~WW0000000000000000WW~t000000t.', '...~tt~~~~WW0000000000000000WW~t000000t.', '...~tt~~~~WW0000000000000000WW~tttttttt.', '..~~tt~~~WW000000000000000000WW~~00~00..', '.............WWWWWWWWWWWWWWWWWWWWWWWWWW.', '.............t..t..t..t..t..t..t..t..t..'];
   // 特産品のアイコン（拡張17）：詰め合わせの箱・パンの籠・重箱・2段ケーキ
   SPR_SRC.ic_jamset = ['............', '...RR..RR...', '..RRRRRRRR..', '....RRRR....', '.FFFFRRFFFF.', '.FaaaRRaaaF.', '.Fa#aRRZaaF.', '.FaaaRRaaaF.', '.FabaRRabaF.', '..FFFRRFFF..', '............', '............'];
   SPR_SRC.ic_breadset = ['............', '...WW..WW...', '..WYYWWYYW..', '..WWWWWWWW..', '.ssssssssss.', '..sVsVsVsV..', '..ssssssss..', '...sVsVsV...', '....ssss....', '............', '............', '............'];
@@ -5162,6 +5170,12 @@
       for (const [x, y] of D.lots) put({ x, y, w: 2, h: 2 }, TILE.LOT);   // 拡張32：施設用地
       for (let j = 0; j < D.plots.length; j++) { const gi = DIST_PLOT_OFF[D.d] + j; if (!state.plotBuilt[gi]) continue; const [x, y] = plotTile(gi); put({ x, y, w: 2, h: 2 }, TILE.FIELD); }   // 拡張6：畑の今の位置（位置は plotTile が決める）。拡張28：作ってある畑だけ
       for (const [x, y, v] of D.special) DOVR.set(x + ',' + y, TILE[v]);
+      // 拡張34：川を区画の幅まで延ばす（道・通路・畑・施設用地を敷いたあとに川を通し、渡る所だけ橋に変える）
+      if (lv >= RIVER.lv && D.rect.y0 <= RIVER.y && D.rect.y1 >= RIVER.y + RIVER.h) {
+        put({ x: D.rect.x0, y: RIVER.y, w: D.rect.x1 - D.rect.x0, h: RIVER.h }, TILE.WATER);
+        const cross = r => { const y0 = Math.max(r.y, RIVER.y), y1 = Math.min(r.y + r.h, RIVER.y + RIVER.h); if (y1 > y0) put({ x: r.x, y: y0, w: r.w, h: y1 - y0 }, TILE.BRIDGE); };
+        D.roads.forEach(cross); D.aisles.forEach(cross);
+      }
     }
     for (const [x, y] of outField) put({ x, y, w: 2, h: 2 }, TILE.FIELD);   // 拡張6：本町から区画側へ動いた畑
   }
@@ -5392,7 +5406,7 @@
     statics.push({ y: LAYOUT.museum.y, shadow: [LAYOUT.museum.x, LAYOUT.museum.y - 1, 20, 4], draw: c => c.drawImage(s, x, y) });
   }
   // 釣りスポット（川の北岸に3つ。釣れたら「！」を出す。拡張19）
-  const FISH_PX = [104, 264, 424];
+  const FISH_PX = [88, 232, 376];   // 拡張34：川沿いの畑と重ならないよう、畑の列の隙間（タイル5・14・23の中央）へ
   FISH_PX.forEach((cx, i) => {
     const s = SPR.fishspot, x = cx - (s.width >> 1), y = 336 - s.height;
     statics.push({ y: 336, shadow: [cx, 335, 10, 3], draw: c => {
@@ -5883,7 +5897,7 @@
   }
   // 祭り広場（Lv8）：旗の連なりとちょうちん
   function drawFestival(ts) {
-    const poles = [[18, 82], [94, 82], [94, 142], [18, 142]];
+    const poles = [[2, 66], [110, 66], [110, 158], [2, 158]];   // 拡張34：広場の拡大に合わせた四隅
     for (const [x, y] of poles) { px(ctx, x, y - 26, '#6b4a2c', 2, 26); px(ctx, x - 1, y - 28, '#e9c055', 4, 3); }
     const cols = ['#e2453c', '#f0d45a', '#5d8ed4', '#7fc24a', '#eea3bf'];
     for (let s = 0; s < 4; s++) {
@@ -6146,7 +6160,7 @@
     drawFacilityMarkers(ts, t);
     if (builtLevel >= LAYOUT.festLv) drawFestival(ts);
     if (builtLevel >= RIVER.lv) for (let k = 0; k < 14; k++) {          // 川のきらめき
-      const x = ((k * 37 + ts * 9) % (ground.w * T)) + WORLD.x0 * T, y = RIVER.y * T + 4 + (k * 7) % 22;
+      const RB = BOUNDS(builtLevel), x = ((k * 37 + ts * 9) % ((RB.x1 - RB.x0) * T)) + RB.x0 * T, y = RIVER.y * T + 4 + (k * 7) % 22;   // 拡張34：区画の幅まで
       if (Math.sin(ts * 2 + k) > .3) px(ctx, Math.round(x), y, '#d8f0ff', 2, 1);
     }
     if (state.drill.day !== localDay() || state.drill.dayCount === 0) {      // 時計塔：今日まだドリルをしていなければ砂時計の吹き出し
@@ -6390,6 +6404,7 @@
     const list = $('orderList'); list.innerHTML = '';
     const B = state.buffs, P = peddlerOrder();
     list.insertAdjacentHTML('beforeend', '<div class="onote charm" id="orderCharm">' + charmText() + '</div>');
+    { const mul = LV_EXP_MUL(townLevel()); if (mul > 1) list.insertAdjacentHTML('beforeend', '<div class="onote" id="orderLvMul">町Lv' + townLevel() + 'ボーナス：注文の町経験値 ×' + mul + '</div>'); }   // 拡張34
     if (B.boost > 0) list.insertAdjacentHTML('beforeend', '<div class="onote boost">注文ブースト券 予約中 ×' + B.boost + '：次の納品の町経験値 +50%</div>');
     if (P) {                                               // 行商人の特別注文（今日だけ）
       const have = state.storage[P.crop], r = peddlerReward(P), short = P.qty - have;
@@ -8876,7 +8891,7 @@
     facCenter: k => scr(FAC[k].x, FAC[k].y - (bState(k) === 'none' ? 8 : 20)),
     mineCenter: () => scr(LAYOUT.mine.x, LAYOUT.mine.y - 22),
     mine: () => JSON.parse(JSON.stringify(state.mine)),
-    fishCenter: () => scr(264, 322),
+    fishCenter: () => scr(232, 322),
     fish: () => JSON.parse(JSON.stringify(state.fish)),
     fishCond: t => ({ season: seasonOf(t || now()), band: bandOf(t || now()), weather: weatherOf(t || now()) }),
     dev: () => JSON.parse(JSON.stringify(state.dev)), devUnlocked: () => devUnlocked, devInstant: () => devInstant, editBar: () => ({ open: editBarOpen, display: $('editBar').style.display }),
@@ -9008,6 +9023,16 @@
     if (auto && !HAD_SAVE) closeTitle('new-after-reset');
   }
   $('titleContinue').onclick = e => { e.stopPropagation(); closeTitle('continue'); };
+  // 拡張34：左上のロゴをタップ→確認→タイトル画面へ戻る（データはそのまま。「つづきから」で再開）
+  $('title').onclick = () => { if (!titleUp) $('titleConfirm').style.display = 'flex'; };
+  $('titleNo').onclick = () => { $('titleConfirm').style.display = 'none'; };
+  $('titleConfirm').addEventListener('pointerdown', e => { if (e.target === $('titleConfirm')) $('titleConfirm').style.display = 'none'; });
+  $('titleYes').onclick = () => {
+    $('titleConfirm').style.display = 'none';
+    document.querySelectorAll('.overlay').forEach(e => { if (e.id !== 'titleConfirm' && e.id !== 'resetConfirm') e.style.display = 'none'; });
+    $('titleContinue').style.display = ''; $('titleMode').textContent = 'タイトルに戻りました。つづきから再開できます';
+    titleUp = true; TS.style.display = 'flex';
+  };
   $('titleNew').onclick = e => { e.stopPropagation(); startNew(); };
   $('resetNo').onclick = () => { $('resetConfirm').style.display = 'none'; };
   $('resetConfirm').addEventListener('pointerdown', e => { if (e.target === $('resetConfirm')) $('resetConfirm').style.display = 'none'; });

@@ -36,6 +36,7 @@ const { chromium } = require('playwright');
     await pg.keyboard.press('Escape'); await pg.waitForTimeout(150);
     ok((await H(pg, 'stage9')).lvOpen, '① 演出中はキーでも閉じない');
     await pg.waitForFunction(() => window.__clockseed.stage9().lvFanfareMs <= 0, null, { timeout: 8000 }).catch(() => {});
+    await pg.waitForFunction(() => document.querySelector('#lvPanel .ctap').textContent === 'タップで閉じる', null, { timeout: 8000 }).catch(() => {});
     ok((await ctap(pg)) === 'タップで閉じる', '② 演出が終わると「タップで閉じる」に戻る', await ctap(pg));
     await pg.locator('#lvPanel').click({ position: { x: 10, y: 10 } }); await pg.waitForTimeout(200);
     ok(!(await H(pg, 'stage9')).lvOpen, '② 演出のあとはタップで閉じられる');

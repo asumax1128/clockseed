@@ -1,7 +1,7 @@
 // 拡張20「季節の週替わり化」のテスト（福山の決定：月曜0時に 冬→春→夏→秋、全プレイヤー共通）
 //  ① 境界：2026-11-30（月）の週＝冬、その前日（日曜）は秋、翌週から春・夏・秋・冬と巡って戻る
 //  ② 遠い未来でも4週周期が崩れない
-//  ③ 釣りパネルに「今週の季節」と表示される／Ver. 1.32
+//  ③ 釣りパネルに「今週の季節」と表示される／Ver. 1.33
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch();
@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
   const H = (f, ...a) => pg.evaluate(([f, a]) => window.__clockseed[f](...a), [f, a]);
   const seasonAt = (y, m, d, h = 12) => H('fishCond', new Date(y, m, d, h, 0).getTime()).then(c => c.season);
 
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.32', '③ タイトルは Ver. 1.32');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.33', '③ タイトルは Ver. 1.33');
   ok(await seasonAt(2026, 10, 29, 23) === '秋', '① 11月29日（日）は秋（前の週）', await seasonAt(2026, 10, 29, 23));
   ok(await seasonAt(2026, 10, 30, 0) === '冬', '① 11月30日（月）0時から冬');
   ok(await seasonAt(2026, 11, 6, 23) === '冬', '① 12月6日（日）いっぱいは冬');

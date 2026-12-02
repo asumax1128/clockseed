@@ -1,5 +1,5 @@
-// Ver. 1.32「養鶏場」の通しテスト
-//  ① Ver. 1.32／データ（養鶏場・レシピ35・特上なし・博物館79品目）
+// Ver. 1.33「養鶏場」の通しテスト
+//  ① Ver. 1.33／データ（養鶏場・レシピ・特上なし・博物館）
 //  ② 養鶏場を建てる（600G・丘の並び）
 //  ③ 卵（10分×3）と鶏肉（45分×2）が材料なしで作れる
 //  ④ レストランで親子丼・からあげが作れる
@@ -27,17 +27,17 @@ const { chromium } = require('playwright');
   await pg.goto(url); await pg.waitForTimeout(600);
 
   // ===== ① データ =====
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.32', '① タイトルは Ver. 1.32');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.33', '① タイトルは Ver. 1.33');
   const C = await H('constants');
   ok(C.BUILDINGS.coop && C.BUILDINGS.coop.unlockLv === 5 && C.BUILDINGS.coop.cost === 600, '① 養鶏場は町Lv5・600G', JSON.stringify(C.BUILDINGS.coop));
-  ok(Object.keys(C.RECIPES).length === 35, '① レシピは35品', Object.keys(C.RECIPES).length);
+  ok(Object.keys(C.RECIPES).length === 37, '① レシピは37品（拡張33で+2）', Object.keys(C.RECIPES).length);
   ok(C.RECIPES.egg.building === 'coop' && C.RECIPES.egg.ms === 600000 && C.RECIPES.egg.product.qty === 3 && C.RECIPES.egg.product.price === 30, '① 卵：養鶏場・10分・×3・30G');
   ok(C.RECIPES.chicken.building === 'coop' && C.RECIPES.chicken.ms === 2700000 && C.RECIPES.chicken.product.qty === 2 && C.RECIPES.chicken.product.price === 110, '① 鶏肉：養鶏場・45分・×2・110G');
   ok(C.RECIPES.oyakodon.building === 'restaurant' && JSON.stringify(C.RECIPES.oyakodon.inputs) === JSON.stringify({ chicken: 1, egg: 1, rice: 1 }), '① 親子丼：レストラン・鶏肉+卵+米');
   ok(C.RECIPES.karaage.building === 'restaurant' && JSON.stringify(C.RECIPES.karaage.inputs) === JSON.stringify({ chicken: 1, flour: 1 }), '① からあげ：レストラン・鶏肉+小麦粉');
   ok(!C.ITEMS.pr_egg && !C.ITEMS.pr_chicken && !!C.ITEMS.pr_flour, '① 卵・鶏肉に特上版はない（小麦粉にはある）');
   const mi = await H('museumInfo');
-  ok(mi.total === 79 && mi.cats.join() === '27,35,6,11', '① 博物館カタログは79品目（加工品35）', JSON.stringify(mi.cats));
+  ok(mi.total === 81 && mi.cats.join() === '27,37,6,11', '① 博物館カタログは81品目（加工品37）', JSON.stringify(mi.cats));
 
   // ===== ② 建設 =====
   await openFac('coop');

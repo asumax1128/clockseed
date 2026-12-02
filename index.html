@@ -576,6 +576,8 @@
   .celeb{z-index:85;background:#2a1a1055;cursor:pointer}
   .celeb .cbox{position:relative;text-align:center;min-width:min(320px,calc(100vw - 32px));max-width:min(460px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow:auto;padding:20px 22px 14px;animation:cpop .5s cubic-bezier(.2,1.5,.4,1) both;box-shadow:0 0 0 4px #e0b04a,0 10px 30px #0008}
   .celeb .cstar{display:inline-block;margin:-6px 0 2px;font-size:30px;line-height:1;color:#f0c040;text-shadow:0 0 10px #fff6c0;animation:cspin 3s linear infinite}
+  #lvPanel.fanfare .cstar{animation-duration:.7s}   /* 拡張36：演出中は星が速く回る */
+  #lvPanel.fanfare .ctap{color:#b8743a;font-weight:bold}
   .celeb .ctitle{display:block;font-size:24px;color:#8a3a1e;letter-spacing:.04em}
   .celeb .csub{margin-top:6px;font-size:14px;color:#5a3a22}
   .celeb .clist{list-style:none;margin:12px 0 4px;padding:0;text-align:left;display:flex;flex-direction:column;gap:6px}
@@ -788,7 +790,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.35</div>
+  <div class="tver">Ver. 1.36</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -2928,7 +2930,7 @@
                  storage: {}, gold: 0, townExp: 0, orders: [], orderIds: [], nextOrder: null, buildings: {}, drill: freshDrill(), gacha: window.ClockseedGacha.freshState(),
                  buffs: freshBuffs(), helpers: freshHelpers(), decor: { treeAt: 0 }, roads: [], facPos: {}, housePos: {}, treePos: {}, plotPos: {}, fences: null,
                  trade: { uid: window.ClockseedCode.randomId(6), stock: {}, received: [] },
-                 plotWip: {},
+                 plotWip: {}, lvNote: null,
                  mine: freshMine(),
                  fish: freshFish(),
                  museum: freshMuseum(),
@@ -3041,6 +3043,7 @@
       if (d.facPos && typeof d.facPos === 'object' && !Array.isArray(d.facPos)) {
         for (const k of BUILDING_KEYS) { const q = d.facPos[k]; if (q && Number.isInteger(q.tx) && Number.isInteger(q.ty) && Math.abs(q.tx) <= 2000 && Math.abs(q.ty) <= 2000) s.facPos[k] = { tx: q.tx, ty: q.ty }; }
       }
+      if (d.lvNote && Number.isInteger(d.lvNote.lv) && Number.isInteger(d.lvNote.from) && d.lvNote.lv >= 2 && d.lvNote.lv <= 25 && d.lvNote.from >= 1 && d.lvNote.from < d.lvNote.lv) s.lvNote = { lv: d.lvNote.lv, from: d.lvNote.from };   // 拡張36：直近のレベルアップ（図鑑から見直す）
       if (d.plotPos && typeof d.plotPos === 'object' && !Array.isArray(d.plotPos)) {          // 拡張6：動かした畑の位置（version 20〜）。version 19 以前は「動かしていない（今までどおりの位置）」から。畑の番号と整数の座標だけ（最大200件）
         let n = 0; for (const id of Object.keys(d.plotPos)) { const q = d.plotPos[id]; if (n >= 200 || !/^\d+$/.test(id) || !q || !Number.isInteger(q.tx) || !Number.isInteger(q.ty) || Math.abs(q.tx) > 2000 || Math.abs(q.ty) > 2000) continue; s.plotPos[id] = { tx: q.tx, ty: q.ty }; n++; }
       }
@@ -7608,6 +7611,8 @@
       '<div class="dexbuff" id="dexBuffs">予約中：肥料 ' + state.buffs.fert + '・肥料・改 ' + state.buffs.fertPlus + '・ダブル収穫 ' + state.buffs.double + '・注文ブースト ' + state.buffs.boost + '</div>';
     { const stored = Object.keys(DECOR_SPOTS).reduce((a, id) => a + decorStored(id), 0), sb = document.createElement('button'); sb.className = 'tool pix decorStoreOpen'; sb.id = 'dexDecorStore'; sb.style.margin = '4px 0 6px';   // 拡張5：図鑑から飾りの倉庫を開く
       sb.textContent = '飾りの倉庫（未配置 ' + stored + '個）'; sb.onclick = openDecorStore; body.appendChild(sb); }
+    if (state.lvNote) { const lb = document.createElement('button'); lb.className = 'tool pix'; lb.id = 'dexLvReview'; lb.style.margin = '4px 0 6px';   // 拡張36：直近のレベルアップを見直す
+      lb.textContent = '直近のレベルアップを見直す（町Lv' + state.lvNote.lv + '）'; lb.onclick = () => { $('dexPanel').style.display = 'none'; showLvPanel(state.lvNote.lv, state.lvNote.from, true); }; body.appendChild(lb); }
     const tabs = document.createElement('div'); tabs.className = 'dextabs';
     for (const c of GA.CAT_ORDER) {
       const its = GA.ITEMS.filter(i => i.cat === c), n = its.filter(i => g.dex[i.id]).length;
@@ -7833,9 +7838,11 @@
   const FEST_LV = LAYOUT.festLv;                    // 拡張31：町Lvの上限は25。Lv8（祭り）は節目の演出としてそのまま
   function levelUnlocks(lv) {
     const out = [], add = (kind, key, name, ic, desc) => out.push({ kind, key, name, icon: ic || null, desc: desc || null });
-    CROP_KEYS.filter(k => CROPS[k].unlockLv === lv).forEach(k => add('作物', k, CROPS[k].name, CROPS[k].icon));
-    BUILDING_KEYS.filter(k => BUILDINGS[k].unlockLv === lv).forEach(k => add('施設', k, BUILDINGS[k].name));
-    Object.keys(RECIPES).filter(k => RECIPES[k].unlockLv === lv && !RECIPES[k].museum).forEach(k => add('レシピ', k, RECIPES[k].product.name, RECIPES[k].product.icon));
+    const growText = ms => { const m = Math.round(ms / 60000); return m < 60 ? m + '分' : (m / 60) + '時間'; };   // 拡張36：詳しい紹介
+    const cropUses = k => { const ns = []; for (const rk of Object.keys(RECIPES)) if (RECIPES[rk].inputs[k] && !ns.includes(RECIPES[rk].product.name)) ns.push(RECIPES[rk].product.name); return ns.slice(0, 3); };
+    CROP_KEYS.filter(k => CROPS[k].unlockLv === lv).forEach(k => { const C = CROPS[k], us = cropUses(k); add('作物', k, C.name, C.icon, growText(C.growMs) + 'で育ち、1区画で' + C.yield + '個とれます（1個' + C.price + 'G）' + (us.length ? '。加工では' + us.join('・') + 'の材料になります' : '')); });
+    BUILDING_KEYS.filter(k => BUILDINGS[k].unlockLv === lv).forEach(k => { const ns = []; for (const rk of Object.keys(RECIPES)) if (RECIPES[rk].building === k && !RECIPES[rk].museum && (RECIPES[rk].unlockLv || lv) <= lv && !ns.includes(RECIPES[rk].product.name)) ns.push(RECIPES[rk].product.name); add('施設', k, BUILDINGS[k].name, null, (ns.length ? ns.slice(0, 4).join('・') + 'が作れます。' : '') + '進化すると加工が速くなり、同時に作れる数が増えます'); });
+    Object.keys(RECIPES).filter(k => RECIPES[k].unlockLv === lv && !RECIPES[k].museum).forEach(k => { const R = RECIPES[k], ins = Object.entries(R.inputs); add('レシピ', k, R.product.name, R.product.icon, (ins.length ? '材料は' + ins.map(([ik, n]) => ITEMS[ik].name + '×' + n).join('＋') : '材料はいりません') + '。1個' + R.product.price + 'Gで、町の注文にも出ます'); });
     const plots = plotsForLevel(lv) - plotsForLevel(lv - 1);
     if (plots) add('畑', 'plots', '上限 +' + plots + '区画（全部で' + plotsForLevel(lv) + '区画まで作れます）', 'ic_sprout');   // 拡張28
     Object.keys(SP_UNLOCK).filter(k => SP_UNLOCK[k] === lv).forEach(k => add('特殊ドリル', k, k === 'FXF' ? 'FACTOR×FACTOR' : 'テンパズル', null, '時計塔のドリルから遊べます')) ;
@@ -7888,8 +7895,8 @@
     c.globalAlpha = 1;
   }
   // ---------- 節目のパネル（段階9）：タップで閉じる ----------
-  let lvTimer = 0, lastLvPanel = null;
-  function showLvPanel(lv, from) {
+  let lvTimer = 0, lastLvPanel = null, lvFanfareUntil = 0, lvShowSeq = 0;   // 拡張36：演出中は閉じられない
+  function showLvPanel(lv, from, review) {
     const big = from < FEST_LV && lv >= FEST_LV, rows = [];
     for (let L = from + 1; L <= lv; L++) for (const u of levelUnlocks(L)) rows.push(Object.assign({ lv: L }, u));
     $('lvTitle').textContent = '町がLv' + lv + 'になった！';
@@ -7899,6 +7906,12 @@
     $('lvPanel').classList.toggle('big', big);
     $('lvPanel').style.display = 'flex';
     lastLvPanel = { lv, from, big, rows: rows.map(u => ({ lv: u.lv, kind: u.kind, key: u.key, name: u.name, desc: u.desc || null })) };
+    const ctapEl = document.querySelector('#lvPanel .ctap'), seq = ++lvShowSeq, locked = !review && !tutActive();   // 拡張36：見直しとチュートリアル中は今までどおりすぐ閉じられる
+    if (locked) { lvFanfareUntil = performance.now() + 3000; ctapEl.textContent = '♪ お祝いの演出中 ♪'; $('lvPanel').classList.add('fanfare');
+      setTimeout(() => { if (seq === lvShowSeq && panelOpen('lvPanel')) sfx('bell'); }, 1500);
+      setTimeout(() => { if (seq === lvShowSeq) { lvFanfareUntil = 0; ctapEl.textContent = 'タップで閉じる'; $('lvPanel').classList.remove('fanfare'); } }, 3000);
+    } else { lvFanfareUntil = 0; ctapEl.textContent = 'タップで閉じる'; $('lvPanel').classList.remove('fanfare'); }
+    lastLvPanel.fanfare = locked;
   }
   function tutFinished(T) {                             // チュートリアル完了：鐘＋完了のパネル＋次の目標（1行）
     const tk = T.tickets ? '（チュートリアルチケット 残り' + T.tickets + '枚）' : '';
@@ -7911,8 +7924,9 @@
     $('tdGoal').textContent = '次の目標：注文を納品して、町Lv' + (lv + 1) + 'を目指そう';
     $('tutDonePanel').style.display = 'flex';
   }
-  for (const id of ['lvPanel', 'tutDonePanel']) $(id).addEventListener('click', () => { $(id).style.display = 'none'; });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Enter') for (const id of ['lvPanel', 'tutDonePanel']) if (panelOpen(id)) $(id).style.display = 'none'; });
+  $('lvPanel').addEventListener('click', () => { if (performance.now() < lvFanfareUntil) return; $('lvPanel').style.display = 'none'; });   // 拡張36：演出中はタップしても閉じない
+  $('tutDonePanel').addEventListener('click', () => { $('tutDonePanel').style.display = 'none'; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Enter') { if (panelOpen('tutDonePanel')) $('tutDonePanel').style.display = 'none'; if (panelOpen('lvPanel') && performance.now() >= lvFanfareUntil) $('lvPanel').style.display = 'none'; } });
   onLevelUp = (lv, from = lv - 1) => {
     hudSig = '';
     buildPalette(); buildPopupRow();
@@ -7920,6 +7934,7 @@
     const big = from < FEST_LV && lv >= FEST_LV;   // Lv8 をまたいだときだけ祭り（鐘・花火）
     if (big) sfx('fest'); else { sfx('levelup'); setTimeout(() => sfx('bell'), 650); }   // いつものレベルアップの音 → 鐘の音
     logEvent('町がLv' + lv + 'になった');
+    state.lvNote = { lv, from }; save();   // 拡張36：図鑑から見直せるように記録
     gather = { t0: performance.now() / 1000, why: 'level' }; if (decorShown('dc08')) bell = { t0: gather.t0 };   // 町の人が広場に集まる（金の鐘があれば揺れる）
     startFestival(big ? 'max' : 'level');
     if (INTRO) { clearTimeout(lvTimer); lvTimer = setTimeout(() => showLvPanel(lv, from), big ? 2600 : 1100); }   // Lv8 は花火を見せてから
@@ -9069,11 +9084,11 @@
       resetOpen: $('resetConfirm').style.display === 'flex', continueShown: $('titleContinue').style.display !== 'none',
       fest: fest && { kind: fest.kind, n: fest.conf.length, fw: fest.fw.length, dur: fest.dur, age: performance.now() / 1000 - fest.t0 },
       gather: gather && { why: gather.why, age: performance.now() / 1000 - gather.t0 }, bell: !!bell,
-      spin: towerSpin && Object.assign({ p: spinP() }, towerSpin), spinLog: spinLog.slice(), lvPanel: lastLvPanel, lvOpen: panelOpen('lvPanel'), tutDoneOpen: panelOpen('tutDonePanel'),
+      spin: towerSpin && Object.assign({ p: spinP() }, towerSpin), spinLog: spinLog.slice(), lvPanel: lastLvPanel, lvOpen: panelOpen('lvPanel'), lvFanfareMs: Math.max(0, lvFanfareUntil - performance.now()), tutDoneOpen: panelOpen('tutDonePanel'),
       tutDone: { sub: $('tdSub').textContent, goal: $('tdGoal').textContent }, hvLog: hvLog.slice(), ptLog: ptLog.slice(), stroke: stroke && Object.assign({}, stroke) }),
     levelUnlocks: lv => levelUnlocks(lv),
-    unlockData: () => ({ crops: CROP_KEYS.map(k => [k, CROPS[k].name, CROPS[k].unlockLv]), buildings: BUILDING_KEYS.map(k => [k, BUILDINGS[k].name, BUILDINGS[k].unlockLv]),
-      recipes: Object.keys(RECIPES).map(k => [k, RECIPES[k].product.name, RECIPES[k].unlockLv || null]), plots: [1, 2, 3, 4, 5, 6, 7, 8].map(plotsForLevel), sp: Object.assign({}, SP_UNLOCK), trade: TRADE_LV,
+    unlockData: () => ({ crops: CROP_KEYS.map(k => [k, CROPS[k].name, CROPS[k].unlockLv, CROPS[k].growMs, CROPS[k].yield, CROPS[k].price]), buildings: BUILDING_KEYS.map(k => [k, BUILDINGS[k].name, BUILDINGS[k].unlockLv]),
+      recipes: Object.keys(RECIPES).map(k => [k, RECIPES[k].product.name, RECIPES[k].unlockLv || null, RECIPES[k].building, RECIPES[k].inputs, RECIPES[k].product.price, !!RECIPES[k].museum]), itemNames: Object.fromEntries(Object.entries(ITEMS).map(([k, v]) => [k, v.name])), plots: [1, 2, 3, 4, 5, 6, 7, 8].map(plotsForLevel), sp: Object.assign({}, SP_UNLOCK), trade: TRADE_LV,
       region: Object.assign({}, REGION_TEXT), houses: LAYOUT.houses.map(h => h.lv), lvExp: TOWN_LV_EXP.slice() }),
     gainExp: n => gainExp(n),
   });

@@ -109,9 +109,10 @@ log('--- 町のレベルアップ ---');
 let DATA;{const pg=await boot(1180,820,save(1));DATA=await H(pg,'unlockData');await pg.context().close();}
 // 解放されたもの：データからこのテストで別に数える（index.html の levelUnlocks は使わない）
 function expectRows(lv){const r=[];
-  for(const [k,n,l] of DATA.crops)if(l===lv)r.push('作物:'+n);
-  for(const [k,n,l] of DATA.buildings)if(l===lv)r.push('施設:'+n);
-  for(const [k,n,l] of DATA.recipes)if(l===lv)r.push('レシピ:'+n);
+  const growText=ms=>{const m=Math.round(ms/60000);return m<60?m+'分':(m/60)+'時間';};
+  for(const [k,n,l,g,y,p] of DATA.crops)if(l===lv){const us=[];for(const r2 of DATA.recipes){if(r2[4][k]&&!us.includes(r2[1]))us.push(r2[1]);}r.push('作物:'+n+growText(g)+'で育ち、1区画で'+y+'個とれます（1個'+p+'G）'+(us.length?'。加工では'+us.slice(0,3).join('・')+'の材料になります':''));}
+  for(const [k,n,l] of DATA.buildings)if(l===lv){const ns=[];for(const r2 of DATA.recipes){if(r2[3]===k&&!r2[6]&&(r2[2]||l)<=lv&&!ns.includes(r2[1]))ns.push(r2[1]);}r.push('施設:'+n+(ns.length?ns.slice(0,4).join('・')+'が作れます。':'')+'進化すると加工が速くなり、同時に作れる数が増えます');}
+  for(const [k,n,l,b,ins,price,mus] of DATA.recipes)if(l===lv&&!mus){const es=Object.entries(ins);r.push('レシピ:'+n+(es.length?'材料は'+es.map(([ik,nn])=>DATA.itemNames[ik]+'×'+nn).join('＋'):'材料はいりません')+'。1個'+price+'Gで、町の注文にも出ます');}
   const d=DATA.plots[lv-1]-(lv>1?DATA.plots[lv-2]:DATA.plots[0]);if(d)r.push('畑:上限 +'+d+'区画（全部で'+DATA.plots[lv-1]+'区画まで作れます）');
   for(const [k,l] of Object.entries(DATA.sp))if(l===lv)r.push('特殊ドリル:'+(k==='FXF'?'FACTOR×FACTOR':'テンパズル')+'時計塔のドリルから遊べます');   // 拡張22：やり方の説明が名前と同じspanに入る
   if(DATA.trade===lv)r.push('交換掲示板:町のコード・変種のギフトを交換できる上の「交換掲示板」ボタンから開けます');
@@ -148,9 +149,12 @@ for(let lv=2;lv<=8;lv++){
   const box=await pg.locator('#lvPanel .box').boundingBox();
   big[lv]={n:a.fest.n,fw:a.fest.fw,dur:a.fest.dur,cls:await pg.evaluate(()=>document.getElementById('lvPanel').classList.contains('big')),w:box.width,fs:await pg.$eval('#lvTitle',e=>parseFloat(getComputedStyle(e).fontSize))};
   if(lv===2||lv===8)await pg.screenshot({path:O+'111_levelup_panel_lv'+lv+'_tablet.png'});
+  await pg.waitForFunction(()=>window.__clockseed.stage9().lvFanfareMs<=0,null,{timeout:8000}).catch(()=>{});
   await pg.locator('#lvPanel').click({position:{x:10,y:10}});await pg.waitForTimeout(150);
-  ok(!(await S9(pg)).lvOpen,'[Lv'+lv+'] パネルはタップで閉じる');
-  ok(JSON.stringify(await st(pg))===sv0&&(await pg.locator('#lvText').innerText())==='町Lv'+lv,'[Lv'+lv+'] 演出とパネルではセーブは変わらない（町Lvの表示は「町Lv'+lv+'」）');
+  ok(!(await S9(pg)).lvOpen,'[Lv'+lv+'] パネルはタップで閉じる（演出が終わったあと）');
+  { const nowSv = await st(pg), note = nowSv.lvNote; delete nowSv.lvNote; delete nowSv.townExp; const beforeSv = JSON.parse(sv0); delete beforeSv.lvNote; delete beforeSv.townExp;
+    ok(JSON.stringify(nowSv)===JSON.stringify(beforeSv)&&(await pg.locator('#lvText').innerText())==='町Lv'+lv,'[Lv'+lv+'] 演出とパネルではセーブは変わらない（拡張36の見直し記録 lvNote を除く。町Lvの表示は「町Lv'+lv+'」）');
+    ok(!!note&&note.lv===lv&&note.from===lv-1,'[Lv'+lv+'] 見直し記録 lvNote が残る', JSON.stringify(note)); }
   await pg.context().close();
 }
 const others=[2,3,4,5,6,7].map(l=>big[l]);

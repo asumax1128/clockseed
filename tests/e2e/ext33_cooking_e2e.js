@@ -1,4 +1,4 @@
-// Ver. 1.35「料理」の通しテスト
+// Ver. 1.36「料理」の通しテスト
 //  ① データ（レシピ37・野菜スープ/オムレツ・博物館81品目・食べられる料理の一覧）
 //  ② 食べる（バフ加算・特上品も可・上限9・全バフ満タンは 'full'）
 //  ③ 倉庫パネルの「食べる」ボタンとバフ表示（パネル内＋上部バンド）
@@ -30,7 +30,7 @@ const { chromium } = require('playwright');
   await pg.goto(url); await pg.waitForTimeout(600);
 
   // ===== ① データ =====
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.35', '① タイトルは Ver. 1.35');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.36', '① タイトルは Ver. 1.36');
   const C = await H('constants');
   ok(Object.keys(C.RECIPES).length === 37, '① レシピは37品', Object.keys(C.RECIPES).length);
   ok(C.RECIPES.soup.building === 'kitchen' && C.RECIPES.soup.unlockLv === 3 && C.RECIPES.soup.ms === 600000 && C.RECIPES.soup.product.price === 180 && JSON.stringify(C.RECIPES.soup.inputs) === JSON.stringify({ carrot: 1, tomato: 1, potato: 1 }), '① 野菜スープ：キッチンLv3・にんじん+トマト+じゃがいも・10分・180G');

@@ -1,5 +1,5 @@
-// 拡張37「建設ボタン＋Ver. 1.37」の通しテスト
-//  ① Ver. 1.37／建設ボタンは編集の隣 ② パネルが開き施設10行（Lv1では全行「町Lv○で解放」）
+// 拡張37「建設ボタン＋Ver. 1.38」の通しテスト
+//  ① Ver. 1.38／建設ボタンは編集の隣 ② パネルが開き施設10行（Lv1では全行「町Lv○で解放」）
 //  ③ Lv2＋所持金あり：「場所を選ぶ」→パネルが閉じて配置モード（未課金）→置くと建設開始
 //  ④ 所持金不足：ボタンは「あと○G 必要」で無効 ⑤ 建設中は「建設中」・完成は「完成」
 //  ⑥ ×ボタンと外側タップで閉じる ⑦ チュートリアル中は建設ボタンが無効
@@ -33,7 +33,7 @@ const pickSpot = (okSet, home) => { const t = okSet.map(v => v.split(',').map(Nu
   // ①② Lv1：全行ロック表示
   {
     const [ctx, pg] = await boot(b, s => { base(s); });
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.37', '[タイトル] Ver. 1.37 と出る');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.38', '[タイトル] Ver. 1.38 と出る');
     const order = await pg.evaluate(() => [...document.getElementById('subHud').children].map(e => e.id));
     ok(order.indexOf('buildHud') === order.indexOf('editHud') + 1, '[ボタン] 建設ボタンは編集ボタンの隣', order);
     await pg.click('#buildHud'); await pg.waitForTimeout(300);

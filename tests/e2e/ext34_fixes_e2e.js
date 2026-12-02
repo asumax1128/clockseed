@@ -1,5 +1,5 @@
-// 拡張34「改善バッチ＋Ver. 1.37」の通しテスト
-//  ① タイトル Ver. 1.37 ② 注文の町経験値が町Lvで増える（×1.0/1.3/1.6/2.0/2.5/3.0・パネル表示）
+// 拡張34「改善バッチ＋Ver. 1.38」の通しテスト
+//  ① タイトル Ver. 1.38 ② 注文の町経験値が町Lvで増える（×1.0/1.3/1.6/2.0/2.5/3.0・パネル表示）
 //  ③ 鉱山が養鶏場の東へ・博物館が牧場の放牧地と丘の道から離れた場所へ ④ 釣り場の看板が畑の隙間へ
 //  ⑤ 川が開いた区画の幅まで延び、脊柱通路の所は橋になる ⑥ 広場が一回り大きい ⑦ ロゴ→確認→タイトルへ戻れる
 const { chromium } = require('playwright');
@@ -13,7 +13,7 @@ async function bootRaw(b, mutate, vp) {
   const s = FRESH; mutate && mutate(s);
   ctx = await b.newContext({ viewport: vp || { width: 1180, height: 820 } });
   await ctx.addInitScript(v => { if (!sessionStorage.getItem('__booted')) { sessionStorage.setItem('__booted', '1'); localStorage.clear(); localStorage.setItem('clockseed.save', v); } }, JSON.stringify(s));
-  pg = await ctx.newPage(); await pg.goto(URL); await pg.waitForTimeout(800);
+  pg = await ctx.newPage(); await pg.clock.setFixedTime(new Date('2026-12-14T12:00:00').getTime()); await pg.goto(URL); await pg.waitForTimeout(800);
   return [ctx, pg];
 }
 async function boot(b, mutate, vp) {
@@ -36,7 +36,7 @@ const pixelAt = (pg, wx, wy) => pg.evaluate(([wx, wy]) => {
   {
     const [ctx, pg] = await bootRaw(b, s => { base(s); });
     const ver = await pg.locator('#titleScreen .tver').textContent();
-    ok(ver === 'Ver. 1.37', '[タイトル] Ver. 1.37 と出る', ver);
+    ok(ver === 'Ver. 1.38', '[タイトル] Ver. 1.38 と出る', ver);
     await ctx.close();
   }
   // ②：注文XPのスケール（小麦の注文を掲示板から開いて表示経験値を読む）

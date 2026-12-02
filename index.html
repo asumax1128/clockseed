@@ -127,6 +127,10 @@
   .panelhd button{font-family:inherit;font-size:20px;color:var(--ink-soft);background:none;border:0;cursor:pointer;padding:0 6px}
   .orow{display:flex;align-items:center;gap:16px;padding:8px 6px;border-top:3px dotted #c9ad7c;text-align:left}
   .orow:first-child{border-top:0}
+  .brow{display:flex;align-items:center;gap:12px;padding:8px 6px;border-top:3px dotted #c9ad7c;text-align:left}
+  .brow:first-child{border-top:0}
+  .brow .bname{font-weight:bold}
+  .brow .binfo{flex:1;font-size:12.5px;color:#7a5c2e}
   .ocrop{display:flex;align-items:center;gap:8px;flex:1;min-width:190px;font-weight:bold;font-size:19px}
   .ocrop img{width:36px;height:36px}
   .ocrop small{display:block;font-size:11px;font-weight:normal;color:var(--ink-soft)}
@@ -277,7 +281,7 @@
   .spbtns .tp-entry{background:#e0f5ea}.spbtns .tp-entry b{font-size:13px;line-height:1.25}
   .spbtns .fxf-entry{background:#e8e4ff}
   #tradeHud{padding:6px 10px;font-size:13px}#tradeHud.locked{opacity:.6;font-size:11px}
-  #roadHud,#moveHud,#fenceHud,#editHud{padding:6px 10px;font-size:13px}#roadHud[aria-pressed="true"],#moveHud[aria-pressed="true"],#fenceHud[aria-pressed="true"],#editHud[aria-pressed="true"]{background:#ffe9a8;box-shadow:inset 0 0 0 3px #e0a23a}#roadHud:disabled,#moveHud:disabled,#fenceHud:disabled,#editHud:disabled{opacity:.55}
+  #roadHud,#moveHud,#fenceHud,#editHud,#buildHud{padding:6px 10px;font-size:13px}#roadHud[aria-pressed="true"],#moveHud[aria-pressed="true"],#fenceHud[aria-pressed="true"],#editHud[aria-pressed="true"]{background:#ffe9a8;box-shadow:inset 0 0 0 3px #e0a23a}#roadHud:disabled,#moveHud:disabled,#fenceHud:disabled,#editHud:disabled,#buildHud:disabled{opacity:.55}
   /* 道づくりモード（拡張4）：上に帯を出し、畑・作物ボタンは操作できない見た目に */
   #roadBar,#moveBar,#fenceBar,#editBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--topH,86px) + 6px);z-index:30;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 16px);padding:6px 8px 6px 14px;background:#fff1c8;color:#5a3a22;box-shadow:0 0 0 3px #e0a23a,0 4px 10px #0006;border-radius:10px}
   #decorStoreList .drow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed #c8b290}#decorStoreList .drow img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}#decorStoreList .drow .dn{flex:1;font-weight:bold}#decorStoreList .drow .dn small{display:block;font-weight:normal;font-size:11px;color:#7a5a3a}#decorStoreList .dcnt{font-weight:bold;white-space:nowrap}#decorStoreList .dempty{padding:14px 6px;text-align:center;color:#7a5a3a}#decorStorePanel .box{max-height:80vh;overflow:auto;max-width:520px;width:100%}#decorStoreList .drow .dn{text-align:left}
@@ -437,7 +441,7 @@
     #dexHud{order:6;flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:13px}
     #gachaHud{order:7;flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:13px}
     #tradeHud{order:8;flex:0 1 auto;min-width:0;min-height:40px;padding:2px 8px;font-size:12px;white-space:normal;line-height:1.15;text-align:center}#tradeHud.locked{font-size:10px}
-    #roadHud,#moveHud,#fenceHud,#editHud{flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:12px}
+    #roadHud,#moveHud,#fenceHud,#editHud,#buildHud{flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:12px}
     #tradeHud .tlk{display:block;font-size:9px;opacity:.85}
     #drillHud img,#dexHud img,#gachaHud img{width:16px;height:16px}#drillHud span,#dexHud span,#gachaHud span{gap:2px}
     #logLine{order:8;flex:1 1 100%;max-width:none;min-width:0;min-height:40px;font-size:13px;padding:2px 10px}
@@ -465,7 +469,7 @@
     .panelhd button,.fxf-x{min-width:44px;min-height:44px;font-size:24px}
     .tool{min-height:44px}.tool.small{min-height:40px}
     .overlay .cancel{min-height:44px;min-width:88px;padding:8px 16px}
-    .orow,.wrow,.srow{flex-wrap:wrap;gap:8px 10px}
+    .orow,.wrow,.srow,.brow{flex-wrap:wrap;gap:8px 10px}
     .ocrop{min-width:0;flex:1 1 150px;font-size:17px}.orew{min-width:0;flex:1 1 90px}
     .wrow .nm{min-width:0;flex:1 1 140px;font-size:17px}.wrow .cnt{min-width:44px;font-size:18px}
     .pgauge{min-width:0}.mrow .recipe{min-width:0;flex:1 1 100%}
@@ -487,7 +491,7 @@
   @media (max-height:520px) and (min-width:601px){
     #topBrk{display:block;order:5;flex:1 1 100%;height:0}
     #town{order:1}#gold{order:2}#warehouse{order:3;flex:1 1 0}#sndBtns{order:4}
-    #drillHud{order:6;flex:0 0 auto}#dexHud{order:7}#gachaHud{order:8}#tradeHud{order:9}#editHud{order:9}#logLine{order:10;flex:1 1 0}
+    #drillHud{order:6;flex:0 0 auto}#dexHud{order:7}#gachaHud{order:8}#tradeHud{order:9}#editHud{order:9}#buildHud{order:9}#logLine{order:10;flex:1 1 0}
     #palette .tool small{display:none}#palette .tool{min-height:42px;padding:2px 10px 2px 6px}
     #tutBar{padding:3px 8px 3px 10px;font-size:13px}
     #zoomBtns{flex-direction:row}
@@ -653,6 +657,7 @@
     <button id="devHud" class="pix" style="display:none" title="テストモード（実機テスト用）"><span>テスト</span></button>
     <button id="tradeHud" class="pix" title="交換掲示板（町のコード・変種のギフト）"><span id="tradeHudText">交換掲示板</span></button>
     <button id="editHud" class="pix" aria-pressed="false" title="町の編集（道づくり・柵・引越し）"><span>編集</span></button>
+    <button id="buildHud" class="pix" title="施設の建設（建てられる施設の一覧から場所を選んで建てる）"><span>建設</span></button>
     <button id="logLine" class="pix" title="最近の出来事（タップで履歴）"><span class="lgi">▸</span><span id="logText">出来事がここに流れます</span></button>
     <span id="sndBtns"><button id="bgmBtn" class="pix sndbtn" aria-pressed="true" title="BGM（音楽）のオン・オフ">♪ BGM</button><button id="seBtn" class="pix sndbtn" aria-pressed="true" title="効果音のオン・オフ">♬ <span class="sfull">効果音</span><span class="sshort">SE</span></button></span>
   </div>
@@ -700,6 +705,12 @@
 <div id="facPanel" class="overlay"><div class="box pix">
   <div class="panelhd"><b id="facTitle">製粉所</b><button id="facClose" aria-label="閉じる">×</button></div>
   <div id="facBody"></div>
+</div></div>
+<div id="buildPanel" class="overlay"><div class="box pix">
+  <div class="panelhd"><b>施設の建設</b><button id="buildClose" aria-label="閉じる">×</button></div>
+  <div id="buildGold" class="mline sub"></div>
+  <div id="buildList"></div>
+  <div class="hint">「場所を選ぶ」を押すと、置く場所を決めてから建設が始まります（建設費は置いた時に払います）。ほかの施設と隣り合う場所だと、加工が少し速くなります</div>
 </div></div>
 <div id="objPanel" class="overlay"><div class="box pix">
   <div class="panelhd"><b id="objTitle">家</b><button id="objClose" aria-label="閉じる">×</button></div>
@@ -790,7 +801,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.36</div>
+  <div class="tver">Ver. 1.37</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -6240,7 +6251,7 @@
     drawFacChips(t);
     drawMoveTags();
     drawDistrictTag();
-    { const off = !!visit || tutActive(); if (off !== roadBtnOff) { roadBtnOff = off; $('roadHud').disabled = off; } if (off && roadMode) setRoadMode(false); if (off !== moveBtnOff) { moveBtnOff = off; $('moveHud').disabled = off; } if (off && moveMode) setMoveMode(false); if (off !== fenceBtnOff) { fenceBtnOff = off; $('fenceHud').disabled = off; } if (off && fenceMode) setFenceMode(false); if (off !== editBtnOff) { editBtnOff = off; $('editHud').disabled = off; } if (off && editBarOpen) setEditBar(false); }   // 見学中・チュートリアル中は道づくり・引越し・柵モードできない
+    { const off = !!visit || tutActive(); if (off !== roadBtnOff) { roadBtnOff = off; $('roadHud').disabled = off; } if (off && roadMode) setRoadMode(false); if (off !== moveBtnOff) { moveBtnOff = off; $('moveHud').disabled = off; } if (off && moveMode) setMoveMode(false); if (off !== fenceBtnOff) { fenceBtnOff = off; $('fenceHud').disabled = off; } if (off && fenceMode) setFenceMode(false); if (off !== editBtnOff) { editBtnOff = off; $('editHud').disabled = off; } if (off && editBarOpen) setEditBar(false); if (off !== buildBtnOff) { buildBtnOff = off; $('buildHud').disabled = off; } if (off && $('buildPanel').style.display === 'flex') $('buildPanel').style.display = 'none'; }   // 見学中・チュートリアル中は道づくり・引越し・柵モードできない
 
     watchEvents(t);                                    // 出来事のログ（お手伝いの自動受け取りより先に見る）
     if (!visit) helperTick(t);                         // 見学中はお手伝い（自動の受け取り・通知）も止める
@@ -7054,7 +7065,7 @@
     return v;
   }
   function enterVisit(d) {
-    for (const id of ['tradePanel', 'popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'decorStorePanel']) $(id).style.display = 'none';
+    for (const id of ['tradePanel', 'popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'decorStorePanel', 'buildPanel']) $(id).style.display = 'none';
     setRoadMode(false); setMoveMode(false);
     ds = null; selected = null; selectedV = null; mode = null;
     visit = { real: state, data: d, cam: Object.assign({}, cam) };
@@ -7812,7 +7823,7 @@
   }
   $('skipClose').onclick = () => { $('skipPanel').style.display = 'none'; };
 
-  for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel']) {
+  for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'buildPanel']) {
     const el = $(id);
     el.addEventListener('pointerdown', e => { if (e.target === el) { el.style.display = 'none'; if (id === 'popup') popupPlot = -1; if (id === 'drillPanel') ds = null; } });
   }
@@ -8042,6 +8053,7 @@
   // 草地のマスをタップ（なぞる）で道を敷く（1マス ROAD_COST）。自分で敷いた道は、タップで取り除ける（返金なし）。
   // 敷けるのは、開いている区画・町の中の草地だけ。畑・施設・家・川・広場・既存の道・木・飾り・柵・牧場・これから畑や道ができる予定地の上には敷けない。
   let roadMode = false, roadBtnOff = false, roadStroke = null;
+  let buildBtnOff = false;
   let editBarOpen = false, editBtnOff = false;   // 拡張26：編集バー（道・柵・引越しの入口）                  // roadStroke：なぞり中の動き { kind:'build'|'remove'|'retype', n, said:Set }
   let roadType = 0;                                          // 拡張16：いま選んでいる道の種類（ROAD_TYPES の番号）
   function renderRoadTypes() {
@@ -8718,6 +8730,29 @@
   $('moveHud').onclick = () => setMoveMode(!moveMode);
   function setEditBar(on) { editBarOpen = !!on; $('editBar').style.display = on ? 'flex' : 'none'; $('editHud').setAttribute('aria-pressed', String(!!on)); }
   $('editHud').onclick = () => setEditBar(!editBarOpen);
+  function renderBuild() {
+    $('buildGold').innerHTML = '所持金 ' + goldImg + state.gold + 'G';
+    const list = $('buildList'); list.innerHTML = '';
+    for (const k of BUILDING_KEYS) {
+      const B = BUILDINGS[k], st = bState(k), row = document.createElement('div'); row.className = 'brow'; row.id = 'brow_' + k;
+      const nm = document.createElement('span'); nm.className = 'bname'; nm.textContent = B.name; row.appendChild(nm);
+      const info = document.createElement('span'); info.className = 'binfo';
+      if (!facUnlocked(k)) { info.textContent = '町Lv' + B.unlockLv + 'で解放'; row.appendChild(info); }
+      else if (st === 'building') { info.textContent = '建設中'; row.appendChild(info); }
+      else if (st === 'built') { info.textContent = '完成'; row.appendChild(info); }
+      else {
+        info.innerHTML = '建設費 ' + goldImg + B.cost + 'G ／ 建設時間 ' + (B.buildMs / 60000) + '分';
+        row.appendChild(info);
+        const btn = state.gold >= B.cost ? mkBtn('場所を選ぶ', false, () => { $('buildPanel').style.display = 'none'; if (tutActive() || visit) startBuild(k); else enterBuildPlace(k); })
+                                         : mkBtn('あと' + (B.cost - state.gold) + 'G 必要', true);
+        btn.id = 'buildBtn_' + k; row.appendChild(btn);
+      }
+      list.appendChild(row);
+    }
+  }
+  function openBuild() { renderBuild(); $('buildPanel').style.display = 'flex'; }
+  $('buildHud').onclick = () => openBuild();
+  $('buildClose').onclick = () => { $('buildPanel').style.display = 'none'; };
   $('moveExit').onclick = () => setMoveMode(false);
   $('moveCancel').onclick = () => moveCancel();
   $('moveStow').onclick = () => moveStow();

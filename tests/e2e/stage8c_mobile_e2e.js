@@ -226,7 +226,7 @@ for(const [w,h,name,key] of SIZES){
    const snap=async u=>{const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:1});await ctx.addInitScript(s=>{if(!sessionStorage.getItem('__booted')){sessionStorage.setItem('__booted','1');localStorage.clear();localStorage.setItem('clockseed.save',s);}},JSON.stringify(Object.assign({},sv,{seenAt:Date.now()})));
      const pg=await ctx.newPage();await pg.goto(u);await pg.waitForTimeout(900);
      await pg.evaluate(()=>{const t=document.getElementById('titleScreen');if(t&&getComputedStyle(t).display!=='none'){const c=document.getElementById('titleContinue');if(c)c.click();}});await pg.waitForTimeout(500);   // タイトル画面のまま撮ると背景の町の構図比べになってしまうので、ゲーム画面の上の帯を比べる
-     await pg.addStyleTag({content:'#roadHud,#moveHud,#fenceHud,#gachaHud,#editHud,#editBar,#logLine{display:none!important}'});await pg.waitForTimeout(150);   // 拡張4・8：「道づくり」「引越し」「ガチャ」ボタンだけが main との違い（それを外して比べる）
+     await pg.addStyleTag({content:'#roadHud,#moveHud,#fenceHud,#gachaHud,#editHud,#buildHud,#editBar,#logLine{display:none!important}'});await pg.waitForTimeout(150);   // 拡張4・8・37：「道づくり」「引越し」「ガチャ」「建設」ボタンだけが main との違い（それを外して比べる）
      const rects=await pg.evaluate(()=>{const o={};// 拡張26：#world・ズームボタンは下の帯（1行化で高さが変わる）に付随して動くので比べない
        for(const sel of ['#topBand','#town','#gold','#warehouse','#drillHud','#dexHud','#tradeHud','#logLine','#bgmBtn','#seBtn']){const e=document.querySelector(sel);if(!e){o[sel]=null;continue;}const r=e.getBoundingClientRect();o[sel]=[r.left,r.top,r.right,r.bottom].map(x=>Math.round(x*10)/10);}
        return o;});

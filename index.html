@@ -725,6 +725,10 @@
   <div class="panelhd"><b id="pbTitle">畑を作る</b><button id="pbClose" aria-label="閉じる">×</button></div>
   <div id="pbBody"></div>
 </div></div>
+<div id="lotPanel" class="overlay"><div class="box pix">
+  <div class="panelhd"><b id="lotTitle">施設用地</b><button id="lotClose" aria-label="閉じる">×</button></div>
+  <div id="lotBody"></div>
+</div></div>
 <div id="drillPanel" class="overlay"><div class="box pix dbox">
   <div class="panelhd"><b id="drillTitle">時計塔のドリル</b><button id="drillClose" aria-label="閉じる">×</button></div>
   <div id="drillBody"></div>
@@ -782,7 +786,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.31</div>
+  <div class="tver">Ver. 1.32</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
@@ -2613,7 +2617,7 @@
   const PLOTS_BY_LV = [6, 9, 12, 14, 16, 18, 20, 24];                     // 町Lvごとの畑の上限（Lv8 まで）。Lv9 以降は新区画で増える（plotsForLevel）
   const PLOT_BUILD_COST = 100, PLOT_BUILD_MS = 60000;                    // 拡張28：畑は自分で作る（100G・約1分）。上限までは更地として見える
   const DIST_FIRST_LV = 9;                                               // 拡張31：新区画は Lv9〜15 に毎レベル1つずつ（全7区画・広がる段階はなし）
-  const DIST_PLOTS = [8, 8, 16, 8, 16, 8, 16];                           // 区画ごとの畑の数（東・北・西・東の奥・西の奥・東の奥2・西の奥2）
+  const DIST_PLOTS = [4, 4, 4, 2, 4, 2, 4];   // 拡張32：畑は合計48まで（基礎24＋区画24）。残りの土地は施設用地と緑地                           // 区画ごとの畑の数（東・北・西・東の奥・西の奥・東の奥2・西の奥2）
   const DIST_PLOT_CUM = DIST_PLOTS.map((_, d) => DIST_PLOTS.slice(0, d + 1).reduce((a, b) => a + b, 0));
   const DIST_PLOT_OFF = DIST_PLOTS.map((_, d) => 24 + DIST_PLOTS.slice(0, d).reduce((a, b) => a + b, 0));   // 区画の畑の先頭の番号
   const DIST_COUNT = DIST_PLOTS.length;
@@ -2651,37 +2655,37 @@
     { dir: 'E', label: '東', tile: 'GRASS', rect: { x0: 32, y0: -6, x1: 36, y1: 24 },
       roads: [{ x: 31, y: 7, w: 5, h: 1 }],
       aisles: [-4, -1, 2, 11, 15, 19].map(y => ({ x: 32, y, w: 4, h: 1 })).concat([{ x: 35, y: -6, w: 1, h: 30 }]),
-      plots: [-6, -3, 0, 5, 9, 13, 17, 20].map(y => [33, y]),
+      plots: [-6, -3, 0, 5].map(y => [33, y]), lots: [9, 13].map(y => [33, y]),
       houses: [{ tx: 33, ty: 4 }], special: [], far: [35, 7] },
     { dir: 'N', label: '北', tile: 'HILL', rect: { x0: -34, y0: -12, x1: 42, y1: -5 },
       roads: [{ x: 4, y: -8, w: 1, h: 13 }, { x: 4, y: -8, w: 32, h: 1 }],
       aisles: [{ x: 0, y: -9, w: 36, h: 1 }],
-      plots: [6, 12, 18, 24, 30].map(x => [x, -11]).concat([9, 15, 27].map(x => [x, -7])),
+      plots: [6, 12, 18, 24].map(x => [x, -11]), lots: [[30, -11]],
       houses: [{ tx: 0, ty: -11 }, { tx: 20, ty: -11 }, { tx: 27, ty: -11 }, { tx: 34, ty: -11 }], special: [[4, -1, 'STAIRS']], far: [23, -8] },
     { dir: 'W', label: '西', tile: 'GRASS', rect: { x0: -12, y0: -12, x1: 0, y1: 24 },
       roads: [{ x: -12, y: 7, w: 13, h: 1 }],
       aisles: [-3, 0, 3, 11, 15, 19].map(y => ({ x: -12, y, w: 7, h: 1 })).concat([{ x: -12, y: -6, w: 1, h: 30 }]),
-      plots: [-11, -8].flatMap(x => [-5, -2, 1, 5, 9, 13, 17, 20].map(y => [x, y])),
+      plots: [-11, -8].flatMap(x => [-5, -2].map(y => [x, y])), lots: [[-11, 1], [-11, 5]],
       houses: [{ tx: -3, ty: -5 }, { tx: -3, ty: 1 }, { tx: -3, ty: 10 }, { tx: -3, ty: 14 }, { tx: -3, ty: 19 }], special: [], far: [-12, 7] },
     { dir: 'E', label: '東の奥', tile: 'GRASS', rect: { x0: 36, y0: -12, x1: 39, y1: 24 },
       roads: [{ x: 35, y: 7, w: 4, h: 1 }],
       aisles: [-4, -1, 2, 11, 15, 19].map(y => ({ x: 36, y, w: 3, h: 1 })).concat([{ x: 36, y: -6, w: 1, h: 30 }]),
-      plots: [-6, -3, 0, 5, 9, 13, 17, 20].map(y => [37, y]),
+      plots: [-6, -3].map(y => [37, y]), lots: [[37, 0]],
       houses: [{ tx: 37, ty: 4 }], special: [], far: [38, 7] },
     { dir: 'W', label: '西の奥', tile: 'GRASS', rect: { x0: -23, y0: -12, x1: -12, y1: 24 },
       roads: [{ x: -23, y: 7, w: 23, h: 1 }],
       aisles: [-3, 0, 3, 11, 15, 19].map(y => ({ x: -23, y, w: 7, h: 1 })).concat([{ x: -23, y: -6, w: 1, h: 30 }]),
-      plots: [-22, -19].flatMap(x => [-5, -2, 1, 5, 9, 13, 17, 20].map(y => [x, y])),
+      plots: [-22, -19].flatMap(x => [-5, -2].map(y => [x, y])), lots: [[-22, 1], [-22, 5]],
       houses: [{ tx: -14, ty: -5 }, { tx: -14, ty: 1 }, { tx: -14, ty: 10 }, { tx: -14, ty: 14 }, { tx: -14, ty: 19 }], special: [], far: [-23, 7] },
     { dir: 'E', label: '東の奥2', tile: 'GRASS', rect: { x0: 39, y0: -12, x1: 42, y1: 24 },
       roads: [{ x: 38, y: 7, w: 4, h: 1 }],
       aisles: [-4, -1, 2, 11, 15, 19].map(y => ({ x: 39, y, w: 3, h: 1 })).concat([{ x: 39, y: -6, w: 1, h: 30 }]),
-      plots: [-6, -3, 0, 5, 9, 13, 17, 20].map(y => [40, y]),
+      plots: [-6, -3].map(y => [40, y]), lots: [[40, 0]],
       houses: [{ tx: 40, ty: 4 }], special: [], far: [41, 7] },
     { dir: 'W', label: '西の奥2', tile: 'GRASS', rect: { x0: -34, y0: -12, x1: -23, y1: 24 },
       roads: [{ x: -34, y: 7, w: 11, h: 1 }],
       aisles: [-3, 0, 3, 11, 15, 19].map(y => ({ x: -34, y, w: 7, h: 1 })).concat([{ x: -34, y: -6, w: 1, h: 30 }]),
-      plots: [-33, -30].flatMap(x => [-5, -2, 1, 5, 9, 13, 17, 20].map(y => [x, y])),
+      plots: [-33, -30].flatMap(x => [-5, -2].map(y => [x, y])), lots: [[-33, 1], [-33, 5]],
       houses: [{ tx: -25, ty: -5 }, { tx: -25, ty: 1 }, { tx: -25, ty: 10 }, { tx: -25, ty: 19 }], special: [], far: [-34, 7] },
   ];
   const districtCache = [];
@@ -2692,12 +2696,14 @@
     const D = { d, dir: def.dir, k: Math.floor(d / 3), label: def.label, name: def.label + 'の区画', openLv, growLv: openLv,
       rect: Object.assign({}, def.rect), tile: def.tile,
       roads: def.roads.map(r => Object.assign({}, r)), aisles: def.aisles.map(r => Object.assign({}, r)),
-      plots: def.plots.map(p => p.slice()), houses: def.houses.map(h => Object.assign({}, h)),
+      plots: def.plots.map(p => p.slice()), lots: (def.lots || []).map(p => p.slice()), houses: def.houses.map(h => Object.assign({}, h)),
       special: def.special.map(p => p.slice()), far: def.far.slice() };
     D.houses.forEach((h, j) => { h.lv = openLv; h.v = (d + j) % 3; h.district = d; h.hid = 'd' + d + '-' + j; });
     return (districtCache[d] = D);
   }
   const openDistricts = lv => Array.from({ length: openDistrictCount(lv) }, (_, d) => district(d));
+  const facLotList = lv => { const out = []; for (const D of openDistricts(lv)) D.lots.forEach(([x, y], j) => out.push({ d: D.d, j, x, y, label: D.label })); return out; };   // 拡張32：開いた区画の施設用地（2×2マス）の一覧
+  const lotName = L => L.label + 'の施設用地' + (L.j + 1);
   const plotTileHome = i => (i < PLOT_TILES.length ? PLOT_TILES[i] : district(distOfPlot(i)).plots[i - DIST_PLOT_OFF[distOfPlot(i)]]);   // 畑の元の位置
   const plotTile = i => { const q = state.plotPos && state.plotPos[i]; return q ? [q.tx, q.ty] : plotTileHome(i); };              // 拡張6：引越しした畑は plotPos の位置。畑の名前は番号に付くので、畑と一緒に動く
   const districtHousesAt = lv => (lv < DIST_FIRST_LV || lv >= DIST_FIRST_LV + DIST_COUNT ? [] : district(lv - DIST_FIRST_LV).houses.filter(h => h.lv === lv));
@@ -2920,6 +2926,9 @@
       s.townExp = nat(d.townExp);
       // 拡張3：version 15 以前は Lv8 が上限で、町経験値がそれを超えて貯まっていることがある。町経験値はそのまま残し、通常のレベル計算で届いているレベル・区画を反映する（Lv8 以下の町は今までと同じ形で、新区画は閉じたまま）
       s.gold = nat(d.gold);
+      // 拡張32：畑の上限が48に減った。48番以降に作ってあった畑（作物が植わっていた畑も）は、作ったお金（100G）を返して取り除く
+      { const nb = Array.isArray(d.plotBuilt) ? d.plotBuilt.length : 0, np = Array.isArray(d.plots) ? d.plots.length : 0;
+        for (let i = 48; i < Math.max(nb, np); i++) if ((d.plotBuilt && d.plotBuilt[i] === true) || (d.plots && d.plots[i])) s.gold += PLOT_BUILD_COST; }
       const lv = townLevelOf(s.townExp), open = plotsForLevel(lv);
       s.plots = Array(Math.max(MAX_PLOTS, open)).fill(null);   // 新区画の畑の分も   // version 6 以前の plots（9要素）はそのまま先頭に入る
       for (let i = 0; i < open; i++) {
@@ -5064,7 +5073,7 @@
   document.querySelectorAll('img[data-icon]').forEach(im => { im.src = iconURL(im.dataset.icon); });
 
   // ---------- 地面タイル ----------
-  const TILE = { GRASS: 0, PLAZA: 1, STONE: 2, DIRT: 3, FIELD: 4, HILL: 5, CLIFF: 6, STAIRS: 7, WATER: 8, BRIDGE: 9, FEST: 10, WILD: 11, ASPHALT: 12 };   // ASPHALT（拡張16）：自分で敷いた「道路」   // WILD：まだ開いていない土地（拡張3）
+  const TILE = { GRASS: 0, PLAZA: 1, STONE: 2, DIRT: 3, FIELD: 4, HILL: 5, CLIFF: 6, STAIRS: 7, WATER: 8, BRIDGE: 9, FEST: 10, WILD: 11, ASPHALT: 12, LOT: 13 };   // LOT（拡張32）：施設用地   // ASPHALT（拡張16）：自分で敷いた「道路」   // WILD：まだ開いていない土地（拡張3）
   // 地面のタイル表（最大範囲 WORLD。負の座標も持てるようにずらして持つ）
   const ground = { x0: WORLD.x0, y0: WORLD.y0, w: WORLD.x1 - WORLD.x0, h: WORLD.y1 - WORLD.y0, a: [] };
   // 拡張3：新区画の道・畑などは基本の地面より優先（DOVR）。町（Lv8 の範囲）の外は、開いた区画なら草地、そうでなければ「まだ開いていない土地」
@@ -5103,6 +5112,7 @@
       const grown = D.growLv <= lv;
       D.roads.forEach(r => put(r, TILE.STONE));
       if (grown) D.aisles.forEach(r => put(r, TILE.DIRT));
+      for (const [x, y] of D.lots) put({ x, y, w: 2, h: 2 }, TILE.LOT);   // 拡張32：施設用地
       for (let j = 0; j < D.plots.length; j++) { const gi = DIST_PLOT_OFF[D.d] + j; if (!state.plotBuilt[gi]) continue; const [x, y] = plotTile(gi); put({ x, y, w: 2, h: 2 }, TILE.FIELD); }   // 拡張6：畑の今の位置（位置は plotTile が決める）。拡張28：作ってある畑だけ
       for (const [x, y, v] of D.special) DOVR.set(x + ',' + y, TILE[v]);
     }
@@ -5199,6 +5209,11 @@
     if (r() < .18) { px(c, ox + 3 + Math.floor(r() * 10), oy + 10, '#6b4a2c', 2, 3); }   // 切り株
   }
   // 地面を焼く（表示範囲だけ）。戻り値は { cv, x, y }（x, y はドット座標の左上）
+  function paintLot(c, ox, oy, r) {           // 拡張32：施設用地の砂利
+    px(c, ox, oy, '#b3aa99', T, T);
+    for (let k = 0; k < 12; k++) px(c, ox + Math.floor(r() * T), oy + Math.floor(r() * T), '#9d9584');
+    for (let k = 0; k < 8; k++) px(c, ox + Math.floor(r() * T), oy + Math.floor(r() * T), '#c6bda9');
+  }
   function bakeGround(lv) {
     const B = BOUNDS(lv), cv = document.createElement('canvas');
     cv.width = (B.x1 - B.x0) * T; cv.height = (B.y1 - B.y0) * T;
@@ -5215,6 +5230,7 @@
       else if (t === TILE.WATER) paintWater(c, ox, oy, r, x, y);
       else if (t === TILE.BRIDGE) paintBridge(c, ox, oy, r, x, y);
       else if (t === TILE.WILD) paintWild(c, ox, oy, r, x, y);
+      else if (t === TILE.LOT) paintLot(c, ox, oy, r);
       else paintDirt(c, ox, oy, r);
       // 草との境目をギザギザにして馴染ませる
       const own = OWNR.has(x + ',' + y) && (t === TILE.STONE || t === TILE.DIRT || t === TILE.ASPHALT);          // 自分で敷いた道（拡張4・16は全種類）：丘の草にも馴染ませ、つながり方（角・交差）に合わせて角を丸める
@@ -5300,6 +5316,13 @@
       px(c, R.x + 4, R.y + PLOT_PX - 12, '#5a3a22', 2, 8);
       px(c, R.x + 1, R.y + PLOT_PX - 17, '#a4763f', 8, 6); px(c, R.x + 2, R.y + PLOT_PX - 16, '#e8dcc0', 6, 1); px(c, R.x + 2, R.y + PLOT_PX - 14, '#e8dcc0', 6, 1);
     }
+  }
+  function drawFacLot(c, L) {           // 拡張32：施設用地の点線の枠と看板（砂利は bakeGround が描く）
+    const R = { x: L.x * T, y: L.y * T, w: PLOT_PX, h: PLOT_PX };
+    c.save(); c.strokeStyle = 'rgba(70,70,78,.8)'; c.lineWidth = 1; c.setLineDash([4, 3]);
+    c.strokeRect(R.x + 1.5, R.y + 1.5, PLOT_PX - 3, PLOT_PX - 3); c.restore();
+    px(c, R.x + 4, R.y + PLOT_PX - 12, '#5a3a22', 2, 8);
+    px(c, R.x + 1, R.y + PLOT_PX - 17, '#66707c', 8, 6); px(c, R.x + 2, R.y + PLOT_PX - 16, '#e8e8ea', 6, 1); px(c, R.x + 2, R.y + PLOT_PX - 14, '#e8e8ea', 6, 1);
   }
   for (let i = 0; i < PLOT_TILES.length; i++) plotImg(i);
 
@@ -6046,6 +6069,7 @@
           draw: c => { if (pk < 1) { const sc = 1 + Math.sin(pk * Math.PI) * .4; c.save(); c.translate(fx, fy); c.scale(sc, sc); c.drawImage(s, -(s.width >> 1), -s.height + 1); c.restore(); } else c.drawImage(s, fx - (s.width >> 1), fy - s.height + 1); } });
       });
     });
+    for (const L of facLotList(townLevel())) drawFacLot(ctx, L);   // 拡張32：施設用地
     if (ownsHelper('hp04') && AP > 0) {                          // 水やり少年：畑の区画を順にめぐる（演出のみ）
       const n = Math.min(AP, 6), cyc = ts / 3.2, a = Math.floor(cyc) % n, b2 = (a + 1) % n, f = cyc % 1;
       const net = roadNet(builtLevel), ease = f < .7 ? f / .7 : 1;                       // 歩くのは3.2秒のうち最初の70%、残りは水やり（従来どおり）。道の上だけを歩く
@@ -7633,6 +7657,17 @@
     const el = $('pbRem'); if (el && plotWipAt(pbPlot)) el.textContent = fmtTime(plotWipAt(pbPlot).readyAt - now());
   }
   $('pbClose').onclick = () => { $('plotBuildPanel').style.display = 'none'; };
+  // ---------- 施設用地をタップしたときのパネル（拡張32） ----------
+  function openLotPanel(li) {
+    const L = facLotList(townLevel())[li]; if (!L) return;
+    $('lotTitle').textContent = lotName(L);
+    const body = $('lotBody'); body.innerHTML = '';
+    const d = document.createElement('div'); d.className = 'mline';
+    d.textContent = 'ここは施設用地です。あとから、この区画の施設がここに建てられます。いまは、道や柵や畑は作れません。';
+    body.appendChild(d);
+    $('lotPanel').style.display = 'flex';
+  }
+  $('lotClose').onclick = () => { $('lotPanel').style.display = 'none'; };
   function openSkip(fac) {
     skipFilter = fac || null;
     $('drillPanel').style.display = 'none'; ds = null;
@@ -7830,6 +7865,11 @@
     }
     return -1;
   }
+  function lotAt(sx, sy) {           // 拡張32：施設用地のタップ判定
+    const w = toWorld(sx, sy), list = facLotList(townLevel());
+    for (let li = 0; li < list.length; li++) { const L = list[li]; if (w.x >= L.x * T && w.x < (L.x + 2) * T && w.y >= L.y * T && w.y < (L.y + 2) * T) return li; }
+    return -1;
+  }
   let mode = null, touched = new Set();
   function apply(i) {
     if (roadMode || moveMode || i < 0 || touched.has(i)) return;     // 道づくりモード中は、畑の操作はできない
@@ -7952,7 +7992,7 @@
     return out;
   }
   const inOpenArea = (tx, ty, lv) => { const b = BOUNDS0(Math.min(8, lv)); if (tx >= b.x0 && tx < b.x1 && ty >= b.y0 && ty < b.y1) return true; return openDistricts(lv).some(D => tx >= D.rect.x0 && tx < D.rect.x1 && ty >= D.rect.y0 && ty < D.rect.y1); };
-  const TILE_WHY = { [TILE.FIELD]: '畑の上には敷けません', [TILE.WATER]: '川の上には敷けません', [TILE.BRIDGE]: '橋の上には敷けません', [TILE.PLAZA]: '広場の上には敷けません', [TILE.FEST]: '広場の上には敷けません', [TILE.STONE]: 'すでに道があります', [TILE.DIRT]: 'すでに道があります', [TILE.ASPHALT]: 'すでに道があります', [TILE.CLIFF]: '崖の上には敷けません', [TILE.STAIRS]: '石段の上には敷けません', [TILE.WILD]: 'まだ開いていない土地です' };
+  const TILE_WHY = { [TILE.FIELD]: '畑の上には敷けません', [TILE.WATER]: '川の上には敷けません', [TILE.BRIDGE]: '橋の上には敷けません', [TILE.PLAZA]: '広場の上には敷けません', [TILE.FEST]: '広場の上には敷けません', [TILE.STONE]: 'すでに道があります', [TILE.DIRT]: 'すでに道があります', [TILE.ASPHALT]: 'すでに道があります', [TILE.CLIFF]: '崖の上には敷けません', [TILE.STAIRS]: '石段の上には敷けません', [TILE.WILD]: 'まだ開いていない土地です', [TILE.LOT]: '施設用地には敷けません' };
   let roadBlkCache = null, roadBlkKey = '';
   function roadWhy(tx, ty, blk) {                           // 敷けない理由（敷けるなら ''）
     const lv = townLevel(), t = tileAt(tx, ty);
@@ -8142,7 +8182,7 @@
     return out;
   }
   const RELOC_TILE_WHY = { [TILE.FIELD]: '畑の上には置けません', [TILE.WATER]: '川の上には置けません', [TILE.BRIDGE]: '橋の上には置けません', [TILE.PLAZA]: '広場の上には置けません', [TILE.FEST]: '広場の上には置けません',
-                           [TILE.STONE]: '道の上には置けません', [TILE.DIRT]: '道の上には置けません', [TILE.ASPHALT]: '道の上には置けません', [TILE.CLIFF]: '崖の上には置けません', [TILE.STAIRS]: '石段の上には置けません', [TILE.WILD]: 'まだ開いていない土地には置けません' };
+                           [TILE.STONE]: '道の上には置けません', [TILE.DIRT]: '道の上には置けません', [TILE.ASPHALT]: '道の上には置けません', [TILE.CLIFF]: '崖の上には置けません', [TILE.STAIRS]: '石段の上には置けません', [TILE.WILD]: 'まだ開いていない土地には置けません', [TILE.LOT]: '施設用地には置けません' };
   function relocTileWhy(tx, ty) {
     const t = tileAt(tx, ty);
     if (t === -1 || !inOpenArea(tx, ty, townLevel())) return t === TILE.WILD ? RELOC_TILE_WHY[TILE.WILD] : 'ここは地図の外です（まだ開いていない土地）';
@@ -8688,6 +8728,7 @@
     if (i < 0) {
       let tag = hitBoard(ex(e), ey(e)) ? 'board' : hitBell(ex(e), ey(e)) ? 'bell' : (hitFac(ex(e), ey(e)) ? 'fac:' + hitFac(ex(e), ey(e)) : hitTower(ex(e), ey(e)) ? 'tower' : hitMine(ex(e), ey(e)) ? 'mine' : hitFish(ex(e), ey(e)) ? 'fish' : hitMuseum(ex(e), ey(e)) ? 'museum' : false);
       if (!tag && !tutActive()) { const os = hitObj(ex(e), ey(e)); if (os) { objTapSel = os; tag = 'obj'; } }   // 拡張15：家・木・飾りのタップで小さなパネル
+      if (!tag && !tutActive()) { const li = lotAt(ex(e), ey(e)); if (li >= 0) tag = 'lot:' + li; }   // 拡張32：施設用地
       startPan(ex(e), ey(e), tag); return;
     }   // 区画の外 → カメラ（掲示板の上のタップは注文パネル）
     gesture = 'farm';                                         // 区画の上 → なぞり優先（カメラは動かさない）
@@ -8734,7 +8775,7 @@
       const tapped = e.type === 'pointerup' && gesture === 'pan' && pan && pan.tap && pan.moved < 8 ? pan.tap : null;
       gesture = null; mode = null; touched = new Set(); canvas.classList.remove('grabbing');
       if (tapped === 'mv') toast('引越しできるのは加工施設・家・木・飾り・畑・柵だけです（時計塔・広場などは動かせません）', 2600);
-      else if (tapped === 'board') openOrders(); else if (tapped === 'bell') ringBell(); else if (tapped === 'tower') openDrill(); else if (tapped === 'mine') openMine(); else if (tapped === 'fish') openFish(); else if (tapped === 'museum') openMuseum(); else if (tapped && tapped.startsWith('fac:')) openFac(tapped.slice(4)); else if (tapped === 'obj' && objTapSel) openObjPanel(objTapSel);
+      else if (tapped === 'board') openOrders(); else if (tapped === 'bell') ringBell(); else if (tapped === 'tower') openDrill(); else if (tapped === 'mine') openMine(); else if (tapped === 'fish') openFish(); else if (tapped === 'museum') openMuseum(); else if (tapped && tapped.startsWith('fac:')) openFac(tapped.slice(4)); else if (tapped === 'obj' && objTapSel) openObjPanel(objTapSel); else if (tapped && tapped.startsWith('lot:')) openLotPanel(+tapped.slice(4));
     }
     else if (gesture === 'pinch' && ptrs.size === 1) { const [q] = ptrs.values(); startPan(q.x, q.y); }
   };
@@ -8838,6 +8879,7 @@
       info: () => ({ mode: moveMode, sel: moveSel && { t: moveSel.t, id: moveSel.id }, bar: $('moveBar').style.display, tip: $('moveBarTip').textContent, cancelShown: $('moveCancel').style.display !== 'none', btn: { pressed: $('moveHud').getAttribute('aria-pressed'), disabled: $('moveHud').disabled }, palette: getComputedStyle($('palette')).pointerEvents }) },
     fmode: { mode: () => fenceMode, set: on => setFenceMode(on), act: (tx, ty) => fenceModeAct(tx, ty), resetStroke: () => { fStroke = null; }, kind: () => fStroke && fStroke.kind, info: () => ({ mode: fenceMode, bar: $('fenceBar').style.display, btn: { pressed: $('fenceHud').getAttribute('aria-pressed'), disabled: $('fenceHud').disabled } }) },
     museum: () => JSON.parse(JSON.stringify(state.museum)), museumInfo: () => ({ total: museumTotal(), donated: museumCount(), recipeOpen: museumRecipeOpen(), cats: museumCats().map(c => c.items.length), bundles: MUSEUM_BUNDLES.map(b => ({ id: b.id, got: bundleGot(b), need: bundleNeed(b), done: bundleDone(b) })) }), museumCenter: () => scr(LAYOUT.museum.x, LAYOUT.museum.y - 22),
+    lotInfo: () => facLotList(townLevel()).map(L => ({ d: L.d, j: L.j, x: L.x, y: L.y, name: lotName(L) })), lotCenter: li => { const L = facLotList(townLevel())[li]; return L ? scr((L.x + 1) * T, (L.y + 1) * T) : null; },
     road: { mode: () => roadMode, set: on => setRoadMode(on), why: (tx, ty) => roadWhy(tx, ty), ok: () => [...roadOkSet()], own: () => [...OWNR], log: () => roadLog.slice(), clearLog: () => { roadLog.length = 0; },
       tileScreen: (tx, ty) => scr(tx * T + T / 2, ty * T + T / 2), cost: ROAD_COST, roads: () => JSON.parse(JSON.stringify(state.roads)), type: () => roadType, setType: i => { roadType = i; if (roadMode) { renderRoadTypes(); roadTip(); } }, types: () => ROAD_TYPES.map(r => ({ name: r.name, cost: r.cost, unlockLv: r.unlockLv })), tile: (tx, ty) => tileAt(tx, ty), dirty: () => roadsDirty, info: () => ({ mode: roadMode, bar: $('roadBar').style.display, btn: { pressed: $('roadHud').getAttribute('aria-pressed'), disabled: $('roadHud').disabled }, palette: getComputedStyle($('palette')).pointerEvents }) },
     expNeed: lv => townExpNeed(lv),

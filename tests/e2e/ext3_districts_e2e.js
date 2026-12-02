@@ -25,7 +25,7 @@ let pg0=await boot(null);const FRESH=await st(pg0);const C=await H(pg0,'constant
 // しきい値の式（このテストに別に書いた）
 const NEED=[0,30,120,300,600,1100,1800,2800,4000,5600,7600,10200];
 const need=lv=>{while(NEED.length<lv)NEED.push(Math.round(NEED[NEED.length-1]*1.35/100)*100);return NEED[lv-1];};
-const DIST_PLOTS=[8,8,16,8,16,8,16],DIST_HOUSES=[1,4,5,1,5,1,4];
+const DIST_PLOTS=[4,4,4,2,4,2,4],DIST_HOUSES=[1,4,5,1,5,1,4];   // 拡張32：畑は合計48
 const plotsAt=lv=>lv<=8?[6,9,12,14,16,18,20,24][lv-1]:24+DIST_PLOTS.slice(0,Math.min(7,lv-8)).reduce((a,c)=>a+c,0);
 const levelOfExp=exp=>{let l=1;while(l<25&&need(l+1)<=exp)l++;return l;};
 function base(exp,o={}){const s=clone(FRESH),T=Date.now();s.tutorial.done=true;s.tutorial.step=10;s.townExp=exp;s.gold=o.gold||1000;delete s.plotBuilt;delete s.plotWip;   // 拡張28：このテストの種は「そのレベルまで育った町」＝旧セーブ扱い（移行で上限まで作ってある）
@@ -71,7 +71,7 @@ const ORDER=['東の区画','北の区画','西の区画','東の奥の区画','
       const want=['新区画:'+D+'がひらきました','畑:上限 +'+DIST_PLOTS[d]+'区画（全部で'+x.plots+'区画まで作れます）','町:家が'+DIST_HOUSES[d]+'軒ふえました'];
       ok(panel.lvOpen&&want.every(w=>rows.includes(w))&&!panel.lvPanel.big,'[Lv'+lv+'] レベルアップのパネル：'+rows.join('／'));
     } else {
-      ok(x.lv===16&&x.plots===104&&addP===0&&x.open.length===7&&x.next===null&&!rows.some(r=>r.startsWith('新区画')),'[Lv16] 土地は増えない（畑104のまま・区画は全7つ・次の区画なし）。パネル：'+rows.join('／'));
+      ok(x.lv===16&&x.plots===48&&addP===0&&x.open.length===7&&x.next===null&&!rows.some(r=>r.startsWith('新区画')),'[Lv16] 土地は増えない（畑48のまま・区画は全7つ・次の区画なし）。パネル：'+rows.join('／'));
       ok(JSON.stringify(x.boundsTiles)==='{"x0":-34,"y0":-12,"x1":42,"y1":24}','[Lv16] 地図の範囲は最終形のまま：'+JSON.stringify(x.boundsTiles));
     }
     if(lv===9){await pg.screenshot({path:O+'150_lv9_panel.png'});}
@@ -93,7 +93,7 @@ const ORDER=['東の区画','北の区画','西の区画','東の奥の区画','
 log('--- 区画の形 ---');
 {
   const pg=await boot(base(need(15)));const x=await X(pg),road=await H(pg,'roadInfo'),bl=await H(pg,'blockers');
-  ok(x.lv===15&&x.open.length===7&&x.plots===104,'[Lv15] 区画 7（'+x.open.map(d=>d.label).join('・')+'）・畑 '+x.plots);
+  ok(x.lv===15&&x.open.length===7&&x.plots===48,'[Lv15] 区画 7（'+x.open.map(d=>d.label).join('・')+'）・畑 '+x.plots);
   ok(JSON.stringify(x.boundsTiles)==='{"x0":-34,"y0":-12,"x1":42,"y1":24}','[最終形] 地図は x −34〜42 × y −12〜24：'+JSON.stringify(x.boundsTiles));
   const T=16,main=new Set(road.main),plaza='1,5';
   // 道：区画の道・通路のマスはすべて広場からつながる網（main）に入る
@@ -124,18 +124,18 @@ log('--- 新区画の畑 ---');
 {
   const s=base(need(9),{storage:{wheat:0}});
   const pg=await boot(s,{clock:true});let x=await X(pg);
-  ok(x.plots===32&&x.names.slice(24,32).join()==='東1,東2,東3,東4,東5,東6,東7,東8','[名前] 東の区画の畑は「東1」〜「東8」');
+  ok(x.plots===28&&x.names.slice(24,28).join()==='東1,東2,東3,東4','[名前] 東の区画の畑は「東1」〜「東4」');
   await pg.locator('#palette [data-crop="wheat"]').click();
-  for(const j of [24,25,26,27,28,29,30,31]){const P=x.open[0].plots[j-24];await H(pg,'camSet',(P[0]+1)*16,(P[1]+1)*16,1);await pg.clock.runFor(120);const c=await H(pg,'plotCenter',j);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(40);}
+  for(const j of [24,25,26,27]){const P=x.open[0].plots[j-24];await H(pg,'camSet',(P[0]+1)*16,(P[1]+1)*16,1);await pg.clock.runFor(120);const c=await H(pg,'plotCenter',j);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(40);}
   let g=await st(pg);
-  const planted=g.plots.slice(24,32).filter(p=>p&&p.crop==='wheat');
-  ok(planted.length===8&&planted.every(p=>p.readyAt-p.plantedAt===C.CROPS.wheat.growMs),'[植える] 東の区画の8区画に小麦を植えられる（育つ時間は短縮なし：'+C.CROPS.wheat.growMs/60000+'分）');
+  const planted=g.plots.slice(24,28).filter(p=>p&&p.crop==='wheat');
+  ok(planted.length===4&&planted.every(p=>p.readyAt-p.plantedAt===C.CROPS.wheat.growMs),'[植える] 東の区画の4区画に小麦を植えられる（育つ時間は短縮なし：'+C.CROPS.wheat.growMs/60000+'分）');
   const riv=(await H(pg,'mapInfo')).riverPlots;ok(riv.every(k=>k<24),'[川沿い] 川沿いの区画は町の中だけ（'+riv.join(',')+'）');
   await pg.clock.runFor(C.CROPS.wheat.growMs+1000);await pg.waitForTimeout(100);
   const w0=(await st(pg)).storage.wheat;
-  for(const j of [24,25,26,27,28,29,30,31]){const P=x.open[0].plots[j-24];await H(pg,'camSet',(P[0]+1)*16,(P[1]+1)*16,1);await pg.clock.runFor(120);const c=await H(pg,'plotCenter',j);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(40);}
+  for(const j of [24,25,26,27]){const P=x.open[0].plots[j-24];await H(pg,'camSet',(P[0]+1)*16,(P[1]+1)*16,1);await pg.clock.runFor(120);const c=await H(pg,'plotCenter',j);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(40);}
   g=await st(pg);
-  ok(g.storage.wheat-w0===8*C.CROPS.wheat.yield&&g.plots.slice(24,32).every(p=>p===null),'[収穫] 8区画から小麦 +'+(g.storage.wheat-w0)+'（'+8*C.CROPS.wheat.yield+'）');
+  ok(g.storage.wheat-w0===4*C.CROPS.wheat.yield&&g.plots.slice(24,28).every(p=>p===null),'[収穫] 4区画から小麦 +'+(g.storage.wheat-w0)+'（'+4*C.CROPS.wheat.yield+'）');
   await pg.context().close();
   // 住人：レベルアップ（Lv11：東・北・西）で集まるとき、新区画の道の奥から広場へ。道の上だけ
   const p2=await boot(base(need(11)-5));await H(p2,'walkClear');await H(p2,'gainExp',5);await p2.waitForTimeout(3500);
@@ -173,10 +173,10 @@ log('--- v15 のセーブ ---');
   // 読み込んだあと、さらに経験値が入ると、次のレベルへ
   {const s2=base(9999);s2.saveVersion=15;s2.plots=Array(24).fill(null);const pg=await boot(s2);const a=await X(pg);await H(pg,'gainExp',need(12)-a.exp);await pg.waitForTimeout(500);const b2=await X(pg);
    ok(a.lv===11&&b2.lv===12&&b2.exp===need(12)&&b2.plots===plotsAt(12),'[上限超え] 読み込んだあと、続けて町経験値が入ると Lv11 → Lv12（畑 '+a.plots+' → '+b2.plots+'）');await pg.context().close();}
-  // v16：新区画の畑の中身が残る（41番目＝西の区画の1番目の畑）
-  const s=base(need(11));s.plots=Array(44).fill(null);s.plots[40]={crop:'carrot',plantedAt:T-1000,readyAt:T+200000};
+  // v16：新区画の畑の中身が残る（33番目＝西の区画の1番目の畑。拡張32の番号）
+  const s=base(need(11));s.plots=Array(36).fill(null);s.plots[32]={crop:'carrot',plantedAt:T-1000,readyAt:T+200000};
   const pg=await boot(s);await pg.reload();await pg.waitForTimeout(500);const g=await st(pg);
-  ok(g.plots.length>=44&&g.plots[40]&&g.plots[40].crop==='carrot','[v16] 西の区画の畑（41番目）の中身が、保存して読み直しても残る');
+  ok(g.plots.length>=36&&g.plots[32]&&g.plots[32].crop==='carrot','[v16] 西の区画の畑（33番目）の中身が、保存して読み直しても残る');
   await pg.context().close();
 }
 
@@ -198,8 +198,8 @@ for(const [w,h,name,dsf] of [[1180,820,'タブレット横',1],[390,844,'スマ�
   if(w>600)await pg.screenshot({path:O+'151_lv15_whole_map_tablet.png'});else await pg.screenshot({path:O+'151_lv15_whole_map_phone.png'});
   ok(x.tag===null,'['+name+'] Lv15 では次の区画がないので札は出ない');
   // 端の区画（東の奥）の畑を、拡大してタップ → 植えるパネル
-  const far=x.open[3];await H(pg,'camSet',(far.plots[3][0]+1)*16,(far.plots[3][1]+1)*16,1);await pg.waitForTimeout(200);
-  const idx=56+3,c=await H(pg,'plotCenter',idx);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(200);
+  const far=x.open[3];await H(pg,'camSet',(far.plots[1][0]+1)*16,(far.plots[1][1]+1)*16,1);await pg.waitForTimeout(200);
+  const idx=36+1,c=await H(pg,'plotCenter',idx);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(200);
   ok(await pg.isVisible('#popup'),'['+name+'] 東の奥の区画の畑（'+x.names[idx]+'）をタップすると、植えるパネルが出る');
   await pg.locator('#popupRow button').first().click();await pg.waitForTimeout(150);const g=await st(pg);
   ok(g.plots[idx]&&g.plots[idx].crop,'['+name+'] 東の奥の区画の畑に植えられる（'+(g.plots[idx]&&g.plots[idx].crop)+'）');

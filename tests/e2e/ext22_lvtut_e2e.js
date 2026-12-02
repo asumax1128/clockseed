@@ -1,5 +1,5 @@
 // 拡張22「レベルアップ時チュートリアル」の通しテスト
-//  ① Ver. 1.31
+//  ① Ver. 1.32
 //  ② Lv3：特殊ドリルの行に「時計塔のドリルから遊べます」の説明が付く
 //  ③ Lv5：釣りの行（看板タップ・30分）が出る
 //  ④ Lv6：採掘の行と「石の道」の行が出る
@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
     return [pg, rows];
   }
 
-  { const pg = await boot(null); ok(await pg.locator('.tver').innerText() === 'Ver. 1.31', '① タイトルは Ver. 1.31'); await pg.context().close(); }
+  { const pg = await boot(null); ok(await pg.locator('.tver').innerText() === 'Ver. 1.32', '① タイトルは Ver. 1.32'); await pg.context().close(); }
 
   let [pg, rows] = await levelUpTo(3);
   let sp = rows.find(r => r.ck === '特殊ドリル');

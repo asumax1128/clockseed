@@ -24,6 +24,7 @@
   #zoomBtns button:disabled{opacity:.4;cursor:default}
   #sndBtns{display:flex;gap:2px;margin-left:auto}
   #logLine{flex:1 1 220px;min-width:160px;max-width:520px;display:flex;align-items:center;gap:6px;padding:3px 10px;border:0;font-family:inherit;color:var(--ink);font-size:13px;font-weight:bold;cursor:pointer;overflow:hidden;text-align:left}
+  #buffLine{padding:2px 12px;font-size:12px;font-weight:bold;color:var(--ink-soft)}
   #logLine .lgi{font-size:12px;flex-shrink:0}#logLine.away{background:#fff0c8}
   #logText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   #logText.flow{animation:logflow .5s ease-out}
@@ -653,6 +654,7 @@
     <button id="logLine" class="pix" title="最近の出来事（タップで履歴）"><span class="lgi">▸</span><span id="logText">出来事がここに流れます</span></button>
     <span id="sndBtns"><button id="bgmBtn" class="pix sndbtn" aria-pressed="true" title="BGM（音楽）のオン・オフ">♪ BGM</button><button id="seBtn" class="pix sndbtn" aria-pressed="true" title="効果音のオン・オフ">♬ <span class="sfull">効果音</span><span class="sshort">SE</span></button></span>
   </div>
+<div id="buffLine" class="pix" style="display:none"></div>
 <span id="topBrk" aria-hidden="true"></span>
 <div id="visitBar" class="pix" style="display:none"><span id="visitText"></span><button class="tool pix act" id="visitEnd">見学を終わる</button></div>
 <div id="editBar" class="pix" style="display:none"><span class="rbt"><b>町の編集</b></span><button id="roadHud" class="pix" aria-pressed="false" title="道づくり（草地に道を敷く・1マス10G）"><span id="roadHudText">道づくり</span></button><button id="fenceHud" class="pix" aria-pressed="false" title="柵モード（なぞって一気に置く・片付ける）"><span id="fenceHudText">柵</span></button><button id="moveHud" class="pix" aria-pressed="false" title="引越し（施設・家・木・飾り・畑を別の空き地へ動かす）"><span id="moveHudText">引越し</span></button></div>
@@ -786,7 +788,7 @@
     </div>
     <div id="titleMode" class="tmode"></div>
   </div>
-  <div class="tver">Ver. 1.32</div>
+  <div class="tver">Ver. 1.33</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="resetConfirm" class="overlay" style="z-index:95"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="resetQ">
@@ -1900,7 +1902,8 @@
   'use strict';
   const RARITIES = ['C', 'R', 'SR', 'UR'];
   const RARITY_LABEL = { C: 'コモン', R: 'レア', SR: 'SR', UR: '激レア' };
-  const RATES = { C: 55, R: 30, SR: 12, UR: 3 };              // 排出率（％）。レア度の中では均等に選ぶ
+  const RATES = { C: 55, R: 30, SR: 12, UR: 3 };
+  const BOOST_RATES = { C: 30, R: 20, SR: 40, UR: 10 };   // 食事バフ（拡張33）：次の1回のSR以上率を50%にする              // 排出率（％）。レア度の中では均等に選ぶ
   const COST = 20;                                              // 1回に必要なカケラ
   // 天井：「該当レア度以上が出ない回数」がこの値に達したら次の1回は確定。
   // 9/24/49 ＝ 10回目／25回目／50回目が確定（例：9回連続コモンの次の10回目はレア以上確定）
@@ -1994,22 +1997,23 @@
   }
 
   // 排出するレア度を抽選（min：このレア度以上に限る＝天井）
-  function drawRarity(rng, min) {
+  function drawRarity(rng, min, rates) {
     const list = RARITIES.slice(min ? RARITIES.indexOf(min) : 0);
-    const total = list.reduce((a, r) => a + RATES[r], 0);
+    const rt = rates || RATES;
+    const total = list.reduce((a, r) => a + rt[r], 0);
     let x = rng() * total;
-    for (const r of list) { if (x < RATES[r]) return r; x -= RATES[r]; }
+    for (const r of list) { if (x < rt[r]) return r; x -= rt[r]; }
     return list[list.length - 1];
   }
   const pityNeed = g => (g.pity.ur >= PITY.ur ? 'UR' : g.pity.sr >= PITY.sr ? 'SR' : g.pity.r >= PITY.r ? 'R' : null);
 
   // 1回引く。g を更新して結果を返す。
   // 結果：{ id, cat, rarity, isNew, fixed, forced, dup:null|'fert'|'shards', fert, shards, units }
-  function pullOnce(g, rng) {
+  function pullOnce(g, rng, boost) {
     const forced = pityNeed(g);
     let item, fixed = false;
     if (!g.firstUsed) { item = byId[FIRST_ID]; fixed = true; g.firstUsed = true; }   // 初回固定（天井カウンタは通常どおり進める）
-    else { const pool = byRarity[drawRarity(rng, forced)]; item = pool[Math.floor(rng() * pool.length)]; }
+    else { const pool = byRarity[drawRarity(rng, forced, boost && !forced ? BOOST_RATES : null)]; item = pool[Math.floor(rng() * pool.length)]; }
     const ri = RARITIES.indexOf(item.r);                       // 該当レア度以上が出たらリセット、出なければ+1
     g.pity.r = ri >= 1 ? 0 : g.pity.r + 1;
     g.pity.sr = ri >= 2 ? 0 : g.pity.sr + 1;
@@ -2026,7 +2030,7 @@
   }
   const dexCount = g => ITEMS.filter(it => g.dex[it.id]).length;
 
-  root.ClockseedGacha = { ITEMS, byId, byRarity, RARITIES, RARITY_LABEL, RATES, COST, PITY, FIRST_ID, FERT_ID, DUP_FERT, DUP_SHARDS,
+  root.ClockseedGacha = { ITEMS, byId, byRarity, RARITIES, RARITY_LABEL, RATES, BOOST_RATES, COST, PITY, FIRST_ID, FERT_ID, DUP_FERT, DUP_SHARDS,
                           CATS, CAT_ORDER, freshState, sanitize, drawRarity, pityNeed, pullOnce, dexCount };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -2533,6 +2537,11 @@
                 product: { key: 'kanroni', name: 'フナの甘露煮', icon: 'ic_kanroni', qty: 1, price: 170, orderExp: 25, orderQty: [1, 3] } },
     meuniere: { building: 'kitchen', unlockLv: 6, inputs: { nijimasu: 1 }, ms: 40 * 60 * 1000,
                 product: { key: 'meuniere', name: 'ニジマスのムニエル', icon: 'ic_meuniere', qty: 1, price: 420, orderExp: 30, orderQty: [1, 3] } },
+    // 料理（拡張33）：作って売る・注文に出す・食べる（回数制バフ）。食べる仕組みは EATABLE 側
+    soup:     { building: 'kitchen', unlockLv: 3, inputs: { carrot: 1, tomato: 1, potato: 1 }, ms: 10 * 60 * 1000,
+                product: { key: 'soup', name: '野菜スープ', icon: 'ic_soup', qty: 1, price: 180, orderExp: 22, orderQty: [1, 3] } },
+    omelette: { building: 'kitchen', unlockLv: 5, inputs: { egg: 1, milk: 1 }, ms: 10 * 60 * 1000,
+                product: { key: 'omelette', name: 'オムレツ', icon: 'ic_omelette', qty: 1, price: 200, orderExp: 24, orderQty: [1, 3] } },
   };
   // 倉庫に入るもの全て（作物＋加工品）
   const ITEMS = {};
@@ -2541,6 +2550,18 @@
     const pr = r.product;
     ITEMS[pr.key] = { name: pr.name, icon: pr.icon, price: pr.price, orderExp: pr.orderExp, orderQty: pr.orderQty, building: r.building, recipe: rk };
   }
+  // 食べられる料理（拡張33）：buff＝state.buffs のキー、n＝1個で増える回数。特上品（pr_）も同じ料理として食べられる
+  const EATABLE = {
+    soup:       { buff: 'harvest', n: 3, label: '次の3回の収穫が +1個' },
+    omelette:   { buff: 'proc',    n: 3, label: '次の3回の加工時間が −25%' },
+    shioyaki:   { buff: 'fish',    n: 3, label: '次の3回の釣りで、レアな魚が出やすくなる' },
+    kanroni:    { buff: 'fish',    n: 3, label: '次の3回の釣りで、レアな魚が出やすくなる' },
+    meuniere:   { buff: 'fish2',   n: 3, label: '次の3回の釣りで、レアな魚がとても出やすくなる' },
+    gcake:      { buff: 'gacha',   n: 1, label: '次の1回のガチャで、SR以上が出やすくなる' },
+    fullcourse: { buff: 'all',     n: 3, label: '全部のバフ +3回と、次の3回の注文の町経験値 +30%' },
+  };
+  const BUFF_CAP = 9;
+  const eatableOf = k => EATABLE[k] || (k.startsWith('pr_') ? EATABLE[k.slice(3)] : null);
   // 変種の種（ガチャ）→ 通常種の作物。bonus＝生売り価格の上乗せ（％）、expBonus＝注文の町経験値の上乗せ（％）
   const VARIANTS = {
     sd01: { crop: 'wheat', bonus: 5 },  sd02: { crop: 'carrot', bonus: 5 }, sd03: { crop: 'potato', bonus: 5 },  sd04: { crop: 'tomato', bonus: 0 },
@@ -2746,7 +2767,7 @@
     st.nextOrder = rollOrder(lv, st.buildings, st.gacha);
     return o;
   }
-  const freshBuffs = () => ({ fert: 0, fertPlus: 0, double: 0, boost: 0 });     // 消耗品の予約数
+  const freshBuffs = () => ({ fert: 0, fertPlus: 0, double: 0, boost: 0, harvest: 0, proc: 0, fish: 0, fish2: 0, gacha: 0, order: 0 });     // 消耗品の予約数＋食事バフの残り回数（拡張33）
   // チュートリアル：step＝いまの手順（1〜9）、done＝終了（完了またはスキップ）、sets＝チュートリアル中に終えたドリルのセット数、
   // mark＝手順8に入ったときの sets、flags＝順番に関係なく満たした条件（小麦の納品・チケットでのガチャ）、tickets＝チュートリアルチケット（終了後も残る）
   const freshTutorial = () => ({ done: false, step: 1, sets: 0, mark: 0, flags: { d1: false, pull: false }, tickets: 0, granted: false });
@@ -2822,14 +2843,19 @@
     return Object.keys(FISH_TABLE).filter(k => { const f = FISH_TABLE[k];
       return (!f.spots || f.spots.includes(spot)) && (!f.seasons || f.seasons.includes(se)) && (!f.bands || f.bands.includes(ba)) && (!f.weathers || f.weathers.includes(we)); });
   };
-  function fishRoll(spot, t) {
-    const cs = fishCandidates(spot, t); let sum = 0; for (const k of cs) sum += FISH_TABLE[k].w;
-    let x = Math.random() * sum; for (const k of cs) { if ((x -= FISH_TABLE[k].w) < 0) return k; } return cs[0];
+  const FISH_RARE_W = 16;   // この重み以下の魚を「レアな魚」として食事バフの対象にする（バス・ニジマス・ウナギ・金のコイ）
+  function fishRoll(spot, t, mult) {
+    const wOf = k => FISH_TABLE[k].w * (mult > 1 && FISH_TABLE[k].w <= FISH_RARE_W ? mult : 1);
+    const cs = fishCandidates(spot, t); let sum = 0; for (const k of cs) sum += wOf(k);
+    let x = Math.random() * sum; for (const k of cs) { if ((x -= wOf(k)) < 0) return k; } return cs[0];
   }
   const freshFish = () => ({ spots: [null, null, null], nushi: {} });
   function setRod(st, i, t) {
     if (st.fish.spots[i]) return 'busy';
-    st.fish.spots[i] = { at: t + FISH_MS, res: fishRoll(i, t) };
+    let mult = 1;   // 食事バフ（魚料理）：仕掛けた瞬間に消費し、その竿の抽選だけレア魚の重みを上げる。強い方（ムニエル）から使う
+    if (state.buffs.fish2 > 0) { mult = 2; state.buffs.fish2 -= 1; }
+    else if (state.buffs.fish > 0) { mult = 1.5; state.buffs.fish -= 1; }
+    st.fish.spots[i] = { at: t + FISH_MS, res: fishRoll(i, t, mult) };
     return 'ok';
   }
   function collectFish(st, i, t) {
@@ -3154,6 +3180,7 @@
     if (B.fertPlus > 0) { n += 2; B.fertPlus -= 1; fx.push('肥料・改 +2'); }
     else if (B.fert > 0) { n += 1; B.fert -= 1; fx.push('肥料 +1'); }
     if (B.double > 0) { n *= 2; B.double -= 1; fx.push('ダブル収穫 ×2'); }
+    if (B.harvest > 0) { n += 1; B.harvest -= 1; fx.push('野菜スープ +1'); }
     const key = p.v ? 'v_' + p.v : p.crop;
     state.storage[key] += n;
     state.plots[i] = null;
@@ -3249,7 +3276,7 @@
   function startJob(key, rk) {                       // 加工は進化Lvと同じ数まで同時に。材料は開始時に消費。時間はジョブごとに計算（進化・隣接）
     const r = RECIPES[rk], b = state.buildings[key];
     if (!r || r.building !== key || bState(key) !== 'built' || !slotsFree(key) || evolving(key) || (r.unlockLv || 1) > townLevel() || !canCraft(rk)) return false;
-    const t = now(), ms = jobMs(key, rk, t);
+    const t = now(); let ms = jobMs(key, rk, t); if (state.buffs.proc > 0) { ms = Math.ceil(ms * 0.75); state.buffs.proc -= 1; }   // 食事バフ（オムレツ）：開始する加工の時間 −25%
     const plans = Object.entries(r.inputs).map(([k, n]) => planFor(k, n));
     const prem = !NO_PREMIUM.has(r.product.key) && plans.some(pl => pl.some(([ik]) => ik.startsWith('v_') || ik.startsWith('pr_')));   // 変種か特上品が1つでも材料に使われたら、出来上がりは特上（ジョブ開始時に決める）
     for (const pl of plans) for (const [ik, m] of pl) state.storage[ik] -= m;
@@ -3312,7 +3339,7 @@
     if (D.shards < cost) return null;
     D.shards -= cost;
     const out = [];
-    for (let i = 0; i < n; i++) { const r = GA.pullOnce(state.gacha, Math.random); D.shards += r.shards; out.push(r); }
+    for (let i = 0; i < n; i++) { const bst = state.buffs.gacha > 0 && state.gacha.firstUsed && !GA.pityNeed(state.gacha); if (bst) state.buffs.gacha -= 1; const r = GA.pullOnce(state.gacha, Math.random, bst); D.shards += r.shards; out.push(r); }
     if (state.gacha.items.dc14 && !state.decor.treeAt) state.decor.treeAt = now();   // 世界樹の苗：初めて入手した日時
     lastGacha = out; save(); return out;
   }
@@ -3327,7 +3354,7 @@
       r = { id: it.id, cat: it.cat, rarity: it.r, isNew, fixed: true, forced: null, dup: null, fert: 0, shards: 0, units: 0, tutorial: true };
       if (g.items[it.id]) { g.items[GA.FERT_ID] += GA.DUP_FERT; r.dup = 'fert'; r.fert = GA.DUP_FERT; } else g.items[it.id] = 1;
       T.flags.pull = true;
-    } else { r = GA.pullOnce(g, Math.random); state.drill.shards += r.shards; }   // ふつうの1回（カケラの代わりにチケット）
+    } else { const bst = state.buffs.gacha > 0 && g.firstUsed && !GA.pityNeed(g); if (bst) state.buffs.gacha -= 1; r = GA.pullOnce(g, Math.random, bst); state.drill.shards += r.shards; }   // ふつうの1回（カケラの代わりにチケット）。食事バフがあれば使う
     if (g.items.dc14 && !state.decor.treeAt) state.decor.treeAt = now();
     lastGacha = [r]; save(); return [r];
   }
@@ -3340,6 +3367,22 @@
     if (u && u.allSand) return ownedCount(id) >= 1 && timers().some(tm => sandAdvance(tm, now()) >= 1000);   // 進められるタイマーが無いときは使わせない
     return !!u && ownedCount(id) >= 1 && !(u.sec && state.drill.stock >= DRILL_STOCK_MAX);   // ストックが満タンの時の砂は使わせない（無駄になる）
   }
+  function eatDish(k) {                       // 料理を1個食べる。全バフ満タンなら 'full'、食べられなければ null
+    const e = eatableOf(k); if (!e || (state.storage[k] || 0) < 1) return null;
+    const B = state.buffs, targets = e.buff === 'all' ? ['harvest', 'proc', 'fish', 'fish2', 'gacha', 'order'] : [e.buff];
+    if (targets.every(t => B[t] >= BUFF_CAP)) return 'full';
+    state.storage[k] -= 1;
+    for (const t of targets) B[t] = Math.min(BUFF_CAP, B[t] + e.n);
+    save(); return { buff: e.buff, n: e.n, label: e.label };
+  }
+  function mealBuffText() { const B = state.buffs, p = [];
+    if (B.harvest > 0) p.push('収穫+1 ×' + B.harvest);
+    if (B.proc > 0) p.push('加工−25% ×' + B.proc);
+    if (B.fish > 0) p.push('釣り・レア ×' + B.fish);
+    if (B.fish2 > 0) p.push('釣り・レア強 ×' + B.fish2);
+    if (B.gacha > 0) p.push('ガチャSR以上 ×' + B.gacha);
+    if (B.order > 0) p.push('注文の町経験値+30% ×' + B.order);
+    return p.join('／'); }
   function useConsumable(id) {
     if (!canUseCons(id)) return null;
     const u = CONS_USE[id], D = state.drill;
@@ -3490,17 +3533,19 @@
   }
   const BOOST_RATE = 1.5;                            // 注文ブースト券：次の納品1件だけ町経験値+50%（端数切り上げ）
   function useBoost(exp) { if (state.buffs.boost > 0) { state.buffs.boost -= 1; return { exp: Math.ceil(exp * BOOST_RATE), boosted: true }; } return { exp, boosted: false }; }
+  const MEAL_EXP_RATE = 1.3;                            // 食事バフ（フルコース）：次の納品の町経験値+30%（切り上げ）。ブースト券の後に重なる
+  function useMealExp(exp) { if (state.buffs.order > 0) { state.buffs.order -= 1; return { exp: Math.ceil(exp * MEAL_EXP_RATE), meal: true }; } return { exp, meal: false }; }
   function deliver(i) {
     const o = state.orders[i];
     if (!o || haveFor(o.crop) < o.qty) return false;
-    const r = orderReward(o), b = useBoost(r.exp), used = planFor(o.crop, o.qty);   // 代金も消費も、元作物が先の同じ順番
+    const r = orderReward(o), b = useBoost(r.exp), m = useMealExp(b.exp), used = planFor(o.crop, o.qty);   // 代金も消費も、元作物が先の同じ順番
     if (!state.tutorial.done && o.crop === 'wheat') state.tutorial.flags.d1 = true;   // チュートリアル：小麦の注文を納品した
     for (const [key, m] of used) state.storage[key] -= m;
     state.gold += r.gold;
     if (r.premium) logEvent('特上品に住人が喜んだ！（' + ITEMS[o.crop].name + '×' + o.qty + '：町経験値 +20%）');
-    gainExp(b.exp);                                  // 先に経験値を加算（Lvが上がれば新作物も注文に出る）
+    gainExp(m.exp);                                  // 先に経験値を加算（Lvが上がれば新作物も注文に出る）
     state.orders[i] = takeOrder(state, townLevel()); state.orderIds[i] = newOrderId();
-    save(); return { gold: r.gold, exp: b.exp, boosted: b.boosted, used, premium: r.premium };
+    save(); return { gold: r.gold, exp: m.exp, boosted: b.boosted, mealBoosted: m.meal, used, premium: r.premium };
   }
   // 行商人：1日1回まで、注文パネルを開いたときに40%で特別注文（解放済みの生の作物を単価×1.5で買い取る。町経験値は2倍）
   const PEDDLER_RATE = 0.4;
@@ -4636,6 +4681,8 @@
     ic_chicken: ['............', '....QQQQ....', '...QQQQQQ...', '..QQwQQQQQ..', '..QQQQQQZQ..', '...QQQQQQ...', '....QQZZ....', '.....LL.....', '....LLLL....', '....L..L....', '............', '............'],
     ic_oyako: ['............', '............', '..LLLLLLLL..', '.LzLQQLzLLL.', 'LLLLLLLLLLLL', '..vvvvvvvv..', '...vvvvvv...', '....vvvv....', '...0....0...', '............', '............', '............'],
     ic_karaage: ['............', '............', '...%%..%%...', '..%zz%.%z%..', '..%%%%.%%...', '...%%..%%...', '..%%%%%%%%..', '.%z%%%%%%z%.', '.%%%%%%%%%%.', '..&&&&&&&&..', '............', '............'],
+    ic_soup: ['............', '....~..~....', '...~....~...', '............', '..LLLLLLLL..', '..L%%%%%%L..', '.LLLLLLLLLL.', '.LvvvvvvvvL.', '..LvvvvvvL..', '...LLLLLL...', '............', '............'],
+    ic_omelette: ['............', '............', '....8888....', '..88zzzz88..', '..8zzzzzz8..', '.L8zzzzzz8L.', '.LL888888LL.', '..LLLLLLLL..', '............', '............', '............', '............'],
     ic_bread: ['............', '............', '....oooo....', '..ooyyyyoo..', '.oyywyyyyyo.', '.oyoyyoyyoo.', '.oyyyyyyyyo.', '.oyyyyyyyyo.', '.oYYYYYYYYo.', '..oooooooo..', '............', '............'],
     ic_jambread: ['............', '............', '....oooo....', '..ooyyyyoo..', '.oyywyyyyyo.', '.oy####yyyo.', '.oy####yyyo.', '.oyyyyyyyyo.', '.oYYYYYYYYo.', '..oooooooo..', '............', '............'],
     ic_cheese: ['............', '............', '........88..', '......8888..', '....888888..', '..88888888..', '..89888988..', '..88898888..', '..88888898..', '..99999999..', '............', '............'],
@@ -6239,6 +6286,7 @@
     varChip.style.display = varVis ? '' : 'none'; varChip.lastChild.textContent = '変種 ' + varSum;
     $('warehouse').classList.toggle('compact', compact);
     $('dexHudNum').textContent = GA.dexCount(state.gacha) + '/' + GA.ITEMS.length;
+    const mbt = mealBuffText(), ble = $('buffLine'); ble.textContent = mbt ? '食事バフ：' + mbt : ''; ble.style.display = mbt ? '' : 'none';
     const tOpen = townLevel() >= TRADE_LV; $('tradeHud').disabled = !tOpen; $('tradeHud').classList.toggle('locked', !tOpen);
     $('tradeHudText').innerHTML = tOpen ? '交換掲示板' : '交換掲示板<span class="tlk">（町Lv' + TRADE_LV + 'で解放）</span>';
     $('dhStock').textContent = fmtStock(D.stock); $('dhShards').textContent = D.shards; $('dhTickets').textContent = D.tickets;
@@ -6389,6 +6437,8 @@
   // ---------- 倉庫パネル（生売り・加工品も同じ） ----------
   function renderWarehouse() {
     const list = $('warehouseList'); list.innerHTML = '';
+    const mb = mealBuffText();
+    if (mb) { const br = document.createElement('div'); br.className = 'wrow'; br.id = 'mealBuffRow'; br.innerHTML = '<div class="nm"><span>食事バフ<small>' + mb + '</small></span></div>'; list.appendChild(br); }
     for (const k of ITEM_KEYS) {
       const c = ITEMS[k];
       if (!itemVisible(k)) continue;
@@ -6403,7 +6453,11 @@
       const b2 = document.createElement('button'); b2.className = 'tool pix small';
       b2.textContent = '全部売る +' + (up * n) + 'G'; b2.disabled = n < 1;
       b2.onclick = () => { if (sell(k, n)) sfx('coin'); renderWarehouse(); };
-      row.appendChild(b1); row.appendChild(b2); list.appendChild(row);
+      row.appendChild(b1); row.appendChild(b2);
+      if (eatableOf(k)) { const b3 = document.createElement('button'); b3.className = 'tool pix small eatBtn'; b3.dataset.key = k; b3.textContent = '食べる'; b3.disabled = n < 1;
+        b3.onclick = () => { const r = eatDish(k); if (r === 'full') toast('おなかいっぱい！ これ以上は重なりません'); else if (r) { sfx('harvest', 0); toast(ITEMS[k].name.replace(/^特上/, '') + 'を食べた！ ' + r.label); } renderWarehouse(); };
+        row.appendChild(b3); }
+      list.appendChild(row);
     }
   }
   $('warehouse').onclick = () => { renderWarehouse(); $('warehousePanel').style.display = 'flex'; };
@@ -8827,6 +8881,7 @@
     fishCond: t => ({ season: seasonOf(t || now()), band: bandOf(t || now()), weather: weatherOf(t || now()) }),
     dev: () => JSON.parse(JSON.stringify(state.dev)), devUnlocked: () => devUnlocked, devInstant: () => devInstant, editBar: () => ({ open: editBarOpen, display: $('editBar').style.display }),
     fishCand: (i, t) => fishCandidates(i, t || now()),
+    fishRoll: (i, mult) => fishRoll(i, now(), mult),
     avail: k => itemAvailable(k, townLevel(), state.buildings, state.gacha),
     millCenter: () => window.__clockseed.facCenter('mill'),
     kitchenCenter: () => window.__clockseed.facCenter('kitchen'),
@@ -8878,7 +8933,7 @@
       log: () => moveLog.slice(), clearLog: () => { moveLog.length = 0; }, tileScreen: (tx, ty) => scr(tx * T + T / 2, ty * T + T / 2), facScreen: k => scr(FAC[k].x, FAC[k].y - 14), objScreen: id => { const o = statics.find(q => q.id === id); return scr(o.fx, o.fy - (o.h >> 1)); }, movable: k => movable(k),
       info: () => ({ mode: moveMode, sel: moveSel && { t: moveSel.t, id: moveSel.id }, bar: $('moveBar').style.display, tip: $('moveBarTip').textContent, cancelShown: $('moveCancel').style.display !== 'none', btn: { pressed: $('moveHud').getAttribute('aria-pressed'), disabled: $('moveHud').disabled }, palette: getComputedStyle($('palette')).pointerEvents }) },
     fmode: { mode: () => fenceMode, set: on => setFenceMode(on), act: (tx, ty) => fenceModeAct(tx, ty), resetStroke: () => { fStroke = null; }, kind: () => fStroke && fStroke.kind, info: () => ({ mode: fenceMode, bar: $('fenceBar').style.display, btn: { pressed: $('fenceHud').getAttribute('aria-pressed'), disabled: $('fenceHud').disabled } }) },
-    museum: () => JSON.parse(JSON.stringify(state.museum)), museumInfo: () => ({ total: museumTotal(), donated: museumCount(), recipeOpen: museumRecipeOpen(), cats: museumCats().map(c => c.items.length), bundles: MUSEUM_BUNDLES.map(b => ({ id: b.id, got: bundleGot(b), need: bundleNeed(b), done: bundleDone(b) })) }), museumCenter: () => scr(LAYOUT.museum.x, LAYOUT.museum.y - 22),
+    museum: () => JSON.parse(JSON.stringify(state.museum)), museumInfo: () => ({ total: museumTotal(), donated: museumCount(), recipeOpen: museumRecipeOpen(), cats: museumCats().map(c => c.items.length), bundles: MUSEUM_BUNDLES.map(b => ({ id: b.id, got: bundleGot(b), need: bundleNeed(b), done: bundleDone(b) })) }), museumCenter: () => scr(LAYOUT.museum.x, LAYOUT.museum.y - 22), meal: { eat: k => eatDish(k), buffs: () => state.buffs, text: () => mealBuffText(), eatable: k => eatableOf(k) },
     lotInfo: () => facLotList(townLevel()).map(L => ({ d: L.d, j: L.j, x: L.x, y: L.y, name: lotName(L) })), lotCenter: li => { const L = facLotList(townLevel())[li]; return L ? scr((L.x + 1) * T, (L.y + 1) * T) : null; },
     road: { mode: () => roadMode, set: on => setRoadMode(on), why: (tx, ty) => roadWhy(tx, ty), ok: () => [...roadOkSet()], own: () => [...OWNR], log: () => roadLog.slice(), clearLog: () => { roadLog.length = 0; },
       tileScreen: (tx, ty) => scr(tx * T + T / 2, ty * T + T / 2), cost: ROAD_COST, roads: () => JSON.parse(JSON.stringify(state.roads)), type: () => roadType, setType: i => { roadType = i; if (roadMode) { renderRoadTypes(); roadTip(); } }, types: () => ROAD_TYPES.map(r => ({ name: r.name, cost: r.cost, unlockLv: r.unlockLv })), tile: (tx, ty) => tileAt(tx, ty), dirty: () => roadsDirty, info: () => ({ mode: roadMode, bar: $('roadBar').style.display, btn: { pressed: $('roadHud').getAttribute('aria-pressed'), disabled: $('roadHud').disabled }, palette: getComputedStyle($('palette')).pointerEvents }) },

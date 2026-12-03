@@ -127,6 +127,7 @@ ok(JSON.stringify(WHEAT_V)==='["sd01","sd09"]','[前提] 小麦の変種は '+WH
   let nChecked=0,bad=[];
   for(const rk of Object.keys(REC)){
     const R=REC[rk];if(R.unlockLv&&R.unlockLv>8)continue;
+    if(C.BUILDINGS[R.building]&&C.BUILDINGS[R.building].unlockLv>8)continue;   // 拡張40：施設の解放レベルで作れないレシピ（養蜂場Lv9・果樹園Lv10）は、この町（Lv8）では対象外
     for(const mode of ['premium','normal']){
       const stor={};for(const [ik,n] of Object.entries(R.inputs))Object.assign(stor,mode==='premium'?premiumForm(ik,n):{[ik]:n});
       const wantPrem=mode==='premium'&&Object.entries(R.inputs).some(([ik,n])=>isPremForm(premiumForm(ik,n)))&&R.product.key!=='milk';
@@ -140,7 +141,7 @@ ok(JSON.stringify(WHEAT_V)==='["sd01","sd09"]','[前提] 小麦の変種は '+WH
         good=s.storage[outKey]===R.product.qty&&(C.ITEMS[other]?s.storage[other]===0:true);}
       nChecked++;if(!good)bad.push(rk+'/'+mode);}
   }
-  ok(bad.length===0&&nChecked===2*Object.keys(REC).filter(r=>!(REC[r].unlockLv>8)).length&&nChecked>=24,'[全レシピ] '+nChecked+'通り（全レシピ×〔材料を変種・特上品にする／通常の材料だけ〕）で、特上になる・ならないと、できる品の名前が一致（牛乳と、牛乳だけが材料のレシピは通常のまま）',bad.join(','));
+  ok(bad.length===0&&nChecked===2*Object.keys(REC).filter(r=>!(REC[r].unlockLv>8)&&!(C.BUILDINGS[REC[r].building]&&C.BUILDINGS[REC[r].building].unlockLv>8)).length&&nChecked>=24,'[全レシピ] '+nChecked+'通り（全レシピ×〔材料を変種・特上品にする／通常の材料だけ〕）で、特上になる・ならないと、できる品の名前が一致（牛乳と、牛乳だけが材料のレシピは通常のまま）',bad.join(','));
 }
 {
   // 消費の順（元作物が先）— 小麦粉は小麦2つ

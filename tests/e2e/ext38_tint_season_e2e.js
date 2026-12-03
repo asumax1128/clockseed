@@ -1,5 +1,5 @@
-// 拡張38「昼夜の色味＋季節の見た目＋Ver. 1.38」の通しテスト
-//  ① Ver. 1.38 ② 色味：昼はゼロ・夜は (18,28,86,0.34)・境目は補間（17:52:30 で中間値）
+// 拡張38「昼夜の色味＋季節の見た目＋Ver. 1.40」の通しテスト
+//  ① Ver. 1.40 ② 色味：昼はゼロ・夜は (18,28,86,0.34)・境目は補間（17:52:30 で中間値）
 //  ③ 季節（週替わり）：seasonEn が 冬→春→夏→秋 の週で切り替わる／地面の最頻色が季節で変わる（冬は雪色）
 //  ④ 川：冬は氷色 (195,220,238)、夏は水色 (94,167,214)
 //  ⑤ 雪：冬の雨の日は snowing=true、釣り判定の天気は「雨」のまま／冬の晴れは snowing=false
@@ -35,7 +35,7 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
   // ①② 夏の昼と夜（色味）
   {
     const [ctx, pg] = await bootAt(b, '2026-12-14T12:00:00', town);
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.38' || (await pg.locator('.tver').first().innerText()) === 'Ver. 1.38', '[タイトル] Ver. 1.38 と出る');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.40' || (await pg.locator('.tver').first().innerText()) === 'Ver. 1.40', '[タイトル] Ver. 1.40 と出る');
     const noon = await H(pg, 'tint');
     ok(near(noon[3], 0, 0.01), '[色味] 昼は色味ゼロ', noon);
     await pg.screenshot({ path: OUT + 'ext38_summer_noon.png' });

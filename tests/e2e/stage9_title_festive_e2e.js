@@ -113,7 +113,7 @@ function expectRows(lv){const r=[];
   for(const [k,n,l,g,y,p] of DATA.crops)if(l===lv){const us=[];for(const r2 of DATA.recipes){if(r2[4][k]&&!us.includes(r2[1]))us.push(r2[1]);}r.push('作物:'+n+growText(g)+'で育ち、1区画で'+y+'個とれます（1個'+p+'G）'+(us.length?'。加工では'+us.slice(0,3).join('・')+'の材料になります':''));}
   for(const [k,n,l] of DATA.buildings)if(l===lv){const ns=[];for(const r2 of DATA.recipes){if(r2[3]===k&&!r2[6]&&(r2[2]||l)<=lv&&!ns.includes(r2[1]))ns.push(r2[1]);}r.push('施設:'+n+(ns.length?ns.slice(0,4).join('・')+'が作れます。':'')+'進化すると加工が速くなり、同時に作れる数が増えます');}
   for(const [k,n,l,b,ins,price,mus] of DATA.recipes)if(l===lv&&!mus){const es=Object.entries(ins);r.push('レシピ:'+n+(es.length?'材料は'+es.map(([ik,nn])=>DATA.itemNames[ik]+'×'+nn).join('＋'):'材料はいりません')+'。1個'+price+'Gで、町の注文にも出ます');}
-  const d=DATA.plots[lv-1]-(lv>1?DATA.plots[lv-2]:DATA.plots[0]);if(d)r.push('畑:上限 +'+d+'区画（全部で'+DATA.plots[lv-1]+'区画まで作れます）');
+  const d=DATA.plots[lv-1]-(lv>1?DATA.plots[lv-2]:DATA.plots[0]);if(d)r.push('畑:上限 +'+d+'区画（全部で'+DATA.plots[lv-1]+'区画まで作れます）'+(lv===2?'畑は「建設」メニューから作ります。空いている草地なら、どこにでも作れます':''));   // 拡張41：Lv2だけ自由配置の説明が付く
   for(const [k,l] of Object.entries(DATA.sp))if(l===lv)r.push('特殊ドリル:'+(k==='FXF'?'FACTOR×FACTOR':'テンパズル')+'時計塔のドリルから遊べます');   // 拡張22：やり方の説明が名前と同じspanに入る
   if(DATA.trade===lv)r.push('交換掲示板:町のコード・変種のギフトを交換できる上の「交換掲示板」ボタンから開けます');
   if(lv===5)r.push('釣り:釣り川辺の看板をタップ。竿を仕掛けて30分で引き上げられます');

@@ -1,6 +1,7 @@
 // 段階8d「スマホは縦画面前提＋ドリルメニューの最小化」の通しテスト
 //  ① スマホ（段階8c と同じ条件：幅600px以下 または 高さ520px以下）を横向きにすると案内が出て、下のゲームは操作できない。縦に戻すと消えて遊べる。
 //     タブレット・PC（横向きでも）では案内は出ない。向きを変えても町の構図が直る／カメラを動かしていれば直さない
+//     構図の決まりは拡張26の「縦フィット」（町の縦が全部入り、横はパンで届く。2026-12-03 に福山が正式仕様と決定し、この検査もそれに合わせた）
 //  ② スマホ（縦）のドリルメニューは説明文なし。A〜E の大きなボタンをタップするとそのまま5問セット。特殊ドリルは名前だけの小さなボタン。閉じるボタンは残す。
 //     問題・結果の画面は今のまま。タブレットのドリルメニューは main と同じ（文字も見た目も）
 const {chromium}=require('playwright');
@@ -49,8 +50,11 @@ const notice=pg=>pg.evaluate(()=>{const n=document.getElementById('rotateNotice'
  // 向きの切り替え（同じページのまま画面サイズを変える）：横 → 縦 → 横 → 縦
  const pg=await boot(844,390,save(5));let n=await notice(pg);ok(n.shown,'[向き] 横向きで開く → 案内が出る');
  const camL=await H(pg,'camera');
- await pg.setViewportSize({width:390,height:844});await pg.waitForTimeout(500);n=await notice(pg);const vp1=await H(pg,'viewport');const c1=await H(pg,'contentScreen');
- ok(!n.shown&&c1.x0>=-0.5&&c1.x1<=390.5,'[向き] 縦にすると案内が消え、町（時計塔から畑まで）が画面の幅に収まる構図に直る（'+Math.round(c1.x0)+'〜'+Math.round(c1.x1)+'）');
+ await pg.setViewportSize({width:390,height:844});await pg.waitForTimeout(500);n=await notice(pg);const vp1=await H(pg,'viewport');const c1=await H(pg,'contentScreen');const zi1=await H(pg,'zoomInfo');
+ // 拡張26の決まり（2026-12-03 福山が正式仕様と決定）：スマホ縦の初期構図は「縦フィット」＝町の縦が全部入り、横はパンで見る。幅に収まることは求めない
+ ok(!n.shown&&c1.y0>=vp1.top-0.5&&c1.y1<=vp1.bottom+0.5&&Math.abs((c1.x0+c1.x1)/2-195)<=1&&Math.abs(zi1.zoom-zi1.min)<1e-6,'[向き] 縦にすると案内が消え、縦フィットの構図に直る（縦 '+Math.round(c1.y0)+'〜'+Math.round(c1.y1)+'／帯 '+Math.round(vp1.top)+'〜'+Math.round(vp1.bottom)+'・横は中央寄せ・倍率は下限）');
+ {await H(pg,'camSet',-10000,100,zi1.zoom);const cl=await H(pg,'contentScreen');await H(pg,'camSet',10000,100,zi1.zoom);const cr=await H(pg,'contentScreen');
+  ok(cl.x0>=-0.5&&cr.x1<=390.5,'[向き] 横はパンで両端まで見られる（左端 '+Math.round(cl.x0)+'／右端 '+Math.round(cr.x1)+'）');}
  {const tp=await H(pg,'towerPos');await H(pg,'lookAt',tp.x,tp.y,1.0);const tc=await H(pg,'towerCenter');await pg.touchscreen.tap(tc.x,tc.y);await pg.waitForTimeout(300);
   ok(await pg.isVisible('#drillPanel'),'[向き] 縦では普通に遊べる（時計塔をタップ→ドリルが開く）');await pg.locator('#drillClose').tap();await pg.waitForTimeout(150);}
  await pg.setViewportSize({width:844,height:390});await pg.waitForTimeout(500);n=await notice(pg);ok(n.shown&&n.full&&n.hit,'[向き] もう一度横にすると、また案内が出て操作できない');

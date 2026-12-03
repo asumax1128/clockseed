@@ -1,8 +1,9 @@
-// 拡張28「畑の手作り化」の通しテスト
-//  ① Ver. 1.38。新規の町は最初の6区画だけ作ってある
-//  ② レベルが上がると上限だけ増える（更地タップ→パネル→100Gで工事開始→工事中表示）
-//  ③ 工事が終わると畑になり、植えられる。上限の外はタップしても何も起きない
-//  ④ 時短（最大まで）で工事を終えられる
+// 拡張28「畑の手作り化」の通しテスト（拡張41で畑の作り方が自由配置に変わったため、入口は ext41 が担当。
+// このファイルは上限・工事・時短・移行・即完成の確認に絞る）
+//  ① Ver. 1.40。新規の町は最初の6区画だけ作ってある
+//  ② レベルが上がると上限だけ増える（フックで工事開始→100G→工事中は植えられない）
+//  ③ 工事が終わると畑になり、植えられる
+//  ④ 時短（最大まで）で工事を終えられる（工事中の畑タップでパネルが開く）
 //  ⑤ 旧セーブ（plotBuilt 無し）は上限まで全部作ってある状態で引き継がれる
 //  ⑥ テストモードの即完成で畑の工事も終わる
 const { chromium } = require('playwright');
@@ -21,6 +22,7 @@ const { chromium } = require('playwright');
     await pg.evaluate(() => localStorage.removeItem('clockseed.save'));
     await pg.goto(url); await pg.waitForTimeout(600);
     if (await pg.locator('#titleScreen').isVisible()) { await pg.evaluate(() => document.getElementById('titleContinue').click()); await pg.waitForTimeout(500); }
+    await pg.waitForFunction(() => !!localStorage.getItem('clockseed.save'), null, { timeout: 5000 }).catch(() => {});
     return [ctx, pg];
   }
   async function reload(pg) {
@@ -32,31 +34,28 @@ const { chromium } = require('playwright');
   // ===== ①②③ 新規の町 → 上限だけ増える → 作る → 植える =====
   {
     let [ctx, pg] = await bootFresh();
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.38', '① タイトルは Ver. 1.38');
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.40', '① タイトルは Ver. 1.40');
     ok((await H(pg, 'plotCap')) === 6, '① 新規の町の上限は6区画', await H(pg, 'plotCap'));
-    ok([0, 1, 2, 3, 4, 5].every(async () => true) && await pg.evaluate(() => [0, 1, 2, 3, 4, 5].every(i => window.__clockseed.plotBuiltAt(i))), '① 最初の6区画は作ってある');
-    // レベルを2へ（上限9）＋お金を用意。plotBuilt は [6]=false のまま引き継がれる
+    ok(await pg.evaluate(() => [0, 1, 2, 3, 4, 5].every(i => window.__clockseed.plotBuiltAt(i))), '① 最初の6区画は作ってある');
+    // レベルを2へ（上限9）＋お金を用意
     await setSave(pg, s => { s.townExp = 30; s.gold = 1000; s.tutorial.done = true; s.tutorial.step = 10; });
     await reload(pg);
     ok((await H(pg, 'plotCap')) === 9, '② Lv2で上限は9区画');
-    ok(!(await H(pg, 'plotBuiltAt', 6)) && !(await H(pg, 'plotBuiltAt', 8)), '② 増えた分は、まだ作っていない（更地）');
-    // 更地（6番）をタップ → パネル
-    await clickPlot(pg, 6);
-    ok(await pg.locator('#plotBuildPanel').isVisible(), '② 更地タップで「畑を作る」パネルが開く');
-    ok(await pg.locator('#pbBuildBtn').isVisible(), '② 「畑を作る（100G）」ボタンがある');
+    ok(!(await H(pg, 'plotBuiltAt', 6)) && !(await H(pg, 'plotBuiltAt', 8)), '② 増えた分は、まだ作っていない');
+    // フックで6番の工事開始（位置は元の位置。自由配置の入口は ext41 で確認）
     const g0 = (await save(pg)).gold;
-    await pg.locator('#pbBuildBtn').click(); await pg.waitForTimeout(400);
+    ok(await H(pg, 'startPlotBuild', 6), '② 工事を開始できる');
+    await pg.waitForTimeout(300);
     let sv = await save(pg);
     ok(sv.gold === g0 - 100, '② 100G払って工事が始まる', sv.gold);
     ok(sv.plotWip && sv.plotWip[6] && sv.plotWip[6].readyAt > Date.now(), '② 工事中データが入る');
-    ok((await pg.locator('#pbBody').innerText()).includes('工事中'), '② パネルが工事中表示になる');
-    await pg.locator('#pbClose').click(); await pg.waitForTimeout(200);
     // 工事中の畑には植えられない：パレットで小麦を選んでタップしても植わらず、パネルが開く
     await pg.locator('#palette [data-crop="wheat"]').click(); await pg.waitForTimeout(150);
     await clickPlot(pg, 6);
     sv = await save(pg);
     ok(!sv.plots[6], '② 工事中は植えられない');
-    ok(await pg.locator('#plotBuildPanel').isVisible(), '② 工事中タップでもパネルが開く');
+    ok(await pg.locator('#plotBuildPanel').isVisible(), '② 工事中タップでパネルが開く');
+    ok((await pg.locator('#pbBody').innerText()).includes('工事中'), '② パネルが工事中表示になる');
     await pg.locator('#pbClose').click(); await pg.waitForTimeout(200);
     await pg.evaluate(() => { const el = document.querySelector('#palette [data-crop="wheat"]'); if (el.classList.contains('sel')) el.click(); });
     // 工事を終える（readyAt を過去にして読み直し）
@@ -69,9 +68,6 @@ const { chromium } = require('playwright');
     await clickPlot(pg, 6);
     sv = await save(pg);
     ok(sv.plots[6] && sv.plots[6].crop === 'wheat', '③ 作った畑に植えられる');
-    // 上限の外（9番＝Lv3で開く位置）をタップしても何も起きない
-    await clickPlot(pg, 9);
-    ok(!(await pg.locator('#plotBuildPanel').isVisible()), '③ 上限の外はタップしてもパネルが開かない');
     await ctx.close();
   }
 
@@ -80,8 +76,9 @@ const { chromium } = require('playwright');
     let [ctx, pg] = await bootFresh();
     await setSave(pg, s => { s.townExp = 30; s.gold = 1000; s.tutorial.done = true; s.tutorial.step = 10; s.drill.stock = 99999; });
     await reload(pg);
+    ok(await H(pg, 'startPlotBuild', 7), '④ 工事を開始できる');
+    await pg.waitForTimeout(300);
     await clickPlot(pg, 7);
-    await pg.locator('#pbBuildBtn').click(); await pg.waitForTimeout(400);
     const btn = pg.locator('#pbBody button', { hasText: '最大まで' });
     ok(await btn.count() === 1, '④ 工事中パネルに時短ボタンがある');
     await btn.click(); await pg.waitForTimeout(900);
@@ -110,8 +107,8 @@ const { chromium } = require('playwright');
     await pg.locator('#devHud').click(); await pg.waitForTimeout(250);
     await pg.locator('#devInstantBtn').click(); await pg.waitForTimeout(250);
     await pg.locator('#devClose').click(); await pg.waitForTimeout(200);
-    await clickPlot(pg, 8);
-    await pg.locator('#pbBuildBtn').click(); await pg.waitForTimeout(1200);
+    ok(await H(pg, 'startPlotBuild', 8), '⑥ 工事を開始できる');
+    await pg.waitForTimeout(1200);
     ok(await H(pg, 'plotBuiltAt', 8), '⑥ 即完成ONでは畑の工事もすぐ終わる');
     await ctx.close();
   }

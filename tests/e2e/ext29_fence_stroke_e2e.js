@@ -1,5 +1,5 @@
-// Ver. 1.38「柵ストローク修正」の通しテスト
-//  ① Ver. 1.38
+// Ver. 1.40「柵ストローク修正」の通しテスト
+//  ① Ver. 1.40
 //  ② 速いなぞり（マウスを一気に飛ばす）でも、間のマスに全部柵が置ける（補間）
 //  ③ 既存の柵の上からなぞり始めて空き地に出ると「並べる」になる（先頭の柵は消えない）
 //  ④ 柵の上を続けてなぞれば今までどおり片付け／タップ単体でも1枚片付く
@@ -25,13 +25,13 @@ const { chromium } = require('playwright');
     const onScreen = (x, y) => { const p = window.__clockseed.road.tileScreen(x, y); const el = document.elementFromPoint(p.x, p.y); return el && el.id === 'world'; };
     for (let y = 6; y <= 16; y++) {
       const out = [];
-      for (let x = 18; x <= 34; x++) { if (window.__clockseed.reloc.fenceWhy(x, y) === '' && onScreen(x, y)) out.push([x, y]); else if (out.length) break; }
-      if (out.length >= n) return out.slice(0, n);
+      for (let x = 18; x <= 34; x++) { if (window.__clockseed.reloc.fenceWhy(x, y) === '' && onScreen(x, y)) { out.push([x, y]); if (out.length >= n) return out.slice(0, n); } else out.length = 0; }
+      // 拡張41：未建設の畑予定地はただの草地になったので、行の先頭の空きが別の障害物で切れることがある。「どこかにnマス連続の空きがある」を見る（先頭の空きだけを見る旧判定は予定地の分だけ空きが広がった結果ずれた）
     }
     return null;
   }, n);
 
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.38', '① タイトルは Ver. 1.38');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.40', '① タイトルは Ver. 1.40');
 
   // ===== ② 補間：5マスを一気に飛ばす =====
   const row = await freeRow(5);

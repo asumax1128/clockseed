@@ -581,6 +581,9 @@
   #titleScreen .tstart.tnew{background:#e8dcc2;font-size:clamp(14px,3.8vw,18px);padding:8px 22px;box-shadow:0 0 0 3px #8a4a1e,0 4px 0 #3e2a1a;animation:tfade .8s 1.05s both}
   #resetConfirm .box{width:100%;max-width:340px}
   #titleScreen .tmode{margin-top:12px;color:#fff6e0;font-size:13px;opacity:.9;text-shadow:0 1px 2px #000;animation:tfade .8s 1.1s both}
+  #titleScreen .tseed{margin-top:10px;color:#fff6e0;font-size:12px;opacity:.95;text-shadow:0 1px 2px #000;animation:tfade .8s 1.2s both}
+  #titleScreen .tseed input{background:#fffbee;border:2px solid #5e3c24;border-radius:6px;padding:3px 6px;font-size:12px;color:#3a2a18;width:150px}
+  #titleScreen #titleSeedNow{margin-top:4px;min-height:14px}
   #titleScreen .tsnd{position:absolute;right:12px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px}
   #titleScreen .tver{position:absolute;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 54px);color:#fff;font-size:12px;letter-spacing:.08em;text-shadow:0 1px 0 #3e2a1a,0 0 6px #000a;opacity:.85}
   #titleScreen .tsnd .sndbtn{min-height:44px;min-width:44px;padding:4px 12px;font-size:14px}
@@ -810,8 +813,9 @@
       <button id="titleNew" class="tstart tnew">はじめから</button>
     </div>
     <div id="titleMode" class="tmode"></div>
+    <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.40</div>
+  <div class="tver">Ver. 1.41</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -2434,7 +2438,7 @@
 (() => {
   'use strict';
   const SAVE_KEY = 'clockseed.save';
-  const SAVE_VERSION = 22;             // 15：施設の加工が job（1件）から jobs（進化Lvと同じ数まで同時）になった／16：町Lv9以降と新区画（畑の配列が24より長くなる）／17：自分で敷いた道（roads：[x,y] のマス）／18：施設の引越し（facPos・housePos・treePos・decorLay：動かした施設・家・木・飾りの位置）／19：ドリルの段階を A〜F の6段階に再編（タイプ別の成績のIDを付け替え）／20：畑の引越し（plotPos：動かした畑の位置）／21：柵のパーツ化（fences：[x,y] のマス。無いセーブは今までの柵の輪から生成）／22：道の種類（roads：[x,y] は土の道、3要素目が種類番号 1＝石の道・2＝道路）
+  const SAVE_VERSION = 23;             // 15：施設の加工が job（1件）から jobs（進化Lvと同じ数まで同時）になった／16：町Lv9以降と新区画（畑の配列が24より長くなる）／17：自分で敷いた道（roads：[x,y] のマス）／18：施設の引越し（facPos・housePos・treePos・decorLay：動かした施設・家・木・飾りの位置）／19：ドリルの段階を A〜F の6段階に再編（タイプ別の成績のIDを付け替え）／20：畑の引越し（plotPos：動かした畑の位置）／21：柵のパーツ化（fences：[x,y] のマス。無いセーブは今までの柵の輪から生成）／22：道の種類（roads：[x,y] は土の道、3要素目が種類番号 1＝石の道・2＝道路）／23：町のseedと地形（seed・terrainV。川の形・森の濃さ・家の位置は seed から決まる。旧セーブは従来地形のまま移行）
   const MAX_PLOTS = 24;                // 区画の最大数（町Lv8で24）
   const ORDER_COUNT = 3;               // 同時に出る注文の数
   const ORDER_MIN = 3, ORDER_MAX = 9;  // 生の作物の注文の個数の範囲
@@ -2487,6 +2491,7 @@
     furnace:    { name: 'かまど',     unlockLv: 6, cost: 1200, buildMs: 45 * 60 * 1000,   buildText: '窯を築いています…' },
     apiary:     { name: '養蜂場',     unlockLv: 9, cost: 4000, buildMs: 150 * 60 * 1000,  buildText: '巣箱を並べています…' },
     orchard:    { name: '果樹園',     unlockLv: 10, cost: 5000, buildMs: 180 * 60 * 1000, buildText: '苗木を植えています…' },
+    museum:  { name: '博物館',   unlockLv: 6, cost: 2000, buildMs: 90 * 60 * 1000,  buildText: '本棚を運び込んでいます…' },
   };
   // 施設の進化（段階8a）：最大Lv3。加工時間の割合（%）と、進化の費用（建設費×2／×4、10G単位に切り上げ）
   const EVO_MAX = 3, EVO_PCT = { 1: 100, 2: 85, 3: 70 };
@@ -2729,12 +2734,12 @@
       roads: [{ x: 4, y: -8, w: 1, h: 13 }, { x: 4, y: -8, w: 32, h: 1 }],
       aisles: [{ x: 0, y: -9, w: 36, h: 1 }],
       plots: [6, 12, 18, 24].map(x => [x, -11]), lots: [[30, -11]],
-      houses: [{ tx: 0, ty: -11 }, { tx: 20, ty: -11 }, { tx: 27, ty: -11 }, { tx: 34, ty: -11 }], special: [[4, -1, 'STAIRS']], far: [23, -8] },
+      houses: [{ tx: 0, ty: -11 }, { tx: 20, ty: -11 }, { tx: 34, ty: -11 }], special: [[4, -1, 'STAIRS']], far: [23, -8] },
     { dir: 'W', label: '西', tile: 'GRASS', rect: { x0: -12, y0: -12, x1: 0, y1: 24 },
       roads: [{ x: -12, y: 7, w: 13, h: 1 }],
       aisles: [-3, 0, 3, 11, 15, 19].map(y => ({ x: -12, y, w: 7, h: 1 })).concat([{ x: -12, y: -6, w: 1, h: 30 }]),
       plots: [-11, -8].flatMap(x => [-5, -2].map(y => [x, y])), lots: [[-11, 1], [-11, 5]],
-      houses: [{ tx: -3, ty: -5 }, { tx: -3, ty: 1 }, { tx: -3, ty: 10 }, { tx: -3, ty: 14 }, { tx: -3, ty: 19 }], special: [], far: [-12, 7] },
+      houses: [{ tx: -3, ty: -5 }, { tx: -3, ty: 10 }, { tx: -3, ty: 19 }], special: [], far: [-12, 7] },
     { dir: 'E', label: '東の奥', tile: 'GRASS', rect: { x0: 36, y0: -12, x1: 39, y1: 24 },
       roads: [{ x: 35, y: 7, w: 4, h: 1 }],
       aisles: [-4, -1, 2, 11, 15, 19].map(y => ({ x: 36, y, w: 3, h: 1 })).concat([{ x: 36, y: -6, w: 1, h: 30 }]),
@@ -2744,7 +2749,7 @@
       roads: [{ x: -23, y: 7, w: 23, h: 1 }],
       aisles: [-3, 0, 3, 11, 15, 19].map(y => ({ x: -23, y, w: 7, h: 1 })).concat([{ x: -23, y: -6, w: 1, h: 30 }]),
       plots: [-22, -19].flatMap(x => [-5, -2].map(y => [x, y])), lots: [[-22, 1], [-22, 5]],
-      houses: [{ tx: -14, ty: -5 }, { tx: -14, ty: 1 }, { tx: -14, ty: 10 }, { tx: -14, ty: 14 }, { tx: -14, ty: 19 }], special: [], far: [-23, 7] },
+      houses: [{ tx: -14, ty: -5 }, { tx: -14, ty: 19 }], special: [], far: [-23, 7] },
     { dir: 'E', label: '東の奥2', tile: 'GRASS', rect: { x0: 39, y0: -12, x1: 42, y1: 24 },
       roads: [{ x: 38, y: 7, w: 4, h: 1 }],
       aisles: [-4, -1, 2, 11, 15, 19].map(y => ({ x: 39, y, w: 3, h: 1 })).concat([{ x: 39, y: -6, w: 1, h: 30 }]),
@@ -2754,7 +2759,7 @@
       roads: [{ x: -34, y: 7, w: 11, h: 1 }],
       aisles: [-3, 0, 3, 11, 15, 19].map(y => ({ x: -34, y, w: 7, h: 1 })).concat([{ x: -34, y: -6, w: 1, h: 30 }]),
       plots: [-33, -30].flatMap(x => [-5, -2].map(y => [x, y])), lots: [[-33, 1], [-33, 5]],
-      houses: [{ tx: -25, ty: -5 }, { tx: -25, ty: 1 }, { tx: -25, ty: 10 }, { tx: -25, ty: 19 }], special: [], far: [-34, 7] },
+      houses: [{ tx: -25, ty: -5 }, { tx: -25, ty: 10 }, { tx: -25, ty: 19 }], special: [], far: [-34, 7] },
   ];
   const districtCache = [];
   function district(d) {
@@ -2784,7 +2789,7 @@
   // 施設の敷地（2×2タイルの左上）
   const FACILITY_TILES = { mill: { tx: 15, ty: 2 }, kitchen: { tx: 12, ty: 2 }, bakery: { tx: 22, ty: 4 }, jam: { tx: 24, ty: 4 },
                            restaurant: { tx: 22, ty: 9 }, cake: { tx: 27, ty: 9 }, ranch: { tx: 9, ty: -5 }, dairy: { tx: 13, ty: -5 }, coop: { tx: 17, ty: -5 }, furnace: { tx: 18, ty: 2 },
-                           apiary: { tx: 22, ty: 16 }, orchard: { tx: 25, ty: 16 } };
+                           apiary: { tx: 22, ty: 16 }, orchard: { tx: 25, ty: 16 }, museum: { tx: 24, ty: -4 } };
   const FACILITY_HOME = JSON.parse(JSON.stringify(FACILITY_TILES));   // 拡張5：施設の引越し前の位置。動かした位置は state.facPos（FACILITY_TILES はそれを写して使う）
   // ---------- 隣接ルール（10%短縮）----------
   // 所要時間 × 0.9。ミリ秒未満は切り上げ（＝短縮は10%を超えない）。例：120000 → 108000、?fast=7 の 17142.86 → 15429
@@ -2971,8 +2976,22 @@
     save(); return true;
   }
 
+  // 拡張42：タイトルの seed 入力（「はじめから」の直前に一時キーへ置かれ、最初の freshState が消費する）
+  let seedWish = null;
+  try { seedWish = localStorage.getItem('clockseed.seedwish'); if (seedWish) localStorage.removeItem('clockseed.seedwish'); } catch (e) {}
+  function rollSeed() {
+    if (seedWish) {
+      const w = String(seedWish); seedWish = null;
+      const n = Number(w);
+      if (Number.isInteger(n) && n > 0 && String(n) === w.trim()) return n >>> 0;
+      let h = 2166136261;
+      for (let i = 0; i < w.length; i++) { h ^= w.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return (h >>> 0) || 1;
+    }
+    return (Math.floor(Math.random() * 0x7fffffff) + 1) >>> 0;
+  }
   function freshState() {
-    const st = { saveVersion: SAVE_VERSION, plots: Array(MAX_PLOTS).fill(null),
+    const st = { saveVersion: SAVE_VERSION, seed: rollSeed(), terrainV: 1, plots: Array(MAX_PLOTS).fill(null),
                  storage: {}, gold: 0, townExp: 0, orders: [], orderIds: [], nextOrder: null, buildings: {}, drill: freshDrill(), gacha: window.ClockseedGacha.freshState(),
                  buffs: freshBuffs(), helpers: freshHelpers(), decor: { treeAt: 0 }, roads: [], facPos: {}, housePos: {}, treePos: {}, plotPos: {}, fences: null,
                  trade: { uid: window.ClockseedCode.randomId(6), stock: {}, received: [] },
@@ -3005,6 +3024,9 @@
       s.townExp = nat(d.townExp);
       // 拡張3：version 15 以前は Lv8 が上限で、町経験値がそれを超えて貯まっていることがある。町経験値はそのまま残し、通常のレベル計算で届いているレベル・区画を反映する（Lv8 以下の町は今までと同じ形で、新区画は閉じたまま）
       s.gold = nat(d.gold);
+      // 拡張42：町のseedと地形の版（version 23〜）。旧セーブは従来地形（seed＝20261127＝WORLD_SEED・terrainV なし）のまま移行する（WORLD_SEED はこの時点で未定義なので数値で持つ）
+      if (d.saveVersion >= 23 && Number.isInteger(d.seed) && d.seed > 0) { s.seed = d.seed; s.terrainV = d.terrainV === 1 ? 1 : 0; }
+      else { s.seed = 20261127; s.terrainV = 0; }
       // 拡張32：畑の上限が48に減った。48番以降に作ってあった畑（作物が植わっていた畑も）は、作ったお金（100G）を返して取り除く
       { const nb = Array.isArray(d.plotBuilt) ? d.plotBuilt.length : 0, np = Array.isArray(d.plots) ? d.plots.length : 0;
         for (let i = 48; i < Math.max(nb, np); i++) if ((d.plotBuilt && d.plotBuilt[i] === true) || (d.plots && d.plots[i])) s.gold += PLOT_BUILD_COST; }
@@ -3058,6 +3080,8 @@
           }
         }
       }
+      // 拡張42：博物館の施設化。旧セーブで町Lv6以上の町は、今まで建っていたものとして引き継ぐ
+      if (d.saveVersion < 23 && lv >= MUSEUM_UNLOCK_LV && !s.buildings.museum) s.buildings.museum = { startedAt: 0, builtAt: 1, jobs: [], lv: 1 };
       s.gacha = window.ClockseedGacha.sanitize(d.gacha);   // ガチャ（version 5 以前には無い → 初期状態）
       const dd = d.drill;                             // ドリル（version 4 以前には無い → 初期値）
       if (dd && typeof dd === 'object') {
@@ -4042,6 +4066,69 @@
     };
   }
   const hash2 = (x, y, s = 0) => rngFrom(WORLD_SEED ^ Math.imul(x + 1, 73856093) ^ Math.imul(y + 1, 19349663) ^ s);
+  // ---------- 拡張42：地形（町の seed から決まる骨格。起動時の自分の町から導出して固定する。見学で state が差し替わっても地形は自分の町のまま） ----------
+  const TERRAIN = (() => {
+    const seed = state && Number.isInteger(state.seed) && state.seed > 0 ? state.seed : WORLD_SEED;
+    const v1 = !!(state && state.terrainV === 1);
+    const X0 = -34, X1 = 42;
+    // 川：列ごとの川の上の行（川は2行）。legacy は一律21。seed の町は畑の列（x 2〜26）を避けて緩やかに蛇行する
+    const rowArr = [];
+    if (!v1) { for (let x = X0; x <= X1; x++) rowArr.push(21); }
+    else {
+      const r = rngFrom((seed ^ 0x51ab) >>> 0);
+      let c = 21, run = 99;
+      for (let x = X0; x <= X1; x++) {
+        if (x >= 2 && x <= 26) c = 21;
+        else if (run >= 3) { const d = r(); if (d < .32 && c > 20) c--; else if (d > .68 && c < 21) c++; run = 0; }
+        rowArr.push(c); run++;
+      }
+    }
+    const riverRowAt = x => rowArr[Math.max(X0, Math.min(X1, x)) - X0];
+    const isRiver = (x, y) => y === riverRowAt(x) || y === riverRowAt(x) + 1;
+    const forestF = v1 ? .6 + rngFrom((seed ^ 0x77c1) >>> 0)() * .9 : 1;   // 森の濃さ（0.6〜1.5。濃い seed は林業の当たり）
+    // 家の位置（seed の町だけ。legacy は authored のまま）
+    const housePos = {};
+    if (v1) {
+      const blocked = new Set(), ban = (x, y, w, h, m = 0) => { for (let yy = y - m; yy < y + h + m; yy++) for (let xx = x - m; xx < x + w + m; xx++) blocked.add(xx + ',' + yy); };
+      ban(LAYOUT.plaza.x, LAYOUT.plaza.y, LAYOUT.plaza.w, LAYOUT.plaza.h, 1);
+      for (const r of LAYOUT.path) ban(r.x, r.y, r.w, r.h, 1);
+      for (const r of LAYOUT.aisle) ban(r.x, r.y, r.w, r.h, 0);
+      for (const z of LAYOUT.keepClear) ban(z.x, z.y, z.w, z.h, 0);
+      for (const [x, y] of PLOT_TILES) { ban(x, y, 2, 2, 0); ban(x - 1, y + 1, 3, 1); }
+      for (const k of Object.keys(FACILITY_TILES)) { const f = FACILITY_TILES[k]; ban(f.tx - 1, f.ty - 1, 4, 4, 0); }   // 施設の敷地＋1マス（従来の keepClear と同じ余白。絵の重なりは従来レイアウトにもある範囲で許す）
+      for (let x = X0; x <= X1; x++) for (let y = 19; y <= 24; y++) if (isRiver(x, y)) ban(x, y, 1, 1, 1);
+      const dists = [];
+      for (let d = 0; d < DIST_COUNT; d++) { const D = district(d); dists.push(D);
+        for (const r of D.roads) ban(r.x, r.y, r.w, r.h, 1);
+        for (const r of D.aisles) ban(r.x, r.y, r.w, r.h, 0);
+        for (const [x, y] of D.plots) { ban(x, y, 2, 2, 0); ban(x - 1, y + 1, 3, 1); }
+        for (const [x, y] of D.lots) ban(x - 1, y - 1, 4, 4, 0);
+      }
+      const groundOk = (x, y) => {   // 最終形の地面（データだけから）：草か丘なら家を置ける
+        for (let d = 0; d < DIST_COUNT; d++) { const D = dists[d], R = D.rect; if (x >= R.x0 && x < R.x1 && y >= R.y0 && y < R.y1) return D.tile === 'GRASS' || D.tile === 'HILL'; }
+        if (x < WORLD.x0 || x >= WORLD.x1 || y < WORLD.y0 || y >= WORLD.y1) return false;
+        if (y >= LAYOUT.hill.y0 && y <= LAYOUT.hill.y1) return y < LAYOUT.hill.y1;
+        return true;
+      };
+      const zones = [];
+      const ok = (tx, ty) => {
+        for (let yy = ty; yy < ty + 2; yy++) for (let xx = tx; xx < tx + 2; xx++) if (!groundOk(xx, yy) || blocked.has(xx + ',' + yy)) return false;
+        return !zones.some(z => tx - 1 < z.x + z.w && z.x < tx + 2 && ty - 1 < z.y + z.h && z.y < ty + 2);
+      };
+      const hr = rngFrom((seed ^ 0xbeef) >>> 0);
+      const roll = (hid, region, home) => {
+        for (let t = 0; t < 500; t++) {
+          const tx = region.x0 + Math.floor(hr() * (region.x1 - region.x0 - 1)), ty = region.y0 + Math.floor(hr() * (region.y1 - region.y0 - 1));
+          if (ok(tx, ty)) { housePos[hid] = { tx, ty }; zones.push({ x: tx - 1, y: ty - 1, w: 3, h: 3 }); return; }
+        }
+        housePos[hid] = { tx: home.tx, ty: home.ty }; zones.push({ x: home.tx - 1, y: home.ty - 1, w: 3, h: 3 });
+      };
+      LAYOUT.houses.forEach((h, i) => { const B = BOUNDS0(h.lv); roll('h' + i, { x0: B.x0, y0: B.y0, x1: B.x1, y1: B.y1 }, h); });
+      for (let d = 0; d < DIST_COUNT; d++) { const D = dists[d], R = D.rect; D.houses.forEach((h, j) => roll('d' + d + '-' + j, { x0: R.x0 + 1, y0: R.y0 + 1, x1: R.x1 - 1, y1: R.y1 - 1 }, h)); }
+    }
+    return { seed, v1, riverRowAt, isRiver, forestF, housePos };
+  })();
+
 
   // ---------- パレット（1文字 = 1色、'.' は透明） ----------
   const PAL = {
@@ -4946,7 +5033,7 @@
     return gridRows(g);
   })();
   // 新しい施設の建設中・予定地は共通の絵
-  for (const k of ['bakery', 'ranch', 'dairy', 'jam', 'restaurant', 'cake', 'furnace', 'coop', 'apiary', 'orchard']) { SPR_SRC[k + '_wip'] = SPR_SRC.kitchen_wip; SPR_SRC[k + '_site'] = SPR_SRC.mill_site; }
+  for (const k of ['bakery', 'ranch', 'dairy', 'jam', 'restaurant', 'cake', 'furnace', 'coop', 'apiary', 'orchard', 'museum']) { SPR_SRC[k + '_wip'] = SPR_SRC.kitchen_wip; SPR_SRC[k + '_site'] = SPR_SRC.mill_site; }
   // 家（32×32）：町Lvで増える。屋根と壁の色で3種
   function makeHouse(roof, wall) {
     const W = 32, H = 32, g = mkGrid(W, H);
@@ -5275,9 +5362,11 @@
     fillT(LAYOUT.plaza, lv >= LAYOUT.festLv ? TILE.FEST : TILE.PLAZA);
     LAYOUT.path.forEach(r => { if (r.lv <= lv) fillT(r, TILE.STONE); });
     LAYOUT.aisle.forEach(r => { if (r.lv <= lv) fillT(r, TILE.DIRT); });
-    if (lv >= RIVER.lv) {                                                 // 南の川と橋
-      fillT({ x: WORLD.x0, y: RIVER.y, w: ground.w, h: RIVER.h }, TILE.WATER);
-      fillT({ x: LAYOUT.bridge.x, y: RIVER.y, w: LAYOUT.bridge.w, h: RIVER.h }, TILE.BRIDGE);
+    if (lv >= RIVER.lv) {                                                 // 南の川（拡張42：seed の町は蛇行する川＋固定橋なし。legacy は今まで通り）
+      if (!TERRAIN.v1) {
+        fillT({ x: WORLD.x0, y: RIVER.y, w: ground.w, h: RIVER.h }, TILE.WATER);
+        fillT({ x: LAYOUT.bridge.x, y: RIVER.y, w: LAYOUT.bridge.w, h: RIVER.h }, TILE.BRIDGE);
+      } else for (let x = WORLD.x0; x < WORLD.x1; x++) { const ry = TERRAIN.riverRowAt(x); setTile(x, ry, TILE.WATER); setTile(x, ry + 1, TILE.WATER); }
     }
     const outField = [];   // 拡張6：引越し先が区画側（地面の範囲の外）の畑は、あとで DOVR に入れる
     for (let i = 0, n = Math.min(plotsForLevel(lv), PLOT_TILES.length); i < n; i++) { if (!state.plotBuilt[i]) continue; const [x, y] = plotTile(i); if (x >= ground.x0 && y >= ground.y0 && x + 1 < ground.x0 + ground.w && y + 1 < ground.y0 + ground.h) fillT({ x, y, w: 2, h: 2 }, TILE.FIELD); else outField.push([x, y]); }   // 拡張28：作ってある畑だけ土にする（更地は草のまま）
@@ -5292,10 +5381,16 @@
       for (let j = 0; j < D.plots.length; j++) { const gi = DIST_PLOT_OFF[D.d] + j; if (!state.plotBuilt[gi]) continue; const [x, y] = plotTile(gi); put({ x, y, w: 2, h: 2 }, TILE.FIELD); }   // 拡張6：畑の今の位置（位置は plotTile が決める）。拡張28：作ってある畑だけ
       for (const [x, y, v] of D.special) DOVR.set(x + ',' + y, TILE[v]);
       // 拡張34：川を区画の幅まで延ばす（道・通路・畑・施設用地を敷いたあとに川を通し、渡る所だけ橋に変える）
-      if (lv >= RIVER.lv && D.rect.y0 <= RIVER.y && D.rect.y1 >= RIVER.y + RIVER.h) {
-        put({ x: D.rect.x0, y: RIVER.y, w: D.rect.x1 - D.rect.x0, h: RIVER.h }, TILE.WATER);
-        const cross = r => { const y0 = Math.max(r.y, RIVER.y), y1 = Math.min(r.y + r.h, RIVER.y + RIVER.h); if (y1 > y0) put({ x: r.x, y: y0, w: r.w, h: y1 - y0 }, TILE.BRIDGE); };
-        D.roads.forEach(cross); D.aisles.forEach(cross);
+      if (lv >= RIVER.lv && D.rect.y0 < 23 && D.rect.y1 > 20) {
+        if (!TERRAIN.v1) {
+          put({ x: D.rect.x0, y: RIVER.y, w: D.rect.x1 - D.rect.x0, h: RIVER.h }, TILE.WATER);
+          const cross = r => { const y0 = Math.max(r.y, RIVER.y), y1 = Math.min(r.y + r.h, RIVER.y + RIVER.h); if (y1 > y0) put({ x: r.x, y: y0, w: r.w, h: y1 - y0 }, TILE.BRIDGE); };
+          D.roads.forEach(cross); D.aisles.forEach(cross);
+        } else for (let x = D.rect.x0; x < D.rect.x1; x++) for (const y of [TERRAIN.riverRowAt(x), TERRAIN.riverRowAt(x) + 1]) {
+          if (y < D.rect.y0 || y >= D.rect.y1) continue;
+          const cur = DOVR.get(x + ',' + y);
+          DOVR.set(x + ',' + y, (cur === TILE.STONE || cur === TILE.DIRT) ? TILE.BRIDGE : TILE.WATER);
+        }
       }
     }
     for (const [x, y] of outField) put({ x, y, w: 2, h: 2 }, TILE.FIELD);   // 拡張6：本町から区画側へ動いた畑
@@ -5535,16 +5630,12 @@
     const s = SPR.mine, x = LAYOUT.mine.x - (s.width >> 1), y = LAYOUT.mine.y - s.height;
     statics.push({ y: LAYOUT.mine.y, shadow: [LAYOUT.mine.x, LAYOUT.mine.y - 1, 20, 4], draw: c => c.drawImage(seasonEn(now()) === 'winter' ? (SPR.mine_win || s) : s, x, y) });
   }
-  // 博物館（北の丘の西。町Lv6で開くが、絵は最初から置く。拡張24）
-  {
-    const s = SPR.museum, x = LAYOUT.museum.x - (s.width >> 1), y = LAYOUT.museum.y - s.height;
-    statics.push({ y: LAYOUT.museum.y, shadow: [LAYOUT.museum.x, LAYOUT.museum.y - 1, 20, 4], draw: c => c.drawImage(seasonEn(now()) === 'winter' ? (SPR.museum_win || s) : s, x, y) });
-  }
   // 釣りスポット（川の北岸に3つ。釣れたら「！」を出す。拡張19）
   const FISH_PX = [88, 232, 376];   // 拡張34：川沿いの畑と重ならないよう、畑の列の隙間（タイル5・14・23の中央）へ
+  const FISH_TOP = FISH_PX.map(cx => TERRAIN.riverRowAt(Math.floor(cx / T)) * T);   // 拡張42：看板の足元は、その列の川の上の行
   FISH_PX.forEach((cx, i) => {
-    const s = SPR.fishspot, x = cx - (s.width >> 1), y = 336 - s.height;
-    statics.push({ y: 336, shadow: [cx, 335, 10, 3], draw: c => {
+    const s = SPR.fishspot, x = cx - (s.width >> 1), y = FISH_TOP[i] - s.height;
+    statics.push({ y: FISH_TOP[i], shadow: [cx, FISH_TOP[i] - 1, 10, 3], draw: c => {
       c.drawImage(s, x, y);
       const sp = state.fish && state.fish.spots[i];
       if (sp && Date.now() >= sp.at) { px(c, cx - 1, y - 10, '#ffd84a', 2, 6); px(c, cx - 1, y - 2, '#ffd84a', 2, 2); }
@@ -5599,7 +5690,7 @@
   // 木・草むら（固定シード。最大範囲に置き、表示範囲の分だけ描く）
   let liftedStatic = null;                                   // 引越しで持ち上げ中の家・木（元の場所でうすく見せる）
   {
-    const r = rngFrom(WORLD_SEED + 3), placed = []; let treeSeq = 0;
+    const r = rngFrom((TERRAIN.v1 ? TERRAIN.seed : WORLD_SEED) + 3), placed = []; let treeSeq = 0;
     const tryPlace = (kind, n, minD) => {
       for (let tries = 0; tries < 900 && n > 0; tries++) {
         const tx = WORLD.x0 + Math.floor(r() * ground.w), ty = WORLD.y0 + 1 + Math.floor(r() * (ground.h - 1)), t = tileAt(tx, ty);
@@ -5613,10 +5704,35 @@
         statics.push(o);
       }
     };
-    tryPlace('oak', 18, 2.4); tryPlace('pine', 18, 2.2); tryPlace('bush', 11, 1.5); tryPlace('bushB', 9, 1.5);
+    // 拡張42：seed の町は「森」として群生させる（空き地の中から中心を3か所決めて、その周りに密に生やす。森の中では間隔を狭くし、余白は margin 0 で詰める）
+    const tryPlaceForest = (kind, n) => {
+      const houseHit = (tx, ty) => Object.values(TERRAIN.housePos).some(q => tx >= q.tx - 1 && tx < q.tx + 3 && ty >= q.ty - 2 && ty < q.ty + 2);
+      const free = (tx, ty) => { const t = tileAt(tx, ty); return (t === TILE.GRASS || t === TILE.HILL) && !reserved(tx, ty, 0) && !houseHit(tx, ty); };
+      const cr = rngFrom((TERRAIN.seed ^ 0x33cc) >>> 0), centers = [];
+      for (let t = 0; t < 400 && centers.length < 3; t++) {
+        const cx = WORLD.x0 + Math.floor(cr() * ground.w), cy = WORLD.y0 + 1 + Math.floor(cr() * (ground.h - 1));
+        if (free(cx, cy) && !centers.some(c => Math.hypot(c[0] - cx, c[1] - cy) < 7)) centers.push([cx, cy]);
+      }
+      for (let tries = 0; tries < 3000 && n > 0; tries++) {
+        let tx, ty;
+        if (centers.length && r() < .78) { const C = centers[Math.floor(r() * centers.length)]; tx = C[0] + Math.floor((r() + r() - 1) * 4.5); ty = C[1] + Math.floor((r() + r() - 1) * 4.5); }
+        else { tx = WORLD.x0 + Math.floor(r() * ground.w); ty = WORLD.y0 + 1 + Math.floor(r() * (ground.h - 1)); }
+        if (!free(tx, ty)) continue;
+        if (placed.some(p => Math.hypot(p[0] - tx, p[1] - ty) < 1.15)) continue;
+        placed.push([tx, ty]); n--;
+        const s = SPR[kind], fx = tx * T + 8 + Math.floor(r() * 5) - 2, fy = ty * T + 14;
+        const o = { y: fy, fx, fy, nat: true, w: s.width, h: s.height, shadow: [fx + 1, fy - 1, 9, 3], tree: true, kind, id: 't' + (treeSeq++), spr: s, home: { fx, fy } };
+        o.draw = c => { const l = liftedStatic === o; if (l) { c.save(); c.globalAlpha = .4; } const ss = SPR[o.kind + '_' + seasonEn(now())] || s; c.drawImage(ss, o.fx - (ss.width >> 1), o.fy - ss.height); if (l) c.restore(); };
+        statics.push(o);
+      }
+    };
+    if (TERRAIN.v1) { tryPlaceForest('oak', Math.round(22 * TERRAIN.forestF)); tryPlaceForest('pine', Math.round(22 * TERRAIN.forestF)); }
+    else { tryPlace('oak', 18, 2.4); tryPlace('pine', 18, 2.2); }
+    tryPlace('bush', 11, 1.5); tryPlace('bushB', 9, 1.5);
   }
   // 家（町Lvで増える）
   const pushHouse = h => {
+    const qp = TERRAIN.housePos[h.hid]; if (qp) { h.tx = qp.tx; h.ty = qp.ty; }   // 拡張42：seed の町は家 の位置が seed で決まる
     const s = SPR['house' + h.v]; h.home0 = h.home0 || { tx: h.tx, ty: h.ty };           // 拡張5：家は引越しできる（home0＝元の場所）。位置は h・statics の両方を applyMovedStatic が書き換える
     const o = { y: 0, fx: 0, fy: 0, minLv: h.lv, house: true, district: h.district, hd: h, id: h.hid, w: s.width, h: s.height, spr: s, shadow: [0, 0, 15, 3.5] };
     o.draw = c => { const l = liftedStatic === o; if (l) { c.save(); c.globalAlpha = .4; } const ss = seasonEn(now()) === 'winter' ? (SPR['house' + h.v + '_win'] || s) : s; c.drawImage(ss, o.fx - (ss.width >> 1), o.fy - ss.height); if (l) c.restore(); };   // 拡張38：冬は屋根に雪
@@ -6304,7 +6420,7 @@
     drawFacilityMarkers(ts, t);
     if (builtLevel >= LAYOUT.festLv) drawFestival(ts);
     if (builtLevel >= RIVER.lv) for (let k = 0; k < 14; k++) {          // 川のきらめき
-      const RB = BOUNDS(builtLevel), x = ((k * 37 + ts * 9) % ((RB.x1 - RB.x0) * T)) + RB.x0 * T, y = RIVER.y * T + 4 + (k * 7) % 22;   // 拡張34：区画の幅まで
+      const RB = BOUNDS(builtLevel), x = ((k * 37 + ts * 9) % ((RB.x1 - RB.x0) * T)) + RB.x0 * T, y = TERRAIN.riverRowAt(Math.floor(x / T)) * T + 4 + (k * 7) % 22;   // 拡張34：区画の幅まで／拡張42：川の行は seed で決まる
       if (Math.sin(ts * 2 + k) > .3) px(ctx, Math.round(x), y, '#d8f0ff', 2, 1);
     }
     if (state.drill.day !== localDay() || state.drill.dayCount === 0) {      // 時計塔：今日まだドリルをしていなければ砂時計の吹き出し
@@ -7997,7 +8113,7 @@
     const growText = ms => { const m = Math.round(ms / 60000); return m < 60 ? m + '分' : (m / 60) + '時間'; };   // 拡張36：詳しい紹介
     const cropUses = k => { const ns = []; for (const rk of Object.keys(RECIPES)) if (RECIPES[rk].inputs[k] && !ns.includes(RECIPES[rk].product.name)) ns.push(RECIPES[rk].product.name); return ns.slice(0, 3); };
     CROP_KEYS.filter(k => CROPS[k].unlockLv === lv).forEach(k => { const C = CROPS[k], us = cropUses(k); add('作物', k, C.name, C.icon, growText(C.growMs) + 'で育ち、1区画で' + C.yield + '個とれます（1個' + C.price + 'G）' + (us.length ? '。加工では' + us.join('・') + 'の材料になります' : '')); });
-    BUILDING_KEYS.filter(k => BUILDINGS[k].unlockLv === lv).forEach(k => { const ns = []; for (const rk of Object.keys(RECIPES)) if (RECIPES[rk].building === k && !RECIPES[rk].museum && (RECIPES[rk].unlockLv || lv) <= lv && !ns.includes(RECIPES[rk].product.name)) ns.push(RECIPES[rk].product.name); add('施設', k, BUILDINGS[k].name, null, (ns.length ? ns.slice(0, 4).join('・') + 'が作れます。' : '') + '進化すると加工が速くなり、同時に作れる数が増えます'); });
+    BUILDING_KEYS.filter(k => k !== 'museum' && BUILDINGS[k].unlockLv === lv).forEach(k => { const ns = []; for (const rk of Object.keys(RECIPES)) if (RECIPES[rk].building === k && !RECIPES[rk].museum && (RECIPES[rk].unlockLv || lv) <= lv && !ns.includes(RECIPES[rk].product.name)) ns.push(RECIPES[rk].product.name); add('施設', k, BUILDINGS[k].name, null, (ns.length ? ns.slice(0, 4).join('・') + 'が作れます。' : '') + '進化すると加工が速くなり、同時に作れる数が増えます'); });
     Object.keys(RECIPES).filter(k => RECIPES[k].unlockLv === lv && !RECIPES[k].museum).forEach(k => { const R = RECIPES[k], ins = Object.entries(R.inputs); add('レシピ', k, R.product.name, R.product.icon, (ins.length ? '材料は' + ins.map(([ik, n]) => ITEMS[ik].name + '×' + n).join('＋') : '材料はいりません') + '。1個' + R.product.price + 'Gで、町の注文にも出ます'); });
     const plots = plotsForLevel(lv) - plotsForLevel(lv - 1);
     if (plots) add('畑', 'plots', '上限 +' + plots + '区画（全部で' + plotsForLevel(lv) + '区画まで作れます）', 'ic_sprout', lv === 2 ? '畑は「建設」メニューから作ります。空いている草地なら、どこにでも作れます' : null);   // 拡張28／拡張41：Lv2で自由配置を案内
@@ -8005,7 +8121,7 @@
     if (TRADE_LV === lv) add('交換掲示板', 'trade', '町のコード・変種のギフトを交換できる', null, '上の「交換掲示板」ボタンから開けます');
     if (FISH_UNLOCK_LV === lv) add('釣り', 'fishing', '釣り', null, '川辺の看板をタップ。竿を仕掛けて30分で引き上げられます');   // 拡張22：段階9の一覧に無かった仕組み＋やり方
     if (MINE_UNLOCK_LV === lv) add('採掘', 'mining', '採掘', null, '北の丘の鉱山をタップ。岩盤を掘ると鉱石が手に入ります');
-    if (MUSEUM_UNLOCK_LV === lv) add('博物館', 'museum', '博物館', null, '北の丘の西の建物。作った物や採った物を寄贈して、町の図鑑を埋められます');   // 拡張24
+    if (MUSEUM_UNLOCK_LV === lv) add('博物館', 'museum', '博物館', null, '「建設」から建てられます。作った物や採った物を寄贈して、町の図鑑を埋められます');   // 拡張24／拡張42：施設化
     ROAD_TYPES.forEach((rt, ri) => { if (ri > 0 && rt.unlockLv === lv) add('道', 'road' + ri, rt.name, null, '「道づくり」で選べます'); });
     if (REGION_TEXT[lv]) add('町', 'region', REGION_TEXT[lv] + 'が広がりました');
     if (lv >= DIST_FIRST_LV && lv < DIST_FIRST_LV + DIST_COUNT) add('新区画', 'district', district(lv - DIST_FIRST_LV).name + 'がひらきました');   // 拡張31：Lv9〜15 は毎レベル新しい区画
@@ -8711,7 +8827,7 @@
   }
 
   function openMuseum() {
-    if (townLevel() < MUSEUM_UNLOCK_LV) { toast('博物館は町Lv' + MUSEUM_UNLOCK_LV + 'で開きます', 2600); return; }
+    if (!buildingBuilt(state.buildings, 'museum')) { toast(townLevel() < MUSEUM_UNLOCK_LV ? '博物館は町Lv' + MUSEUM_UNLOCK_LV + 'で建てられます' : '博物館は「建設」から建てると開きます', 2600); return; }
     renderMuseum();
     $('museumPanel').style.display = 'flex';
   }
@@ -9005,11 +9121,12 @@
   }
   function hitFish(sx, sy) {         // 釣りスポット（タップで釣りパネル。拡張19）
     const w = toWorld(sx, sy);
-    return FISH_PX.some(cx => w.x >= cx - 15 && w.x < cx + 15 && w.y >= 336 - SPR.fishspot.height - 4 && w.y < 338);
+    return FISH_PX.some((cx, i) => w.x >= cx - 15 && w.x < cx + 15 && w.y >= FISH_TOP[i] - SPR.fishspot.height - 4 && w.y < FISH_TOP[i] + 2);
   }
-  function hitMuseum(sx, sy) {       // 博物館（タップで町の図鑑。拡張24）
-    const w = toWorld(sx, sy), x0 = LAYOUT.museum.x - 24, y0 = LAYOUT.museum.y - SPR.museum.height - 3;
-    return w.x >= x0 && w.x < x0 + 48 && w.y >= y0 && w.y < LAYOUT.museum.y + 2;
+  function hitMuseum(sx, sy) {       // 博物館（タップで町の図鑑。拡張24／拡張42：施設化。建っているときだけ）
+    if (!buildingBuilt(state.buildings, 'museum')) return false;
+    const w = toWorld(sx, sy), f = FAC.museum, x0 = f.x - 24, y0 = f.top - 3;
+    return w.x >= x0 && w.x < x0 + 48 && w.y >= y0 && w.y < f.y + 2;
   }
   function hitFac(sx, sy) {         // タップした施設のキー（なければ null）
     const w = toWorld(sx, sy);
@@ -9060,7 +9177,7 @@
     }
     const i = plotAt(ex(e), ey(e));
     if (i < 0) {
-      let tag = hitBoard(ex(e), ey(e)) ? 'board' : hitBell(ex(e), ey(e)) ? 'bell' : (hitFac(ex(e), ey(e)) ? 'fac:' + hitFac(ex(e), ey(e)) : hitTower(ex(e), ey(e)) ? 'tower' : hitMine(ex(e), ey(e)) ? 'mine' : hitFish(ex(e), ey(e)) ? 'fish' : hitMuseum(ex(e), ey(e)) ? 'museum' : false);
+      let tag = hitBoard(ex(e), ey(e)) ? 'board' : hitBell(ex(e), ey(e)) ? 'bell' : hitMuseum(ex(e), ey(e)) ? 'museum' : (hitFac(ex(e), ey(e)) ? 'fac:' + hitFac(ex(e), ey(e)) : hitTower(ex(e), ey(e)) ? 'tower' : hitMine(ex(e), ey(e)) ? 'mine' : hitFish(ex(e), ey(e)) ? 'fish' : false);
       if (!tag && !tutActive()) { const os = hitObj(ex(e), ey(e)); if (os) { objTapSel = os; tag = 'obj'; } }   // 拡張15：家・木・飾りのタップで小さなパネル
       if (!tag && !tutActive()) { const li = lotAt(ex(e), ey(e)); if (li >= 0) tag = 'lot:' + li; }   // 拡張32：施設用地
       startPan(ex(e), ey(e), tag); return;
@@ -9216,13 +9333,14 @@
       log: () => moveLog.slice(), clearLog: () => { moveLog.length = 0; }, tileScreen: (tx, ty) => scr(tx * T + T / 2, ty * T + T / 2), facScreen: k => scr(FAC[k].x, FAC[k].y - 14), objScreen: id => { const o = statics.find(q => q.id === id); return scr(o.fx, o.fy - (o.h >> 1)); }, movable: k => movable(k),
       info: () => ({ mode: moveMode, sel: moveSel && { t: moveSel.t, id: moveSel.id }, bar: $('moveBar').style.display, tip: $('moveBarTip').textContent, cancelShown: $('moveCancel').style.display !== 'none', btn: { pressed: $('moveHud').getAttribute('aria-pressed'), disabled: $('moveHud').disabled }, palette: getComputedStyle($('palette')).pointerEvents }) },
     fmode: { mode: () => fenceMode, set: on => setFenceMode(on), act: (tx, ty) => fenceModeAct(tx, ty), resetStroke: () => { fStroke = null; }, kind: () => fStroke && fStroke.kind, info: () => ({ mode: fenceMode, bar: $('fenceBar').style.display, btn: { pressed: $('fenceHud').getAttribute('aria-pressed'), disabled: $('fenceHud').disabled } }) },
-    museum: () => JSON.parse(JSON.stringify(state.museum)), museumInfo: () => ({ total: museumTotal(), donated: museumCount(), recipeOpen: museumRecipeOpen(), cats: museumCats().map(c => c.items.length), bundles: MUSEUM_BUNDLES.map(b => ({ id: b.id, got: bundleGot(b), need: bundleNeed(b), done: bundleDone(b) })) }), museumCenter: () => scr(LAYOUT.museum.x, LAYOUT.museum.y - 22), meal: { eat: k => eatDish(k), buffs: () => state.buffs, text: () => mealBuffText(), eatable: k => eatableOf(k) },
+    museum: () => JSON.parse(JSON.stringify(state.museum)), museumInfo: () => ({ total: museumTotal(), donated: museumCount(), recipeOpen: museumRecipeOpen(), cats: museumCats().map(c => c.items.length), bundles: MUSEUM_BUNDLES.map(b => ({ id: b.id, got: bundleGot(b), need: bundleNeed(b), done: bundleDone(b) })) }), museumCenter: () => scr(FAC.museum.x, FAC.museum.y - 22), meal: { eat: k => eatDish(k), buffs: () => state.buffs, text: () => mealBuffText(), eatable: k => eatableOf(k) },
     lotInfo: () => facLotList(townLevel()).map(L => ({ d: L.d, j: L.j, x: L.x, y: L.y, name: lotName(L) })), lotCenter: li => { const L = facLotList(townLevel())[li]; return L ? scr((L.x + 1) * T, (L.y + 1) * T) : null; },
     road: { mode: () => roadMode, set: on => setRoadMode(on), why: (tx, ty) => roadWhy(tx, ty), ok: () => [...roadOkSet()], own: () => [...OWNR], log: () => roadLog.slice(), clearLog: () => { roadLog.length = 0; },
       tileScreen: (tx, ty) => scr(tx * T + T / 2, ty * T + T / 2), cost: ROAD_COST, roads: () => JSON.parse(JSON.stringify(state.roads)), type: () => roadType, setType: i => { roadType = i; if (roadMode) { renderRoadTypes(); roadTip(); } }, types: () => ROAD_TYPES.map(r => ({ name: r.name, cost: r.cost, unlockLv: r.unlockLv })), tile: (tx, ty) => tileAt(tx, ty), dirty: () => roadsDirty, info: () => ({ mode: roadMode, bar: $('roadBar').style.display, btn: { pressed: $('roadHud').getAttribute('aria-pressed'), disabled: $('roadHud').disabled }, palette: getComputedStyle($('palette')).pointerEvents }) },
     expNeed: lv => townExpNeed(lv),
     levelOf: exp => townLevelOf(exp),
     camSet: (x, y, zoom) => { camTarget = null; if (zoom !== undefined) cam.zoom = zoom; cam.x = x; cam.y = y; clampCam(); return { x: cam.x, y: cam.y, zoom: cam.zoom }; },
+    terrain: () => ({ seed: TERRAIN.seed, terrainV: TERRAIN.v1 ? 1 : 0, forestF: TERRAIN.forestF, riverRowAt: x => TERRAIN.riverRowAt(x), housePos: JSON.parse(JSON.stringify(TERRAIN.housePos)), fishTop: FISH_TOP.slice() }),
     mapInfo: () => ({ level: townLevel(), bounds: curBounds(), plots: activePlots(), houses: visStatics.filter(o => o.house).length, festival: builtLevel >= LAYOUT.festLv, river: builtLevel >= RIVER.lv, hill: builtLevel >= LAYOUT.hill.lv,
       riverPlots: Array.from({ length: activePlots() }, (_, i) => i).filter(i => plotNearRiver(i, townLevel())), facilities: BUILDING_KEYS.filter(k => facUnlocked(k)), crops: paletteCrops().filter(k => CROPS[k].unlockLv <= townLevel()) }),
     facPos: k => ({ x: FAC[k].x, y: FAC[k].y, top: FAC[k].top }),
@@ -9270,11 +9388,13 @@
   // 「はじめから」はセーブがあるとき確認を出し、よいときだけデータを消して読み直す（読み直した直後はタイトルを出さずに始める）。
   const startDefault = () => closeTitle(HAD_SAVE ? 'continue' : 'new');
   function startNew() {
-    if (!HAD_SAVE) { closeTitle('new'); return; }
+    if (!HAD_SAVE) { if ($('titleSeed').value.trim()) { wipeAndRestart(); return; } closeTitle('new'); return; }   // 拡張42：seed が入っていたら、その seed の町で始める
     $('resetConfirm').style.display = 'flex';
   }
   function wipeAndRestart() {
     try {
+      const sv = $('titleSeed').value.trim();   // 拡張42：入力された seed を一時キーへ（再読み込み後の freshState が消費する）
+      if (sv) localStorage.setItem('clockseed.seedwish', sv); else localStorage.removeItem('clockseed.seedwish');
       const keys = [];
       for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k === SAVE_KEY || k.indexOf(SAVE_KEY + '.') === 0)) keys.push(k); }
       keys.forEach(k => localStorage.removeItem(k));
@@ -9283,7 +9403,7 @@
     location.reload();
   }
   if (INTRO) {
-    if (HAD_SAVE) { $('titleContinue').style.display = ''; if (!state.tutorial.done) $('titleMode').textContent = 'チュートリアルの途中からつづきます'; }
+    if (HAD_SAVE) { $('titleContinue').style.display = ''; if (!state.tutorial.done) $('titleMode').textContent = 'チュートリアルの途中からつづきます'; if (state.terrainV === 1) $('titleSeedNow').textContent = 'この町のseed：' + state.seed; }
     else { $('titleNew').classList.remove('tnew'); $('titleMode').textContent = 'チュートリアルではじめ方を覚えられます'; }
     TS.style.display = 'flex';
     let auto = false;
@@ -9305,7 +9425,7 @@
   $('resetNo').onclick = () => { $('resetConfirm').style.display = 'none'; };
   $('resetConfirm').addEventListener('pointerdown', e => { if (e.target === $('resetConfirm')) $('resetConfirm').style.display = 'none'; });
   $('resetYes').onclick = wipeAndRestart;
-  TS.addEventListener('click', e => { if (e.target.closest('.tsnd') || e.target.closest('.tbtns') || e.target.closest('.tver')) return; startDefault(); });
+  TS.addEventListener('click', e => { if (e.target.closest('.tsnd') || e.target.closest('.tbtns') || e.target.closest('.tver') || e.target.closest('.tseed')) return; startDefault(); });
   document.addEventListener('keydown', e => { if (titleUp && $('resetConfirm').style.display !== 'flex' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); startDefault(); } });
   if (DEBUG) Object.assign(window.__clockseed, {
     stage9: () => ({ intro: INTRO, titleUp, hadSave: HAD_SAVE, titleLog: titleLog.slice(), titleShown: TS.style.display !== 'none',

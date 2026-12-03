@@ -1,6 +1,6 @@
 // 拡張28「畑の手作り化」の通しテスト（拡張41で畑の作り方が自由配置に変わったため、入口は ext41 が担当。
 // このファイルは上限・工事・時短・移行・即完成の確認に絞る）
-//  ① Ver. 1.40。新規の町は最初の6区画だけ作ってある
+//  ① Ver. 1.41。新規の町は最初の6区画だけ作ってある
 //  ② レベルが上がると上限だけ増える（フックで工事開始→100G→工事中は植えられない）
 //  ③ 工事が終わると畑になり、植えられる
 //  ④ 時短（最大まで）で工事を終えられる（工事中の畑タップでパネルが開く）
@@ -34,7 +34,7 @@ const { chromium } = require('playwright');
   // ===== ①②③ 新規の町 → 上限だけ増える → 作る → 植える =====
   {
     let [ctx, pg] = await bootFresh();
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.40', '① タイトルは Ver. 1.40');
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.41', '① タイトルは Ver. 1.41');
     ok((await H(pg, 'plotCap')) === 6, '① 新規の町の上限は6区画', await H(pg, 'plotCap'));
     ok(await pg.evaluate(() => [0, 1, 2, 3, 4, 5].every(i => window.__clockseed.plotBuiltAt(i))), '① 最初の6区画は作ってある');
     // レベルを2へ（上限9）＋お金を用意

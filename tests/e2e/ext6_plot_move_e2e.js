@@ -1,7 +1,7 @@
 // 拡張6「畑の引越し」の通しテスト
 //  ① 引越しモードの案内に畑が出る／費用は1区画10G
 //  ② 空の畑はタップで持ち上がる。やめればお金も位置もそのまま
-//  ③ 持ち上げて空き地に置く：10G払い、位置が保存され、再読み込みでも残る（セーブ version 22）
+//  ③ 持ち上げて空き地に置く：10G払い、位置が保存され、再読み込みでも残る（セーブ version 23）
 //  ④ 作物が育っている畑・収穫できる畑は持ち上がらない（理由を伝える）
 //  ⑤ 置けない場所：ほかの畑・川・広場・道。お金が足りないと置けない（持ち上げたまま）
 //  ⑥ 川沿いは位置で決まる：川のそばへ動かすと育成10%短縮が付き、川沿いの畑を離すと外れる。元の配置の川沿いは今までどおり
@@ -58,7 +58,7 @@ const { chromium } = require('playwright');
     await tapTile(pg, dest[0], dest[1]);
     const s = await st(pg), tile = await R(pg, 'plotTile', 0);
     ok(!(await R(pg, 'sel')) && s.gold === 4990 && tile[0] === dest[0] && tile[1] === dest[1] && s.plotPos && s.plotPos[0] && s.plotPos[0].tx === dest[0], '[引越し] 10G払って畑が移り、位置が保存された（' + dest + '）');
-    ok(s.saveVersion === 22, '[セーブ] version 22');
+    ok(s.saveVersion === 23, '[セーブ] version 23');;
     await reloadPg(pg);
     const tile2 = await R(pg, 'plotTile', 0);
     ok(tile2[0] === dest[0] && tile2[1] === dest[1], '[再読み込み] 動かした位置のまま');

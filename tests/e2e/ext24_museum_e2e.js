@@ -1,5 +1,5 @@
 // 拡張24「博物館（町の図鑑・バンドル）」の通しテスト
-//  ① Ver. 1.40／カタログ89品目（作物27・加工品45・素材6・魚11）
+//  ① Ver. 1.41／カタログ89品目（作物27・加工品45・素材6・魚11）
 //  ② Lv5では開かず、Lv6で開く
 //  ③ 寄贈で在庫−1・登録され、川の幸バンドルで500G
 //  ④ 畑の恵みでカケラ20、加工の匠でチケット1枚
@@ -34,7 +34,7 @@ const { chromium } = require('playwright');
   await setSave(s);
   await pg.goto(url); await pg.waitForTimeout(600);
 
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.40', '① タイトルは Ver. 1.40');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.41', '① タイトルは Ver. 1.41');
   const inf0 = await info();
   ok(inf0.total === 89 && inf0.cats.join() === '27,45,6,11', '① カタログは89品目（作物27・加工品45・素材6・魚11）', JSON.stringify(inf0.cats));
   ok(inf0.bundles.length === 6 && inf0.donated === 0 && !inf0.recipeOpen, '① バンドル6つ・登録0・フルコース未解放');
@@ -42,7 +42,7 @@ const { chromium } = require('playwright');
   // ===== ② Lv5では開かない =====
   await openMuseum();
   ok(await pg.locator('#museumPanel').isHidden(), '② Lv5では博物館は開かない');
-  s = await save(); s.townExp = 1100; await setSave(s);   // Lv6
+  s = await save(); s.townExp = 1100; s.buildings.museum = { startedAt: 0, builtAt: 1, jobs: [], lv: 1 }; await setSave(s);   // Lv6・拡張42：博物館は建設式なので建てた状態にする
   await pg.goto(url); await pg.waitForTimeout(600);
   await openMuseum();
   ok(await pg.locator('#museumPanel').isVisible(), '② Lv6で博物館が開く');

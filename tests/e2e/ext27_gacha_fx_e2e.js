@@ -1,5 +1,5 @@
 // 拡張27「ガチャ演出の修正」の通しテスト
-//  ① Ver. 1.40
+//  ① Ver. 1.41
 //  ② 集合フェーズ：全員が歩ききる前に、時間で勝手に進まない（4秒ルールの廃止）。全員そろえば wait へ進む
 //  ③ 10連の2個目以降（pop）も空から落ちる分だけ時間がかかる（カードまで約1.05秒）
 //  ④ 「スキップ」ボタン：10連で表示され、押すと一気に結果一覧へ。単発では出ない
@@ -30,7 +30,7 @@ const { chromium } = require('playwright');
   };
 
   let [ctx, pg] = await boot();
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.40', '① タイトルは Ver. 1.40');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.41', '① タイトルは Ver. 1.41');
   await pg.evaluate(() => document.getElementById('gachaHud').click()); await pg.waitForTimeout(200);
 
   // ===== ② 集合は時間で進まない =====
@@ -136,6 +136,7 @@ const { chromium } = require('playwright');
     await pg2.goto(url); await pg2.waitForTimeout(400);
     const s6 = await pg2.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
     s6.tutorial.done = true; s6.tutorial.step = 10; s6.gold = 99999; s6.townExp = 1100;
+    s6.buildings.museum = { startedAt: 0, builtAt: 1, jobs: [], lv: 1 };   // 拡張42：博物館は建設式なので建てた状態にする
     s6.storage = { wheat: 3, carrot: 2, potato: 1, tomato: 1, corn: 1, strawberry: 1, pumpkin: 1, grape: 1 };
     await pg2.evaluate((x) => { localStorage.setItem('clockseed.save', x); }, JSON.stringify(s6));
     await pg2.goto(url); await pg2.waitForTimeout(600);

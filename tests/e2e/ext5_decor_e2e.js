@@ -69,7 +69,8 @@ log('--- 飾りの引越し ---');
     await p2.context().close();}
   // 置けない場所
   const p3=await boot(base({gold:500,decor:{dc03:1}}));await enter(p3);await liftDecor(p3,'dc03#0');
-  const cases=[['畑',[10,6],/畑/],['家',[30,1],/家|地図の外/],['施設',[15,2],/施設/],['川',[5,21],/川/],['広場',[3,6],/広場/],['既存の道',[7,7],/道/],['畑の通路',[10,10],/道/]];
+  const h3=(await R(p3,'houses'))[0];   // 拡張42：家は seed で位置が変わるので実在の家を使う
+  const cases=[['畑',[10,6],/畑/],['家',[h3.tx,h3.ty],/家|地図の外/],['施設',[15,2],/施設/],['川',[5,21],/川/],['広場',[3,6],/広場/],['既存の道',[7,7],/道/],['畑の通路',[10,10],/道/]];
   let all=true;const notes=[];const s3=await st(p3);
   for(const [name,a,re] of cases){await R(p3,'clearLog');const hit=await tapTile(p3,a[0],a[1]);const l=await lastLog(p3),s=await st(p3),why=await R(p3,'why','decor','dc03',a[0],a[1],0);
     const good=hit&&l.did==='refused'&&/^where:/.test(l.why)&&re.test(why)&&s.gold===500&&s.decorLay.dc03[0].s===0&&(await R(p3,'sel'));if(!good)all=false;notes.push(name+'('+a+')：'+why+(good?'':' ←NG '+JSON.stringify({hit,l})));}
@@ -156,7 +157,8 @@ log('--- 飾りの倉庫 ---');
   const dest=await pick(pg,'decor','dc01',-1,(x,y)=>y>=8&&y<=16&&x>=11);
   // 置けない場所
   let all=true;const notes=[];
-  for(const [name,a,re] of [['畑',[10,6],/畑/],['家',[30,13],/家/],['施設',[15,2],/施設/],['川',[5,21],/川/],['広場',[3,6],/広場/],['道',[7,7],/道/]]){await R(pg,'clearLog');const hit=await tapTile(pg,a[0],a[1]);const l=await lastLog(pg),why=await R(pg,'why','decor','dc01',a[0],a[1],-1),s=await st(pg);
+  const hG=(await R(pg,'houses'))[0];   // 拡張42：家は seed で位置が変わるので実在の家を使う
+  for(const [name,a,re] of [['畑',[10,6],/畑/],['家',[hG.tx,hG.ty],/家/],['施設',[15,2],/施設/],['川',[5,21],/川/],['広場',[3,6],/広場/],['道',[7,7],/道/]]){await R(pg,'clearLog');const hit=await tapTile(pg,a[0],a[1]);const l=await lastLog(pg),why=await R(pg,'why','decor','dc01',a[0],a[1],-1),s=await st(pg);
     const good=hit&&l.did==='refused'&&/^where:/.test(l.why)&&re.test(why)&&s.gold===500&&(await decor(pg)).placed.dc01===1&&(await R(pg,'sel'));if(!good)all=false;notes.push(name+'：'+why+(good?'':' ←NG '+JSON.stringify({hit,l})));}
   ok(all,'[置けない場所] 倉庫から置くときも、畑・家・施設・川・広場・道の上には置けない（持ち上げたまま続く）',notes.join('／'));
   const g0=(await st(pg)).gold;await tapTile(pg,dest[0],dest[1]);
@@ -183,7 +185,7 @@ log('--- セーブと魅力 ---');
 {
   const v17=base({gold:321,decor:{dc01:3,dc02:2,dc05:3,dc03:1,dc09:2}});v17.saveVersion=17;delete v17.decorLay;
   const pg=await boot(v17);const s=await st(pg),d=await decor(pg),shown=await pg.evaluate(()=>window.__clockseed.decorInfo().shown);
-  ok(s.saveVersion===22&&shown.dc01===3&&shown.dc02===2&&shown.dc05===3&&shown.dc03===1&&shown.dc09===2&&d.stored.dc01===0&&d.stored.dc05===0,'[v17 → v22] v17 のセーブは、今までどおり所持数に応じて最大3か所に置いた姿で読み込む（ベンチ'+shown.dc01+'・花壇'+shown.dc02+'・街灯'+shown.dc05+'・噴水'+shown.dc03+'・石の小道'+shown.dc09+'）・倉庫は空');
+  ok(s.saveVersion===23&&shown.dc01===3&&shown.dc02===2&&shown.dc05===3&&shown.dc03===1&&shown.dc09===2&&d.stored.dc01===0&&d.stored.dc05===0,'[v17 → v23] v17 のセーブは、今までどおり所持数に応じて最大3か所に置いた姿で読み込む（ベンチ'+shown.dc01+'・花壇'+shown.dc02+'・街灯'+shown.dc05+'・噴水'+shown.dc03+'・石の小道'+shown.dc09+'）・倉庫は空');
   ok(s.gold===321&&JSON.stringify(Object.keys(s.decorLay).sort())===JSON.stringify(['dc01','dc02','dc03','dc05','dc09']),'[v17 → v19] ゴールドはそのまま・置き場は保存される');
   await pg.context().close();
   // 壊れた保存

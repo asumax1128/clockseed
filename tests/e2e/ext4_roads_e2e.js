@@ -64,36 +64,39 @@ log('--- 道づくりモード ---');
 // ===== ② 敷く・払う =====
 log('--- 敷く・払う ---');
 let FREE;   // 何もない草地の連続マス（なぞる用）
+const findRow=async pg=>{const okSet=await R(pg,'ok');const set=new Set(okSet);   // 拡張42：seed地形で広場の下が空き地とは限らないので、敷ける連続5マスを探す
+  for(let y=9;y<=16;y++)for(let x=0;x<=27;x++){const r=[[0,0],[1,0],[2,0],[3,0],[4,0]].map(([dx,dy])=>[x+dx,y+dy]);if(r.every(([a,b])=>set.has(a+','+b)))return r;}
+  return null;};
 {
   const pg=await boot(base(LV[7],{gold:1000}));await pg.locator('#editHud').click();await pg.waitForTimeout(120);await pg.locator('#roadHud').click();await pg.waitForTimeout(200);
   const okSet=await R(pg,'ok');const has=(x,y)=>okSet.includes(x+','+y);
-  // 広場の下の草地（x=3〜7, y=10。x=1〜2 は民家の敷地）：検算用の道
-  const row=[[3,10],[4,10],[5,10],[6,10],[7,10]];
-  ok(row.every(([x,y])=>has(x,y)),'[敷ける場所] 広場の下の草地 '+row.length+' マスは敷ける');
+  const row=await findRow(pg);
+  ok(!!row&&row.every(([x,y])=>has(x,y)),'[敷ける場所] 検算用の草地 '+((row||[]).length)+' マスは敷ける',JSON.stringify(row));
   const g0=(await st(pg)).gold;
   for(const [x,y] of row.slice(0,3))await tap(pg,x,y);
   let s=await st(pg);
   ok(s.gold===g0-30&&s.roads.length===3&&JSON.stringify(s.roads)===JSON.stringify(row.slice(0,3)),'[払う] 検算：3マス敷く → ゴールド '+g0+'G − 3×10G ＝ '+(g0-30)+'G（実際 '+s.gold+'G）・保存された道 3マス');
   ok((await pg.innerText('#roadBarGold'))===s.gold+'G'&&(await pg.innerText('#sGold'))===String(s.gold),'[払う] 帯と上の帯の所持金が '+s.gold+'G に変わる');
-  const before=await st(pg);await tap(pg,4,10);s=await st(pg);
+  const before=await st(pg);await tap(pg,row[1][0],row[1][1]);s=await st(pg);
   ok(s.gold===before.gold-0&&s.roads.length===2,'[重ね] 自分で敷いた道をタップすると取り除く（二重に敷いたり、お金を払ったりしない）');
-  await tap(pg,4,10);   // 戻す
+  await tap(pg,row[1][0],row[1][1]);   // 戻す
   // なぞって続けて敷く
-  const g1=(await st(pg)).gold,A=await R(pg,'tileScreen',6,10),B=await R(pg,'tileScreen',7,10);
+  const g1=(await st(pg)).gold,A=await R(pg,'tileScreen',row[3][0],row[3][1]),B=await R(pg,'tileScreen',row[4][0],row[4][1]);
   await pg.mouse.move(A.x,A.y);await pg.mouse.down();await pg.mouse.move((A.x+B.x)/2,A.y,{steps:4});await pg.mouse.move(B.x,B.y,{steps:4});await pg.mouse.up();await pg.waitForTimeout(100);
-  s=await st(pg);ok(s.roads.some(r=>r[0]===6&&r[1]===10)&&s.roads.some(r=>r[0]===7&&r[1]===10)&&s.gold===g1-20,'[なぞる] なぞって続けて敷ける（2マス・'+(g1-s.gold)+'G）');
+  s=await st(pg);ok(s.roads.some(r=>r[0]===row[3][0]&&r[1]===row[3][1])&&s.roads.some(r=>r[0]===row[4][0]&&r[1]===row[4][1])&&s.gold===g1-20,'[なぞる] なぞって続けて敷ける（2マス・'+(g1-s.gold)+'G）');
   // ゴールドが足りない
   await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));});
   await pg.context().close();
   const p2=await boot(base(LV[7],{gold:25}));await p2.locator('#editHud').click();await p2.waitForTimeout(120);await p2.locator('#roadHud').click();await p2.waitForTimeout(200);
-  await tap(p2,3,10);await tap(p2,4,10);await tap(p2,5,10);
+  const row2=await findRow(p2);
+  await tap(p2,row2[0][0],row2[0][1]);await tap(p2,row2[1][0],row2[1][1]);await tap(p2,row2[2][0],row2[2][1]);
   s=await st(p2);const t=await toastTxt(p2),l=await R(p2,'log');
   ok(s.gold===5&&s.roads.length===2&&l[l.length-1].did==='refused'&&l[l.length-1].why==='gold','[足りない] ゴールド 25G で3マス目は敷けない：2マスで 5G が残る（敷けた '+s.roads.length+'マス）');
   ok(/ゴールドが足りません/.test(t)&&/10G/.test(t),'[足りない] その旨を伝える：「'+t+'」');
-  const p3gold=(await st(p2)).gold;await tap(p2,5,10);ok((await st(p2)).gold===p3gold&&(await st(p2)).roads.length===2,'[足りない] もう一度試しても、お金は減らず・敷けない');
+  const p3gold=(await st(p2)).gold;await tap(p2,row2[2][0],row2[2][1]);ok((await st(p2)).gold===p3gold&&(await st(p2)).roads.length===2,'[足りない] もう一度試しても、お金は減らず・敷けない');
   await p2.context().close();
   // ちょうど10G：1マス敷けて 0G
-  const p4=await boot(base(LV[7],{gold:10}));await p4.locator('#editHud').click();await p4.waitForTimeout(120);await p4.locator('#roadHud').click();await p4.waitForTimeout(200);await tap(p4,3,10);await tap(p4,4,10);
+  const p4=await boot(base(LV[7],{gold:10}));await p4.locator('#editHud').click();await p4.waitForTimeout(120);await p4.locator('#roadHud').click();await p4.waitForTimeout(200);const row4=await findRow(p4);await tap(p4,row4[0][0],row4[0][1]);await tap(p4,row4[1][0],row4[1][1]);
   s=await st(p4);ok(s.gold===0&&s.roads.length===1,'[ちょうど] 10G ならちょうど1マス敷けて 0G');await p4.context().close();
 }
 
@@ -104,7 +107,7 @@ log('--- 敷けない場所 ---');
   const info=await H(pg,'mapInfo'),road=await H(pg,'roadInfo'),bl=await H(pg,'blockers');
   const tileOf=r=>[Math.floor((r.x+r.w/2)/16),Math.floor((r.y+r.h/2)/16)];
   const plot=bl.find(r=>r.kind==='plot'),fac=bl.find(r=>r.kind==='fac'&&r.k==='mill'),house=bl.find(r=>r.kind==='house'&&r.lv<=8);
-  const cases=[['畑',tileOf(plot),/畑の上/],['施設（製粉所）',[Math.floor((fac.x+8)/16),Math.floor((fac.y+fac.h-6)/16)],/施設|畑・施設/],['家',tileOf(house),/家|畑・施設/],['川',[5,21],/川/],['広場',[3,6],/広場/],['既存の道（石畳）',[7,7],/すでに道/],['既存の道（畑の通路）',[10,10],/すでに道/],['地図の外',[40,5],/地図の外|まだ開いていない/]];
+  const cases=[['畑',tileOf(plot),/畑の上/],['施設（製粉所）',[Math.floor((fac.x+8)/16),Math.floor((fac.y+fac.h-6)/16)],/施設|畑・施設/],['家',[Math.floor((house.x+house.w/2)/16),Math.floor((house.y+house.h-1)/16)],/家|畑・施設/],['川',[5,21],/川/],['広場',[3,6],/広場/],['既存の道（石畳）',[7,7],/すでに道/],['既存の道（畑の通路）',[10,10],/すでに道/],['地図の外',[40,5],/地図の外|まだ開いていない/]];   // 拡張42：家は足元のマスで見る（絵の中心は崖にかかることがある）
   const s0=await st(pg);let all=true;const notes=[];
   for(const [name,[x,y],re] of cases){
     const why=await R(pg,'why',x,y);await R(pg,'clearLog');
@@ -132,12 +135,13 @@ log('--- 敷けない場所 ---');
 // ===== ④ 取り除く =====
 log('--- 取り除く ---');
 {
-  const pg=await boot(base(LV[7],{gold:1000,roads:[[3,10],[4,10],[5,10]]}));await pg.locator('#editHud').click();await pg.waitForTimeout(120);await pg.locator('#roadHud').click();await pg.waitForTimeout(200);
-  const g0=(await st(pg)).gold;await tap(pg,4,10);let s=await st(pg);
-  ok(s.roads.length===2&&!s.roads.some(r=>r[0]===4&&r[1]===10)&&s.gold===g0,'[取り除く] 自分で敷いた道をタップ → 取り除ける。返金なし（ゴールド '+g0+'G のまま）');
-  ok((await R(pg,'why',4,10))==='','[取り除く] 取り除いたマスは、また敷ける');
+  const pg=await boot(base(LV[7],{gold:1000}));await pg.locator('#editHud').click();await pg.waitForTimeout(120);await pg.locator('#roadHud').click();await pg.waitForTimeout(200);
+  const row3=(await findRow(pg)).slice(0,3);for(const [x,y] of row3)await tap(pg,x,y);   // 拡張42：seed地形に合わせて敷けるマスに敷く
+  const g0=(await st(pg)).gold;await tap(pg,row3[1][0],row3[1][1]);let s=await st(pg);
+  ok(s.roads.length===2&&!s.roads.some(r=>r[0]===row3[1][0]&&r[1]===row3[1][1])&&s.gold===g0,'[取り除く] 自分で敷いた道をタップ → 取り除ける。返金なし（ゴールド '+g0+'G のまま）');
+  ok((await R(pg,'why',row3[1][0],row3[1][1]))==='','[取り除く] 取り除いたマスは、また敷ける');
   // なぞって取り除く（始めたマスが自分の道 → 取り除くなぞり）
-  const A=await R(pg,'tileScreen',3,10),B=await R(pg,'tileScreen',5,10);
+  const A=await R(pg,'tileScreen',row3[0][0],row3[0][1]),B=await R(pg,'tileScreen',row3[2][0],row3[2][1]);
   await pg.mouse.move(A.x,A.y);await pg.mouse.down();await pg.mouse.move(B.x,B.y,{steps:10});await pg.mouse.up();await pg.waitForTimeout(100);
   s=await st(pg);ok(s.roads.length===0&&s.gold===g0,'[取り除く] 自分の道の上からなぞると、続けて取り除ける（返金なし）');
   // 最初からある道は取り除けない
@@ -219,22 +223,31 @@ log('--- セーブ ---');
   const T=Date.now();
   const v16=base(LV[7],{gold:777,storage:{wheat:5}});v16.saveVersion=16;delete v16.roads;v16.plots=Array(24).fill(null);v16.plots[0]={crop:'wheat',plantedAt:T-1000,readyAt:T+100000};
   const pg=await boot(v16);const g=await st(pg),bk=await pg.evaluate(()=>localStorage.getItem('clockseed.save.v16.backup'));
-  ok(g.saveVersion===22&&!!bk&&JSON.parse(bk).saveVersion===16&&Array.isArray(g.roads)&&g.roads.length===0,'[v16 → v22] saveVersion 16 → 22（v17〜v21を経由）・元のセーブを退避・道は「無し」から（roads: []）');
+  ok(g.saveVersion===23&&!!bk&&JSON.parse(bk).saveVersion===16&&Array.isArray(g.roads)&&g.roads.length===0,'[v16 → v23] saveVersion 16 → 23（v17〜v22を経由）・元のセーブを退避・道は「無し」から（roads: []）');
   ok(g.gold===777&&g.storage.wheat===5&&JSON.stringify(g.plots[0])===JSON.stringify(v16.plots[0])&&g.townExp===LV[7],'[v16 → v17] ゴールド・倉庫・畑・町経験値はそのまま');
   ok((await R(pg,'own')).length===0&&!(await pg.isVisible('#roadBar')),'[v16 → v17] 道は無し・道づくりモードではない');
   await pg.context().close();
   // 敷いた道が、保存・再読み込みで残る（見た目も同じ）
   const p2=await boot(base(LV[7],{gold:500}));await p2.locator('#editHud').click();await p2.waitForTimeout(120);await p2.locator('#roadHud').click();await p2.waitForTimeout(200);
-  const cells=[[3,10],[4,10],[5,10],[6,10],[6,11]];for(const [x,y] of cells)await tap(p2,x,y);
+  const found=await (async()=>{const okSet=new Set(await R(p2,'ok'));   // 拡張42：初期カメラの画面内にある、敷ける連続5マス。切り抜き範囲はその位置から決める
+    for(let y=8;y<=18;y++)for(let x=0;x<=27;x++){const r=[[0,0],[1,0],[2,0],[3,0],[4,0]].map(([dx,dy])=>[x+dx,y+dy]);
+      if(!r.every(([a,b])=>okSet.has(a+','+b)))continue;
+      const pts=[];for(const [a,b] of r)pts.push(await R(p2,'tileScreen',a,b));
+      if(!pts.every(p=>p.x>60&&p.x<1120&&p.y>120&&p.y<700))continue;
+      const cx=Math.max(0,Math.min(1180-300,Math.min(...pts.map(p=>p.x))-60)),cy=Math.max(0,Math.min(820-240,Math.min(...pts.map(p=>p.y))-60));
+      return {cells:r,clip:{x:cx,y:cy,width:300,height:240}};}
+    return null;})();
+  const cells=found.cells,clip=found.clip;
+  for(const [x,y] of cells)await tap(p2,x,y);
   await p2.locator('#roadExit').click();await p2.waitForTimeout(400);
-  const before=await st(p2),shotA=await p2.screenshot({clip:{x:0,y:380,width:300,height:240}});
+  const before=await st(p2),shotA=await p2.screenshot({clip});
   await reloadPg(p2);
-  const after=await st(p2),shotB=await p2.screenshot({clip:{x:0,y:380,width:300,height:240}});
+  const after=await st(p2),shotB=await p2.screenshot({clip});
   ok(JSON.stringify(after.roads)===JSON.stringify(before.roads)&&after.roads.length===cells.length&&after.gold===before.gold&&after.gold===500-10*cells.length,'[保存] 敷いた道 '+cells.length+' マスが、再読み込みしても残る（ゴールド '+after.gold+'G）');
   const diff=await p2.evaluate(async([a,b])=>{const load=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u;});const [x,y]=await Promise.all([load('data:image/png;base64,'+a),load('data:image/png;base64,'+b)]);const cv=document.createElement('canvas');cv.width=x.width;cv.height=x.height;const c=cv.getContext('2d');c.drawImage(x,0,0);const d1=c.getImageData(0,0,cv.width,cv.height).data;c.clearRect(0,0,cv.width,cv.height);c.drawImage(y,0,0);const d2=c.getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=0;i<d1.length;i+=4)if(Math.abs(d1[i]-d2[i])+Math.abs(d1[i+1]-d2[i+1])+Math.abs(d1[i+2]-d2[i+2])>60)n++;return n;},[shotA.toString('base64'),shotB.toString('base64')]);
   ok(diff<600,'[保存] 再読み込みの前後で、道のまわりの見た目が同じ（違う画素 '+diff+'／'+300*240+'。動く草花ぶんの揺れだけ）');
   const o2=await R(p2,'own');ok(cells.every(([x,y])=>o2.includes(x+','+y)),'[保存] 敷いた道のマスは、再読み込みのあとも自分の道として取り除ける');
-  await p2.locator('#editHud').click();await p2.waitForTimeout(120);await p2.locator('#roadHud').click();await p2.waitForTimeout(200);await tap(p2,6,11);ok((await st(p2)).roads.length===cells.length-1,'[保存] 再読み込みのあとでも、取り除ける');
+  await p2.locator('#editHud').click();await p2.waitForTimeout(120);await p2.locator('#roadHud').click();await p2.waitForTimeout(200);await tap(p2,cells[4][0],cells[4][1]);ok((await st(p2)).roads.length===cells.length-1,'[保存] 再読み込みのあとでも、取り除ける');
   await p2.context().close();
   // 壊れたセーブ：roads の中身が不正でも読み込める
   const bad=base(LV[7]);bad.saveVersion=17;bad.roads=[[1,10],[1,10],'x',[1.5,2],[null,3],[2,10],[9999999,1]];const p3=await boot(bad);const gb=await st(p3);

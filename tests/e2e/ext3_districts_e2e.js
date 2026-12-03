@@ -25,7 +25,7 @@ let pg0=await boot(null);const FRESH=await st(pg0);const C=await H(pg0,'constant
 // しきい値の式（このテストに別に書いた）
 const NEED=[0,30,120,300,600,1100,1800,2800,4000,5600,7600,10200];
 const need=lv=>{while(NEED.length<lv)NEED.push(Math.round(NEED[NEED.length-1]*1.35/100)*100);return NEED[lv-1];};
-const DIST_PLOTS=[4,4,4,2,4,2,4],DIST_HOUSES=[1,4,5,1,5,1,4];   // 拡張32：畑は合計48
+const DIST_PLOTS=[4,4,4,2,4,2,4],DIST_HOUSES=[1,3,3,1,2,1,3];   // 拡張32：畑は合計48／拡張42：家は合計24軒に削減
 const plotsAt=lv=>lv<=8?[6,9,12,14,16,18,20,24][lv-1]:24+DIST_PLOTS.slice(0,Math.min(7,lv-8)).reduce((a,c)=>a+c,0);
 const levelOfExp=exp=>{let l=1;while(l<25&&need(l+1)<=exp)l++;return l;};
 function base(exp,o={}){const s=clone(FRESH),T=Date.now();s.tutorial.done=true;s.tutorial.step=10;s.townExp=exp;s.gold=o.gold||1000;delete s.plotBuilt;delete s.plotWip;   // 拡張28：このテストの種は「そのレベルまで育った町」＝旧セーブ扱い（移行で上限まで作ってある）
@@ -112,7 +112,7 @@ log('--- 区画の形 ---');
   const inter=(a,c)=>a.x<c.x+c.w&&c.x<a.x+a.w&&a.y<c.y+c.h&&c.y<a.y+a.h;
   const hBad=houses.filter((h,i)=>plotsR.some(p=>inter(h,p))||facs.some(f=>inter(h,f))||houses.some((g,j)=>j!==i&&inter(h,g)));
   const hRoad=houses.filter(h=>{for(let yy=Math.floor(h.y/T);yy<=Math.floor((h.y+h.h-1)/T);yy++)for(let xx=Math.floor(h.x/T);xx<=Math.floor((h.x+h.w-1)/T);xx++)if(main.has(xx+','+yy)&&yy===Math.floor((h.y+h.h-1)/T))return true;return false;});
-  ok(houses.length===10+21&&hBad.length===0&&hRoad.length===0,'[家] 家 '+houses.length+' 軒（町10＋区画21）：畑・施設・ほかの家と重ならず、家の足元は道の上にない',JSON.stringify(hBad.slice(0,2)));
+  ok(houses.length===10+14&&hBad.length===0&&hRoad.length===0,'[家] 家 '+houses.length+' 軒（町10＋区画14）：畑・施設・ほかの家と重ならず、家の足元は道の上にない',JSON.stringify(hBad.slice(0,2)));
   // 区画の向きと並び
   ok(x.open.map(d=>d.label).join()==='東,北,西,東の奥,西の奥,東の奥2,西の奥2','[並び] 東 → 北 → 西 → 東の奥 → 西の奥 → 東の奥2 → 西の奥2（反時計回り）');
   ok(x.open.every((D,i)=>D.openLv===9+i&&D.growLv===9+i),'[並び] 区画 n は Lv 9+n で開く（広がる段階なし）');
@@ -158,7 +158,7 @@ log('--- v15 のセーブ ---');
     const v15=base(exp,{storage:{wheat:7}});v15.saveVersion=15;v15.plots=Array(24).fill(null);v15.plots[0]={crop:'wheat',plantedAt:T-1000,readyAt:T+100000};
     const pg=await boot(v15);const x=await X(pg),g=await st(pg),bk=await pg.evaluate(()=>localStorage.getItem('clockseed.save.v15.backup'));
     const wantLv=levelOfExp(exp);const nOpen=wantLv<9?0:Math.min(7,wantLv-8);
-    ok(g.saveVersion===22&&!!bk&&JSON.parse(bk).saveVersion===15&&JSON.parse(bk).townExp===exp,'['+label+'] saveVersion 15 → 22（v16〜v21を経由）・元のセーブ（町経験値 '+exp+'）を退避');
+    ok(g.saveVersion===23&&!!bk&&JSON.parse(bk).saveVersion===15&&JSON.parse(bk).townExp===exp,'['+label+'] saveVersion 15 → 23（v16〜v22を経由）・元のセーブ（町経験値 '+exp+'）を退避');
     ok(g.townExp===exp&&x.exp===exp,'['+label+'] 町経験値は減らない：'+exp+' → '+g.townExp);
     ok(x.lv===wantLv&&x.open.length===nOpen&&x.plots===plotsAt(wantLv)&&g.plots.length>=x.plots&&JSON.stringify(g.plots[0])===JSON.stringify(v15.plots[0])&&g.storage.wheat===7,'['+label+'] 町Lv'+x.lv+'・開いた区画 '+x.open.length+'（'+x.open.map(d=>d.name).join('・')+'）・畑 '+x.plots+'・畑と倉庫はそのまま');
     const t=await pg.innerText('#expText');ok(wantLv>=25?t==='MAX':(t===exp+'/'+need(wantLv+1)&&!/MAX/.test(t)),'['+label+'] 上の帯「'+t+'」');

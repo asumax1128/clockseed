@@ -1,5 +1,5 @@
-// Ver. 1.40「施設バッチ第1弾（養蜂場・果樹園）」の通しテスト
-//  ① Ver. 1.40／データ（新施設2・新レシピ8・博物館89品目）
+// Ver. 1.41「施設バッチ第1弾（養蜂場・果樹園）」の通しテスト
+//  ① Ver. 1.41／データ（新施設2・新レシピ8・博物館89品目）
 //  ② 養蜂場を建てる（4000G・Lv9）と、はちみつ（20分×2）が材料なしで作れる
 //  ③ 果樹園を建てる（5000G・Lv10）と、りんご（30分×2）・もも（45分×2）が作れる
 //  ④ 加工品（はちみつパン・アップルパイ・ももジャム）が作れて、新品目が注文に出る
@@ -29,11 +29,11 @@ const { chromium } = require('playwright');
   await pg.goto(url); await pg.waitForTimeout(600);
 
   // ===== ① データ =====
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.40', '① タイトルは Ver. 1.40');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.41', '① タイトルは Ver. 1.41');
   const C = await H('constants');
   ok(C.BUILDINGS.apiary && C.BUILDINGS.apiary.unlockLv === 9 && C.BUILDINGS.apiary.cost === 4000, '① 養蜂場は町Lv9・4000G', JSON.stringify(C.BUILDINGS.apiary));
   ok(C.BUILDINGS.orchard && C.BUILDINGS.orchard.unlockLv === 10 && C.BUILDINGS.orchard.cost === 5000, '① 果樹園は町Lv10・5000G', JSON.stringify(C.BUILDINGS.orchard));
-  ok(Object.keys(C.BUILDINGS).length === 12, '① 施設は12種', Object.keys(C.BUILDINGS).length);
+  ok(Object.keys(C.BUILDINGS).length === 13, '① 施設は13種', Object.keys(C.BUILDINGS).length);
   ok(Object.keys(C.RECIPES).length === 45, '① レシピは45品', Object.keys(C.RECIPES).length);
   ok(C.RECIPES.honey.building === 'apiary' && C.RECIPES.honey.ms === 1200000 && C.RECIPES.honey.product.qty === 2 && C.RECIPES.honey.product.price === 55, '① はちみつ：養蜂場・20分・×2・55G');
   ok(C.RECIPES.apple.building === 'orchard' && C.RECIPES.apple.ms === 1800000 && C.RECIPES.peach.ms === 2700000, '① りんご30分・もも45分（果樹園）');

@@ -1,5 +1,5 @@
-// 拡張37「建設ボタン＋Ver. 1.40」の通しテスト
-//  ① Ver. 1.40／建設ボタンは編集の隣 ② パネルが開き施設12行（Lv1では全行「町Lv○で解放」）
+// 拡張37「建設ボタン＋Ver. 1.41」の通しテスト
+//  ① Ver. 1.41／建設ボタンは編集の隣 ② パネルが開き施設13行（Lv1では全行「町Lv○で解放」）
 //  ③ Lv2＋所持金あり：「場所を選ぶ」→パネルが閉じて配置モード（未課金）→置くと建設開始
 //  ④ 所持金不足：ボタンは「あと○G 必要」で無効 ⑤ 建設中は「建設中」・完成は「完成」
 //  ⑥ ×ボタンと外側タップで閉じる ⑦ チュートリアル中は建設ボタンが無効
@@ -33,13 +33,13 @@ const pickSpot = (okSet, home) => { const t = okSet.map(v => v.split(',').map(Nu
   // ①② Lv1：全行ロック表示
   {
     const [ctx, pg] = await boot(b, s => { base(s); });
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.40', '[タイトル] Ver. 1.40 と出る');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.41', '[タイトル] Ver. 1.41 と出る');
     const order = await pg.evaluate(() => [...document.getElementById('subHud').children].map(e => e.id));
     ok(order.indexOf('buildHud') === order.indexOf('editHud') + 1, '[ボタン] 建設ボタンは編集ボタンの隣', order);
     await pg.click('#buildHud'); await pg.waitForTimeout(300);
     ok(await pg.isVisible('#buildPanel'), '[パネル] 建設ボタンでパネルが開く');
-    ok((await pg.locator('#buildList .brow').count()) === 13, '[パネル] 畑＋施設で13行ある');   // 拡張41：畑の行が先頭に増えた
-    ok((await pg.locator('#buildList .brow:not(#brow_plot)').count()) === 12, '[パネル] 施設12行ある');
+    ok((await pg.locator('#buildList .brow').count()) === 14, '[パネル] 畑＋施設で14行ある');   // 拡張41：畑の行が先頭に増えた／拡張42：博物館が増えた
+    ok((await pg.locator('#buildList .brow:not(#brow_plot)').count()) === 13, '[パネル] 施設13行ある');
     const txt = await pg.locator('#buildList').innerText();
     ok(txt.includes('製粉所') && txt.includes('町Lv2で解放') && txt.includes('ケーキ屋') && txt.includes('町Lv7で解放'), '[パネル] Lv1では未解放の表示', txt.slice(0, 120));
     ok((await pg.locator('#buildList button').count()) === 0, '[パネル] Lv1では建設ボタンなし');

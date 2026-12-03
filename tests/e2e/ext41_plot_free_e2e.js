@@ -50,7 +50,7 @@ const { chromium } = require('playwright');
     await pg.locator('#buildHud').click(); await pg.waitForTimeout(350);
     ok(await pg.locator('#brow_plot').isVisible(), '① 建設パネルに畑の行がある');
     ok((await pg.locator('#brow_plot').innerText()).includes('あと3区画作れます'), '① 残り3区画と表示される');
-    ok((await pg.locator('#buildList .brow').count()) === 13, '① 行は畑＋施設12で13行', await pg.locator('#buildList .brow').count());
+    ok((await pg.locator('#buildList .brow').count()) === 14, '① 行は畑＋施設13で14行', await pg.locator('#buildList .brow').count());
     // 場所を選ぶ
     const g0 = (await save(pg)).gold;
     await pg.locator('#buildPlotBtn').click(); await pg.waitForTimeout(400);

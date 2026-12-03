@@ -1,5 +1,5 @@
-// Ver. 1.40「柵ストローク修正」の通しテスト
-//  ① Ver. 1.40
+// Ver. 1.41「柵ストローク修正」の通しテスト
+//  ① Ver. 1.41
 //  ② 速いなぞり（マウスを一気に飛ばす）でも、間のマスに全部柵が置ける（補間）
 //  ③ 既存の柵の上からなぞり始めて空き地に出ると「並べる」になる（先頭の柵は消えない）
 //  ④ 柵の上を続けてなぞれば今までどおり片付け／タップ単体でも1枚片付く
@@ -31,7 +31,7 @@ const { chromium } = require('playwright');
     return null;
   }, n);
 
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.40', '① タイトルは Ver. 1.40');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.41', '① タイトルは Ver. 1.41');
 
   // ===== ② 補間：5マスを一気に飛ばす =====
   const row = await freeRow(5);
@@ -87,11 +87,11 @@ const { chromium } = require('playwright');
   // ===== ⑤ 道の補間 =====
   await pg.locator('#editHud').click(); await pg.waitForTimeout(150);
   await pg.locator('#roadHud').click(); await pg.waitForTimeout(250);
+  await pg.evaluate(() => window.__clockseed.camSet(26 * 16, 11 * 16, 1.2)); await pg.waitForTimeout(250);   // 拡張42：seed地形で空き地の場所が変わるので、東の野原を画面に入れてから探す
   const roadFree = await pg.evaluate(() => {
-    for (let y = 8; y <= 16; y++) {
+    for (let y = 6; y <= 16; y++) {
       const out = [];
-      for (let x = 18; x <= 34 && out.length < 4; x++) { const p = window.__clockseed.road.tileScreen(x, y); const el = document.elementFromPoint(p.x, p.y); if (window.__clockseed.road.why(x, y) === '' && el && el.id === 'world') out.push([x, y]); else if (out.length) break; }
-      if (out.length === 4) return out;
+      for (let x = 16; x <= 34; x++) { const p = window.__clockseed.road.tileScreen(x, y); const el = document.elementFromPoint(p.x, p.y); if (window.__clockseed.road.why(x, y) === '' && el && el.id === 'world') { out.push([x, y]); if (out.length === 4) return out; } else out.length = 0; }
     }
     return null;
   });

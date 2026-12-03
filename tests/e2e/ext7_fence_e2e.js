@@ -33,7 +33,7 @@ const log = (...a) => console.log(...a); let fail = 0; const ok = (c, msg, ...x)
     ok(await R(pg, 'fenceAt', 8, 5) && await R(pg, 'fenceAt', 17, 10) && await R(pg, 'fenceAt', 12, 4), '[生成・Lv1] 輪の位置にパーツがある');
     ok(!(await R(pg, 'fenceAt', 8, 7)), '[生成・Lv1] 西の門（通路の行）は開いている');
     ok(await R(pg, 'fenceAt', 17, 7), '[生成・Lv1] 東はまだ門が無い（Lv3から）');
-    ok((await st(pg)).saveVersion === 22 && (await st(pg)).fences.length === 29, '[生成・Lv1] セーブ v22 に保存される');
+    ok((await st(pg)).saveVersion === 23 && (await st(pg)).fences.length === 29, '[生成・Lv1] セーブ v23 に保存される');
     ok(errs.length === 0, '[生成・Lv1] JS エラー 0 件', errs.slice(0, 2).join(' / '));
     await ctx.close();
   }

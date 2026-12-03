@@ -93,7 +93,7 @@ log('--- セーブ ---');
   const pg=await boot(1180,820,v18);const s=await st(pg),bk=await pg.evaluate(()=>localStorage.getItem('clockseed.save.v18.backup'));
   const want={A3:{ok:4,n:5},B2:{ok:1,n:2},C1:{ok:3,n:7},C2:{ok:2,n:2},C3:{ok:0,n:5},D1:{ok:5,n:6},D8:{ok:1,n:1},E4:{ok:2,n:3},F6:{ok:0,n:3},F8:{ok:7,n:9},S1:{ok:1,n:1},S4:{ok:3,n:3},S5:{ok:1,n:2}};
   const got=s.drill.stats,sortJ=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));
-  ok(s.saveVersion===22&&!!bk&&JSON.parse(bk).saveVersion===18,'[v18 → v22] saveVersion 18 → 22・元のセーブを退避');
+  ok(s.saveVersion===23&&!!bk&&JSON.parse(bk).saveVersion===18,'[v18 → v23] saveVersion 18 → 23・元のセーブを退避');
   ok(sortJ(got)===sortJ(want),'[付け替え] 旧 B6〜B8 → C1〜C3、旧 C → D、旧 D → E、旧 E → F（特殊ドリル S… は今までどおりそのまま。付け替え先のない Z9・旧 F1 は捨てる）：'+Object.keys(got).sort().join(' '));
   ok(s.drill.stock===500&&s.drill.shards===40,'[v18 → v19] 時短ストック・カケラはそのまま');
   await openMenu(pg);await pg.locator('.lvbtn[data-lv="C"]').click();await pg.waitForTimeout(150);

@@ -245,6 +245,7 @@ log('--- セーブ ---');
       if(r.some(([a,b])=>trs.some(t=>Math.abs(t.tx-a)<=1&&t.ty>=b&&t.ty<=b+2)))continue;   // Ver1.44：木の絵（上へ伸びる）がかかるマスはタップが木に当たるので避ける
       const pts=[];for(const [a,b] of r)pts.push(await R(p2,'tileScreen',a,b));
       if(!pts.every(p=>p.x>60&&p.x<1120&&p.y>120&&p.y<700))continue;
+      if(!(await p2.evaluate(ps=>ps.every(p=>{const e=document.elementFromPoint(p.x,p.y);return e&&e.id==='world';}),pts)))continue;   // Ver1.44：道づくりの帯などの下にあるマスはタップが届かないので避ける
       const cx=Math.max(0,Math.min(1180-300,Math.min(...pts.map(p=>p.x))-60)),cy=Math.max(0,Math.min(820-240,Math.min(...pts.map(p=>p.y))-60));
       return {cells:r,clip:{x:cx,y:cy,width:300,height:240}};}
     return null;})();

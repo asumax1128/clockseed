@@ -6013,7 +6013,8 @@
     };
     const freeT = (tx, ty) => {
       if (houseHit(tx, ty) || rockAt(tx, ty) || TERRAIN.isRiver(tx, ty)) return false;
-      if (decorBlocks({ fx: tx * T + 8, fy: ty * T + 14, w: 24, h: 22 })) return false;   // Ver. 1.44：飾りの場所に重なる木は表示されないので、最初から置かない
+      if (decorBlocks({ fx: tx * T + 8, fy: ty * T + 14, w: 24, h: 22 })) return false;
+      { const tw = SPR.tower, fx = tx * T + 8, fy = ty * T + 14; if (fx + 12 > LAYOUT.tower.x - tw.width / 2 && fx - 12 < LAYOUT.tower.x + tw.width / 2 && fy > LAYOUT.tower.y - tw.height && fy - 22 < LAYOUT.tower.y + 4) return false; }   // 時計塔の絵の後ろにも置かない（タップが塔に当たる）   // Ver. 1.44：飾りの場所に重なる木は表示されないので、最初から置かない
       if (tx >= WORLD.x0 && tx < WORLD.x1 && ty >= WORLD.y0 && ty < WORLD.y1) { const t = tileAt(tx, ty); return (t === TILE.GRASS || t === TILE.HILL) && !reserved(tx, ty, 0); }
       return distFree(tx, ty);
     };
@@ -6041,7 +6042,7 @@
           put(kind, tx, ty); n--; k--;
         }
       }
-      { const A = BOUNDS0(1); let k = Math.min(4, n);     // はじめの町（Lv1 の範囲）にも数本：序盤から自然木を切って木材にできるように
+      for (const [A, k0] of [[BOUNDS0(1), 3], [BOUNDS0(5), 3]]) { let k = Math.min(k0, n);     // はじめの町（Lv1 の範囲、次に Lv5 までの本拠地）にも数本：序盤から自然木を切って木材にできるように
         for (let tries = 0; tries < 1500 && k > 0; tries++) {
           const tx = A.x0 + Math.floor(r() * (A.x1 - A.x0)), ty = A.y0 + 1 + Math.floor(r() * (A.y1 - A.y0 - 1));
           if (!freeT(tx, ty) || placed.some(p => Math.hypot(p[0] - tx, p[1] - ty) < 2)) continue;

@@ -55,8 +55,10 @@ const mt=await R('tile','mill');await H('camSet',mt.tx*16+16,mt.ty*16+16,1.6);aw
 const fc=await pg.evaluate(()=>window.__clockseed.facCenter('mill'));await pg.mouse.click(fc.x,fc.y);await pg.waitForTimeout(200);
 ok(await pg.isVisible('#facPanel')&&!(await pg.isVisible('#objPanel')),'[施設] 従来どおり施設パネルだけ出る');
 await pg.locator('#facClose').click();await pg.waitForTimeout(100);
-await H('camSet',200,60,1.6);await pg.waitForTimeout(150);
-const ctr=await pg.evaluate(()=>{const r=document.getElementById('world').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+40};});await pg.mouse.click(ctr.x,ctr.y);await pg.waitForTimeout(150);
+const emp=await pg.evaluate(()=>{const H=window.__clockseed,tr=H.reloc.trees(),hs=H.reloc.houses();   // Ver1.44：木の配置が変わったので、まわりに木・家のない草地を探す
+  for(let y=-4;y<16;y++)for(let x=1;x<30;x++){if(H.mtn().tile(x,y)!==0)continue;if(tr.some(t=>Math.abs(t.tx-x)<=2&&t.ty>=y-1&&t.ty<=y+2))continue;if(hs.some(h=>h.tx>=x-2&&h.tx<=x+1&&h.ty>=y-1&&h.ty<=y+2))continue;return [x,y];}return null;});
+await H('camSet',emp[0]*16+8,emp[1]*16+8,1.6);await pg.waitForTimeout(150);
+const ctr=await R('tileScreen',emp[0],emp[1]);await pg.mouse.click(ctr.x,ctr.y);await pg.waitForTimeout(150);
 ok(!(await pg.isVisible('#objPanel')),'[草地] 何もない場所ではパネルは出ない');
 ok(errs.length===0,'[JS エラー] 0件',errs.slice(0,3));
 log(fail?'\n=> 不合格 '+fail+'件':'\n=> 全て合格');

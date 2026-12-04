@@ -71,7 +71,7 @@ log('--- 飾りの引越し ---');
   // 置けない場所
   const p3=await boot(base({gold:500,decor:{dc03:1}}));await enter(p3);await liftDecor(p3,'dc03#0');
   const h3=(await R(p3,'houses'))[0];   // 拡張42：家は seed で位置が変わるので実在の家を使う
-  const riverTile=await p3.evaluate(()=>{const t=window.__clockseed.terrain();for(let y=0;y<24;y++)for(let x=-10;x<42;x++)if(t.isRiver(x,y))return [x,y];return [5,21];});   // 拡張43：川は seed で縦にもなるので、地形から実在の川マスを取る
+  const riverTile=await p3.evaluate(()=>{const t=window.__clockseed.terrain();for(let y=0;y<24;y++)for(let x=0;x<32;x++)if(t.isRiver(x,y))return [x,y];return [5,21];});   // 拡張43：川は seed で縦にもなるので、地形から実在の川マスを取る
   const cases=[['畑',[10,6],/畑/],['家',[h3.tx,h3.ty],/家|地図の外/],['施設',[15,2],/施設/],['川',riverTile,/川/],['広場',[3,6],/広場/],['既存の道',[7,7],/道/],['畑の通路',[10,10],/道/]];
   let all=true;const notes=[];const s3=await st(p3);
   for(const [name,a,re] of cases){await R(p3,'clearLog');const hit=await tapTile(p3,a[0],a[1]);const l=await lastLog(p3),s=await st(p3),why=await R(p3,'why','decor','dc03',a[0],a[1],0);
@@ -160,7 +160,7 @@ log('--- 飾りの倉庫 ---');
   // 置けない場所
   let all=true;const notes=[];
   const hG=(await R(pg,'houses'))[0];   // 拡張42：家は seed で位置が変わるので実在の家を使う
-  const riverTile2=await pg.evaluate(()=>{const t=window.__clockseed.terrain();for(let y=0;y<24;y++)for(let x=-10;x<42;x++)if(t.isRiver(x,y))return [x,y];return [5,21];});   // 拡張43：川マスは地形から取る
+  const riverTile2=await pg.evaluate(()=>{const t=window.__clockseed.terrain();for(let y=0;y<24;y++)for(let x=0;x<32;x++)if(t.isRiver(x,y))return [x,y];return [5,21];});   // 拡張43：川マスは地形から取る
   for(const [name,a,re] of [['畑',[10,6],/畑/],['家',[hG.tx,hG.ty],/家/],['施設',[15,2],/施設/],['川',riverTile2,/川/],['広場',[3,6],/広場/],['道',[7,7],/道/]]){await R(pg,'clearLog');const hit=await tapTile(pg,a[0],a[1]);const l=await lastLog(pg),why=await R(pg,'why','decor','dc01',a[0],a[1],-1),s=await st(pg);
     const good=hit&&l&&l.did==='refused'&&/^where:/.test(l.why)&&re.test(why)&&s.gold===500&&(await decor(pg)).placed.dc01===1&&(await R(pg,'sel'));if(!good)all=false;notes.push(name+'：'+why+(good?'':' ←NG '+JSON.stringify({hit,l})));}
   ok(all,'[置けない場所] 倉庫から置くときも、畑・家・施設・川・広場・道の上には置けない（持ち上げたまま続く）',notes.join('／'));

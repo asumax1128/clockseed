@@ -115,7 +115,8 @@ log('--- 敷けない場所 ---');
     if(c.x>60&&c.x<1000&&c.y>200&&c.y<640){houseTile=t;break;}
   }
   if(!houseTile)houseTile=tileOf(bl.find(r=>r.kind==='house'&&r.lv<=8));
-  const cases=[['畑',tileOf(plot),/畑の上/],['施設（製粉所）',[Math.floor((fac.x+8)/16),Math.floor((fac.y+fac.h-6)/16)],/施設|畑・施設/],['家',houseTile,/家|畑・施設/],['川',[5,21],/川/],['広場',[3,6],/広場/],['既存の道（石畳）',[7,7],/すでに道/],['既存の道（畑の通路）',[10,10],/すでに道/],['地図の外',[40,5],/地図の外|まだ開いていない/]];   // 拡張42：家は足元のマスで見る（絵の中心は崖にかかることがある）
+  const rv5=await pg.evaluate(()=>window.__clockseed.terrain().riverRowAt(5));   // Ver1.44：川の行は seed で±1動く
+  const cases=[['畑',tileOf(plot),/畑の上/],['施設（製粉所）',[Math.floor((fac.x+8)/16),Math.floor((fac.y+fac.h-6)/16)],/施設|畑・施設/],['家',houseTile,/家|畑・施設/],['川',[5,rv5],/川/],['広場',[3,6],/広場/],['既存の道（石畳）',[7,7],/すでに道/],['既存の道（畑の通路）',[10,10],/すでに道/],['地図の外',[40,5],/地図の外|まだ開いていない/]];   // 拡張42：家は足元のマスで見る（絵の中心は崖にかかることがある）
   const s0=await st(pg);let all=true;const notes=[];
   for(const [name,[x,y],re] of cases){
     const why=await R(pg,'why',x,y);await R(pg,'clearLog');
@@ -225,6 +226,7 @@ log('--- モード中の通常操作 ---');
   ok((await H(p2,'zoomInfo')).zoom>z0&&await R(p2,'mode'),'[カメラ] モード中も、ズームボタンで拡大できる');await p2.context().close();
 }
 
+const pg2trees=pg=>pg.evaluate(()=>window.__clockseed.reloc.trees().filter(t=>t.shown));
 // ===== ⑦ セーブ =====
 log('--- セーブ ---');
 {
@@ -237,11 +239,14 @@ log('--- セーブ ---');
   await pg.context().close();
   // 敷いた道が、保存・再読み込みで残る（見た目も同じ）
   const p2=await boot(base(LV[7],{gold:500}));await p2.locator('#editHud').click();await p2.waitForTimeout(120);await p2.locator('#roadHud').click();await p2.waitForTimeout(200);
-  const found=await (async()=>{const okSet=new Set(await R(p2,'ok'));   // 拡張42：初期カメラの画面内にある、敷ける連続5マス。切り抜き範囲はその位置から決める
+  const found=await (async()=>{const okSet=new Set(await R(p2,'ok')),trs=await pg2trees(p2);   // 拡張42：初期カメラの画面内にある、敷ける連続5マス。切り抜き範囲はその位置から決める
     for(let y=0;y<=22;y++)for(let x=-6;x<=30;x++){const r=[[0,0],[1,0],[2,0],[3,0],[4,0]].map(([dx,dy])=>[x+dx,y+dy]);   // 拡張43：seed 2 では y8〜18 の帯に連続5マスの空きが無いので、画面内チェックはそのままに探す範囲だけ広げる
       if(!r.every(([a,b])=>okSet.has(a+','+b)))continue;
+      if(r.some(([a,b])=>a<20&&b<12))continue;   // Ver1.44：広場（祭りの紙吹雪が動く）の近くは見た目の比較に向かないので避ける
+      if(r.some(([a,b])=>trs.some(t=>Math.abs(t.tx-a)<=1&&t.ty>=b&&t.ty<=b+2)))continue;   // Ver1.44：木の絵（上へ伸びる）がかかるマスはタップが木に当たるので避ける
       const pts=[];for(const [a,b] of r)pts.push(await R(p2,'tileScreen',a,b));
       if(!pts.every(p=>p.x>60&&p.x<1120&&p.y>120&&p.y<700))continue;
+      if(!(await p2.evaluate(ps=>ps.every(p=>{const e=document.elementFromPoint(p.x,p.y);return e&&e.id==='world';}),pts)))continue;   // Ver1.44：道づくりの帯などの下にあるマスはタップが届かないので避ける
       const cx=Math.max(0,Math.min(1180-300,Math.min(...pts.map(p=>p.x))-60)),cy=Math.max(0,Math.min(820-240,Math.min(...pts.map(p=>p.y))-60));
       return {cells:r,clip:{x:cx,y:cy,width:300,height:240}};}
     return null;})();

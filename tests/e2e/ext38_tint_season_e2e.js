@@ -35,7 +35,7 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
   // ①② 夏の昼と夜（色味）
   {
     const [ctx, pg] = await bootAt(b, '2026-12-14T12:00:00', town);
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.43' || (await pg.locator('.tver').first().innerText()) === 'Ver. 1.43', '[タイトル] Ver. 1.43 と出る');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.44' || (await pg.locator('.tver').first().innerText()) === 'Ver. 1.44', '[タイトル] Ver. 1.44 と出る');
     const noon = await H(pg, 'tint');
     ok(near(noon[3], 0, 0.01), '[色味] 昼は色味ゼロ', noon);
     await pg.screenshot({ path: OUT + 'ext38_summer_noon.png' });
@@ -64,7 +64,7 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
     const mode = await H(pg, 'groundMode');
     const top = mode[0][0], exp = expectMode[en];
     ok(near(top[0], exp[0], 6) && near(top[1], exp[1], 6) && near(top[2], exp[2], 6), '[地面] ' + en + ' の最頻色は季節の草色', { top, exp });
-    const river = await H(pg, 'groundPx', 100, 344);
+    const ryv = await pg.evaluate(() => window.__clockseed.terrain().riverRowAt(6)); const river = await H(pg, 'groundPx', 100, ryv * 16 + 8);   // Ver1.44：川の行は seed で±1動く
     if (en === 'winter') ok(near(river[0], 195, 25) && near(river[1], 220, 20) && near(river[2], 238, 15), '[川] 冬は氷色', river);
     if (en === 'summer') ok(near(river[0], 94, 25) && near(river[1], 167, 20) && near(river[2], 214, 15), '[川] 夏は水色', river);
     if (en === 'winter') await pg.screenshot({ path: OUT + 'ext38_winter_noon.png' });

@@ -79,7 +79,8 @@ const log = (...a) => console.log(...a); let fail = 0; const ok = (c, msg, ...x)
     ok(await R(pg, 'fenceAt', dest[0], dest[1]), '[再読み込み] 動かした位置のまま');
     const home0 = await R(pg, 'plotHome', 0);
     ok(/畑/.test(await R(pg, 'why', 'fence', dest.join(','), home0[0], home0[1])), '[置けない] 畑の上');
-    ok(/川/.test(await R(pg, 'why', 'fence', dest.join(','), 4, 21)), '[置けない] 川の上');
+    const rv4 = await pg.evaluate(() => window.__clockseed.terrain().riverRowAt(4));   // Ver1.44：川の行は seed で±1動く
+    ok(/川/.test(await R(pg, 'why', 'fence', dest.join(','), 4, rv4)), '[置けない] 川の上');
     ok(errs.length === 0, '[引越し] JS エラー 0 件', errs.slice(0, 2).join(' / '));
     await ctx.close();
   }
@@ -99,7 +100,7 @@ const log = (...a) => console.log(...a); let fail = 0; const ok = (c, msg, ...x)
     ok(g.storage.wood === 9 && g.gold === 5000 && await R(pg, 'fenceAt', spot[0], spot[1]), '[買う] タップで1マス木材×1で置ける（ゴールドは減らない）');
     ok((await R(pg, 'fenceLog')).some(e => e.did === 'bought' && e.tx === spot[0] && e.ty === spot[1]), '[買う] 記録が残る');
     ok(/すでに柵/.test(await R(pg, 'fenceWhy', spot[0], spot[1])), '[買えない] 同じマスには重ねられない');
-    ok(/畑|川|道|広場/.test(await R(pg, 'fenceWhy', 4, 21)), '[買えない] 川には置けない');
+    ok(/畑|川|道|広場/.test(await R(pg, 'fenceWhy', 4, await pg.evaluate(() => window.__clockseed.terrain().riverRowAt(4)))), '[買えない] 川には置けない');
     await pg.click('#moveFence'); await pg.waitForTimeout(120);
     ok(!(await R(pg, 'fenceBuy')), '[買う] もう一度押すと買う態勢が終わる');
     ok(errs.length === 0, '[買う] JS エラー 0 件', errs.slice(0, 2).join(' / '));

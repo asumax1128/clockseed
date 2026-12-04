@@ -16,9 +16,10 @@ const H=(f,...a)=>pg.evaluate(([f,a])=>window.__clockseed[f](...a),[f,a]);
 const R=(f,...a)=>pg.evaluate(([f,a])=>window.__clockseed.reloc[f](...a),[f,a]);
 const st=()=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')));
 await pg.goto('file:///home/user/clockseed/index.html?debug=1');await pg.waitForTimeout(500);
-ok((await pg.locator('#titleScreen .tver').innerText())=== 'Ver. 1.43','[タイトル] Ver. 1.41 と出る');
-await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));s.tutorial.done=true;s.tutorial.step=10;
-  s.gold=5000;s.townExp=600;s.gacha.items={dc01:1};s.gacha.dex={dc01:1};s.buildings.mill={startedAt:0,builtAt:1,jobs:[],lv:1};localStorage.setItem('clockseed.save',JSON.stringify(s));});
+ok((await pg.locator('#titleScreen .tver').innerText())=== 'Ver. 1.44','[タイトル] Ver. 1.41 と出る');
+{const s=await pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')));s.tutorial.done=true;s.tutorial.step=10;
+  s.gold=5000;s.townExp=600;s.gacha.items={dc01:1};s.gacha.dex={dc01:1};s.buildings.mill={startedAt:0,builtAt:1,jobs:[],lv:1};
+  await ctx.addInitScript(v=>{if(sessionStorage.getItem('__mut')!=='1'){sessionStorage.setItem('__mut','1');localStorage.setItem('clockseed.save',v);}},JSON.stringify(s));}   // 離脱時の自動保存に上書きされないよう、次の読み込みの最初に入れる
 await pg.goto('file:///home/user/clockseed/index.html?debug=1&intro=0');await pg.waitForTimeout(500);
 async function tapObj(id){const o=(await R(id[0]==='h'?'houses':'trees')).find(q=>q.id===id);await H('camSet',o.fx,o.fy-8,1.6);await pg.waitForTimeout(150);const c=await R('objScreen',id);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(150);}
 async function tapTile(tx,ty){await H('camSet',tx*16+8,ty*16+8,1.6);await pg.waitForTimeout(150);const c=await R('tileScreen',tx,ty);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(120);}
@@ -35,7 +36,7 @@ const g0=(await st()).gold;await tapTile(dest[0],dest[1]);
 let s=await st();ok(s.housePos&&s.housePos.h0&&s.gold===g0-100,'[家] 置けた（housePos記録・−100G）',JSON.stringify(s.housePos&&s.housePos.h0),s.gold);
 await R('set',false);await pg.waitForTimeout(100);
 // ③ 木
-const trees=await R('trees');const tr=trees.find(t=>t.shown);
+const trees=await R('trees');const hs0=await R('houses');const tr=trees.find(t=>t.shown&&!trees.some(q=>q!==t&&q.shown&&Math.abs(q.tx-t.tx)<=1&&Math.abs(q.ty-t.ty)<=2)&&!hs0.some(h=>h.shown&&Math.abs(h.tx-t.tx)<=2&&Math.abs(h.ty-t.ty)<=2))||trees.find(t=>t.shown);   // Ver1.44：林の中の木は手前の木に重なるので、離れて立つ木を選ぶ
 await tapObj(tr.id);
 ok(await pg.isVisible('#objPanel'),'[木] タップでパネルが出る');
 ok((await pg.locator('#objBody').innerText()).includes('10G'),'[木] 費用10Gと出る');
@@ -55,8 +56,10 @@ const mt=await R('tile','mill');await H('camSet',mt.tx*16+16,mt.ty*16+16,1.6);aw
 const fc=await pg.evaluate(()=>window.__clockseed.facCenter('mill'));await pg.mouse.click(fc.x,fc.y);await pg.waitForTimeout(200);
 ok(await pg.isVisible('#facPanel')&&!(await pg.isVisible('#objPanel')),'[施設] 従来どおり施設パネルだけ出る');
 await pg.locator('#facClose').click();await pg.waitForTimeout(100);
-await H('camSet',200,60,1.6);await pg.waitForTimeout(150);
-const ctr=await pg.evaluate(()=>{const r=document.getElementById('world').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+40};});await pg.mouse.click(ctr.x,ctr.y);await pg.waitForTimeout(150);
+const emp=await pg.evaluate(()=>{const H=window.__clockseed,tr=H.reloc.trees(),hs=H.reloc.houses();   // Ver1.44：木の配置が変わったので、まわりに木・家のない草地を探す
+  for(let y=-4;y<16;y++)for(let x=1;x<30;x++){if(H.mtn().tile(x,y)!==0)continue;if(tr.some(t=>Math.abs(t.tx-x)<=2&&t.ty>=y-1&&t.ty<=y+2))continue;if(hs.some(h=>h.tx>=x-2&&h.tx<=x+1&&h.ty>=y-1&&h.ty<=y+2))continue;return [x,y];}return null;});
+await H('camSet',emp[0]*16+8,emp[1]*16+8,1.6);await pg.waitForTimeout(150);
+const ctr=await R('tileScreen',emp[0],emp[1]);await pg.mouse.click(ctr.x,ctr.y);await pg.waitForTimeout(150);
 ok(!(await pg.isVisible('#objPanel')),'[草地] 何もない場所ではパネルは出ない');
 ok(errs.length===0,'[JS エラー] 0件',errs.slice(0,3));
 log(fail?'\n=> 不合格 '+fail+'件':'\n=> 全て合格');

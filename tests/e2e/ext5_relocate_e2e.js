@@ -160,12 +160,13 @@ log('--- 置けない場所 ---');
   const own=[[1,9],[2,9],[3,9]];
   const pg=await boot(base(LV8,{roads:own}));await enter(pg);
   // 木のある場所（置けない理由が「木や飾り」になるマス）を探す
-  const cases=[['畑',[10,6],/畑/],['家','HOUSE',/家/],['ほかの施設',[15,2],/ほかの施設/],['川',[5,21],/川/],['広場',[3,6],/広場/],['既存の道（石畳）',[7,7],/道/],['既存の道（畑の通路）',[10,10],/道/],['自作の道',[1,9],/道/],['木',null,/木/]];
+  const rv5=await pg.evaluate(()=>window.__clockseed.terrain().riverRowAt(5));   // Ver1.44：川の行は seed で±1動く
+  const cases=[['畑',[10,6],/畑/],['家','HOUSE',/家/],['ほかの施設',[15,2],/ほかの施設/],['川',[5,rv5],/川/],['広場',[3,6],/広場/],['既存の道（石畳）',[7,7],/道/],['既存の道（畑の通路）',[10,10],/道/],['自作の道',[1,9],/道/],['木',null,/木/]];
   for(const [who,t,id] of [['施設（パン屋）','fac','bakery'],['家（h2）','house','h2'],['木','tree',(await R(pg,'trees')).find(x=>x.shown).id]]){
     if(t==='fac')await liftFac(pg,id);else await liftObj(pg,id);
     const s0=await st(pg),g0=s0.gold,pos0=JSON.stringify([s0.facPos,s0.housePos,s0.treePos]);let all=true;const notes=[];
     for(const [name,a0,re] of cases){
-      const a=a0==='HOUSE'?(await (async()=>{const hs=await R(pg,'houses');const tgt=hs.find(h=>(t!=='house'||h.id!==id)&&h.tx>=1&&h.tx<=30&&h.ty>=2&&h.ty<=18)||hs.find(h=>t!=='house'||h.id!==id)||hs[0];return [tgt.tx,tgt.ty];})()):a0||await pg.evaluate(([t,id])=>{const w=window.__clockseed.reloc.why;for(let y=2;y<20;y++)for(let x=1;x<30;x++)if(/木や飾り/.test(w(t,id,x,y)))return [x,y];return null;},[t,id]);   // 家のある場所（拡張42：seed地形で家の位置が変わるため、実在の家から動的に選ぶ）／木のある場所（その持ち上げ方で、理由が「木や飾り」になるマス）
+      const a=a0==='HOUSE'?(await (async()=>{const hs=await R(pg,'houses');const tgt=hs.find(h=>(t!=='house'||h.id!==id)&&h.tx>=1&&h.tx<=30&&h.ty>=2&&h.ty<=18)||hs.find(h=>t!=='house'||h.id!==id)||hs[0];return [tgt.tx,tgt.ty];})()):a0||await pg.evaluate(([t,id])=>{const w=window.__clockseed.reloc.why;for(let y=-6;y<24;y++)for(let x=0;x<32;x++)if(/木や飾り/.test(w(t,id,x,y)))return [x,y];return null;},[t,id]);   // 家のある場所（拡張42：seed地形で家の位置が変わるため、実在の家から動的に選ぶ）／木のある場所（その持ち上げ方で、理由が「木や飾り」になるマス）
       if(!a){all=false;notes.push(name+'：マスが見つからない');continue;}
       await R(pg,'clearLog');const hit=await tapTile(pg,a[0],a[1]);const l=await lastLog(pg),s=await st(pg),sel=await R(pg,'sel');
       const why=await R(pg,'why',t,id,a[0],a[1]);

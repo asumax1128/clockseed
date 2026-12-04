@@ -140,7 +140,7 @@ const { chromium } = require('playwright');
     ok(tut.text.includes('場所を選ぶ') && tut.dom === '#brow_mill', '⑤ パネルを開くと製粉所の行が案内される', tut.text, tut.dom);
     await pg.evaluate(() => document.querySelector('#brow_mill button').click()); await pg.waitForTimeout(300);
     ok(await R(pg, 'mode'), '⑤ 「場所を選ぶ」で配置モードに入る（Ver. 1.45：チュートリアルでも場所を選ぶ）');
-    await pg.evaluate(() => { const H = window.__clockseed, home = H.reloc.home().mill; H.reloc.place(home.tx, home.ty); }); await pg.waitForTimeout(300);
+    await pg.evaluate(() => { const H = window.__clockseed, home = H.reloc.home().mill; H.reloc.place(home.tx, home.ty); }); await pg.waitForTimeout(900);   // 建設が始まって手順が進むまで待つ
     let s = await save(pg);
     ok(!!s.buildings.mill, '⑤ 製粉所の建設が始まる');
     s.buildings.mill.builtAt = 1; s.buildings.mill.startedAt = 0;

@@ -159,7 +159,7 @@ log('--- v15 のセーブ ---');
     const v15=base(exp,{storage:{wheat:7}});v15.saveVersion=15;v15.plots=Array(24).fill(null);v15.plots[0]={crop:'wheat',plantedAt:T-1000,readyAt:T+100000};
     const pg=await boot(v15);const x=await X(pg),g=await st(pg),bk=await pg.evaluate(()=>localStorage.getItem('clockseed.save.v15.backup'));
     const wantLv=levelOfExp(exp);const nOpen=wantLv<9?0:Math.min(7,wantLv-8);
-    ok(g.saveVersion===24&&!!bk&&JSON.parse(bk).saveVersion===15&&JSON.parse(bk).townExp===exp,'['+label+'] saveVersion 15 → 24（v16〜v23を経由）・元のセーブ（町経験値 '+exp+'）を退避');
+    ok(g.saveVersion===25&&!!bk&&JSON.parse(bk).saveVersion===15&&JSON.parse(bk).townExp===exp,'['+label+'] saveVersion 15 → 24（v16〜v23を経由）・元のセーブ（町経験値 '+exp+'）を退避');
     ok(g.townExp===exp&&x.exp===exp,'['+label+'] 町経験値は減らない：'+exp+' → '+g.townExp);
     ok(x.lv===wantLv&&x.open.length===nOpen&&x.plots===plotsAt(wantLv)&&g.plots.length>=x.plots&&JSON.stringify(g.plots[0])===JSON.stringify(v15.plots[0])&&g.storage.wheat===7,'['+label+'] 町Lv'+x.lv+'・開いた区画 '+x.open.length+'（'+x.open.map(d=>d.name).join('・')+'）・畑 '+x.plots+'・畑と倉庫はそのまま');
     const t=await pg.innerText('#expText');ok(wantLv>=25?t==='MAX':(t===exp+'/'+need(wantLv+1)&&!/MAX/.test(t)),'['+label+'] 上の帯「'+t+'」');

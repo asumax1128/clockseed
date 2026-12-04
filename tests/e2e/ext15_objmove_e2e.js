@@ -15,7 +15,7 @@ const H=(f,...a)=>pg.evaluate(([f,a])=>window.__clockseed[f](...a),[f,a]);
 const R=(f,...a)=>pg.evaluate(([f,a])=>window.__clockseed.reloc[f](...a),[f,a]);
 const st=()=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')));
 await pg.goto('file:///home/user/clockseed/index.html?debug=1');await pg.waitForTimeout(500);
-ok((await pg.locator('#titleScreen .tver').innerText())==='Ver. 1.42','[タイトル] Ver. 1.41 と出る');
+ok((await pg.locator('#titleScreen .tver').innerText())=== 'Ver. 1.43','[タイトル] Ver. 1.41 と出る');
 await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));s.tutorial.done=true;s.tutorial.step=10;
   s.gold=5000;s.townExp=600;s.gacha.items={dc01:1};s.gacha.dex={dc01:1};s.buildings.mill={startedAt:0,builtAt:1,jobs:[],lv:1};localStorage.setItem('clockseed.save',JSON.stringify(s));});
 await pg.goto('file:///home/user/clockseed/index.html?debug=1&intro=0');await pg.waitForTimeout(500);

@@ -290,7 +290,7 @@ log('--- セーブ ---');
   const v17=base(LV8,{gold:777,storage:{wheat:5}});v17.saveVersion=17;delete v17.facPos;delete v17.housePos;delete v17.treePos;v17.roads=[[1,9],[2,9]];
   const pg=await boot(v17);const g=await st(pg),bk=await pg.evaluate(()=>localStorage.getItem('clockseed.save.v17.backup'));
   const home=await R(pg,'home'),tiles=await R(pg,'tiles');
-  ok(g.saveVersion===24&&!!bk&&JSON.parse(bk).saveVersion===17&&g.facPos&&Object.keys(g.facPos).length===0&&Object.keys(g.housePos).length===0&&Object.keys(g.treePos).length===0&&Object.keys(g.plotPos).length===0,'[v17 → v24] saveVersion 17 → 24・元のセーブを退避・動かしたものは「無し」から');
+  ok(g.saveVersion===25&&!!bk&&JSON.parse(bk).saveVersion===17&&g.facPos&&Object.keys(g.facPos).length===0&&Object.keys(g.housePos).length===0&&Object.keys(g.treePos).length===0&&Object.keys(g.plotPos).length===0,'[v17 → v24] saveVersion 17 → 24・元のセーブを退避・動かしたものは「無し」から');
   ok(BKEYS.every(k=>tiles[k].tx===home[k].tx&&tiles[k].ty===home[k].ty)&&(await R(pg,'houses')).every(h=>h.tx===h.home.tx&&h.ty===h.home.ty)&&(await R(pg,'trees')).every(t=>t.fx!==undefined)&&g.gold===777&&g.storage.wheat===5&&g.roads.length===2,'[v17 → v18] 施設・家・木は今までどおりの位置・ゴールド・倉庫・自作の道もそのまま');
   await pg.context().close();
   // 引越しした位置が、保存・再読み込みで残る
@@ -302,7 +302,7 @@ log('--- セーブ ---');
   const dR=await pick(p2,'fac','ranch',(x,y)=>dist([x,y],[rh.tx,rh.ty])>=6);await liftFac(p2,'ranch');await tapTile(p2,dR[0],dR[1]);
   const before=await st(p2),pas0=await R(p2,'pasture');
   const want={kitchen:dK,h0:dH,[tr.id]:dT,ranch:dR};
-  ok(before.saveVersion===24&&before.facPos.kitchen.tx===dK[0]&&before.facPos.ranch.tx===dR[0]&&before.housePos.h0.tx===dH[0]&&before.treePos[tr.id].tx===dT[0]&&before.gold===5000-80-100-10-200,'[保存] キッチン・牧場・家・木を動かした位置が、そのまま保存される（'+before.gold+'G ＝ 5000 − 80 − 100 − 10 − 200）');
+  ok(before.saveVersion===25&&before.facPos.kitchen.tx===dK[0]&&before.facPos.ranch.tx===dR[0]&&before.housePos.h0.tx===dH[0]&&before.treePos[tr.id].tx===dT[0]&&before.gold===5000-80-100-10-200,'[保存] キッチン・牧場・家・木を動かした位置が、そのまま保存される（'+before.gold+'G ＝ 5000 − 80 − 100 − 10 − 200）');
   await reloadPg(p2);
   const after=await st(p2),k2=await R(p2,'tile','kitchen'),r2=await R(p2,'tile','ranch'),h2=(await R(p2,'houses')).find(x=>x.id==='h0'),t2=(await R(p2,'trees')).find(x=>x.id===tr.id),pas1=await R(p2,'pasture');
   ok(k2.tx===dK[0]&&k2.ty===dK[1]&&r2.tx===dR[0]&&r2.ty===dR[1]&&h2.tx===dH[0]&&h2.ty===dH[1]&&t2.tx===dT[0]&&t2.ty===dT[1]&&JSON.stringify(pas0)===JSON.stringify(pas1)&&after.gold===before.gold,'[再読み込み] 再読み込みしても、施設・牧場（柵も）・家・木の位置が残る・ゴールドも同じ');

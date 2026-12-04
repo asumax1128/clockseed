@@ -14,12 +14,13 @@ const { chromium } = require('playwright');
   const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
   await pg.goto(url); await pg.waitForTimeout(400);
   const s = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
-  s.tutorial.done = true; s.tutorial.step = 10; s.gold = 5000; s.townExp = 120; s.fences = null;
+  s.tutorial.done = true; s.tutorial.step = 10; s.gold = 5000; s.townExp = 120; s.fences = null; s.storage.wood = 100;   // 拡張43：柵は木材で買う
   await pg.evaluate(sv => { localStorage.setItem('clockseed.save', sv); }, JSON.stringify(s));
   await pg.goto(url); await pg.waitForTimeout(600);
   const R = (f, ...a) => pg.evaluate(([f, a]) => window.__clockseed.reloc[f](...a), [f, a]);
   const scr = (x, y) => pg.evaluate(([x, y]) => window.__clockseed.road.tileScreen(x, y), [x, y]);
   const gold = () => pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).gold);
+  const wood = () => pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).storage.wood || 0);
   const fenceAt = (x, y) => R('fenceAt', x, y);
   const freeRow = async (n) => pg.evaluate((n) => {
     const onScreen = (x, y) => { const p = window.__clockseed.road.tileScreen(x, y); const el = document.elementFromPoint(p.x, p.y); return el && el.id === 'world'; };
@@ -31,19 +32,19 @@ const { chromium } = require('playwright');
     return null;
   }, n);
 
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.41', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.42', '① タイトルは Ver. 1.41');
 
   // ===== ② 補間：5マスを一気に飛ばす =====
   const row = await freeRow(5);
   ok(!!row, '② 置ける空き地が横に5マスある', JSON.stringify(row));
   await pg.locator('#editHud').click(); await pg.waitForTimeout(150);
   await pg.locator('#fenceHud').click(); await pg.waitForTimeout(250);
-  const g0 = await gold();
+  const g0 = await gold(); const w0 = await wood();
   let p = await scr(row[0][0], row[0][1]); await pg.mouse.move(p.x, p.y); await pg.mouse.down();
   p = await scr(row[4][0], row[4][1]); await pg.mouse.move(p.x, p.y); await pg.mouse.up(); await pg.waitForTimeout(300);
   let all = true; for (const [x, y] of row) all = all && await fenceAt(x, y);
   ok(all, '② 一気に飛ばしても間のマスまで全部置ける（5枚）');
-  ok((await gold()) === g0 - 50, '② 5枚ぶん −50G', await gold());
+  ok((await wood()) === w0 - 5 && (await gold()) === g0, '② 5枚ぶん 木材×5（ゴールドは減らない）', await wood(), await gold());
   await pg.locator('#fenceExit').click(); await pg.waitForTimeout(200);
 
   // ===== ③ 柵から始めて空き地へ：並べるに切り替わる =====
@@ -61,13 +62,13 @@ const { chromium } = require('playwright');
   const { A, B, C } = found;
   await pg.locator('#editHud').click(); await pg.waitForTimeout(150);
   await pg.locator('#fenceHud').click(); await pg.waitForTimeout(250);
-  const g1 = await gold();
+  const g1 = await gold(); const w1 = await wood();
   p = await scr(A[0], A[1]); await pg.mouse.move(p.x, p.y); await pg.mouse.down();
   p = await scr(B[0], B[1]); await pg.mouse.move(p.x, p.y, { steps: 2 });
   p = await scr(C[0], C[1]); await pg.mouse.move(p.x, p.y, { steps: 2 }); await pg.mouse.up(); await pg.waitForTimeout(300);
   ok(await fenceAt(A[0], A[1]), '③ 先頭の柵は消えていない（復元される）');
   ok((await fenceAt(B[0], B[1])) && (await fenceAt(C[0], C[1])), '③ 空き地に出たら並べるようになる（2枚）');
-  ok((await gold()) === g1 - 20, '③ 課金は新しい2枚ぶんだけ −20G', await gold());
+  ok((await wood()) === w1 - 2 && (await gold()) === g1, '③ 木材は新しい2枚ぶんだけ −2', await wood(), await gold());
   await pg.locator('#fenceExit').click(); await pg.waitForTimeout(200);
   const row2 = [B, C];
 

@@ -8,7 +8,7 @@ const st=()=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')))
 const tut=()=>pg.evaluate(()=>window.__clockseed.tutorial());
 const fresh=async q=>{await pg.goto(base+q);await pg.evaluate(()=>localStorage.clear());await pg.reload();await pg.waitForTimeout(500);};
 // 目印をたどって押す：DOM の目印（光る枠）ならそれを、町の目印（矢印）ならその場所をクリック
-async function follow(note){const t=await tut();if(t.dom){const hl=await pg.$eval(t.dom,e=>e.classList.contains('tut-hl')).catch(()=>false);await pg.locator(t.dom).first().click();log('   ['+t.step+'] '+t.text+' → '+t.dom+(hl?'（光る枠あり）':''));}
+async function follow(note){const t=await tut();if(t.dom){const hl=await pg.$eval(t.dom,e=>e.classList.contains('tut-hl')).catch(()=>false);await pg.locator(t.dom==='#brow_mill'?'#brow_mill button':t.dom).first().click();log('   ['+t.step+'] '+t.text+' → '+t.dom+(hl?'（光る枠あり）':''));}
   else if(t.world){if(/製粉所/.test(t.text)){const f=await pg.evaluate(()=>window.__clockseed.facCenter('mill'));await pg.mouse.click(f.x,f.y);}else if(/時計塔|ドリル5問|ガチャ/.test(t.text)){const f=await pg.evaluate(()=>window.__clockseed.towerCenter());await pg.mouse.click(f.x,f.y);}else await pg.mouse.click(t.world.x,t.world.y+14);log('   ['+t.step+'] '+t.text+' → 町の目印 ('+Math.round(t.world.x)+','+Math.round(t.world.y)+')');}
   else log('   ['+t.step+'] '+t.text+'（目印なし）'+(note||''));await pg.waitForTimeout(250);await gfxSkip();}
 // 段階7：ガチャの演出（カプセル）はタップで早送りして閉じる

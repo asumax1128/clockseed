@@ -116,8 +116,11 @@ function expectRows(lv){const r=[];
   const d=DATA.plots[lv-1]-(lv>1?DATA.plots[lv-2]:DATA.plots[0]);if(d)r.push('畑:上限 +'+d+'区画（全部で'+DATA.plots[lv-1]+'区画まで作れます）'+(lv===2?'畑は「建設」メニューから作ります。空いている草地なら、どこにでも作れます':''));   // 拡張41：Lv2だけ自由配置の説明が付く
   for(const [k,l] of Object.entries(DATA.sp))if(l===lv)r.push('特殊ドリル:'+(k==='FXF'?'FACTOR×FACTOR':'テンパズル')+'時計塔のドリルから遊べます');   // 拡張22：やり方の説明が名前と同じspanに入る
   if(DATA.trade===lv)r.push('交換掲示板:町のコード・変種のギフトを交換できる上の「交換掲示板」ボタンから開けます');
+  if(lv===2)r.push('林業:植樹と伐採「建設」から苗木を植えられます。町の木や育てた木は、タップして伐採すると丸太が手に入ります');   // 拡張43
   if(lv===5)r.push('釣り:釣り川辺の看板をタップ。竿を仕掛けて30分で引き上げられます');
+  if(lv===5)r.push('橋:橋づくり「編集」の「橋」から、川に橋を架けられます。橋を架けると、川の向こうの土地も使えるようになります');   // 拡張43
   if(lv===6)r.push('採掘:採掘北の丘の鉱山をタップ。岩盤を掘ると鉱石が手に入ります');
+  if(lv===6)r.push('橋:石の橋「橋」で石の橋が選べます。木の橋を選んでタップすると、石の橋に架け替えられます');   // 拡張43
   if(lv===6)r.push('博物館:博物館「建設」から建てられます。作った物や採った物を寄贈して、町の図鑑を埋められます');   // 拡張24／拡張42：施設化
   if(lv===6)r.push('道:石の道「道づくり」で選べます');
   if(lv===8)r.push('道:道路「道づくり」で選べます');
@@ -214,7 +217,7 @@ log('--- チュートリアル：タイトル画面から通し ---');
   async function gfxSkip(){for(let k=0;k<30&&(await H(pg,'gachaFx')).active;k++){await pg.mouse.click(10,400);await pg.waitForTimeout(60);}}
   async function closeCeleb(){for(const id of ['lvPanel','tutDonePanel'])if(await pg.isVisible('#'+id)){await pg.locator('#'+id).click({position:{x:10,y:10}});await pg.waitForTimeout(120);}}
   async function closeOver(sel){for(const id of ['ordersPanel','facPanel','drillPanel','gachaPanel','skipPanel'])if(await pg.isVisible('#'+id)){const inside=sel?await pg.evaluate(([id,sel])=>{const e=document.querySelector(sel);return !!(e&&e.closest('#'+id));},[id,sel]):false;if(!inside){await pg.locator('#'+id+' .panelhd button').click();await pg.waitForTimeout(120);}}}
-  async function follow(){await closeCeleb();const t=await tut();await closeOver(t.dom||null);if(t.dom){await pg.locator(t.dom).first().click();}
+  async function follow(){await closeCeleb();const t=await tut();await closeOver(t.dom||null);if(t.dom){const inner=pg.locator(t.dom+' button').first();if(await inner.count())await inner.click();else await pg.locator(t.dom).first().click();}
     else if(t.world){if(/製粉所/.test(t.text)){const f=await H(pg,'facCenter','mill');await pg.mouse.click(f.x,f.y);}else if(/時計塔|ドリル5問|ガチャ/.test(t.text)){const f=await H(pg,'towerCenter');await pg.mouse.click(f.x,f.y);}else await pg.mouse.click(t.world.x,t.world.y+14);}
     await pg.waitForTimeout(250);await gfxSkip();}
   async function answer5(){for(let k=0;k<5;k++){const i=await H(pg,'drillAnswerIndex');await pg.locator('.choice').nth(i).click();await pg.waitForTimeout(1000);await pg.waitForFunction(()=>document.querySelector('.dres')||document.querySelector('.choice:not([disabled])'),null,{timeout:5000});}}

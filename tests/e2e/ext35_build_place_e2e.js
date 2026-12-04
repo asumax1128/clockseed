@@ -1,4 +1,4 @@
-// 拡張35「施設の自由配置＋Ver. 1.41」の通しテスト
+// 拡張35「施設の自由配置＋Ver. 1.42」の通しテスト（拡張43：建設予定地は廃止・建設パネルから建てる）
 //  ① 建設開始ボタン→配置モード（未課金・パネルが閉じる） ② 好きな空き地に置くと建設開始（facPos記録・建設費を支払う）
 //  ③ 置けない場所は理由つきで断られ、配置モードのまま ④ やめる→未課金でモード終了 ⑤ ホーム位置なら facPos に書かない
 //  ⑥ 牧場は放牧地が追従する ⑦ 再読み込みしても場所と建設が残る
@@ -32,10 +32,10 @@ const pickSpot = (okSet, home) => { const t = okSet.map(v => v.split(',').map(Nu
   // ①②⑦：製粉所を好きな場所に建てる（UIのボタンから）
   {
     const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 30; s.gold = 500; });
-    for (let n = 0; n < 4; n++) { const c = await H(pg, 'facCenter', 'mill'); await pg.mouse.click(c.x, c.y); await pg.waitForTimeout(350); if (await pg.isVisible('#facPanel')) break; }
-    ok(await pg.isVisible('#facPanel'), '[UI] 建設予定地タップでパネルが開く');
-    ok((await pg.locator('#facBody').innerText()).includes('置く場所を選べます'), '[UI] パネルに自由配置の説明が出る');
-    await pg.click('#facBuildBtn'); await pg.waitForTimeout(300);
+    await pg.click('#buildHud'); await pg.waitForTimeout(300);
+    ok(await pg.isVisible('#buildPanel'), '[UI] 建設パネルが開く');
+    ok((await pg.locator('#brow_mill').innerText()).includes('場所を選ぶ'), '[UI] 建設パネルに製粉所の「場所を選ぶ」がある');
+    await pg.evaluate(() => document.querySelector('#brow_mill button').click()); await pg.waitForTimeout(300);
     let sv = await save(pg);
     ok((await H(pg, 'reloc.mode')) === true && (await H(pg, 'reloc.build')) === 'mill', '[配置] 建設開始で配置モードに入る（対象は製粉所）');
     ok((await pg.evaluate(() => document.getElementById('facPanel').style.display)) !== 'flex', '[配置] 施設パネルは閉じる');

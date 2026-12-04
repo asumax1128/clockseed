@@ -1,5 +1,5 @@
 // 拡張42「地形seed化の土台」の通しテスト
-//  ① Ver. 1.41／新しい町はセーブv23（seed・terrainV=1）
+//  ① Ver. 1.41／新しい町はセーブv24（seed・terrainV=1）
 //  ② seed が同じなら地形（川・家の位置・森の濃さ）は再現し、違えば変わる
 //  ③ 川：畑の列（x 2〜26）は行21、それ以外は行20〜21の範囲で蛇行。川沿いの畑は今まで通り8区画
 //  ④ 家は24軒。施設・畑の定位置・博物館の敷地と重ならない。Lv15で24軒すべて見える
@@ -38,17 +38,17 @@ const { chromium } = require('playwright');
 
   // ===== ① 新しい町は v23 =====
   {
-    const pg = await boot('12345');
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.41', '① タイトルは Ver. 1.41');
+    const pg = await boot('2');
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.42', '① タイトルは Ver. 1.41');
     const s = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
-    ok(s.saveVersion === 23 && s.seed === 12345 && s.terrainV === 1, '① セーブv23・seed=12345・terrainV=1', s.saveVersion, s.seed, s.terrainV);
+    ok(s.saveVersion === 24 && s.seed === 2 && s.terrainV === 1, '① セーブv24・seed=2・terrainV=1', s.saveVersion, s.seed, s.terrainV);
     await pg.context().close();
   }
 
   // ===== ② 再現性 =====
   let tA, tB, tC;
-  { const pg = await boot('12345'); tA = await terrainOf(pg); await pg.context().close(); }
-  { const pg = await boot('12345'); tB = await terrainOf(pg); await pg.context().close(); }
+  { const pg = await boot('2'); tA = await terrainOf(pg); await pg.context().close(); }
+  { const pg = await boot('2'); tB = await terrainOf(pg); await pg.context().close(); }
   { const pg = await boot('777'); tC = await terrainOf(pg); await pg.context().close(); }
   ok(JSON.stringify(tA.rows) === JSON.stringify(tB.rows) && JSON.stringify(tA.housePos) === JSON.stringify(tB.housePos) && tA.forestF === tB.forestF, '② 同じ seed は地形が再現する');
   ok(JSON.stringify(tA.housePos) !== JSON.stringify(tC.housePos) || JSON.stringify(tA.rows) !== JSON.stringify(tC.rows), '② 違う seed は地形が変わる');
@@ -57,9 +57,9 @@ const { chromium } = require('playwright');
   {
     ok(tA.rows.slice(2 + 34, 26 + 34 + 1).every(r => r === 21), '③ 畑の列（x 2〜26）の川は行21');
     ok(tA.rows.every(r => r === 20 || r === 21), '③ 川は行20〜21の範囲');
-    ok(tA.rows.some(r => r === 20), '③ どこかで蛇行して行20になる（seed 12345）');
+    ok(tA.rows.some(r => r === 20), '③ どこかで蛇行して行20になる（seed 2）');
     ok(JSON.stringify(tA.fishTop) === '[336,336,336]', '③ 釣り看板は畑の列の川（行21）の北岸', JSON.stringify(tA.fishTop));
-    const pg = await boot('12345', s => { s.townExp = 2800; s.tutorial.done = true; });
+    const pg = await boot('2', s => { s.townExp = 2800; s.tutorial.done = true; });
     const mi = await H(pg, 'mapInfo');
     ok(JSON.stringify(mi.riverPlots) === '[14,15,18,19,20,21,22,23]', '③ 川沿いの畑は8区画（今まで通り）', JSON.stringify(mi.riverPlots));
     await pg.context().close();
@@ -67,7 +67,7 @@ const { chromium } = require('playwright');
 
   // ===== ④ 家24軒・重なりなし =====
   {
-    const pg = await boot('12345', s => { s.townExp = 25100; s.tutorial.done = true; });
+    const pg = await boot('2', s => { s.townExp = 25100; s.tutorial.done = true; });
     const mi = await H(pg, 'mapInfo');
     ok(mi.houses === 24, '④ Lv15で家は24軒', mi.houses);
     const chk = await pg.evaluate(() => {
@@ -83,7 +83,7 @@ const { chromium } = require('playwright');
 
   // ===== ⑤ 森 =====
   {
-    const pg = await boot('12345');
+    const pg = await boot('2');
     const trees = await pg.evaluate(() => window.__clockseed.reloc.trees());
     ok(trees.length >= 20, '⑤ seed の町は木が20本以上', trees.length);
     await pg.context().close();
@@ -95,7 +95,7 @@ const { chromium } = require('playwright');
     const t = await terrainOf(pg);
     ok(t.seed === 20261127 && t.terrainV === 0 && t.rows.every(r => r === 21), '⑥ 旧セーブは従来地形（seed=20261127・川は行21）');
     const s2 = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
-    ok(s2.saveVersion === 23 && s2.buildings.museum && s2.buildings.museum.builtAt === 1, '⑥ 移行で v23 になり、博物館は建設済みで引き継ぐ');
+    ok(s2.saveVersion === 24 && s2.buildings.museum && s2.buildings.museum.builtAt === 1, '⑥ 移行で v24 になり、博物館は建設済みで引き継ぐ');
     const trees = await pg.evaluate(() => window.__clockseed.reloc.trees());
     ok(JSON.stringify(trees.map(x => [x.tx, x.ty])) === '[[5,13],[20,23],[12,23],[23,23],[0,23],[2,2],[9,23],[0,1],[17,23]]', '⑥ 木の位置も従来通り（9本）', trees.length);
     const mi = await H(pg, 'mapInfo');
@@ -105,7 +105,7 @@ const { chromium } = require('playwright');
 
   // ===== ⑦ 博物館は建設式 =====
   {
-    const pg = await boot('12345', s => { s.townExp = 1100; s.tutorial.done = true; s.gold = 9000; });
+    const pg = await boot('2', s => { s.townExp = 1100; s.tutorial.done = true; s.gold = 9000; s.storage.wood = 10; });   // 拡張43：博物館は木材×5も要る
     const openMuseum = async () => {
       await pg.evaluate(() => window.__clockseed.camSet(400, -30, 2.2)); await pg.waitForTimeout(200);
       const c = await pg.evaluate(() => window.__clockseed.museumCenter());
@@ -153,7 +153,7 @@ const { chromium } = require('playwright');
     ok(s.seed === 777 && s.terrainV === 1, '⑧ 入力した seed の町が始まる', s.seed);
     await ctx.close();
     // 既存の町：タイトルに seed が出る
-    const pg2 = await boot('12345');
+    const pg2 = await boot('2');
     await pg2.evaluate(() => { });   // boot は intro=0 なのでタイトルは出ない。別コンテキストで確認
     await pg2.context().close();
     const ctx2 = await b.newContext({ viewport: { width: 1180, height: 820 } });

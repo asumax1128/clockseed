@@ -1,7 +1,7 @@
 // 拡張6「畑の引越し」の通しテスト
 //  ① 引越しモードの案内に畑が出る／費用は1区画10G
 //  ② 空の畑はタップで持ち上がる。やめればお金も位置もそのまま
-//  ③ 持ち上げて空き地に置く：10G払い、位置が保存され、再読み込みでも残る（セーブ version 23）
+//  ③ 持ち上げて空き地に置く：10G払い、位置が保存され、再読み込みでも残る（セーブ version 24）
 //  ④ 作物が育っている畑・収穫できる畑は持ち上がらない（理由を伝える）
 //  ⑤ 置けない場所：ほかの畑・川・広場・道。お金が足りないと置けない（持ち上げたまま）
 //  ⑥ 川沿いは位置で決まる：川のそばへ動かすと育成10%短縮が付き、川沿いの畑を離すと外れる。元の配置の川沿いは今までどおり
@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
   const st = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
   const clone = x => JSON.parse(JSON.stringify(x));
   const BKEYS = ['mill', 'kitchen', 'bakery', 'ranch', 'dairy', 'jam', 'restaurant', 'cake'];
-  let pg0 = await boot(null); const FRESH = await st(pg0); const C = await H(pg0, 'constants'); await pg0.context().close();
+  let pg0 = await boot(null); const FRESH = await st(pg0); FRESH.seed = 2; const C = await H(pg0, 'constants'); await pg0.context().close();   // 拡張43：地形は seed 2（横向きの川）で固定する
   const LV8 = 2800, LV9 = 4000;
   function base(exp, o = {}) { const s = clone(FRESH), T = Date.now(); delete s.plotBuilt; delete s.plotWip;   /* 拡張28：種は旧セーブ扱い（移行で上限まで作ってある） */ s.tutorial.done = true; s.tutorial.step = 10; s.townExp = exp; s.gold = o.gold !== undefined ? o.gold : 5000;
     for (const k of BKEYS) s.buildings[k] = { startedAt: T - 9e6, builtAt: T - 8e6, jobs: [], lv: 1 };
@@ -58,7 +58,7 @@ const { chromium } = require('playwright');
     await tapTile(pg, dest[0], dest[1]);
     const s = await st(pg), tile = await R(pg, 'plotTile', 0);
     ok(!(await R(pg, 'sel')) && s.gold === 4990 && tile[0] === dest[0] && tile[1] === dest[1] && s.plotPos && s.plotPos[0] && s.plotPos[0].tx === dest[0], '[引越し] 10G払って畑が移り、位置が保存された（' + dest + '）');
-    ok(s.saveVersion === 23, '[セーブ] version 23');;
+    ok(s.saveVersion === 24, '[セーブ] version 24');;
     await reloadPg(pg);
     const tile2 = await R(pg, 'plotTile', 0);
     ok(tile2[0] === dest[0] && tile2[1] === dest[1], '[再読み込み] 動かした位置のまま');

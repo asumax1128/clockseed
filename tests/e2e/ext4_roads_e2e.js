@@ -25,7 +25,7 @@ const st=pg=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')))
 const clone=x=>JSON.parse(JSON.stringify(x));
 const LV=[0,30,120,300,600,1100,1800,2800];
 const BKEYS=['mill','kitchen','bakery','ranch','dairy','jam','restaurant','cake'];
-let pg0=await boot(null);const FRESH=await st(pg0);await pg0.context().close();
+let pg0=await boot(null);const FRESH=await st(pg0);await pg0.context().close();FRESH.seed=2;
 function base(exp,o={}){const s=clone(FRESH),T=Date.now();s.tutorial.done=o.tut?false:true;s.tutorial.step=o.tut?1:10;s.townExp=exp;s.gold=o.gold!==undefined?o.gold:1000;
   for(const k of Object.keys(s.storage))s.storage[k]=0;Object.assign(s.storage,o.storage||{});
   for(const k of BKEYS)s.buildings[k]=o.blds===false?null:{startedAt:T-9e6,builtAt:T-8e6,jobs:[],lv:1};if(o.roads)s.roads=o.roads;return s;}
@@ -106,8 +106,16 @@ log('--- 敷けない場所 ---');
   const pg=await boot(base(LV[7],{gold:1000}));await pg.locator('#editHud').click();await pg.waitForTimeout(120);await pg.locator('#roadHud').click();await pg.waitForTimeout(200);
   const info=await H(pg,'mapInfo'),road=await H(pg,'roadInfo'),bl=await H(pg,'blockers');
   const tileOf=r=>[Math.floor((r.x+r.w/2)/16),Math.floor((r.y+r.h/2)/16)];
-  const plot=bl.find(r=>r.kind==='plot'),fac=bl.find(r=>r.kind==='fac'&&r.k==='mill'),house=bl.find(r=>r.kind==='house'&&r.lv<=8);
-  const cases=[['畑',tileOf(plot),/畑の上/],['施設（製粉所）',[Math.floor((fac.x+8)/16),Math.floor((fac.y+fac.h-6)/16)],/施設|畑・施設/],['家',[Math.floor((house.x+house.w/2)/16),Math.floor((house.y+house.h-1)/16)],/家|畑・施設/],['川',[5,21],/川/],['広場',[3,6],/広場/],['既存の道（石畳）',[7,7],/すでに道/],['既存の道（畑の通路）',[10,10],/すでに道/],['地図の外',[40,5],/地図の外|まだ開いていない/]];   // 拡張42：家は足元のマスで見る（絵の中心は崖にかかることがある）
+  const plot=bl.find(r=>r.kind==='plot'),fac=bl.find(r=>r.kind==='fac'&&r.k==='mill');
+  // 拡張43で確認：seed 2 では最初の家の足元マスが「道づくりを終わる」ボタンの真下に来て、クリックがボタンに届いてしまう。ボタン類に重ならない家のマスを選ぶ
+  let houseTile=null;
+  for(const h of bl.filter(r=>r.kind==='house'&&r.lv<=8)){
+    const t=[Math.floor((h.x+h.w/2)/16),Math.floor((h.y+h.h-1)/16)];
+    const c=await R(pg,'tileScreen',t[0],t[1]);
+    if(c.x>60&&c.x<1000&&c.y>200&&c.y<640){houseTile=t;break;}
+  }
+  if(!houseTile)houseTile=tileOf(bl.find(r=>r.kind==='house'&&r.lv<=8));
+  const cases=[['畑',tileOf(plot),/畑の上/],['施設（製粉所）',[Math.floor((fac.x+8)/16),Math.floor((fac.y+fac.h-6)/16)],/施設|畑・施設/],['家',houseTile,/家|畑・施設/],['川',[5,21],/川/],['広場',[3,6],/広場/],['既存の道（石畳）',[7,7],/すでに道/],['既存の道（畑の通路）',[10,10],/すでに道/],['地図の外',[40,5],/地図の外|まだ開いていない/]];   // 拡張42：家は足元のマスで見る（絵の中心は崖にかかることがある）
   const s0=await st(pg);let all=true;const notes=[];
   for(const [name,[x,y],re] of cases){
     const why=await R(pg,'why',x,y);await R(pg,'clearLog');
@@ -223,14 +231,14 @@ log('--- セーブ ---');
   const T=Date.now();
   const v16=base(LV[7],{gold:777,storage:{wheat:5}});v16.saveVersion=16;delete v16.roads;v16.plots=Array(24).fill(null);v16.plots[0]={crop:'wheat',plantedAt:T-1000,readyAt:T+100000};
   const pg=await boot(v16);const g=await st(pg),bk=await pg.evaluate(()=>localStorage.getItem('clockseed.save.v16.backup'));
-  ok(g.saveVersion===23&&!!bk&&JSON.parse(bk).saveVersion===16&&Array.isArray(g.roads)&&g.roads.length===0,'[v16 → v23] saveVersion 16 → 23（v17〜v22を経由）・元のセーブを退避・道は「無し」から（roads: []）');
+  ok(g.saveVersion===24&&!!bk&&JSON.parse(bk).saveVersion===16&&Array.isArray(g.roads)&&g.roads.length===0,'[v16 → v24] saveVersion 16 → 24（v17〜v23を経由）・元のセーブを退避・道は「無し」から（roads: []）');
   ok(g.gold===777&&g.storage.wheat===5&&JSON.stringify(g.plots[0])===JSON.stringify(v16.plots[0])&&g.townExp===LV[7],'[v16 → v17] ゴールド・倉庫・畑・町経験値はそのまま');
   ok((await R(pg,'own')).length===0&&!(await pg.isVisible('#roadBar')),'[v16 → v17] 道は無し・道づくりモードではない');
   await pg.context().close();
   // 敷いた道が、保存・再読み込みで残る（見た目も同じ）
   const p2=await boot(base(LV[7],{gold:500}));await p2.locator('#editHud').click();await p2.waitForTimeout(120);await p2.locator('#roadHud').click();await p2.waitForTimeout(200);
   const found=await (async()=>{const okSet=new Set(await R(p2,'ok'));   // 拡張42：初期カメラの画面内にある、敷ける連続5マス。切り抜き範囲はその位置から決める
-    for(let y=8;y<=18;y++)for(let x=0;x<=27;x++){const r=[[0,0],[1,0],[2,0],[3,0],[4,0]].map(([dx,dy])=>[x+dx,y+dy]);
+    for(let y=0;y<=22;y++)for(let x=-6;x<=30;x++){const r=[[0,0],[1,0],[2,0],[3,0],[4,0]].map(([dx,dy])=>[x+dx,y+dy]);   // 拡張43：seed 2 では y8〜18 の帯に連続5マスの空きが無いので、画面内チェックはそのままに探す範囲だけ広げる
       if(!r.every(([a,b])=>okSet.has(a+','+b)))continue;
       const pts=[];for(const [a,b] of r)pts.push(await R(p2,'tileScreen',a,b));
       if(!pts.every(p=>p.x>60&&p.x<1120&&p.y>120&&p.y<700))continue;
@@ -241,7 +249,9 @@ log('--- セーブ ---');
   for(const [x,y] of cells)await tap(p2,x,y);
   await p2.locator('#roadExit').click();await p2.waitForTimeout(400);
   const before=await st(p2),shotA=await p2.screenshot({clip});
+  const camA=await H(p2,'camera');
   await reloadPg(p2);
+  await H(p2,'camSet',camA.x,camA.y,camA.zoom);await p2.waitForTimeout(250);   // 拡張43：再読み込み直後は初期カメラが数pxずれることがある。見た目の比較は、再読み込み前のカメラに揃えてから撮る
   const after=await st(p2),shotB=await p2.screenshot({clip});
   ok(JSON.stringify(after.roads)===JSON.stringify(before.roads)&&after.roads.length===cells.length&&after.gold===before.gold&&after.gold===500-10*cells.length,'[保存] 敷いた道 '+cells.length+' マスが、再読み込みしても残る（ゴールド '+after.gold+'G）');
   const diff=await p2.evaluate(async([a,b])=>{const load=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u;});const [x,y]=await Promise.all([load('data:image/png;base64,'+a),load('data:image/png;base64,'+b)]);const cv=document.createElement('canvas');cv.width=x.width;cv.height=x.height;const c=cv.getContext('2d');c.drawImage(x,0,0);const d1=c.getImageData(0,0,cv.width,cv.height).data;c.clearRect(0,0,cv.width,cv.height);c.drawImage(y,0,0);const d2=c.getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=0;i<d1.length;i+=4)if(Math.abs(d1[i]-d2[i])+Math.abs(d1[i+1]-d2[i+1])+Math.abs(d1[i+2]-d2[i+2])>60)n++;return n;},[shotA.toString('base64'),shotB.toString('base64')]);

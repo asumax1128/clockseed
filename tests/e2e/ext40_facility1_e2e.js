@@ -18,30 +18,30 @@ const { chromium } = require('playwright');
   const openFac = async k => { for (let i = 0; i < 6 && await pg.locator('#zoomOut').isEnabled(); i++) { await pg.locator('#zoomOut').click(); await pg.waitForTimeout(80); } await pg.waitForTimeout(400); const c = await H('facCenter', k); await pg.mouse.click(c.x, c.y); await pg.waitForTimeout(350); };
   const fastForwardJob = async (fac, rk) => { const s = await save(); const j = (s.buildings[fac].jobs || []).find(j => j.recipe === rk); if (j) { j.readyAt = 1; j.startedAt = 0; } await setSave(s); await pg.goto(url); await pg.waitForTimeout(700); };
   const collectFirst = async fac => { await openFac(fac); await pg.evaluate(() => document.querySelector('#facCollect_0').click()); await pg.waitForTimeout(250); await pg.evaluate(() => document.querySelector('#facClose').click()); await pg.waitForTimeout(150); };
-  const buildVia = async k => { await openFac(k); await pg.evaluate(() => document.querySelector('#facBuildBtn').click()); await pg.waitForTimeout(300); await pg.evaluate(kk => { const H = window.__clockseed, home = H.reloc.home()[kk]; H.reloc.place(home.tx, home.ty); }, k); await pg.waitForTimeout(300); const s = await save(); s.buildings[k].builtAt = 1; s.buildings[k].startedAt = 0; await setSave(s); await pg.goto(url); await pg.waitForTimeout(700); };
+  const buildVia = async k => { await pg.evaluate(() => document.querySelector('#buildHud').click()); await pg.waitForTimeout(300); await pg.evaluate(kk => document.querySelector('#brow_' + kk + ' button').click(), k); await pg.waitForTimeout(300); await pg.evaluate(kk => { const H = window.__clockseed, home = H.reloc.home()[kk]; H.reloc.place(home.tx, home.ty); }, k); await pg.waitForTimeout(300); const s = await save(); s.buildings[k].builtAt = 1; s.buildings[k].startedAt = 0; await setSave(s); await pg.goto(url); await pg.waitForTimeout(700); };   // 拡張43：建設予定地は廃止。建設パネルから建てる
   const runJob = async (fac, rk) => { await openFac(fac); await pg.evaluate(r => document.querySelector('#facJob_' + r).click(), rk); await pg.waitForTimeout(250); await pg.evaluate(() => document.querySelector('#facClose').click()); await fastForwardJob(fac, rk); await collectFirst(fac); };
 
   await pg.goto(url); await pg.waitForTimeout(400);
   const s0 = await save();
-  s0.tutorial.done = true; s0.tutorial.step = 10; s0.gold = 99999; s0.townExp = 5600;   // 町Lv10
+  s0.tutorial.done = true; s0.tutorial.step = 10; s0.gold = 99999; s0.townExp = 5600; s0.storage.wood = 20;   // 町Lv10／拡張43：養蜂場・果樹園の建設に木材が要る
   for (const k of ['mill', 'kitchen', 'bakery', 'jam', 'cake']) s0.buildings[k] = { startedAt: 0, builtAt: 1, jobs: [], lv: 1 };
   await setSave(s0);
   await pg.goto(url); await pg.waitForTimeout(600);
 
   // ===== ① データ =====
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.41', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.42', '① タイトルは Ver. 1.41');
   const C = await H('constants');
   ok(C.BUILDINGS.apiary && C.BUILDINGS.apiary.unlockLv === 9 && C.BUILDINGS.apiary.cost === 4000, '① 養蜂場は町Lv9・4000G', JSON.stringify(C.BUILDINGS.apiary));
   ok(C.BUILDINGS.orchard && C.BUILDINGS.orchard.unlockLv === 10 && C.BUILDINGS.orchard.cost === 5000, '① 果樹園は町Lv10・5000G', JSON.stringify(C.BUILDINGS.orchard));
-  ok(Object.keys(C.BUILDINGS).length === 13, '① 施設は13種', Object.keys(C.BUILDINGS).length);
-  ok(Object.keys(C.RECIPES).length === 45, '① レシピは45品', Object.keys(C.RECIPES).length);
+  ok(Object.keys(C.BUILDINGS).length === 14, '① 施設は14種', Object.keys(C.BUILDINGS).length);
+  ok(Object.keys(C.RECIPES).length === 50, '① レシピは50品', Object.keys(C.RECIPES).length);
   ok(C.RECIPES.honey.building === 'apiary' && C.RECIPES.honey.ms === 1200000 && C.RECIPES.honey.product.qty === 2 && C.RECIPES.honey.product.price === 55, '① はちみつ：養蜂場・20分・×2・55G');
   ok(C.RECIPES.apple.building === 'orchard' && C.RECIPES.apple.ms === 1800000 && C.RECIPES.peach.ms === 2700000, '① りんご30分・もも45分（果樹園）');
   ok(C.RECIPES.honeybread.building === 'bakery' && JSON.stringify(C.RECIPES.honeybread.inputs) === JSON.stringify({ flour: 1, honey: 1 }), '① はちみつパン：パン屋・小麦粉+はちみつ');
   ok(C.RECIPES.applepie.building === 'cake' && JSON.stringify(C.RECIPES.applepie.inputs) === JSON.stringify({ flour: 1, apple: 2 }), '① アップルパイ：ケーキ屋・小麦粉+りんご2');
   ok(C.RECIPES.mjam.building === 'jam' && JSON.stringify(C.RECIPES.mjam.inputs) === JSON.stringify({ peach: 3 }), '① ももジャム：ジャム工房・もも3');
   const mi = await H('museumInfo');
-  ok(mi.total === 89 && mi.cats.join() === '27,45,6,11', '① 博物館カタログは89品目（加工品45）', JSON.stringify(mi.cats));
+  ok(mi.total === 95 && mi.cats.join() === '27,50,7,11', '① 博物館カタログは95品目（加工品50）', JSON.stringify(mi.cats));
 
   // ===== ② 養蜂場 =====
   const g0 = (await save()).gold;

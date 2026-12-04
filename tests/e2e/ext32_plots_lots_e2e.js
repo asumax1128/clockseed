@@ -22,7 +22,8 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 let pg0=await boot(null);const FRESH=await st(pg0);await pg0.context().close();
 const NEED=[0,30,120,300,600,1100,1800,2800,4000,5600,7600,10200];
 const need=lv=>{while(NEED.length<lv)NEED.push(Math.round(NEED[NEED.length-1]*1.35/100)*100);return NEED[lv-1];};
-function base(exp,o={}){const s=clone(FRESH);s.tutorial.done=true;s.tutorial.step=10;s.townExp=exp;s.gold=o.gold||1000;
+function base(exp,o={}){const s=clone(FRESH);s.tutorial.done=true;s.tutorial.step=10;s.townExp=exp;s.gold=o.gold||1000;s.terrainV=1;   // 拡張44：新しい町（terrainV=2）は西の奥2が岩山で用地が埋まる。区画の元の配置（用地11枚）を確かめるため、岩山のない町（terrainV=1）で見る
+  
   for(const k of Object.keys(s.storage))s.storage[k]=0;Object.assign(s.storage,o.storage||{});return s;}
 
 // ===== ① 畑の上限と ② 施設用地の数・位置 =====

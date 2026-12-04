@@ -39,7 +39,7 @@ const { chromium } = require('playwright');
 
   // ===== Lv8：全種類 =====
   let [ctx, pg] = await boot(null);
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.42', '① タイトルは Ver. 1.42');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.43', '① タイトルは Ver. 1.43');
   await R(pg, 'set', true); await pg.waitForTimeout(150);
   const btns = await pg.locator('#roadTypes .rtype').count();
   const dis = await pg.evaluate(() => [...document.querySelectorAll('#roadTypes .rtype')].map(b => b.disabled));

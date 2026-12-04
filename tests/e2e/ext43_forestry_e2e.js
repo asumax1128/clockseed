@@ -24,7 +24,7 @@ const { chromium } = require('playwright');
     if (mutate) {
       const s = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
       mutate(s);
-      await pg.evaluate(v => { localStorage.setItem('clockseed.save', JSON.stringify(v)); }, s);
+      await ctx.addInitScript(v => { if (sessionStorage.getItem('__mut') !== '1') { sessionStorage.setItem('__mut', '1'); localStorage.setItem('clockseed.save', v); } }, JSON.stringify(s));   // 離脱時の自動保存に上書きされないよう、次の読み込みの最初に入れる
       await pg.goto(URL); await pg.waitForTimeout(650);
     }
     return pg;

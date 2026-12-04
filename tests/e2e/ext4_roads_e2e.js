@@ -242,6 +242,7 @@ log('--- セーブ ---');
   const found=await (async()=>{const okSet=new Set(await R(p2,'ok')),trs=await pg2trees(p2);   // 拡張42：初期カメラの画面内にある、敷ける連続5マス。切り抜き範囲はその位置から決める
     for(let y=0;y<=22;y++)for(let x=-6;x<=30;x++){const r=[[0,0],[1,0],[2,0],[3,0],[4,0]].map(([dx,dy])=>[x+dx,y+dy]);   // 拡張43：seed 2 では y8〜18 の帯に連続5マスの空きが無いので、画面内チェックはそのままに探す範囲だけ広げる
       if(!r.every(([a,b])=>okSet.has(a+','+b)))continue;
+      if(r.some(([a,b])=>a<20&&b<12))continue;   // Ver1.44：広場（祭りの紙吹雪が動く）の近くは見た目の比較に向かないので避ける
       if(r.some(([a,b])=>trs.some(t=>Math.abs(t.tx-a)<=1&&t.ty>=b&&t.ty<=b+2)))continue;   // Ver1.44：木の絵（上へ伸びる）がかかるマスはタップが木に当たるので避ける
       const pts=[];for(const [a,b] of r)pts.push(await R(p2,'tileScreen',a,b));
       if(!pts.every(p=>p.x>60&&p.x<1120&&p.y>120&&p.y<700))continue;

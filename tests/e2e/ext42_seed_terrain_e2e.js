@@ -24,7 +24,7 @@ const { chromium } = require('playwright');
     if (mutate) {
       const s = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
       mutate(s);
-      await pg.evaluate(v => { localStorage.setItem('clockseed.save', JSON.stringify(v)); }, s);
+      await ctx.addInitScript(v => { if (sessionStorage.getItem('__mut') !== '1') { sessionStorage.setItem('__mut', '1'); localStorage.setItem('clockseed.save', v); } }, JSON.stringify(s));   // 離脱時の自動保存に上書きされないよう、次の読み込みの最初に入れる
       await pg.goto(URL); await pg.waitForTimeout(650);
     }
     return pg;
@@ -132,7 +132,7 @@ const { chromium } = require('playwright');
     let s = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
     ok(!!(s.buildings.museum && s.buildings.museum.startedAt), '⑦ 博物館の建設が始まる');
     s.buildings.museum.builtAt = 1; s.buildings.museum.startedAt = 0;
-    await pg.evaluate(v => { localStorage.setItem('clockseed.save', JSON.stringify(v)); }, s);
+    await pg.context().addInitScript(v => { if (sessionStorage.getItem('__mut2') !== '1') { sessionStorage.setItem('__mut2', '1'); localStorage.setItem('clockseed.save', v); } }, JSON.stringify(s));
     await pg.goto(URL); await pg.waitForTimeout(650);
     await openMuseum();
     ok(await pg.locator('#museumPanel').isVisible(), '⑦ 建設すると博物館が開く');

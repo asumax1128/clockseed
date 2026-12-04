@@ -1,5 +1,5 @@
 // 拡張44「岩山と麓の鉱山の統合」の通しテスト
-//  ① Ver. 1.43／新しい町はセーブ v25（terrainV=2・mtn）
+//  ① Ver. 1.44／新しい町はセーブ v25（terrainV=2・mtn）
 //  1. seed を変えても岩山の被覆率は 85〜92%。同じ seed なら2回起動して同じ地形
 //  2. 入口と麓の平地は東の地区境まで地続き（孤立した平地がない）。アンカー2マスは平地・入口は岩山
 //  3. 岩山のマスには施設・畑・飾り・道・柵・植樹を置けない（理由文「岩山には置けません」）。家と木は岩山に無い
@@ -60,7 +60,7 @@ const { chromium } = require('playwright');
   // ===== ① 版とセーブ =====
   {
     const pg = await boot(11, null, { title: true });
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.43', '① タイトルは Ver. 1.43');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.44', '① タイトルは Ver. 1.44');
     const s = await st(pg);
     ok(s.saveVersion === 25 && s.terrainV === 2 && s.mtn && s.mtn.stage === 0 && s.mtn.until === 0, '① 新しい町はセーブ v25・terrainV=2・mtn = { stage: 0, until: 0 }', JSON.stringify([s.saveVersion, s.terrainV, s.mtn]));
     await pg.context().close();
@@ -79,6 +79,47 @@ const { chromium } = require('playwright');
   ok(inRange, '1. seed を変えても岩山の被覆率は 85〜92%：' + rows.join('／'));
   ok(same, '1. 同じ seed（11・424242）は、2回起動して同じ岩山・同じ家の位置');
   ok(conn, '2. どの seed でも、岩山でないマスは東の地区境まで地続き（孤立なし）・麓のアンカー2マスは平地・入口は岩山');
+
+  // ===== Ver. 1.44：岩山の縁のうねり・川の蛇行・森・用地と通路の廃止・置いてある物の回避 =====
+  {
+    // 岩山の東の縁（境界X）は直線でない
+    let allWavy = true; const wv = [];
+    for (const seed of [11, 999, 2026, 31337]) { const pg = await boot(seed, LV25); const g = await M(pg); await pg.context().close();
+      const bx = Object.values(g.geo.bx), sp = Math.max(...bx) - Math.min(...bx); wv.push(seed + ':' + sp); if (sp < 3) allWavy = false; }
+    ok(allWavy, 'V1. 岩山の東の縁は直線でない（境界Xの最小〜最大が3マス以上）：' + wv.join('／'));
+    // 川の蛇行幅（横向きの seed）
+    const rv = []; let riverOk = true;
+    for (const seed of [7, 8080, 2]) { const pg = await boot(seed, LV25);
+      const r = await pg.evaluate(() => { const t = window.__clockseed.terrain(), o = []; for (let x = -34; x <= 42; x++) if (x < 2 || x > 26) o.push(t.riverRowAt(x)); const inb = []; for (let x = 2; x <= 26; x++) inb.push(t.riverRowAt(x)); return { orient: t.orient, sp: Math.max(...o) - Math.min(...o), lo: Math.min(...o), hi: Math.max(...o), bl: Math.min(...inb), bh: Math.max(...inb) }; });
+      await pg.context().close(); rv.push(seed + '(' + r.orient + '):' + r.lo + '〜' + r.hi + '・帯内' + r.bl + '〜' + r.bh);
+      if (r.orient !== 'h' || r.sp < 3 || r.lo < 18 || r.hi > 24 || r.bl < 20 || r.bh > 22) riverOk = false; }
+    ok(riverOk, 'V2. 横向きの川は、ホーム帯の外で3行以上うねる（18〜24行・帯の中は20〜22行）：' + rv.join('／'));
+    // 森：8本以上が半径4マス以内に集まる場所が2つ以上
+    const fr = []; let forestOk = true;
+    for (const seed of [11, 1, 2026, 7, 8080, 2]) { const pg = await boot(seed, LV25);
+      const r = await pg.evaluate(() => { const tr = window.__clockseed.reloc.trees(), used = new Set(); let cl = 0;
+        for (const a of tr) { if (used.has(a.id)) continue; const g = tr.filter(q => Math.hypot(q.tx - a.tx, q.ty - a.ty) <= 4); if (g.length >= 8) { cl++; g.forEach(q => used.add(q.id)); } }
+        return { cl, n: tr.length, ff: window.__clockseed.terrain().forestF }; });
+      await pg.context().close(); fr.push(seed + ':林' + r.cl + '（木' + r.n + '・濃さ' + r.ff.toFixed(2) + '）'); if (r.cl < 2) forestOk = false; }
+    ok(forestOk, 'V3. どの seed でも、8本以上の木が半径4マス以内に集まる林が2つ以上：' + fr.join('／'));
+    // 用地と通路が無い（データ・描画タイル）
+    { const pg = await boot(11, LV25);
+      const r = await pg.evaluate(() => { const x = window.__clockseed.ext3(), m = window.__clockseed.mtn(); let lot = 0, dirt = 0, dirtWhere = [];
+        for (const D of x.open) { const R = D.rect; for (let y = R.y0; y < R.y1; y++) for (let xx = R.x0; xx < R.x1; xx++) { const t = m.tile(xx, y); if (t === 13) lot++; if (t === 3) { dirt++; dirtWhere.push(xx + ',' + y); } } }
+        return { keys: x.open.some(D => 'aisles' in D || 'lots' in D), lots: window.__clockseed.lotInfo().length, lot, dirt, dirtWhere, apron: m.geo.anchor[0].join(',') }; });
+      await pg.context().close();
+      ok(!r.keys && r.lots === 0 && r.lot === 0 && r.dirt === 1 && r.dirtWhere[0] === r.apron, 'V4. 区画に施設用地・自動の通路が無い（データに aisles・lots なし／用地のタイル0・土のタイルは入口のエプロン1マスだけ）', JSON.stringify(r)); }
+    // 置いてある物は川・岩山にしない
+    { const pg0 = await boot(7, LV25), nat = await pg0.evaluate(() => { const t = window.__clockseed.terrain(), m = window.__clockseed.mtn(); const xr = 30, ry = t.riverRowAt(xr);
+        const rk = m.rock.map(k => k.split(',').map(Number)).find(([x, y]) => x === m.geo.rect.x1 - 3 && y !== m.geo.ey && Math.abs(y - m.geo.ey) > 1);
+        return { xr, ry, x2: 35, ry2: t.riverRowAt(35), rk }; }); await pg0.context().close();
+      const pg = await boot(7, s => { LV25(s); s.plotBuilt[30] = true; s.plotPos = { 30: { tx: nat.xr, ty: nat.ry } };
+        s.buildings.mill = { startedAt: 1, builtAt: 2, jobs: [], lv: 1 }; s.facPos = { mill: { tx: nat.x2, ty: nat.ry2 } }; s.roads = [[nat.rk[0], nat.rk[1]]]; });
+      const r = await pg.evaluate(n => { const t = window.__clockseed.terrain(), m = window.__clockseed.mtn(); const cells = [[n.xr, n.ry], [n.xr + 1, n.ry], [n.xr, n.ry + 1], [n.xr + 1, n.ry + 1], [n.x2, n.ry2], [n.x2 + 1, n.ry2 + 1]];
+        return { river: cells.filter(([x, y]) => t.isRiver(x, y)).length, rock: m.rock.includes(n.rk.join(',')), tiles: cells.map(([x, y]) => m.tile(x, y)) }; }, nat);
+      await pg.context().close();
+      ok(r.river === 0 && !r.rock, 'V5. 畑（' + nat.xr + ',' + nat.ry + '）と施設（' + nat.x2 + ',' + nat.ry2 + '）を元の川の上に、道（' + nat.rk + '）を元の岩山の上に置いたセーブで開き直しても、川・岩山にならない', JSON.stringify(r)); }
+  }
 
   // ===== 3・6・7. 置けない理由・家と木・解放表 =====
   {
@@ -105,7 +146,7 @@ const { chromium } = require('playwright');
     const trees = await pg.evaluate(() => window.__clockseed.reloc.trees ? window.__clockseed.reloc.trees() : []);
     ok(trees.every(tr => !rk.has(tr.tx + ',' + tr.ty)), '3. 自然の木は岩山に生えない（木 ' + trees.length + '本）');
     const lots = await H(pg, 'lotInfo');
-    ok(lots.every(L => !rk.has(L.x + ',' + L.y)), '3. 岩山に埋まった施設用地は出さない（用地 ' + lots.length + 'か所）');
+    ok(lots.length === 0, '3. 施設用地は廃止（用地 ' + lots.length + 'か所）');
     const un = await H(pg, 'levelUnlocks', 15);
     const row = un.find(u => u.kind === '岩山');
     ok(!!row && /岩山/.test(row.name) && /整備/.test(row.desc || ''), '7. レベル解放表の Lv15 に岩山の行：' + (row ? row.name + '／' + row.desc : 'なし'));
@@ -196,7 +237,7 @@ const { chromium } = require('playwright');
     ok(/100,000G/.test(await pg.innerText('#mtnBody')), '5. 次は第3段（100,000G）');
     await pg.locator('#mtnGo').click(); await pg.waitForTimeout(1200); m = await M(pg); await pg.locator('#mtnClose').click();
     ok(m.stage === 3 && (!near.f || (await pg.evaluate(([x, y]) => window.__clockseed.mtn().relocWhy(x, y), near.f)) === ''), '5. 第3段で麓の平地すべてに置ける');
-    await look(pg, (G.ex - 1) * 16 + 8, G.ey * 16 + 8); await tapW(pg, (G.ex - 1) * 16 + 8, G.ey * 16 + 8);
+    await look(pg, (G.ex - 1) * 16 + 8, (G.ey - 1) * 16 + 8); await tapW(pg, (G.ex - 1) * 16 + 8, (G.ey - 1) * 16 + 8);   // Ver. 1.44：洞窟の口は入口の奥（左上）
     const tc = await toast(pg);
     ok(/まだ先へは進めない/.test(tc), '5. 第3段で洞窟の口が出る：タップすると「' + tc + '」');
     await pg.screenshot({ path: '/home/user/clockseed/screenshots/190_mountain_stage3.png' });

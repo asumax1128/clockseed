@@ -38,7 +38,7 @@ const { chromium } = require('playwright');
   // ===== ① バージョンとデータ =====
   {
     const pg = await boot('4', rich(1100));
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.43', '① タイトルは Ver. 1.43');
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.44', '① タイトルは Ver. 1.44');
     const s = await save(pg);
     ok(s.saveVersion === 25 && Array.isArray(s.bridges) && Array.isArray(s.trees) && Array.isArray(s.cutTrees), '① セーブv25（bridges・trees・cutTrees）', s.saveVersion);
     const C = await pg.evaluate(() => window.__clockseed.constants());
@@ -56,23 +56,24 @@ const { chromium } = require('playwright');
   // ===== ② 縦向きの川 =====
   {
     const pg = await boot('4', rich(1100));
-    const t = await pg.evaluate(() => { const T = window.__clockseed.terrain(); return { orient: T.orient, col10: T.riverColAt(10), r1: T.isRiver(28, 10), r2: T.isRiver(29, 12), r3: T.isRiver(20, 10), far: T.farSide(35, 10), near: T.farSide(10, 10), fishAnch: T.fishAnch }; });
+    const t = await pg.evaluate(() => { const T = window.__clockseed.terrain(), c10 = T.riverColAt(10), c12 = T.riverColAt(12); return { orient: T.orient, col10: c10, r1: T.isRiver(c10, 10), r2: T.isRiver(c12 + 1, 12), r3: T.isRiver(20, 10), fishWant: [0, 8, 16].map(y => T.riverColAt(y) * 16 - 8), far: T.farSide(35, 10), near: T.farSide(10, 10), fishAnch: T.fishAnch }; });
     ok(t.orient === 'v', '② seed 4 は縦向きの川', t.orient);
-    ok(t.col10 === 28 && t.r1 && t.r2 && !t.r3, '② 川は列28〜29（畑の帯は列28固定）');
+    ok(t.col10 >= 27 && t.col10 <= 29 && t.r1 && t.r2 && !t.r3, '② 川は2マス幅・畑の帯（y4〜19）では列28±1（Ver1.44）', t.col10);
     ok(t.far && !t.near, '② 対岸は東側');
-    ok(t.fishAnch.length === 3 && t.fishAnch.every(a => a.cx === 440), '② 釣り場は西岸（cx=440）', JSON.stringify(t.fishAnch));
+    ok(t.fishAnch.length === 3 && t.fishAnch.every((a, i) => a.cx === t.fishWant[i]), '② 釣り場は西岸（川に追従）', JSON.stringify(t.fishAnch));
     const overlap2 = await pg.evaluate(() => { const T = window.__clockseed.terrain(); return window.__clockseed.reloc.houses().some(h => { for (let dx = 0; dx < 2; dx++) for (let dy = 0; dy < 2; dy++) if (T.isRiver(h.tx + dx, h.ty + dy)) return true; return false; }); });
     ok(!overlap2, '② 家は川と重ならない');
     await pg.context().close();
     const pg2 = await boot('2');
     const t2 = await pg2.evaluate(() => { const T = window.__clockseed.terrain(); return { orient: T.orient, row14: T.riverRowAt(14), r: T.isRiver(14, 21) }; });
-    ok(t2.orient === 'h' && t2.row14 === 21 && t2.r, '② seed 2 は横向きの川（行21）');
+    ok(t2.orient === 'h' && t2.row14 >= 20 && t2.row14 <= 22 && t2.r, '② seed 2 は横向きの川（畑の帯は行21±1）', t2.row14);
     await pg2.context().close();
   }
 
   // ===== ③ 橋と川ロック =====
   {
     const pg = await boot('4', rich(1100, s => { s.storage.stone = 10; s.storage.wood = 10; }));
+    const c10 = await pg.evaluate(() => window.__clockseed.terrain().riverColAt(10)), c14 = await pg.evaluate(() => window.__clockseed.terrain().riverColAt(14));   // Ver1.44：川の列は seed で±1動く
     ok(await B(pg, 'locked', 31, 10) === true && await B(pg, 'connected', 31, 10) === false, '③ 橋がないと対岸はロック');
     ok(await B(pg, 'connected', 10, 10) === true, '③ 広場側はつながっている');
     const trees = await F(pg, 'natureTrees');
@@ -80,25 +81,25 @@ const { chromium } = require('playwright');
     ok(typeof why === 'string' && why.includes('橋'), '③ 対岸への配置は「橋」の理由で断られる', why);
     ok(await B(pg, 'set', true) === true, '③ 橋モードに入れる');
     await B(pg, 'setMat', 's');
-    ok(await B(pg, 'act', 28, 10) === 'built' && await B(pg, 'act', 29, 10) === 'built', '③ 石橋を架ける（列28・29）');
+    ok(await B(pg, 'act', c10, 10) === 'built' && await B(pg, 'act', c10 + 1, 10) === 'built', '③ 石橋を架ける（川の2列）');
     let s = await save(pg);
     ok(s.storage.stone === 8 && s.bridges.length === 2, '③ 石×2を消費・橋2マス', s.storage.stone, s.bridges.length);
     ok(await B(pg, 'locked', 31, 10) === false && await B(pg, 'connected', 31, 10) === true, '③ 橋で対岸が開く');
-    ok(await B(pg, 'act', 28, 10) === 'refused', '③ 橋が1か所だけの間は取り除けない');
+    ok(await B(pg, 'act', c10, 10) === 'refused', '③ 橋が1か所だけの間は取り除けない');
     await B(pg, 'resetStroke');
-    ok(await B(pg, 'act', 28, 14) === 'built' && await B(pg, 'act', 29, 14) === 'built', '③ 2か所目の橋');
+    ok(await B(pg, 'act', c14, 14) === 'built' && await B(pg, 'act', c14 + 1, 14) === 'built', '③ 2か所目の橋');
     await B(pg, 'resetStroke');
-    ok(await B(pg, 'act', 28, 10) === 'removed' && await B(pg, 'act', 29, 10) === 'removed', '③ 2か所あれば1か所目を取り除ける');
+    ok(await B(pg, 'act', c10, 10) === 'removed' && await B(pg, 'act', c10 + 1, 10) === 'removed', '③ 2か所あれば1か所目を取り除ける');
     ok(await B(pg, 'connected', 31, 10) === true, '③ 残った橋で対岸はつながったまま');
     await B(pg, 'resetStroke');
-    ok(await B(pg, 'act', 28, 14) === 'refused', '③ また1か所になると取り除けない');
+    ok(await B(pg, 'act', c14, 14) === 'refused', '③ また1か所になると取り除けない');
     await pg.context().close();
 
     const pg5 = await boot('4', rich(600, s => { s.storage.stone = 10; s.storage.wood = 10; }));   // 町Lv5
     await B(pg5, 'set', true); await B(pg5, 'setMat', 's');
-    ok(await B(pg5, 'act', 28, 10) === 'refused', '③ 石橋は町Lv6が必要');
+    ok(await B(pg5, 'act', c10, 10) === 'refused', '③ 石橋は町Lv6が必要');
     await B(pg5, 'setMat', 'w');
-    ok(await B(pg5, 'act', 28, 10) === 'built', '③ 木の橋は町Lv5で架けられる');
+    ok(await B(pg5, 'act', c10, 10) === 'built', '③ 木の橋は町Lv5で架けられる');
     const s5 = await save(pg5);
     ok(s5.storage.wood === 9, '③ 木×1を消費', s5.storage.wood);
     await pg5.context().close();

@@ -36,7 +36,7 @@ const pixelAt = (pg, wx, wy) => pg.evaluate(([wx, wy]) => {
   {
     const [ctx, pg] = await bootRaw(b, s => { base(s); });
     const ver = await pg.locator('#titleScreen .tver').textContent();
-    ok(ver === 'Ver. 1.43', '[タイトル] Ver. 1.43 と出る', ver);
+    ok(ver === 'Ver. 1.44', '[タイトル] Ver. 1.44 と出る', ver);
     await ctx.close();
   }
   // ②：注文XPのスケール（小麦の注文を掲示板から開いて表示経験値を読む）
@@ -95,17 +95,20 @@ const pixelAt = (pg, wx, wy) => pg.evaluate(([wx, wy]) => {
   // ⑤：川の延長（Lv9で東の区画が開く／Lv8では延びない）
   {
     const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 4000; });
-    await H(pg, 'camSet', 34 * 16 + 8, 21 * 16 + 8, 2); await pg.waitForTimeout(400);
-    const w = await pixelAt(pg, 34 * 16 + 8, 21 * 16 + 8);
-    ok(w[2] > 150 && w[2] > w[0] + 50, '[川] Lv9で東の区画の行21が水になっている', w);
-    const br = await pixelAt(pg, 35 * 16 + 8, 21 * 16 + 8);
+    const ry = await pg.evaluate(() => window.__clockseed.terrain().riverRowAt(34));   // Ver1.44：畑の帯の外は行18〜24で蛇行する
+    await H(pg, 'camSet', 34 * 16 + 8, ry * 16 + 8, 2); await pg.waitForTimeout(400);
+    const w = await pixelAt(pg, 34 * 16 + 8, ry * 16 + 8);
+    ok(w[2] > 150 && w[2] > w[0] + 50, '[川] Lv9で東の区画の川（行' + ry + '）が水になっている', w);
+    const ry35 = await pg.evaluate(() => window.__clockseed.terrain().riverRowAt(35)); await H(pg, 'camSet', 35 * 16 + 8, ry35 * 16 + 8, 2); await pg.waitForTimeout(300);
+    const br = await pixelAt(pg, 35 * 16 + 8, ry35 * 16 + 8);
     ok(!(br[2] > 150 && br[2] > br[0] + 50), '[川] 脊柱通路（タイル35）の所は橋（水ではない）', br);
     await ctx.close();
   }
   {
     const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 2800; });
-    await H(pg, 'camSet', 34 * 16 + 8, 21 * 16 + 8, 2); await pg.waitForTimeout(400);
-    const w = await pixelAt(pg, 34 * 16 + 8, 21 * 16 + 8);
+    const ry = await pg.evaluate(() => window.__clockseed.terrain().riverRowAt(34));
+    await H(pg, 'camSet', 34 * 16 + 8, ry * 16 + 8, 2); await pg.waitForTimeout(400);
+    const w = await pixelAt(pg, 34 * 16 + 8, ry * 16 + 8);
     ok(!(w[2] > 150 && w[2] > w[0] + 50), '[川] Lv8では区画の先は水にならない', w);
     await ctx.close();
   }

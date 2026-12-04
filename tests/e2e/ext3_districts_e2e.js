@@ -98,15 +98,15 @@ log('--- 区画の形 ---');
   ok(JSON.stringify(x.boundsTiles)==='{"x0":-34,"y0":-12,"x1":42,"y1":24}','[最終形] 地図は x −34〜42 × y −12〜24：'+JSON.stringify(x.boundsTiles));
   const T=16,main=new Set(road.main),plaza='1,5';
   // 道：区画の道・通路のマスはすべて広場からつながる網（main）に入る
-  const roadTiles=[];for(const D of x.open)for(const r of D.roads.concat(D.aisles))for(let y=r.y;y<r.y+r.h;y++)for(let xx=r.x;xx<r.x+r.w;xx++)roadTiles.push(xx+','+y);
+  const roadTiles=[];for(const D of x.open)for(const r of D.roads)for(let y=r.y;y<r.y+r.h;y++)for(let xx=r.x;xx<r.x+r.w;xx++)roadTiles.push(xx+','+y);
   const offNet=roadTiles.filter(k=>!main.has(k));
-  ok(main.has(plaza)&&offNet.length===0,'[道] 区画の道・通路 '+roadTiles.length+' マスが、すべて広場からつながっている',offNet.slice(0,5).join(' '));
+  ok(main.has(plaza)&&offNet.length===0,'[道] 区画の道 '+roadTiles.length+' マスが、すべて広場からつながっている',offNet.slice(0,5).join(' '));
   // 畑：区画の四角の中・互いに重ならない・道に面する（上か下のマスが道）・川沿いでない
   const tiles=new Map();let clash=[],notRoad=[],outR=[];
   for(const D of x.open){D.plots.forEach(([px,py],j)=>{const r=D.rect;if(!(px>=r.x0&&px+2<=r.x1&&py>=r.y0&&py+2<=r.y1))outR.push(D.label+j);
       for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const k=(px+dx)+','+(py+dy);if(tiles.has(k)||main.has(k))clash.push(D.label+j+'@'+k);tiles.set(k,D.label);}
-      const faces=[[px,py+2],[px+1,py+2],[px,py-1],[px+1,py-1]].some(([a,c])=>main.has(a+','+c));if(!faces)notRoad.push(D.label+j);});}
-  ok(!outR.length&&!clash.length&&!notRoad.length,'[畑] 区画の畑 '+x.open.reduce((a,D)=>a+D.plots.length,0)+' か所：区画の中・重ならない・道と重ならない・どれも道に面している',[outR[0],clash[0],notRoad[0]].filter(Boolean).join(' '));
+});}   // Ver1.44：区画の通路（自動の道）を廃止したので「道に面している」は求めない
+  ok(!outR.length&&!clash.length&&!notRoad.length,'[畑] 区画の畑 '+x.open.reduce((a,D)=>a+D.plots.length,0)+' か所：区画の中・重ならない・道と重ならない（Ver1.44：通路の廃止で「道に面する」は求めない）',[outR[0],clash[0],notRoad[0]].filter(Boolean).join(' '));
   ok(x.open.every(D=>D.plots.every(([px,py])=>py+2!==21&&py!==23)),'[川] 区画の畑は川に面していない（川沿いの短縮は付かない）');
   // 家：道・畑・ほかの家と重ならない（家の四角＝ブロッカー）
   const houses=bl.filter(r=>r.kind==='house'),plotsR=bl.filter(r=>r.kind==='plot'),facs=bl.filter(r=>r.kind==='fac');

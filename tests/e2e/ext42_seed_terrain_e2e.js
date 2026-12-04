@@ -1,7 +1,7 @@
 // 拡張42「地形seed化の土台」の通しテスト
 //  ① Ver. 1.41／新しい町はセーブv24（seed・terrainV=1）
 //  ② seed が同じなら地形（川・家の位置・森の濃さ）は再現し、違えば変わる
-//  ③ 川：畑の列（x 2〜26）は行21、それ以外は行20〜21の範囲で蛇行。川沿いの畑は今まで通り8区画
+//  ③ 川（Ver1.44）：畑の列（x 2〜26）は行21±1、全体は行18〜24で蛇行。釣り看板は北岸に追従
 //  ④ 家は24軒。施設・畑の定位置・博物館の敷地と重ならない。Lv15で24軒すべて見える
 //  ⑤ 森：seed の町は木が20本以上（legacy は9本・位置も従来通り）
 //  ⑥ 旧セーブ（v22・Lv8）は従来地形で移行し、博物館は建っているものとして引き継ぐ
@@ -39,7 +39,7 @@ const { chromium } = require('playwright');
   // ===== ① 新しい町は v23 =====
   {
     const pg = await boot('2');
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.43', '① タイトルは Ver. 1.41');
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.44', '① タイトルは Ver. 1.41');
     const s = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
     ok(s.saveVersion === 25 && s.seed === 2 && s.terrainV === 2, '① セーブv25・seed=2・terrainV=2（拡張44：新しい町は岩山つき）', s.saveVersion, s.seed, s.terrainV);
     await pg.context().close();
@@ -55,13 +55,13 @@ const { chromium } = require('playwright');
 
   // ===== ③ 川 =====
   {
-    ok(tA.rows.slice(2 + 34, 26 + 34 + 1).every(r => r === 21), '③ 畑の列（x 2〜26）の川は行21');
-    ok(tA.rows.every(r => r === 20 || r === 21), '③ 川は行20〜21の範囲');
-    ok(tA.rows.some(r => r === 20), '③ どこかで蛇行して行20になる（seed 2）');
-    ok(JSON.stringify(tA.fishTop) === '[336,336,336]', '③ 釣り看板は畑の列の川（行21）の北岸', JSON.stringify(tA.fishTop));
+    ok(tA.rows.slice(2 + 34, 26 + 34 + 1).every(r => r >= 20 && r <= 22), '③ 畑の列（x 2〜26）の川は行21±1（Ver1.44）', tA.rows.slice(36, 61).join(''));
+    ok(tA.rows.every(r => r >= 18 && r <= 24), '③ 川は行18〜24の範囲（Ver1.44：基準21±3）');
+    ok(new Set(tA.rows).size >= 2, '③ どこかで蛇行する（seed 2）', [...new Set(tA.rows)].join(','));
+    ok(JSON.stringify(tA.fishTop) === JSON.stringify([5, 14, 23].map(x => tA.rows[x + 34] * 16)), '③ 釣り看板は川の北岸に追従する', JSON.stringify(tA.fishTop));
     const pg = await boot('2', s => { s.townExp = 2800; s.tutorial.done = true; });
     const mi = await H(pg, 'mapInfo');
-    ok(JSON.stringify(mi.riverPlots) === '[14,15,18,19,20,21,22,23]', '③ 川沿いの畑は8区画（今まで通り）', JSON.stringify(mi.riverPlots));
+    ok(mi.riverPlots.length >= 1 && mi.riverPlots.every(i => i >= 14 && i <= 23), '③ 川沿いの畑は南の列の畑（川が±1動くぶん数は変わりうる）', JSON.stringify(mi.riverPlots));
     await pg.context().close();
   }
 

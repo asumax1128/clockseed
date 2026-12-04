@@ -758,10 +758,6 @@
   <div class="panelhd"><b id="pbTitle">畑を作る</b><button id="pbClose" aria-label="閉じる">×</button></div>
   <div id="pbBody"></div>
 </div></div>
-<div id="lotPanel" class="overlay"><div class="box pix">
-  <div class="panelhd"><b id="lotTitle">施設用地</b><button id="lotClose" aria-label="閉じる">×</button></div>
-  <div id="lotBody"></div>
-</div></div>
 <div id="drillPanel" class="overlay"><div class="box pix dbox">
   <div class="panelhd"><b id="drillTitle">時計塔のドリル</b><button id="drillClose" aria-label="閉じる">×</button></div>
   <div id="drillBody"></div>
@@ -820,7 +816,7 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.43</div>
+  <div class="tver">Ver. 1.44</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -2755,38 +2751,31 @@
   const DIST_DEFS = [
     { dir: 'E', label: '東', tile: 'GRASS', rect: { x0: 32, y0: -6, x1: 36, y1: 24 },
       roads: [{ x: 31, y: 7, w: 5, h: 1 }],
-      aisles: [-4, -1, 2, 11, 15, 19].map(y => ({ x: 32, y, w: 4, h: 1 })).concat([{ x: 35, y: -6, w: 1, h: 30 }]),
-      plots: [-6, -3, 0, 5].map(y => [33, y]), lots: [9, 13].map(y => [33, y]),
+      plots: [-6, -3, 0, 5].map(y => [33, y]),
       houses: [{ tx: 33, ty: 4 }], special: [], far: [35, 7] },
     { dir: 'N', label: '北', tile: 'HILL', rect: { x0: -34, y0: -12, x1: 42, y1: -5 },
       roads: [{ x: 4, y: -8, w: 1, h: 13 }, { x: 4, y: -8, w: 32, h: 1 }],
-      aisles: [{ x: 0, y: -9, w: 36, h: 1 }],
-      plots: [6, 12, 18, 24].map(x => [x, -11]), lots: [[30, -11]],
+      plots: [6, 12, 18, 24].map(x => [x, -11]),
       houses: [{ tx: 0, ty: -11 }, { tx: 20, ty: -11 }, { tx: 34, ty: -11 }], special: [[4, -1, 'STAIRS']], far: [23, -8] },
     { dir: 'W', label: '西', tile: 'GRASS', rect: { x0: -12, y0: -12, x1: 0, y1: 24 },
       roads: [{ x: -12, y: 7, w: 13, h: 1 }],
-      aisles: [-3, 0, 3, 11, 15, 19].map(y => ({ x: -12, y, w: 7, h: 1 })).concat([{ x: -12, y: -6, w: 1, h: 30 }]),
-      plots: [-11, -8].flatMap(x => [-5, -2].map(y => [x, y])), lots: [[-11, 1], [-11, 5]],
+      plots: [-11, -8].flatMap(x => [-5, -2].map(y => [x, y])),
       houses: [{ tx: -3, ty: -5 }, { tx: -3, ty: 10 }, { tx: -3, ty: 19 }], special: [], far: [-12, 7] },
     { dir: 'E', label: '東の奥', tile: 'GRASS', rect: { x0: 36, y0: -12, x1: 39, y1: 24 },
       roads: [{ x: 35, y: 7, w: 4, h: 1 }],
-      aisles: [-4, -1, 2, 11, 15, 19].map(y => ({ x: 36, y, w: 3, h: 1 })).concat([{ x: 36, y: -6, w: 1, h: 30 }]),
-      plots: [-6, -3].map(y => [37, y]), lots: [[37, 0]],
+      plots: [-6, -3].map(y => [37, y]),
       houses: [{ tx: 37, ty: 4 }], special: [], far: [38, 7] },
     { dir: 'W', label: '西の奥', tile: 'GRASS', rect: { x0: -23, y0: -12, x1: -12, y1: 24 },
       roads: [{ x: -23, y: 7, w: 23, h: 1 }],
-      aisles: [-3, 0, 3, 11, 15, 19].map(y => ({ x: -23, y, w: 7, h: 1 })).concat([{ x: -23, y: -6, w: 1, h: 30 }]),
-      plots: [-22, -19].flatMap(x => [-5, -2].map(y => [x, y])), lots: [[-22, 1], [-22, 5]],
+      plots: [-22, -19].flatMap(x => [-5, -2].map(y => [x, y])),
       houses: [{ tx: -14, ty: -5 }, { tx: -14, ty: 19 }], special: [], far: [-23, 7] },
     { dir: 'E', label: '東の奥2', tile: 'GRASS', rect: { x0: 39, y0: -12, x1: 42, y1: 24 },
       roads: [{ x: 38, y: 7, w: 4, h: 1 }],
-      aisles: [-4, -1, 2, 11, 15, 19].map(y => ({ x: 39, y, w: 3, h: 1 })).concat([{ x: 39, y: -6, w: 1, h: 30 }]),
-      plots: [-6, -3].map(y => [40, y]), lots: [[40, 0]],
+      plots: [-6, -3].map(y => [40, y]),
       houses: [{ tx: 40, ty: 4 }], special: [], far: [41, 7] },
     { dir: 'W', label: '西の奥2', tile: 'GRASS', rect: { x0: -34, y0: -12, x1: -23, y1: 24 },
       roads: [{ x: -34, y: 7, w: 11, h: 1 }],
-      aisles: [-3, 0, 3, 11, 15, 19].map(y => ({ x: -34, y, w: 7, h: 1 })).concat([{ x: -34, y: -6, w: 1, h: 30 }]),
-      plots: [-33, -30].flatMap(x => [-5, -2].map(y => [x, y])), lots: [[-33, 1], [-33, 5]],
+      plots: [-33, -30].flatMap(x => [-5, -2].map(y => [x, y])),
       houses: [{ tx: -25, ty: -5 }, { tx: -25, ty: 10 }, { tx: -25, ty: 19 }], special: [], far: [-34, 7] },
   ];
   const districtCache = [];
@@ -2796,15 +2785,14 @@
     const def = DIST_DEFS[d], openLv = DIST_FIRST_LV + d;
     const D = { d, dir: def.dir, k: Math.floor(d / 3), label: def.label, name: def.label + 'の区画', openLv, growLv: openLv,
       rect: Object.assign({}, def.rect), tile: def.tile,
-      roads: def.roads.map(r => Object.assign({}, r)), aisles: def.aisles.map(r => Object.assign({}, r)),
-      plots: def.plots.map(p => p.slice()), lots: (def.lots || []).map(p => p.slice()), houses: def.houses.map(h => Object.assign({}, h)),
+      roads: def.roads.map(r => Object.assign({}, r)),
+      plots: def.plots.map(p => p.slice()), houses: def.houses.map(h => Object.assign({}, h)),
       special: def.special.map(p => p.slice()), far: def.far.slice() };
     D.houses.forEach((h, j) => { h.lv = openLv; h.v = (d + j) % 3; h.district = d; h.hid = 'd' + d + '-' + j; });
     return (districtCache[d] = D);
   }
   const openDistricts = lv => Array.from({ length: openDistrictCount(lv) }, (_, d) => district(d));
-  const facLotList = lv => { const out = []; for (const D of openDistricts(lv)) D.lots.forEach(([x, y], j) => { if (!rockAt(x, y) && !rockAt(x + 1, y + 1)) out.push({ d: D.d, j, x, y, label: D.label }); }); return out; };   // 拡張44：岩山に埋まった用地は出さない   // 拡張32：開いた区画の施設用地（2×2マス）の一覧
-  const lotName = L => L.label + 'の施設用地' + (L.j + 1);
+  // Ver. 1.44：施設用地（拡張32）と区画の自動の通路は廃止。区画の土地はただの更地（施設はもともと自由配置）
   const plotTileHome = i => (i < PLOT_TILES.length ? PLOT_TILES[i] : district(distOfPlot(i)).plots[i - DIST_PLOT_OFF[distOfPlot(i)]]);   // 畑の元の位置
   const plotTile = i => { const q = state.plotPos && state.plotPos[i]; return q ? [q.tx, q.ty] : plotTileHome(i); };              // 拡張6：引越しした畑は plotPos の位置。畑の名前は番号に付くので、畑と一緒に動く
   const districtHousesAt = lv => (lv < DIST_FIRST_LV || lv >= DIST_FIRST_LV + DIST_COUNT ? [] : district(lv - DIST_FIRST_LV).houses.filter(h => h.lv === lv));
@@ -4068,7 +4056,7 @@
     if (roadCache[lv]) return roadCache[lv];
     const all = new Set(), add = r => { for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) all.add(tkey(x, y)); };
     add(LAYOUT.plaza); for (const r of LAYOUT.path) if (r.lv <= lv) add(r); for (const r of LAYOUT.aisle) if (r.lv <= lv) add(r);
-    for (const D of openDistricts(lv)) { D.roads.forEach(add); if (D.growLv <= lv) D.aisles.forEach(add); }   // 拡張3：新区画の道（広場からつながる）
+    for (const D of openDistricts(lv)) D.roads.forEach(add);   // 拡張3：新区画の道（広場からつながる）
     for (const k of OWNR) all.add(k);                                          // 拡張4：自分で敷いた道。広場とつながっているものだけが、下の幅優先で main に入る（歩く）
     const main = new Set([tkey(LAYOUT.plaza.x, LAYOUT.plaza.y)]), q = [[LAYOUT.plaza.x, LAYOUT.plaza.y]];
     while (q.length) { const [x, y] = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = tkey(x + dx, y + dy); if (all.has(k) && !main.has(k)) { main.add(k); q.push([x + dx, y + dy]); } } }
@@ -4126,101 +4114,167 @@
   const TERRAIN = (() => {
     const seed = state && Number.isInteger(state.seed) && state.seed > 0 ? state.seed : WORLD_SEED;
     const v1 = !!(state && (state.terrainV === 1 || state.terrainV === 2)), v2 = !!(state && state.terrainV === 2);   // 拡張44：terrainV=2 は v1 の地形＋西の奥2の岩山
+    // ---- Ver. 1.44：今あるセーブに実在する配置物（川・岩山はここを避ける。家は生成側で別に避ける） ----
+    // fixed：seed と無関係に決まっている場所（畑・施設の定位置・広場・固定の通路）。occ：セーブに実在する物（動かせる）。
+    // 川・岩山はまず fixed だけで決め（＝seed だけで決まる形）、それが実在の物を沈める・橋から外れるときだけ occ も避けて作り直す（物を動かしても形が揺れない）
+    const K = (x, y) => x + ',' + y, occ = new Set(), fixed = new Set(), mustWater = new Set(); let useDyn = false;
+    const blockedAt = k => fixed.has(k) || (useDyn && occ.has(k) && !mustWater.has(k));
+    if (v1 && state) {
+      const add = (x, y, w = 1, h = 1) => { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) occ.add(K(xx, yy)); };
+      const pb = state.plotBuilt || [], pw = state.plotWip || {}, pp = state.plotPos || {};
+      for (let i = 0; i < Math.max(pb.length, (state.plots || []).length); i++) {
+        if (!pb[i] && !pw[i]) continue;
+        const q = pp[i]; let tl = q ? [q.tx, q.ty] : null;
+        if (!tl) { if (i < PLOT_TILES.length) tl = PLOT_TILES[i]; else { let d = 0, off = 24; while (d < DIST_PLOTS.length - 1 && i >= off + DIST_PLOTS[d]) { off += DIST_PLOTS[d]; d++; } const D = district(d); tl = D && D.plots[i - off]; } }
+        if (tl) add(tl[0], tl[1], 2, 2);
+      }
+      const addF = (x, y, w = 1, h = 1) => { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) fixed.add(K(xx, yy)); };
+      for (const tl of PLOT_TILES) addF(tl[0], tl[1], 2, 2);   // まだ作っていない畑の定位置（本拠地）も水に沈めない
+      for (let d = 0; d < DIST_PLOTS.length - (v2 ? 1 : 0); d++) { const D = district(d); if (D) for (const tl of D.plots) addF(tl[0], tl[1], 2, 2); }   // 区画の畑の定位置も同じ（岩山の区画は岩山が優先＝拡張44のまま）
+      for (const k of Object.keys(FACILITY_HOME)) { const q = FACILITY_HOME[k]; addF(q.tx, q.ty, 2, 2); }   // 施設の定位置（未建設でも）
+      for (const k of Object.keys(FACILITY_HOME)) if (state.buildings && state.buildings[k]) { const q = (state.facPos && state.facPos[k]) || FACILITY_HOME[k]; add(q.tx, q.ty, 2, 2); }
+      for (const r of (state.roads || [])) if (Array.isArray(r)) add(r[0], r[1]);
+      for (const f of (state.fences || [])) if (Array.isArray(f)) add(f[0], f[1]);
+      for (const tr of (state.trees || [])) if (tr) add(tr.tx, tr.ty);
+      for (const q of Object.values(state.housePos || {})) if (q) add(q.tx, q.ty, 2, 2);
+      for (const q of Object.values(state.treePos || {})) if (q) add(q.tx, q.ty);
+      for (const arr of Object.values(state.decorLay || {})) if (Array.isArray(arr)) for (const q of arr) if (q && Number.isInteger(q.tx)) add(q.tx, q.ty, 2, 1);
+      for (const r of LAYOUT.aisle) addF(r.x, r.y, r.w, r.h);   // 本拠地の固定の通路（石畳の道は川が横切ってよい＝従来どおり）
+      addF(LAYOUT.plaza.x, LAYOUT.plaza.y, LAYOUT.plaza.w, LAYOUT.plaza.h);
+      for (const bq of (state.bridges || [])) if (bq) mustWater.add(K(bq.x, bq.y));   // 自分で架けた橋は川の上に残す
+    }
+    // 蛇行：位置 p（横の川は x、縦の川は y）ごとの「川の始まり」c。1マスずつ・ランは最低 minRun。基準 ±amp、帯（畑のホーム帯）の中は ±1。
+    // 置いてある物を水に沈めない・自分の橋は必ず水の上。動的計画で「最後までたどり着ける」選び方だけを取る（無理なら最低ランを短くする）
+    function meander(P0, P1, base, amp, bandLo, bandHi, cellsAt, rng) {
+      const lo = base - amp, hi = base + amp, R = 6, N = P1 - P0 + 1, W = hi - lo + 1;
+      const allowed = (p, c) => {
+        if (c < lo || c > hi) return false;
+        if (p >= bandLo && p <= bandHi && Math.abs(c - base) > 1) return false;
+        const cells = cellsAt(p, c); if (cells.some(blockedAt)) return false;
+        if (useDyn) for (let cc = lo; cc <= hi + 1; cc++) { const k = cellsAt(p, cc)[0]; if (mustWater.has(k) && cc !== c && cc !== c + 1) return false; }
+        return true;
+      };
+      for (const minRun of [R, 3, 1]) {
+        const F = Array.from({ length: N }, () => Array.from({ length: W }, () => new Array(minRun + 1).fill(false)));
+        for (let i = N - 1; i >= 0; i--) for (let c = lo; c <= hi; c++) for (let r = 0; r <= minRun; r++) {
+          if (!allowed(P0 + i, c)) continue;
+          if (i === N - 1) { F[i][c - lo][r] = true; continue; }
+          const nr = Math.min(minRun, r + 1);
+          F[i][c - lo][r] = F[i + 1][c - lo][nr] || (r >= minRun && ((c > lo && F[i + 1][c - 1 - lo][1]) || (c < hi && F[i + 1][c + 1 - lo][1])));
+        }
+        const starts = []; for (let c = lo; c <= hi; c++) if (F[0][c - lo][minRun]) starts.push(c);
+        if (!starts.length) continue;
+        let c = starts.includes(base) ? base : starts.sort((a, b) => Math.abs(a - base) - Math.abs(b - base))[0], r = minRun; const out = [c];
+        for (let i = 1; i < N; i++) {
+          const nr = Math.min(minRun, r + 1), stay = F[i][c - lo][nr], mv = [];
+          if (r >= minRun) for (const d of [-1, 1]) { const cc = c + d; if (cc >= lo && cc <= hi && F[i][cc - lo][1]) mv.push(cc); }
+          if (mv.length && (!stay || rng() < .3)) { c = mv[Math.floor(rng() * mv.length)]; r = 1; } else r = nr;
+          out.push(c);
+        }
+        return out;
+      }
+      return null;
+    }
+    const riverFits = (arr, cellsOf) => {                  // seed だけで決めた川が、実在の物を沈めず、自分の橋をすべて水の上に残すか
+      if (!arr.length) return false;
+      const water = new Set(); arr.forEach((c, i) => cellsOf(i, c).forEach(k => water.add(k)));
+      for (const k of water) if (occ.has(k) && !mustWater.has(k)) return false;
+      for (const k of mustWater) if (!water.has(k)) return false;
+      return true;
+    };
     const X0 = -34, X1 = 42;
-    // 川：列ごとの川の上の行（川は2行）。legacy は一律21。seed の町は畑の列（x 2〜26）を避けて緩やかに蛇行する
-    const rowArr = [];
+    // 川：列ごとの川の上の行（川は2行）。legacy は一律21。seed の町は基準21行 ±3（18〜24）で緩やかに蛇行し、畑のホーム帯（x 2〜26）の中は ±1 に抑える
+    let rowArr = [];
     if (!v1) { for (let x = X0; x <= X1; x++) rowArr.push(21); }
     else {
-      const r = rngFrom((seed ^ 0x51ab) >>> 0);
-      let c = 21, run = 99;
-      for (let x = X0; x <= X1; x++) {
-        if (x >= 2 && x <= 26) c = 21;
-        else if (run >= 3) { const d = r(); if (d < .32 && c > 20) c--; else if (d > .68 && c < 21) c++; run = 0; }
-        rowArr.push(c); run++;
-      }
+      const pickRows = () => { let best = [];
+        for (let k = 0; k < 24; k++) {                      // ホーム帯の外で3行以上うねるものを選ぶ（同じ seed なら毎回同じ）
+          const a = meander(X0, X1, 21, 3, 2, 26, (x, c) => [K(x, c), K(x, c + 1)], rngFrom((seed ^ 0x51ab ^ Math.imul(k, 0x9e3779b1)) >>> 0)); if (!a) break;
+          const o = a.filter((_, i) => X0 + i < 2 || X0 + i > 26); if (!best.length || Math.max(...o) - Math.min(...o) >= 3) best = a; if (Math.max(...o) - Math.min(...o) >= 3) break;
+        }
+        return best; };
+      useDyn = false; rowArr = pickRows();
+      if (!riverFits(rowArr, (i, c) => [K(X0 + i, c), K(X0 + i, c + 1)])) { useDyn = true; rowArr = pickRows(); useDyn = false; }   // 実在の物とぶつかるときだけ避けて作り直す
+      if (!rowArr.length) rowArr = null;
+      if (!rowArr) { rowArr = []; for (let x = X0; x <= X1; x++) rowArr.push(21); }
     }
     const riverRowAt = x => rowArr[Math.max(X0, Math.min(X1, x)) - X0];
-    // 拡張43：川の向き（seed の町だけ縦もありうる。legacy は横）。縦は基準列28、畑と通路の帯（y 4〜19）は列28に固定し、それ以外は列28〜29を緩やかに蛇行
+    // 拡張43：川の向き（seed の町だけ縦もありうる。legacy は横）。縦は基準列28 ±3、畑と通路の帯（y 4〜19）の中は ±1
     const orient = v1 ? (rngFrom((seed ^ 0x9e37) >>> 0)() < .5 ? 'h' : 'v') : 'h';
-    const Y0 = -12, Y1 = 24, colArr = [];
+    const Y0 = -12, Y1 = 24;
+    let colArr = [];
     if (orient === 'v') {
-      const r = rngFrom((seed ^ 0x31cd) >>> 0);
-      let c = 28, run = 99;
-      for (let y = Y0; y <= Y1; y++) {
-        if (y >= 4 && y <= 19) c = 28;
-        else if (run >= 3) { const d = r(); if (d < .32 && c > 28) c--; else if (d > .68 && c < 29) c++; run = 0; }
-        colArr.push(c); run++;
-      }
+      const pickCols = () => { let best = [];
+        for (let k = 0; k < 24; k++) {
+          const a = meander(Y0, Y1, 28, 3, 4, 19, (y, c) => [K(c, y), K(c + 1, y)], rngFrom((seed ^ 0x31cd ^ Math.imul(k, 0x9e3779b1)) >>> 0)); if (!a) break;
+          const o = a.filter((_, i) => Y0 + i < 4 || Y0 + i > 19); if (!best.length || Math.max(...o) - Math.min(...o) >= 3) best = a; if (Math.max(...o) - Math.min(...o) >= 3) break;
+        }
+        return best; };
+      useDyn = false; colArr = pickCols();
+      if (!riverFits(colArr, (i, c) => [K(c, Y0 + i), K(c + 1, Y0 + i)])) { useDyn = true; colArr = pickCols(); useDyn = false; }
+      if (!colArr.length) colArr = null;
+      if (!colArr) { colArr = []; for (let y = Y0; y <= Y1; y++) colArr.push(28); }
     }
     const riverColAt = y => orient === 'v' ? colArr[Math.max(Y0, Math.min(Y1, y)) - Y0] : 28;
     const isRiver = (x, y) => orient === 'v' ? (x === riverColAt(y) || x === riverColAt(y) + 1) : (y === riverRowAt(x) || y === riverRowAt(x) + 1);
     const farSide = (x, y) => orient === 'v' ? x > riverColAt(y) + 1 : y > riverRowAt(x) + 1;   // 川の向こう側（横＝南、縦＝東）
     const forestF = v1 ? .6 + rngFrom((seed ^ 0x77c1) >>> 0)() * .9 : 1;   // 森の濃さ（0.6〜1.5。濃い seed は林業の当たり）
-    // 拡張44：岩山（terrainV=2 の町だけ）。西の奥2（最後の区画）の北西の角から blob を育て、面積の 85〜92%（seed で変わる）を岩山にする。
-    // 残る平地は、東の縁の中央の「麓のアンカー」のまわりに寄る（アンカーからの距離が遠いマスから先に岩山になる。境界は hash 系の乱数で荒らす）。
-    // 入口（坑道口）はアンカーの西隣の岩山のマス。川のマスは岩山にしない（谷として残す）。東の地区境とつながらない平地は岩山に吸収する
+    // 拡張44（Ver. 1.44 で行単位の境界に変更）：岩山（terrainV=2 の町だけ）。西の奥2（最後の区画）の各行で「西の端から境界X(y)の手前まで」が岩山。
+    // 境界Xは、東の縁の中央の「麓のアンカー」の行を基準（アンカー2マスは平地・その西隣が入口）に、川の蛇行と同じ流儀（1マスずつ・ランを持つ）で上下へ揺らす（−3〜+2マス）。
+    // 揺らし方の候補をいくつも作り、面積の 85〜92%（seed で決めた目標に近いもの）で、縁が3マス以上うねるものを選ぶ。各行の平地は東の地区境まで続くので、平地は必ず地続き。
+    // 置いてある物の手前で境界を止める（岩没させない）。川のマスも境界の手前なら岩山になる（川は岩山から流れ出す）
     let rock = null, mtn = null;
     if (v2) {
       const R = DIST_DEFS[DIST_DEFS.length - 1].rect, area = (R.x1 - R.x0) * (R.y1 - R.y0);
-      const ey = Math.floor((R.y0 + R.y1) / 2), ex = R.x1 - 3, anchor = [[R.x1 - 2, ey], [R.x1 - 1, ey]];
-      const K = (x, y) => x + ',' + y, inR = (x, y) => x >= R.x0 && x < R.x1 && y >= R.y0 && y < R.y1;
-      const frac = .85 + rngFrom((seed ^ 0x6d7a) >>> 0)() * .07, target = Math.round(area * frac), maxN = Math.floor(area * .92), minN = Math.ceil(area * .85);
-      const noise = (x, y) => rngFrom((seed ^ Math.imul(x + 101, 73856093) ^ Math.imul(y + 101, 19349663) ^ 0x2f1b) >>> 0)();   // マスごとの hash 乱数（町の seed から）
-      const acx = R.x1 - 1, acy = ey + .5, score = (x, y) => Math.hypot(x + .5 - acx, (y + .5 - acy) * .8) * (.7 + noise(x, y) * .6);
-      const protect = new Set(anchor.map(([x, y]) => K(x, y)));
-      const rs = new Set(), cand = new Map(), seen = new Set();
-      const push = (x, y) => {                               // 候補に足す（川は岩山にしないが、その先へは育つ）
-        const k = K(x, y); if (!inR(x, y) || seen.has(k)) return; seen.add(k);
-        if (protect.has(k)) return;
-        if (isRiver(x, y)) { push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1); return; }
-        cand.set(k, [score(x, y), x, y]);
-      };
-      push(R.x0, R.y0);
-      while (rs.size < target && cand.size) {
-        let bk = null, bv = null; for (const [k, v] of cand) if (!bv || v[0] > bv[0]) { bv = v; bk = k; }
-        cand.delete(bk); rs.add(bk); const [, x, y] = bv; push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1);
+      const ey = Math.floor((R.y0 + R.y1) / 2), base = R.x1 - 2, ex = base - 1, anchor = [[R.x1 - 2, ey], [R.x1 - 1, ey]];
+      const target = .85 + rngFrom((seed ^ 0x6d7a) >>> 0)() * .07;
+      const occMax = y => { let m = R.x1; for (let x = R.x0; x < R.x1; x++) if (fixed.has(K(x, y)) || (useDyn && (occ.has(K(x, y)) || mustWater.has(K(x, y))))) { m = x; break; } return m; };   // その行で岩山にしてよい右端（の次）
+      const pickRock = () => {
+      const rr = rngFrom((seed ^ 0x6b1d) >>> 0);
+      let best = null;
+      for (let at = 0; at < 400; at++) {
+        const up = .35 + (at % 9) * .05, w = {}; w[ey] = 0;   // アンカーの行は入口の位置で決まる（上下の行からはすぐ揺れてよい）
+        for (const dir of [-1, 1]) {
+          let c = 0, run = 2;
+          for (let y = ey + dir; y >= R.y0 && y < R.y1; y += dir) {
+            if (run >= 2 && rr() < .55) { const d = rr() < up ? 1 : -1, n = c + d; if (n >= -3 && n <= 2) { c = n; run = 0; } }
+            if (y === ey - 1 && c < -1) c = -1;              // 入口の奥（左上の2マス）は洞窟の口を描くので岩山のまま
+            w[y] = c; run++;
+          }
+        }
+        let n = 0, mn = 99, mx = -99, turns = 0, near = 0, nr = 0; const bx = {};
+        for (let y = R.y0; y < R.y1; y++) { const b = Math.min(base + w[y], occMax(y)); bx[y] = b; n += b - R.x0; if (b < R.x1) { mn = Math.min(mn, b); mx = Math.max(mx, b); } if (y > R.y0 && bx[y - 1] !== b) turns++; }
+        for (let y = ey - 6; y <= ey + 6; y++) { if (y > ey - 6 && bx[y] === bx[y - 1]) { nr++; near = Math.max(near, nr); } else nr = 0; }   // アンカー付近の真っ直ぐな長さ
+        const f = n / area, inR = f >= .85 && f <= .92, sw = mx - mn, sc = (inR ? 0 : 10) + (sw >= 4 ? 0 : sw >= 3 ? 1 : 5) + (turns >= 10 ? 0 : 2) + (near <= 3 ? 0 : 2) + Math.abs(f - target);   // 縁があちこちで曲がる（10回以上）ものを優先   // 縁のうねり（境界Xの幅）は4マス以上を優先
+        if (!best || sc < best.sc) best = { sc, bx };
+        if (inR && sw >= 4 && turns >= 10 && near <= 3 && Math.abs(f - target) < .01) break;
       }
-      rs.add(K(ex, ey)); rs.add(K(ex - 1, ey));             // 入口と、その奥（洞窟の口を描く所）は必ず岩山
-      const flatOk = () => {                                 // 東の縁の列から平地をたどり、たどり着けない平地を返す
-        const reach = new Set(), q = [];
-        for (let y = R.y0; y < R.y1; y++) { const k = K(R.x1 - 1, y); if (!rs.has(k) && !isRiver(R.x1 - 1, y)) { reach.add(k); q.push([R.x1 - 1, y]); } }
-        while (q.length) { const [x, y] = q.pop(); for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { const k = K(nx, ny); if (inR(nx, ny) && !reach.has(k) && !rs.has(k) && !isRiver(nx, ny)) { reach.add(k); q.push([nx, ny]); } } }
-        const lone = []; for (let y = R.y0; y < R.y1; y++) for (let x = R.x0; x < R.x1; x++) { const k = K(x, y); if (!rs.has(k) && !isRiver(x, y) && !reach.has(k)) lone.push(k); }
-        return { reach, lone };
-      };
-      let fr = flatOk(); fr.lone.forEach(k => rs.add(k));    // 孤立した平地は岩山に吸収
-      while (rs.size > maxN) {                               // 吸収で多くなりすぎたら、平地に接する岩山（アンカーに近い順）を平地に戻す
-        let best = null;
-        for (const k of rs) { const [x, y] = k.split(',').map(Number); if ((x === ex && y === ey) || (x === ex - 1 && y === ey)) continue;
-          if (![[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].some(([nx, ny]) => fr.reach.has(K(nx, ny)))) continue;
-          const sc = score(x, y); if (!best || sc < best[0]) best = [sc, k]; }
-        if (!best) break; rs.delete(best[1]); fr = flatOk();
-      }
-      while (rs.size < minN) {                               // 少なすぎるとき（川が多いなど）は、遠い平地から岩山にする（つながりは保つ）
-        let best = null; for (const k of fr.reach) { if (protect.has(k)) continue; const [x, y] = k.split(',').map(Number); const sc = score(x, y); if (!best || sc > best[0]) best = [sc, k]; }
-        if (!best) break; rs.add(best[1]); fr = flatOk(); fr.lone.forEach(k => rs.add(k));
-      }
+      return best; };
+      useDyn = false; let best = pickRock();
+      { let hit = false; for (let y = R.y0; y < R.y1 && !hit; y++) for (let x = R.x0; x < best.bx[y]; x++) { const k = K(x, y); if (occ.has(k) || mustWater.has(k)) { hit = true; break; } }
+        if (hit) { useDyn = true; best = pickRock(); useDyn = false; } }   // 実在の物（橋を含む）を岩没させるときだけ、その手前で止める形に作り直す
+      const rs = new Set();
+      for (let y = R.y0; y < R.y1; y++) for (let x = R.x0; x < best.bx[y]; x++) rs.add(K(x, y));
       rock = rs;
-      mtn = { rect: Object.assign({}, R), ex, ey, anchor, area, frac: rs.size / area, nearRows: 3 };
+      mtn = { rect: Object.assign({}, R), ex, ey, anchor, area, frac: rs.size / area, nearRows: 3, bx: best.bx };
     }
     // 家の位置（seed の町だけ。legacy は authored のまま）
     const housePos = {};
     if (v1) {
+      const plotBan = new Set();
       const blocked = new Set(), ban = (x, y, w, h, m = 0) => { for (let yy = y - m; yy < y + h + m; yy++) for (let xx = x - m; xx < x + w + m; xx++) blocked.add(xx + ',' + yy); };
       ban(LAYOUT.plaza.x, LAYOUT.plaza.y, LAYOUT.plaza.w, LAYOUT.plaza.h, 1);
       for (const r of LAYOUT.path) ban(r.x, r.y, r.w, r.h, 1);
       for (const r of LAYOUT.aisle) ban(r.x, r.y, r.w, r.h, 0);
       for (const z of LAYOUT.keepClear) ban(z.x, z.y, z.w, z.h, 0);
-      for (const [x, y] of PLOT_TILES) { ban(x, y, 2, 2, 0); ban(x - 1, y + 1, 3, 1); }
+      for (const [x, y] of PLOT_TILES) { ban(x, y, 2, 2, 0); ban(x - 1, y + 1, 3, 1); for (let yy = y; yy < y + 2; yy++) for (let xx = x; xx < x + 2; xx++) plotBan.add(xx + ',' + yy); }
       for (const k of Object.keys(FACILITY_TILES)) { const f = FACILITY_TILES[k]; ban(f.tx - 1, f.ty - 1, 4, 4, 0); }   // 施設の敷地＋1マス（従来の keepClear と同じ余白。絵の重なりは従来レイアウトにもある範囲で許す）
       for (let x = X0; x <= X1; x++) for (let y = Y0; y <= Y1; y++) if (isRiver(x, y)) ban(x, y, 1, 1, 1);
-      if (rock) { for (const k of rock) { const [x, y] = k.split(',').map(Number); ban(x, y, 1, 1, 0); } for (const [x, y] of mtn.anchor) ban(x, y, 1, 1, 1); ban(mtn.ex, mtn.ey, 1, 1, 1); }   // 拡張44：岩山・麓のアンカー（看板・鉱山）には家を置かない
+      if (rock) { for (const k of rock) { const [x, y] = k.split(',').map(Number); ban(x, y, 1, 1, 1); } for (const [x, y] of mtn.anchor) ban(x, y, 1, 1, 1); ban(mtn.ex, mtn.ey, 1, 1, 1); }   // Ver. 1.44：岩山の周り1マスも避ける（家の絵が岩にめり込まないように）   // 拡張44：岩山・麓のアンカー（看板・鉱山）には家を置かない
       const dists = [];
       for (let d = 0; d < DIST_COUNT; d++) { const D = district(d); dists.push(D);
         for (const r of D.roads) ban(r.x, r.y, r.w, r.h, 1);
-        for (const r of D.aisles) ban(r.x, r.y, r.w, r.h, 0);
-        for (const [x, y] of D.plots) { ban(x, y, 2, 2, 0); ban(x - 1, y + 1, 3, 1); }
-        for (const [x, y] of D.lots) ban(x - 1, y - 1, 4, 4, 0);
+        for (const [x, y] of D.plots) { ban(x, y, 2, 2, 0); ban(x - 1, y + 1, 3, 1); for (let yy = y; yy < y + 2; yy++) for (let xx = x; xx < x + 2; xx++) plotBan.add(xx + ',' + yy); }
       }
       const groundOk = (x, y) => {   // 最終形の地面（データだけから）：草か丘なら家を置ける
         for (let d = 0; d < DIST_COUNT; d++) { const D = dists[d], R = D.rect; if (x >= R.x0 && x < R.x1 && y >= R.y0 && y < R.y1) return D.tile === 'GRASS' || D.tile === 'HILL'; }
@@ -4231,6 +4285,7 @@
       const zones = [];
       const ok = (tx, ty, banFar) => {
         for (let yy = ty; yy < ty + 2; yy++) for (let xx = tx; xx < tx + 2; xx++) if (!groundOk(xx, yy) || blocked.has(xx + ',' + yy)) return false;
+        for (let xx = tx; xx < tx + 2; xx++) if (plotBan.has(xx + ',' + (ty - 1))) return false;   // Ver. 1.44：家の絵は1行上まで伸びる。すぐ上が畑だと絵が畑にかかるので避ける（川が動いて空いた行で起きる）
         if (banFar && (farSide(tx, ty) || farSide(tx + 1, ty + 1))) return false;   // 拡張43：本町の家は川の向こうに建たない（区画の家は区画ごと向こう側がありうるので対象外）
         return !zones.some(z => tx - 1 < z.x + z.w && z.x < tx + 2 && ty - 1 < z.y + z.h && z.y < ty + 2);
       };
@@ -4240,26 +4295,11 @@
           const tx = region.x0 + Math.floor(hr() * (region.x1 - region.x0 - 1)), ty = region.y0 + Math.floor(hr() * (region.y1 - region.y0 - 1));
           if (ok(tx, ty, banFar)) { housePos[hid] = { tx, ty }; zones.push({ x: tx - 1, y: ty - 1, w: 3, h: 3 }); return; }
         }
-        if (rock && home.district === DIST_COUNT - 1) {       // 拡張44：岩山の区画は平地が狭い。余白の決まりをゆるめて平地を探し、無ければ平地に接する岩山を少し削って建てる
-          const R = region, hk = (x, y) => x + ',' + y, M = mtn, D6 = dists[DIST_COUNT - 1];
-          const ban2 = new Set(M.anchor.map(([x, y]) => hk(x, y)).concat([hk(M.ex, M.ey), hk(M.ex - 1, M.ey)]));
-          const onRoad = (x, y) => D6.roads.some(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
-          const occ = (x, y) => zones.some(z => x >= z.x + 1 && x < z.x + 3 && y >= z.y + 1 && y < z.y + 3);   // ほかの家の足もと（2×2）
-          const flatT = (x, y) => groundOk(x, y) && !rock.has(hk(x, y)) && !isRiver(x, y) && !ban2.has(hk(x, y)) && !onRoad(x, y) && !occ(x, y);
-          const near = (x, y) => Math.abs(x - M.anchor[0][0]) + Math.abs(y - M.ey);
-          let best = null;
-          for (let ty = R.y0; ty < R.y1 - 1; ty++) for (let tx = R.x0; tx < R.x1 - 1; tx++) {
-            const ts = [[tx, ty], [tx + 1, ty], [tx, ty + 1], [tx + 1, ty + 1]];
-            if (ts.every(([x, y]) => flatT(x, y))) { const sc = near(tx, ty); if (!best || best.carve || sc < best.sc) best = { tx, ty, sc, carve: 0 }; continue; }
-            if (ts.every(([x, y]) => groundOk(x, y) && !isRiver(x, y) && !ban2.has(hk(x, y)) && !onRoad(x, y) && !occ(x, y)) &&
-                ts.some(([x, y]) => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].some(([nx, ny]) => !rock.has(hk(nx, ny)) && groundOk(nx, ny) && !isRiver(nx, ny)))) {
-              const carve = ts.filter(([x, y]) => rock.has(hk(x, y))).length, sc = near(tx, ty) + carve * 3;
-              if (!best || (best.carve && sc < best.sc)) best = { tx, ty, sc, carve };
-            }
-          }
-          if (best) {
-            for (const [x, y] of [[best.tx, best.ty], [best.tx + 1, best.ty], [best.tx, best.ty + 1], [best.tx + 1, best.ty + 1]]) rock.delete(hk(x, y));
-            housePos[hid] = { tx: best.tx, ty: best.ty }; zones.push({ x: best.tx - 1, y: best.ty - 1, w: 3, h: 3 }); mtn.frac = rock.size / mtn.area; return;
+        if (rock && home.district === DIST_COUNT - 1) {       // Ver. 1.44：岩山の区画に建てる場所が無いときは、となりの区画（西の奥）の西寄りに建てる（岩山は削らない）
+          const R2 = dists[DIST_COUNT - 3].rect;
+          for (let t = 0; t < 500; t++) {
+            const tx = R2.x0 + 1 + Math.floor(hr() * 4), ty = R2.y0 + 1 + Math.floor(hr() * (R2.y1 - R2.y0 - 3));
+            if (ok(tx, ty, false)) { housePos[hid] = { tx, ty }; zones.push({ x: tx - 1, y: ty - 1, w: 3, h: 3 }); return; }
           }
         }
         housePos[hid] = { tx: home.tx, ty: home.ty }; zones.push({ x: home.tx - 1, y: home.ty - 1, w: 3, h: 3 });
@@ -4269,6 +4309,7 @@
     }
     return { seed, v1, v2, orient, riverRowAt, riverColAt, isRiver, farSide, forestF, housePos, rock, mtn };
   })();
+  let FOREST_CENTERS = [];   // Ver. 1.44：森の中心（デバッグ用）
   const rockAt = (x, y) => !!TERRAIN.rock && TERRAIN.rock.has(x + ',' + y);   // 拡張44：岩山のマスか（terrainV=2 の町だけ）
 
 
@@ -5553,8 +5594,6 @@
     for (const D of DOPEN) {
       const grown = D.growLv <= lv;
       D.roads.forEach(r => put(r, TILE.STONE));
-      if (grown) D.aisles.forEach(r => put(r, TILE.DIRT));
-      for (const [x, y] of D.lots) put({ x, y, w: 2, h: 2 }, TILE.LOT);   // 拡張32：施設用地
       for (let j = 0; j < D.plots.length; j++) { const gi = DIST_PLOT_OFF[D.d] + j; if (!state.plotBuilt[gi]) continue; const [x, y] = plotTile(gi); put({ x, y, w: 2, h: 2 }, TILE.FIELD); }   // 拡張6：畑の今の位置（位置は plotTile が決める）。拡張28：作ってある畑だけ
       for (const [x, y, v] of D.special) DOVR.set(x + ',' + y, TILE[v]);
       // 拡張34：川を区画の幅まで延ばす（道・通路・畑・施設用地を敷いたあとに川を通し、渡る所だけ橋に変える）
@@ -5562,7 +5601,7 @@
         if (!TERRAIN.v1) {
           put({ x: D.rect.x0, y: RIVER.y, w: D.rect.x1 - D.rect.x0, h: RIVER.h }, TILE.WATER);
           const cross = r => { const y0 = Math.max(r.y, RIVER.y), y1 = Math.min(r.y + r.h, RIVER.y + RIVER.h); if (y1 > y0) put({ x: r.x, y: y0, w: r.w, h: y1 - y0 }, TILE.BRIDGE); };
-          D.roads.forEach(cross); D.aisles.forEach(cross);
+          D.roads.forEach(cross);
         } else if (TERRAIN.orient === 'v') { if (D.rect.x0 < 30 && D.rect.x1 > 27) for (let y = D.rect.y0; y < D.rect.y1; y++) for (const x of [TERRAIN.riverColAt(y), TERRAIN.riverColAt(y) + 1]) {
           if (x < D.rect.x0 || x >= D.rect.x1) continue;
           const cur = DOVR.get(x + ',' + y);
@@ -5576,7 +5615,7 @@
       }
     }
     for (const [x, y] of outField) put({ x, y, w: 2, h: 2 }, TILE.FIELD);   // 拡張6：本町から区画側へ動いた畑
-    if (TERRAIN.rock && DOPEN.some(D => D.d === DIST_COUNT - 1)) for (const k of TERRAIN.rock) DOVR.set(k, TILE.ROCK);   // 拡張44：岩山（区画の道・通路・用地の上にも被さる。川は岩山にしない）
+    if (TERRAIN.rock && DOPEN.some(D => D.d === DIST_COUNT - 1)) { for (const k of TERRAIN.rock) DOVR.set(k, TILE.ROCK); const A = TERRAIN.mtn.anchor[0]; DOVR.set(A[0] + ',' + A[1], TILE.DIRT); }   // Ver. 1.44：入口の手前1マスは土のエプロン   // 拡張44：岩山（区画の道・通路・用地の上にも被さる。川は岩山にしない）
   }
   layoutGround(8);                    // 木・花の配置は最大レベルの地面で決める（レベルが上がっても位置が変わらない）
 
@@ -5658,21 +5697,25 @@
     for (let k = 0; k < 4; k++) px(c, ox + Math.floor(r() * 15), oy + 8 + Math.floor(r() * 7), '#5d5342', 1, 2);
     px(c, ox, oy + 15, '#4f4636', T, 1);
   }
-  function paintRock(c, ox, oy, r, x, y) {             // 拡張44：岩山の岩肌（ごつごつした岩の塊＋割れ目。冬は上に雪が積もる）
-    const W = BAKE_SEASON === '冬', v = Math.floor(r() * 3), base = ['#8a7d68', '#857862', '#8f826c'][v], dk = '#6a5e4d', lt = '#a99b82', hl = '#c4b79c';
-    px(c, ox, oy, base, T, T);
+  function paintRock(c, ox, oy, r, x, y) {             // 拡張44／Ver. 1.44：岩山の岩肌。hash で選ぶ3種の濃淡＋斑点。平地に接する南・東の縁は崖として一段暗く（立体感）。冬は上に雪
+    const W = BAKE_SEASON === '冬', v = Math.floor(r() * 3);
+    const S = [{ b: '#8a7d68', d: '#6a5e4d', l: '#a99b82', h: '#c4b79c' }, { b: '#7c705d', d: '#5f5444', l: '#988b73', h: '#b3a68c' }, { b: '#968a74', d: '#73675a', l: '#b4a78e', h: '#cfc3a8' }][v];
+    px(c, ox, oy, S.b, T, T);
     for (let k = 0; k < 3; k++) {                       // 岩の塊（上が明るく下が暗い）
-      const bx = ox + Math.floor(r() * 11), by = oy + Math.floor(r() * 11), bw = 4 + Math.floor(r() * 4), bh = 3 + Math.floor(r() * 3);
-      px(c, bx, by, lt, Math.min(bw, ox + T - bx), Math.min(bh, oy + T - by)); px(c, bx, by, hl, Math.min(bw, ox + T - bx), 1);
-      if (by + bh < oy + T) px(c, bx, by + bh, dk, Math.min(bw, ox + T - bx), 1);
+      const bx = ox + Math.floor(r() * 11), by = oy + Math.floor(r() * 10), bw = 4 + Math.floor(r() * 4), bh = 3 + Math.floor(r() * 3);
+      const ww = Math.min(bw, ox + T - bx), hh = Math.min(bh, oy + T - by);
+      px(c, bx, by, S.l, ww, hh); px(c, bx, by, S.h, ww, 1); if (by + bh < oy + T) px(c, bx, by + bh, S.d, ww, 1);
     }
     for (let k = 0; k < 2; k++) { const cx = ox + 2 + Math.floor(r() * 12), cy = oy + 2 + Math.floor(r() * 10); px(c, cx, cy, '#4f4537', 1, 3); px(c, cx + 1, cy + 2, '#4f4537', 2, 1); }   // 割れ目
-    for (let k = 0; k < 6; k++) px(c, ox + Math.floor(r() * T), oy + Math.floor(r() * T), k % 2 ? dk : lt);
-    const up = tileAt(x, y - 1) !== TILE.ROCK;          // 上が平地なら、岩の縁に影
-    if (up) px(c, ox, oy, '#5d5342', T, 1);
+    for (let k = 0; k < 10; k++) px(c, ox + Math.floor(r() * T), oy + Math.floor(r() * T), [S.d, S.l, '#5a4f40', S.h][k % 4]);   // 斑点
+    const isR = (xx, yy) => tileAt(xx, yy) === TILE.ROCK;
+    if (!isR(x, y - 1)) px(c, ox, oy, '#5d5342', T, 1);  // 上が平地：岩の上の縁に影
+    const cs = !isR(x, y + 1), ce = !isR(x + 1, y);      // 南・東が平地：崖（一段暗い岩壁）
+    if (cs) { px(c, ox, oy + T - 6, '#5b5042', T, 6); px(c, ox, oy + T - 6, '#7a6d5a', T, 1); for (let k = 0; k < 4; k++) px(c, ox + Math.floor(r() * 14), oy + T - 5 + Math.floor(r() * 4), '#463d31', 2, 1); px(c, ox, oy + T - 1, '#3a3229', T, 1); }
+    if (ce) { px(c, ox + T - 5, oy, '#5b5042', 5, T); px(c, ox + T - 5, oy, '#7a6d5a', 1, T); for (let k = 0; k < 3; k++) px(c, ox + T - 4 + Math.floor(r() * 3), oy + Math.floor(r() * 14), '#463d31', 1, 2); px(c, ox + T - 1, oy, '#3a3229', 1, T); }
     if (W) {                                             // 拡張38：冬は雪化け（岩の上の縁に積もり、岩の塊の上にも点々と雪）
-      if (up) { px(c, ox, oy, '#f4f8fa', T, 3); for (let k = 0; k < T; k++) if (r() < .5) px(c, ox + k, oy + 3, '#e6eef2', 1, 1); }
-      for (let k = 0; k < 4; k++) { const sx = ox + Math.floor(r() * 13), sy = oy + 4 + Math.floor(r() * 10); px(c, sx, sy, '#f4f8fa', 3, 1); px(c, sx + 1, sy - 1, '#ffffff', 1, 1); }
+      if (!isR(x, y - 1)) { px(c, ox, oy, '#f4f8fa', T, 3); for (let k = 0; k < T; k++) if (r() < .5) px(c, ox + k, oy + 3, '#e6eef2', 1, 1); }
+      for (let k = 0; k < 4; k++) { const sx = ox + Math.floor(r() * 13), sy = oy + 4 + Math.floor(r() * 8); px(c, sx, sy, '#f4f8fa', 3, 1); px(c, sx + 1, sy - 1, '#ffffff', 1, 1); }
     }
   }
   function paintStairs(c, ox, oy) {
@@ -5809,13 +5852,6 @@
       px(c, R.x + 4, R.y + PLOT_PX - 4, '#e8b23a', Math.round(24 * pr), 2);
     }
   }
-  function drawFacLot(c, L) {           // 拡張32：施設用地の点線の枠と看板（砂利は bakeGround が描く）
-    const R = { x: L.x * T, y: L.y * T, w: PLOT_PX, h: PLOT_PX };
-    c.save(); c.strokeStyle = 'rgba(70,70,78,.8)'; c.lineWidth = 1; c.setLineDash([4, 3]);
-    c.strokeRect(R.x + 1.5, R.y + 1.5, PLOT_PX - 3, PLOT_PX - 3); c.restore();
-    px(c, R.x + 4, R.y + PLOT_PX - 12, '#5a3a22', 2, 8);
-    px(c, R.x + 1, R.y + PLOT_PX - 17, '#66707c', 8, 6); px(c, R.x + 2, R.y + PLOT_PX - 16, '#e8e8ea', 6, 1); px(c, R.x + 2, R.y + PLOT_PX - 14, '#e8e8ea', 6, 1);
-  }
   for (let i = 0; i < PLOT_TILES.length; i++) plotImg(i);
 
   // ---------- 立つ物（y ソート対象） ----------
@@ -5832,15 +5868,24 @@
     statics.push({ y: LAYOUT.mine.y, get shadow() { return mineMoved() ? null : [LAYOUT.mine.x, LAYOUT.mine.y - 1, 20, 4]; }, draw: c => { if (!mineMoved()) c.drawImage(seasonEn(now()) === 'winter' ? (SPR.mine_win || s) : s, x, y); } });   // 拡張44：麓へ移ったら丘の小屋は消える
     if (TERRAIN.mtn) {                                       // 拡張44：岩山（西の奥2。町Lv15で区画が開くと見える）：坑道口・麓の鉱山・岩山の看板・洞窟の口
       const M = TERRAIN.mtn, lv = DIST_FIRST_LV + DIST_COUNT - 1, ex = M.ex * T, ey = M.ey * T, MF = mtnMineFoot(), SG = mtnSignFoot();
-      statics.push({ y: ey + T - 1, minLv: lv, draw: c => {   // 坑道口（入口の岩山のマス）：暗い口＋梁
-        px(c, ex + 2, ey + 3, '#2a221a', 12, 13); px(c, ex + 4, ey + 2, '#2a221a', 8, 1); px(c, ex + 3, ey + 5, '#14100c', 10, 11);
-        px(c, ex + 1, ey + 3, '#7c5333', 2, 13); px(c, ex + 13, ey + 3, '#7c5333', 2, 13); px(c, ex + 1, ey + 2, '#9a6a42', 14, 2); px(c, ex + 1, ey + 4, '#4f3420', 14, 1);
-        if (seasonEn(now()) === 'winter') px(c, ex + 1, ey + 1, '#f4f8fa', 14, 1);
+      statics.push({ y: ey + T - 1, minLv: lv, draw: c => {   // Ver. 1.44：坑道口＝岩の縁に食い込んだ横穴（入口のマスとその西どなり、幅2マス弱）。暗い開口部・木の梁の枠・入口の看板
+        const x0 = ex - T + 5, w = 2 * T - 6, top = ey + 1, W = seasonEn(now()) === 'winter';
+        px(c, x0 - 2, top - 1, '#5b5042', w + 4, T + 1);                                         // 掘り込んだ岩のふち（影）
+        px(c, x0, top + 2, '#2a221a', w, T - 2); px(c, x0 + 2, top + 1, '#2a221a', w - 4, 1);       // 開口部
+        px(c, x0 + 2, top + 5, '#120e0a', w - 4, T - 5); px(c, x0 + 5, top + 8, '#080605', w - 10, T - 8);   // 奥ほど暗い
+        px(c, x0 + 6, top + T - 2, '#7a6248', w - 12, 1); px(c, x0 + 9, top + T - 3, '#5e4b36', 3, 1); px(c, x0 + 16, top + T - 3, '#5e4b36', 3, 1);   // 床のレール
+        px(c, x0 - 1, top + 2, '#7c5333', 3, T - 2); px(c, x0 + w - 2, top + 2, '#7c5333', 3, T - 2);   // 木の柱
+        px(c, x0, top + 2, '#9a6a42', 1, T - 2); px(c, x0 + w - 1, top + 2, '#9a6a42', 1, T - 2);
+        px(c, x0 - 2, top, '#9a6a42', w + 4, 3); px(c, x0 - 2, top + 2, '#4f3420', w + 4, 1);          // 梁（横木）
+        px(c, x0 + (w >> 1) - 5, top - 6, '#5a3a22', 10, 6); px(c, x0 + (w >> 1) - 4, top - 5, '#e8d2a4', 8, 4);   // 入口の看板
+        px(c, x0 + (w >> 1) - 2, top - 4, '#5a4a38', 4, 1); px(c, x0 + (w >> 1) - 3, top - 3, '#5a4a38', 6, 1);  // つるはしの印
+        if (W) px(c, x0 - 2, top - 1, '#f4f8fa', w + 4, 1);
       } });
-      statics.push({ y: ey + T - 2, minLv: lv, draw: c => {   // 洞窟の口（第3段の整備のあと。入口の奥）
+      statics.push({ y: ey - 2, minLv: lv, draw: c => {   // 洞窟の口（第3段の整備のあと。入口の奥＝左上の岩山）
         if (mtnStage() < 3) return;
-        const cx = (M.ex - 1) * T; px(c, cx + 1, ey + 1, '#3a3026', 14, 15); px(c, cx + 3, ey, '#3a3026', 10, 1); px(c, cx + 2, ey + 3, '#0c0a08', 12, 13); px(c, cx + 4, ey + 2, '#0c0a08', 8, 1);
-        px(c, cx + 5, ey + 9, '#e0b050', 1, 1); px(c, cx + 9, ey + 12, '#c09040', 1, 1);
+        const cx = (M.ex - 2) * T + 2, cy = ey - T; px(c, cx - 1, cy + 1, '#4a4036', 2 * T - 2, T - 1); px(c, cx + 2, cy, '#4a4036', 2 * T - 8, 1);
+        px(c, cx + 1, cy + 3, '#0c0a08', 2 * T - 6, T - 4); px(c, cx + 4, cy + 2, '#0c0a08', 2 * T - 12, 1);
+        px(c, cx + 8, cy + 9, '#e0b050', 1, 1); px(c, cx + 17, cy + 11, '#c09040', 1, 1);
       } });
       statics.push({ y: MF.y, minLv: lv, get shadow() { return mineMoved() ? [MF.x, MF.y - 1, 20, 4] : null; }, draw: c => { if (mineMoved()) c.drawImage(seasonEn(now()) === 'winter' ? (SPR.mine_win || s) : s, MF.x - (s.width >> 1), MF.y - s.height); } });   // 麓へ移った鉱山
       statics.push({ y: SG.y, minLv: lv, shadow: [SG.x, SG.y - 1, 5, 1.5], draw: c => {   // 岩山の看板
@@ -5914,6 +5959,30 @@
   }
   // 木・草むら（固定シード。最大範囲に置き、表示範囲の分だけ描く）
   let liftedStatic = null;                                   // 引越しで持ち上げ中の家・木（元の場所でうすく見せる）
+  // ---------- 飾りの固定の表示位置（足元のドット座標）。複数似合うものは所持数に応じて最大3か所 ----------
+  const DECOR_SPOTS = {
+    dc01: [[36, 163], [118, 154], [80, 30]],           // 木のベンチ：広場の下／畑の入口の脇／時計塔の裏
+    dc02: [[86, 160], [16, 154], [100, 62]],           // 花壇・赤
+    dc03: [[92, 198]],                                 // 小さな噴水：広場の南
+    dc04: [[118, 100]],                                // 風見鶏つき看板：道沿い（畑の入口の手前）
+    dc05: [[100, 108], [100, 148], [46, 152]],         // 街灯：道の両側と広場の角
+    dc06: [[114, 184], [126, 170], [146, 62]],         // 花壇・季節の花
+    dc07: [[312, 66]],                                 // 町のシンボルツリー：北東の空き地
+    dc09: [[56, 156], [62, 170], [70, 184]],           // 石の小道：広場から噴水への飛び石（地面に描く）
+    dc10: [[96, 46], [140, 42], [96, 24]],             // 木の柵セット：北の丘へ向かう道の脇
+    dc11: [[136, 134]],                                // ガーデンアーチ：畑の西の入口
+    dc12: [[284, 56]],                                 // ガラスドーム：風車の東
+    dc13: [[166, 68]],                                 // 四季の庭園：畑の北
+    dc14: [[26, 54]],                                  // 世界樹の苗：広場の北の特別な場所
+    trophy: [[48, 306]],                               // 博物館のトロフィー：川辺の西（拡張24）
+  };
+  // 飾りの場所（最大の大きさ）に重なる木・草むらは置かない（固定シードの並びは変えない）
+  const DECOR_ZONES = Object.entries(DECOR_SPOTS).flatMap(([id, list]) => list.map(([x, y]) => {
+    const sp = id === 'dc14' ? SPR.d_dc14_4 : id === 'dc06' ? SPR.d_dc06_spring : id === 'dc13' ? SPR.d_dc13_spring : SPR['d_' + id];
+    return { x0: x - sp.width / 2 - 3, x1: x + sp.width / 2 + 3, y0: y - sp.height - 2, y1: y + 4 };
+  }));
+  const decorBlocks = o => { const ox0 = o.fx - o.w / 2, ox1 = o.fx + o.w / 2, oy0 = o.fy - o.h, oy1 = o.fy;
+    return DECOR_ZONES.some(z => ox0 < z.x1 && ox1 > z.x0 && oy0 < z.y1 && oy1 > z.y0); };
   {
     const r = rngFrom((TERRAIN.v1 ? TERRAIN.seed : WORLD_SEED) + 3), placed = []; let treeSeq = 0;
     const cutSet = new Set(state.cutTrees || []);   // 拡張43：伐採した自然木（id で記録。生成の並びは変えない）
@@ -5931,28 +6000,66 @@
       }
     };
     // 拡張42：seed の町は「森」として群生させる（空き地の中から中心を3か所決めて、その周りに密に生やす。森の中では間隔を狭くし、余白は margin 0 で詰める）
+    // Ver. 1.44：森をはっきり作る。中心3〜4か所（間隔6マス以上）の周り ±3マスに密に生やす。置けた本数が目安の6割を切ったら、条件をゆるめてもう一度
+    const fcr = rngFrom((TERRAIN.seed ^ 0x33cc) >>> 0), centers = []; FOREST_CENTERS = centers;
+    const houseHit = (tx, ty) => Object.values(TERRAIN.housePos).some(q => tx >= q.tx - 1 && tx < q.tx + 3 && ty >= q.ty - 2 && ty < q.ty + 2);
+    const inRect = (r, x, y, w = 1, h = 1) => x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y;
+    const distFree = (tx, ty) => {                         // 区画（町の外側）の土地：区画の道・畑の定位置・家・岩山・川でなければ木を生やせる（区画が開くと見える）
+      const D = DIST_DEFS.find(q => tx >= q.rect.x0 && tx < q.rect.x1 && ty >= q.rect.y0 && ty < q.rect.y1); if (!D) return false;
+      if (D.roads.some(rd => inRect(rd, tx - 1, ty - 1, 3, 3))) return false;
+      if (D.plots.some(([px0, py0]) => tx >= px0 - 1 && tx < px0 + 3 && ty >= py0 - 1 && ty < py0 + 3)) return false;
+      if (D.special.some(([x, y]) => Math.abs(x - tx) <= 1 && Math.abs(y - ty) <= 1)) return false;
+      return true;
+    };
+    const freeT = (tx, ty) => {
+      if (houseHit(tx, ty) || rockAt(tx, ty) || TERRAIN.isRiver(tx, ty)) return false;
+      if (decorBlocks({ fx: tx * T + 8, fy: ty * T + 14, w: 24, h: 22 })) return false;   // Ver. 1.44：飾りの場所に重なる木は表示されないので、最初から置かない
+      if (tx >= WORLD.x0 && tx < WORLD.x1 && ty >= WORLD.y0 && ty < WORLD.y1) { const t = tileAt(tx, ty); return (t === TILE.GRASS || t === TILE.HILL) && !reserved(tx, ty, 0); }
+      return distFree(tx, ty);
+    };
+    const FX0 = -34, FX1 = 42, FY0 = -12, FY1 = 24;        // 森を置く範囲（町＋区画）
+    for (let t = 0; t < 600 && centers.length < 4; t++) {
+      const cx = FX0 + 3 + Math.floor(fcr() * (FX1 - FX0 - 6)), cy = FY0 + 3 + Math.floor(fcr() * (FY1 - FY0 - 6));
+      let room = 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (freeT(cx + dx, cy + dy)) room++;
+      if (room >= (centers.length < 2 && t < 450 ? 38 : 26) && !centers.some(c => Math.hypot(c[0] - cx, c[1] - cy) < 6)) centers.push([cx, cy]);   // 最初の2か所（林の芯）は広い空き地を選ぶ
+    }
     const tryPlaceForest = (kind, n) => {
-      const houseHit = (tx, ty) => Object.values(TERRAIN.housePos).some(q => tx >= q.tx - 1 && tx < q.tx + 3 && ty >= q.ty - 2 && ty < q.ty + 2);
-      const free = (tx, ty) => { const t = tileAt(tx, ty); return (t === TILE.GRASS || t === TILE.HILL) && !reserved(tx, ty, 0) && !houseHit(tx, ty); };
-      const cr = rngFrom((TERRAIN.seed ^ 0x33cc) >>> 0), centers = [];
-      for (let t = 0; t < 400 && centers.length < 3; t++) {
-        const cx = WORLD.x0 + Math.floor(cr() * ground.w), cy = WORLD.y0 + 1 + Math.floor(cr() * (ground.h - 1));
-        if (free(cx, cy) && !centers.some(c => Math.hypot(c[0] - cx, c[1] - cy) < 7)) centers.push([cx, cy]);
+      const goal = n;
+      const put = (kind, tx, ty) => {
+          placed.push([tx, ty]);
+          const s = SPR[kind], fx = tx * T + 8 + Math.floor(r() * 5) - 2, fy = ty * T + 14;
+          const o = { y: fy, fx, fy, nat: true, w: s.width, h: s.height, shadow: [fx + 1, fy - 1, 9, 3], tree: true, kind, id: 't' + (treeSeq++), spr: s, home: { fx, fy } };
+          o.draw = c => { const l = liftedStatic === o; if (l) { c.save(); c.globalAlpha = .4; } const ss = SPR[o.kind + '_' + seasonEn(now())] || s; c.drawImage(ss, o.fx - (ss.width >> 1), o.fy - ss.height); if (l) c.restore(); };
+          if (!cutSet.has(o.id)) statics.push(o);   // 拡張43：切った木は出さない
+      };
+      // 林の芯：最初の2つの中心には、森が薄い町でも木（各種6本ずつ＝林1つに12本）を先に寄せる（8〜15本の林が2つ以上できるように）
+      for (const C of centers.slice(0, 2)) {
+        let k = Math.min(6, Math.floor(n / 2));
+        for (let tries = 0; tries < 400 && k > 0; tries++) {
+          const tx = C[0] + Math.round((r() + r() - 1) * 3), ty = C[1] + Math.round((r() + r() - 1) * 3);
+          if (!freeT(tx, ty) || placed.some(p => Math.hypot(p[0] - tx, p[1] - ty) < 1.15) || Math.hypot(tx - C[0], ty - C[1]) > 3) continue;
+          put(kind, tx, ty); n--; k--;
+        }
       }
-      for (let tries = 0; tries < 3000 && n > 0; tries++) {
-        let tx, ty;
-        if (centers.length && r() < .78) { const C = centers[Math.floor(r() * centers.length)]; tx = C[0] + Math.floor((r() + r() - 1) * 4.5); ty = C[1] + Math.floor((r() + r() - 1) * 4.5); }
-        else { tx = WORLD.x0 + Math.floor(r() * ground.w); ty = WORLD.y0 + 1 + Math.floor(r() * (ground.h - 1)); }
-        if (!free(tx, ty)) continue;
-        if (placed.some(p => Math.hypot(p[0] - tx, p[1] - ty) < 1.15)) continue;
-        placed.push([tx, ty]); n--;
-        const s = SPR[kind], fx = tx * T + 8 + Math.floor(r() * 5) - 2, fy = ty * T + 14;
-        const o = { y: fy, fx, fy, nat: true, w: s.width, h: s.height, shadow: [fx + 1, fy - 1, 9, 3], tree: true, kind, id: 't' + (treeSeq++), spr: s, home: { fx, fy } };
-        o.draw = c => { const l = liftedStatic === o; if (l) { c.save(); c.globalAlpha = .4; } const ss = SPR[o.kind + '_' + seasonEn(now())] || s; c.drawImage(ss, o.fx - (ss.width >> 1), o.fy - ss.height); if (l) c.restore(); };
-        if (!cutSet.has(o.id)) statics.push(o);   // 拡張43：切った木は出さない
+      { const A = BOUNDS0(1); let k = Math.min(4, n);     // はじめの町（Lv1 の範囲）にも数本：序盤から自然木を切って木材にできるように
+        for (let tries = 0; tries < 1500 && k > 0; tries++) {
+          const tx = A.x0 + Math.floor(r() * (A.x1 - A.x0)), ty = A.y0 + 1 + Math.floor(r() * (A.y1 - A.y0 - 1));
+          if (!freeT(tx, ty) || placed.some(p => Math.hypot(p[0] - tx, p[1] - ty) < 2)) continue;
+          put(kind, tx, ty); n--; k--;
+        } }
+      for (const pass of [0, 1]) {                         // pass 1：本数が足りないときの再試行（森の外にも生やし、間隔の決まりをゆるめる）
+        for (let tries = 0; tries < 4000 && n > 0; tries++) {
+          let tx, ty;
+          if (centers.length && r() < (pass ? .6 : .9)) { const u = r(), C = centers[Math.min(centers.length - 1, u < .42 ? 0 : u < .84 ? 1 : u < .92 ? 2 : 3)]; tx = C[0] + Math.round((r() + r() - 1) * 3); ty = C[1] + Math.round((r() + r() - 1) * 3); }   // 最初の2か所に多く（林をはっきり）
+          else { tx = FX0 + Math.floor(r() * (FX1 - FX0)); ty = FY0 + 1 + Math.floor(r() * (FY1 - FY0 - 1)); }
+          if (!freeT(tx, ty)) continue;
+          if (placed.some(p => p[0] === tx && p[1] === ty) || (!pass && placed.some(p => Math.hypot(p[0] - tx, p[1] - ty) < 1.15))) continue;
+          put(kind, tx, ty); n--;
+        }
+        if (goal - n >= goal * .6) break;
       }
     };
-    if (TERRAIN.v1) { tryPlaceForest('oak', Math.round(22 * TERRAIN.forestF)); tryPlaceForest('pine', Math.round(22 * TERRAIN.forestF)); }
+    if (TERRAIN.v1) { tryPlaceForest('oak', Math.round(30 * TERRAIN.forestF)); tryPlaceForest('pine', Math.round(30 * TERRAIN.forestF)); }   // Ver. 1.44：各 30×forestF 本
     else { tryPlace('oak', 18, 2.4); tryPlace('pine', 18, 2.2); }
     tryPlace('bush', 11, 1.5); tryPlace('bushB', 9, 1.5);
   }
@@ -6410,23 +6517,6 @@
     }
   }
 
-  // ---------- 飾りの固定の表示位置（足元のドット座標）。複数似合うものは所持数に応じて最大3か所 ----------
-  const DECOR_SPOTS = {
-    dc01: [[36, 163], [118, 154], [80, 30]],           // 木のベンチ：広場の下／畑の入口の脇／時計塔の裏
-    dc02: [[86, 160], [16, 154], [100, 62]],           // 花壇・赤
-    dc03: [[92, 198]],                                 // 小さな噴水：広場の南
-    dc04: [[118, 100]],                                // 風見鶏つき看板：道沿い（畑の入口の手前）
-    dc05: [[100, 108], [100, 148], [46, 152]],         // 街灯：道の両側と広場の角
-    dc06: [[114, 184], [126, 170], [146, 62]],         // 花壇・季節の花
-    dc07: [[312, 66]],                                 // 町のシンボルツリー：北東の空き地
-    dc09: [[56, 156], [62, 170], [70, 184]],           // 石の小道：広場から噴水への飛び石（地面に描く）
-    dc10: [[96, 46], [140, 42], [96, 24]],             // 木の柵セット：北の丘へ向かう道の脇
-    dc11: [[136, 134]],                                // ガーデンアーチ：畑の西の入口
-    dc12: [[284, 56]],                                 // ガラスドーム：風車の東
-    dc13: [[166, 68]],                                 // 四季の庭園：畑の北
-    dc14: [[26, 54]],                                  // 世界樹の苗：広場の北の特別な場所
-    trophy: [[48, 306]],                               // 博物館のトロフィー：川辺の西（拡張24）
-  };
   const DECOR_MULTI = { dc01: 1, dc02: 1, dc05: 1, dc06: 1, dc09: 1, dc10: 1 };
   const DECOR_FLAT = { dc09: 1 };
   const SEASONS = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'];
@@ -6475,13 +6565,6 @@
       if (lay[id] === undefined) { if (c >= 1) { lay[id] = [{ s: 0 }]; ch = true; } } else if (lay[id].length > c) { lay[id] = lay[id].slice(0, c); ch = true; } }
     if (ch) { decorLayRef = state.decorLay; decorGen++; if (!visit) save(); }
   }
-  // 飾りの場所（最大の大きさ）に重なる木・草むらは置かない（固定シードの並びは変えない）
-  const DECOR_ZONES = Object.entries(DECOR_SPOTS).flatMap(([id, list]) => list.map(([x, y]) => {
-    const sp = id === 'dc14' ? SPR.d_dc14_4 : id === 'dc06' ? SPR.d_dc06_spring : id === 'dc13' ? SPR.d_dc13_spring : SPR['d_' + id];
-    return { x0: x - sp.width / 2 - 3, x1: x + sp.width / 2 + 3, y0: y - sp.height - 2, y1: y + 4 };
-  }));
-  const decorBlocks = o => { const ox0 = o.fx - o.w / 2, ox1 = o.fx + o.w / 2, oy0 = o.fy - o.h, oy1 = o.fy;
-    return DECOR_ZONES.some(z => ox0 < z.x1 && ox1 > z.x0 && oy0 < z.y1 && oy1 > z.y0); };
   // 金の鐘：鳴らすと揺れて、町の人が広場に集まる（演出のみ）
   let bell = null;
   const FOLK_PATH = [[[-6, 150], [34, 140]], [[112, 96], [76, 112]], [[-6, 100], [22, 120]], [[116, 160], [70, 148]]];
@@ -6633,7 +6716,6 @@
           draw: c => { if (pk < 1) { const sc = 1 + Math.sin(pk * Math.PI) * .4; c.save(); c.translate(fx, fy); c.scale(sc, sc); c.drawImage(s, -(s.width >> 1), -s.height + 1); c.restore(); } else c.drawImage(s, fx - (s.width >> 1), fy - s.height + 1); } });
       });
     });
-    for (const L of facLotList(townLevel())) drawFacLot(ctx, L);   // 拡張32：施設用地
     if (ownsHelper('hp04') && AP > 0) {                          // 水やり少年：畑の区画を順にめぐる（演出のみ）
       const n = Math.min(AP, 6), cyc = ts / 3.2, a = Math.floor(cyc) % n, b2 = (a + 1) % n, f = cyc % 1;
       const net = roadNet(builtLevel), ease = f < .7 ? f / .7 : 1;                       // 歩くのは3.2秒のうち最初の70%、残りは水やり（従来どおり）。道の上だけを歩く
@@ -8251,17 +8333,6 @@
     const el = $('pbRem'); if (el && plotWipAt(pbPlot)) el.textContent = fmtTime(plotWipAt(pbPlot).readyAt - now());
   }
   $('pbClose').onclick = () => { $('plotBuildPanel').style.display = 'none'; };
-  // ---------- 施設用地をタップしたときのパネル（拡張32） ----------
-  function openLotPanel(li) {
-    const L = facLotList(townLevel())[li]; if (!L) return;
-    $('lotTitle').textContent = lotName(L);
-    const body = $('lotBody'); body.innerHTML = '';
-    const d = document.createElement('div'); d.className = 'mline';
-    d.textContent = 'ここは施設用地です。あとから、この区画の施設がここに建てられます。いまは、道や柵や畑は作れません。';
-    body.appendChild(d);
-    $('lotPanel').style.display = 'flex';
-  }
-  $('lotClose').onclick = () => { $('lotPanel').style.display = 'none'; };
   function openSkip(fac) {
     skipFilter = fac || null;
     $('drillPanel').style.display = 'none'; ds = null;
@@ -8474,11 +8545,6 @@
     }
     return -1;
   }
-  function lotAt(sx, sy) {           // 拡張32：施設用地のタップ判定
-    const w = toWorld(sx, sy), list = facLotList(townLevel());
-    for (let li = 0; li < list.length; li++) { const L = list[li]; if (w.x >= L.x * T && w.x < (L.x + 2) * T && w.y >= L.y * T && w.y < (L.y + 2) * T) return li; }
-    return -1;
-  }
   let mode = null, touched = new Set();
   function apply(i) {
     if (roadMode || moveMode || i < 0 || touched.has(i)) return;     // 道づくりモード中は、畑の操作はできない
@@ -8590,7 +8656,7 @@
     const ds = openDistricts(lv);
     for (const D of ds) { D.plots.forEach((_, j) => { const [tx, ty] = plotTile(DIST_PLOT_OFF[ds.indexOf(D)] + j); add(tx * T, ty * T, PLOT_PX, PLOT_PX); }); D.houses.forEach(h => { const sp = SPR['house' + h.v], fx = (h.tx + 1) * T, fy = (h.ty + 1) * T - 1; add(fx - (sp.width >> 1), fy - sp.height, sp.width, sp.height); }); }
     for (const r of LAYOUT.path.concat(LAYOUT.aisle)) add(r.x * T, r.y * T, r.w * T, r.h * T);   // これからできる道・通路
-    for (const D of ds) D.roads.concat(D.aisles).forEach(r => add(r.x * T, r.y * T, r.w * T, r.h * T));
+    for (const D of ds) D.roads.forEach(r => add(r.x * T, r.y * T, r.w * T, r.h * T));
     add(LAYOUT.plaza.x * T, LAYOUT.plaza.y * T, LAYOUT.plaza.w * T, LAYOUT.plaza.h * T);
     for (const k of BUILDING_KEYS) { if (!state.buildings[k]) continue; const f = FAC[k]; add(f.left - 2, f.top - 2, SPR[k].width + 4, f.y - f.top + 8); }   // 施設（拡張43：建っている・建設中だけ。未建設の定位置は塞がない）
     for (const h of LAYOUT.houses) { const sp = SPR['house' + h.v], fx = (h.tx + 1) * T, fy = (h.ty + 1) * T - 1; add(fx - (sp.width >> 1), fy - sp.height, sp.width, sp.height); }
@@ -8906,7 +8972,7 @@
     for (const D of ds) D.plots.forEach((_, j) => { const gi = DIST_PLOT_OFF[ds.indexOf(D)] + j; if (!plotBuiltAt(gi) && !plotWipAt(gi)) return; const [tx, ty] = plotTile(gi); add('plot:' + gi, '畑', false, tx * T, ty * T, PLOT_PX, PLOT_PX); });
     for (const o of statics) if (o.house) add('house:' + o.id, '家', false, o.fx - (o.w >> 1), o.fy - o.h, o.w, o.h);   // 家（いまの位置）
     for (const r of LAYOUT.path.concat(LAYOUT.aisle)) add('', '道', true, r.x * T, r.y * T, r.w * T, r.h * T);        // これからできる道・通路
-    for (let d = 0; d < DIST_COUNT; d++) district(d).roads.concat(district(d).aisles).forEach(r => add('', '道', true, r.x * T, r.y * T, r.w * T, r.h * T));   // 区画の道（先の区画のぶんも：あとで道が通る場所をふさがない）
+    for (let d = 0; d < DIST_COUNT; d++) district(d).roads.forEach(r => add('', '道', true, r.x * T, r.y * T, r.w * T, r.h * T));   // 区画の道（先の区画のぶんも：あとで道が通る場所をふさがない）
     add('', '広場', true, LAYOUT.plaza.x * T, LAYOUT.plaza.y * T, LAYOUT.plaza.w * T, LAYOUT.plaza.h * T);
     for (const o of BUILDING_KEYS) { if (!state.buildings[o]) continue; const F = FACILITY_TILES[o], r = rectOf(F.tx, F.ty, 2, 2); add('fac:' + o, 'ほかの施設', true, r.x, r.y, r.w, r.h); }   // ほかの施設（拡張43：建っている・建設中だけ）
     add('', '注文掲示板', false, BOARD.x, BOARD.y, BOARD.w, BOARD.h);
@@ -9036,8 +9102,8 @@
   function mtnStage() { return !TERRAIN.mtn || !state.mtn ? 0 : state.mtn.stage | 0; }
   function mtnBusy() { return !!(TERRAIN.mtn && state.mtn && state.mtn.until > 0); }
   function mineMoved() { return !!TERRAIN.mtn && !visit && mtnStage() >= 1; }   // 切り替えは state.mtn.stage>=1（見学中は見学先の町なので丘のまま）
-  function mtnMineFoot() { const M = TERRAIN.mtn; return { x: M.anchor[0][0] * T + 8, y: (M.ey + 1) * T - 2 }; }
-  function mtnSignFoot() { const M = TERRAIN.mtn; return { x: M.anchor[1][0] * T + 11, y: (M.ey + 1) * T + 4 }; }
+  function mtnMineFoot() { const M = TERRAIN.mtn; return { x: M.anchor[1][0] * T + 9, y: (M.ey + 1) * T - 2 }; }   // Ver. 1.44：麓の鉱山の小屋は入口に重ねず、エプロンの東どなりの平地に
+  function mtnSignFoot() { const M = TERRAIN.mtn; return { x: M.anchor[0][0] * T + 3, y: (M.ey + 1) * T + 2 }; }      // 岩山の看板：エプロンの南西の角
   function mineFoot() { return mineMoved() ? mtnMineFoot() : { x: LAYOUT.mine.x, y: LAYOUT.mine.y }; }
   function mtnWhy(tx, ty) {                                  // 岩山の区画で置けない理由（置けるなら ''）
     const M = TERRAIN.mtn; if (!M || visit) return '';
@@ -9090,7 +9156,7 @@
     if (!TERRAIN.mtn || visit || builtLevel < MTN_LV) return null;
     const w = toWorld(sx, sy), tx = Math.floor(w.x / T), ty = Math.floor(w.y / T);
     if (!rockAt(tx, ty)) return null;
-    return mtnStage() >= 3 && tx === TERRAIN.mtn.ex - 1 && ty === TERRAIN.mtn.ey ? 'cave' : 'rock';
+    return mtnStage() >= 3 && (tx === TERRAIN.mtn.ex - 1 || tx === TERRAIN.mtn.ex - 2) && ty === TERRAIN.mtn.ey - 1 ? 'cave' : 'rock';   // 洞窟の口は入口の奥（左上）
   }
   function openMine() {
     if (townLevel() < MINE_UNLOCK_LV) { toast('鉱山は町Lv' + MINE_UNLOCK_LV + 'で開きます', 2600); return; }
@@ -9711,7 +9777,6 @@
       let tag = hitBoard(ex(e), ey(e)) ? 'board' : hitBell(ex(e), ey(e)) ? 'bell' : hitMuseum(ex(e), ey(e)) ? 'museum' : (hitFac(ex(e), ey(e)) ? 'fac:' + hitFac(ex(e), ey(e)) : hitTower(ex(e), ey(e)) ? 'tower' : hitMtnSign(ex(e), ey(e)) ? 'mtn' : hitMine(ex(e), ey(e)) ? 'mine' : hitFish(ex(e), ey(e)) ? 'fish' : false);
       if (!tag) { const mh = hitMtnTile(ex(e), ey(e)); if (mh) tag = mh === 'cave' ? 'cave' : 'mtn'; }   // 拡張44：岩山のマス（洞窟の口）
       if (!tag && !tutActive()) { const os = hitObj(ex(e), ey(e)); if (os) { objTapSel = os; tag = 'obj'; } }   // 拡張15：家・木・飾りのタップで小さなパネル
-      if (!tag && !tutActive()) { const li = lotAt(ex(e), ey(e)); if (li >= 0) tag = 'lot:' + li; }   // 拡張32：施設用地
       startPan(ex(e), ey(e), tag); return;
     }   // 区画の外 → カメラ（掲示板の上のタップは注文パネル）
     gesture = 'farm';                                         // 区画の上 → なぞり優先（カメラは動かさない）
@@ -9764,7 +9829,7 @@
       const tapped = e.type === 'pointerup' && gesture === 'pan' && pan && pan.tap && pan.moved < 8 ? pan.tap : null;
       gesture = null; mode = null; touched = new Set(); canvas.classList.remove('grabbing');
       if (tapped === 'mv') toast('引越しできるのは加工施設・家・木・飾り・畑・柵だけです（時計塔・広場などは動かせません）', 2600);
-      else if (tapped === 'board') openOrders(); else if (tapped === 'bell') ringBell(); else if (tapped === 'tower') openDrill(); else if (tapped === 'mine') openMine(); else if (tapped === 'mtn') openMtn(); else if (tapped === 'cave') toast('洞窟の奥は暗くて、まだ先へは進めない', 2600); else if (tapped === 'fish') openFish(); else if (tapped === 'museum') openMuseum(); else if (tapped && tapped.startsWith('fac:')) openFac(tapped.slice(4)); else if (tapped === 'obj' && objTapSel) openObjPanel(objTapSel); else if (tapped && tapped.startsWith('lot:')) openLotPanel(+tapped.slice(4));
+      else if (tapped === 'board') openOrders(); else if (tapped === 'bell') ringBell(); else if (tapped === 'tower') openDrill(); else if (tapped === 'mine') openMine(); else if (tapped === 'mtn') openMtn(); else if (tapped === 'cave') toast('洞窟の奥は暗くて、まだ先へは進めない', 2600); else if (tapped === 'fish') openFish(); else if (tapped === 'museum') openMuseum(); else if (tapped && tapped.startsWith('fac:')) openFac(tapped.slice(4)); else if (tapped === 'obj' && objTapSel) openObjPanel(objTapSel);
     }
     else if (gesture === 'pinch' && ptrs.size === 1) { const [q] = ptrs.values(); startPan(q.x, q.y); }
   };
@@ -9814,7 +9879,7 @@
       rock: TERRAIN.rock ? [...TERRAIN.rock] : [], signCenter: TERRAIN.mtn ? (S => scr(S.x, S.y - 8))(mtnSignFoot()) : null, why: (x, y) => mtnWhy(x, y), relocWhy: (x, y) => relocTileWhy(x, y), roadWhy: (x, y) => roadWhy(x, y),
       tile: (x, y) => tileAt(x, y), panel: () => $('mtnPanel').style.display, steps: MTN_STEPS.map(x => ({ cost: x.cost, ms: x.ms })) }),
     mine: () => JSON.parse(JSON.stringify(state.mine)),
-    fishCenter: () => scr(232, 322),
+    fishCenter: () => scr(FISH_ANCH[1].cx, FISH_ANCH[1].top - 14),   // Ver1.44：川が動くので、2つ目の釣り看板の実際の位置
     fish: () => JSON.parse(JSON.stringify(state.fish)),
     fishCond: t => ({ season: seasonOf(t || now()), band: bandOf(t || now()), weather: weatherOf(t || now()) }),
     tint: t => tintAt(t || now()), seasonEn: t => seasonEn(t || now()), snowing: t => snowing(t || now()),
@@ -9857,7 +9922,7 @@
     overview: () => { const b = curBounds(), padT = 8, padB = 8; camTarget = null; cam.zoom = Math.min(VW / (b.x1 - b.x0), (VH - padT - padB) / (b.y1 - b.y0)) / BASE; cam.x = (b.x0 + b.x1) / 2; cam.y = (b.y0 + b.y1) / 2 - (padT - padB) / 2 / scale(); },   // 検品用：表示範囲全体を映す（見た目だけ）
     lookAt: (x, y, z) => { camTarget = null; cam.zoom = z; cam.x = x; cam.y = y; },                                                                                                          // 検品用：指定の位置を映す（見た目だけ）
     ext3: () => { const lv = townLevel(), b = BOUNDS(lv), n = openDistrictCount(lv);   // 拡張3：区画・地図の大きさ・ズーム
-      const dinfo = D => ({ d: D.d, dir: D.dir, label: D.label, name: D.name, openLv: D.openLv, growLv: D.growLv, rect: Object.assign({}, D.rect), roads: D.roads, aisles: D.aisles, plots: D.plots.map(p => p.slice()), houses: D.houses.map(h => Object.assign({}, h)), far: D.far.slice() });
+      const dinfo = D => ({ d: D.d, dir: D.dir, label: D.label, name: D.name, openLv: D.openLv, growLv: D.growLv, rect: Object.assign({}, D.rect), roads: D.roads, plots: D.plots.map(p => p.slice()), houses: D.houses.map(h => Object.assign({}, h)), far: D.far.slice() });
       return { lv, exp: state.townExp, need: townExpNeed(lv + 1), plots: activePlots(), plotsArr: state.plots.length, open: Array.from({ length: n }, (_, d) => dinfo(district(d))), next: n < DIST_COUNT ? dinfo(district(n)) : null,
         boundsTiles: b, mapPx: { w: (b.x1 - b.x0) * T, h: (b.y1 - b.y0) * T }, zoom: cam.zoom, zoomMin: zoomMin(), base: BASE, view: { w: VW, h: VH }, tag: districtTagInfo,
         houses: visStatics.filter(o => o.house).length, districtHouses: visStatics.filter(o => o.house && o.district !== undefined).length, names: Array.from({ length: activePlots() }, (_, i) => plotName(i)) }; },
@@ -9877,13 +9942,13 @@
     bridge: { mode: () => bridgeMode, set: on => setBridgeMode(on), act: (tx, ty) => bridgeAct(tx, ty), resetStroke: () => { bStroke = null; }, mat: () => bridgeMat, setMat: k => { bridgeMat = k; if (bridgeMode) { renderBridgeMats(); bridgeTip(); } }, list: () => JSON.parse(JSON.stringify(state.bridges)), log: () => bridgeLog.slice(), locked: (x, y) => tileLocked(x, y), connected: (x, y) => { const s = connectedSet(); return s ? s.has(tkey(x, y)) : true; }, info: () => ({ mode: bridgeMode, bar: $('bridgeBar').style.display, btn: { pressed: $('bridgeHud').getAttribute('aria-pressed'), disabled: $('bridgeHud').disabled } }) },
     fmode: { mode: () => fenceMode, set: on => setFenceMode(on), act: (tx, ty) => fenceModeAct(tx, ty), resetStroke: () => { fStroke = null; }, kind: () => fStroke && fStroke.kind, info: () => ({ mode: fenceMode, bar: $('fenceBar').style.display, btn: { pressed: $('fenceHud').getAttribute('aria-pressed'), disabled: $('fenceHud').disabled } }) },
     museum: () => JSON.parse(JSON.stringify(state.museum)), museumInfo: () => ({ total: museumTotal(), donated: museumCount(), recipeOpen: museumRecipeOpen(), cats: museumCats().map(c => c.items.length), bundles: MUSEUM_BUNDLES.map(b => ({ id: b.id, got: bundleGot(b), need: bundleNeed(b), done: bundleDone(b) })) }), museumCenter: () => scr(FAC.museum.x, FAC.museum.y - 22), meal: { eat: k => eatDish(k), buffs: () => state.buffs, text: () => mealBuffText(), eatable: k => eatableOf(k) },
-    lotInfo: () => facLotList(townLevel()).map(L => ({ d: L.d, j: L.j, x: L.x, y: L.y, name: lotName(L) })), lotCenter: li => { const L = facLotList(townLevel())[li]; return L ? scr((L.x + 1) * T, (L.y + 1) * T) : null; },
+    lotInfo: () => [], lotCenter: () => null,   // Ver. 1.44：施設用地は廃止
     road: { mode: () => roadMode, set: on => setRoadMode(on), why: (tx, ty) => roadWhy(tx, ty), ok: () => [...roadOkSet()], own: () => [...OWNR], log: () => roadLog.slice(), clearLog: () => { roadLog.length = 0; },
       tileScreen: (tx, ty) => scr(tx * T + T / 2, ty * T + T / 2), cost: ROAD_COST, roads: () => JSON.parse(JSON.stringify(state.roads)), type: () => roadType, setType: i => { roadType = i; if (roadMode) { renderRoadTypes(); roadTip(); } }, types: () => ROAD_TYPES.map(r => ({ name: r.name, cost: r.cost, unlockLv: r.unlockLv })), tile: (tx, ty) => tileAt(tx, ty), dirty: () => roadsDirty, info: () => ({ mode: roadMode, bar: $('roadBar').style.display, btn: { pressed: $('roadHud').getAttribute('aria-pressed'), disabled: $('roadHud').disabled }, palette: getComputedStyle($('palette')).pointerEvents }) },
     expNeed: lv => townExpNeed(lv),
     levelOf: exp => townLevelOf(exp),
     camSet: (x, y, zoom) => { camTarget = null; if (zoom !== undefined) cam.zoom = zoom; cam.x = x; cam.y = y; clampCam(); return { x: cam.x, y: cam.y, zoom: cam.zoom }; },
-    terrain: () => ({ seed: TERRAIN.seed, terrainV: TERRAIN.v2 ? 2 : TERRAIN.v1 ? 1 : 0, orient: TERRAIN.orient, forestF: TERRAIN.forestF, riverRowAt: x => TERRAIN.riverRowAt(x), riverColAt: y => TERRAIN.riverColAt(y), isRiver: (x, y) => TERRAIN.isRiver(x, y), farSide: (x, y) => TERRAIN.farSide(x, y), housePos: JSON.parse(JSON.stringify(TERRAIN.housePos)), fishTop: FISH_ANCH.map(a => a.top), fishAnch: FISH_ANCH.map(a => ({ cx: a.cx, top: a.top })) }),
+    terrain: () => ({ forestCenters: FOREST_CENTERS.map(c => c.slice()), seed: TERRAIN.seed, terrainV: TERRAIN.v2 ? 2 : TERRAIN.v1 ? 1 : 0, orient: TERRAIN.orient, forestF: TERRAIN.forestF, riverRowAt: x => TERRAIN.riverRowAt(x), riverColAt: y => TERRAIN.riverColAt(y), isRiver: (x, y) => TERRAIN.isRiver(x, y), farSide: (x, y) => TERRAIN.farSide(x, y), housePos: JSON.parse(JSON.stringify(TERRAIN.housePos)), fishTop: FISH_ANCH.map(a => a.top), fishAnch: FISH_ANCH.map(a => ({ cx: a.cx, top: a.top })) }),
     mapInfo: () => ({ level: townLevel(), bounds: curBounds(), plots: activePlots(), houses: visStatics.filter(o => o.house).length, festival: builtLevel >= LAYOUT.festLv, river: builtLevel >= RIVER.lv, hill: builtLevel >= LAYOUT.hill.lv,
       riverPlots: Array.from({ length: activePlots() }, (_, i) => i).filter(i => plotNearRiver(i, townLevel())), facilities: BUILDING_KEYS.filter(k => facUnlocked(k)), crops: paletteCrops().filter(k => CROPS[k].unlockLv <= townLevel()) }),
     facPos: k => ({ x: FAC[k].x, y: FAC[k].y, top: FAC[k].top }),

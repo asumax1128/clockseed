@@ -105,14 +105,16 @@ const { chromium } = require('playwright');
   {
     const pg = await boot(base(LV8));
     const homes = []; for (let i = 0; i < 24; i++) homes.push(await R(pg, 'plotHome', i));
-    const expectRiver = homes.map((h, i) => (h[1] + 2 === 21 || h[1] === 23) ? i : -1).filter(i => i >= 0);
+    const rows = await pg.evaluate(() => { const t = window.__clockseed.terrain(), o = {}; for (let x = -2; x < 34; x++) o[x] = t.riverRowAt(x); return o; });   // Ver1.44：畑の帯の川は行21±1
+    const nearR = (x, y) => [x, x + 1].some(xx => y + 2 === rows[xx] || y - 1 === rows[xx] + 1);
+    const expectRiver = homes.map((h, i) => nearR(h[0], h[1]) ? i : -1).filter(i => i >= 0);
     const riv0 = (await H(pg, 'mapInfo')).riverPlots;
-    ok(JSON.stringify(riv0) === JSON.stringify(expectRiver), '[川沿い・元] 元の配置の川沿いは今までどおり（' + riv0.join(',') + '）');
+    ok(JSON.stringify(riv0) === JSON.stringify(expectRiver), '[川沿い・元] 元の配置の川沿いは、実際の川の位置どおり（' + riv0.join(',') + '）');
     const plainIdx = homes.map((h, i) => i).find(i => !expectRiver.includes(i));
     await enter(pg);
     // 川のそば（行19＝川の北側）へ動かす
     await R(pg, 'select', 'plot', plainIdx);
-    const riverDest = await pickOk(pg, plainIdx, (x, y) => y === 19);
+    const riverDest = await pickOk(pg, plainIdx, (x, y) => nearR(x, y));
     ok(!!riverDest, '[川沿い] 川のそばに置ける草地がある', JSON.stringify(riverDest));
     await tapTile(pg, riverDest[0], riverDest[1]);
     const riv1 = (await H(pg, 'mapInfo')).riverPlots;

@@ -115,7 +115,8 @@ log('--- 敷けない場所 ---');
     if(c.x>60&&c.x<1000&&c.y>200&&c.y<640){houseTile=t;break;}
   }
   if(!houseTile)houseTile=tileOf(bl.find(r=>r.kind==='house'&&r.lv<=8));
-  const cases=[['畑',tileOf(plot),/畑の上/],['施設（製粉所）',[Math.floor((fac.x+8)/16),Math.floor((fac.y+fac.h-6)/16)],/施設|畑・施設/],['家',houseTile,/家|畑・施設/],['川',[5,21],/川/],['広場',[3,6],/広場/],['既存の道（石畳）',[7,7],/すでに道/],['既存の道（畑の通路）',[10,10],/すでに道/],['地図の外',[40,5],/地図の外|まだ開いていない/]];   // 拡張42：家は足元のマスで見る（絵の中心は崖にかかることがある）
+  const rv5=await pg.evaluate(()=>window.__clockseed.terrain().riverRowAt(5));   // Ver1.44：川の行は seed で±1動く
+  const cases=[['畑',tileOf(plot),/畑の上/],['施設（製粉所）',[Math.floor((fac.x+8)/16),Math.floor((fac.y+fac.h-6)/16)],/施設|畑・施設/],['家',houseTile,/家|畑・施設/],['川',[5,rv5],/川/],['広場',[3,6],/広場/],['既存の道（石畳）',[7,7],/すでに道/],['既存の道（畑の通路）',[10,10],/すでに道/],['地図の外',[40,5],/地図の外|まだ開いていない/]];   // 拡張42：家は足元のマスで見る（絵の中心は崖にかかることがある）
   const s0=await st(pg);let all=true;const notes=[];
   for(const [name,[x,y],re] of cases){
     const why=await R(pg,'why',x,y);await R(pg,'clearLog');

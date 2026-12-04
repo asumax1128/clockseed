@@ -71,6 +71,7 @@ const findRow=async pg=>{const okSet=await R(pg,'ok');const set=new Set(okSet); 
   const pg=await boot(base(LV[7],{gold:1000}));await pg.locator('#editHud').click();await pg.waitForTimeout(120);await pg.locator('#roadHud').click();await pg.waitForTimeout(200);
   const okSet=await R(pg,'ok');const has=(x,y)=>okSet.includes(x+','+y);
   const row=await findRow(pg);
+  if(row){await H(pg,'camSet',row[2][0]*16+8,row[2][1]*16+8,1.6);await pg.waitForTimeout(300);}   // Ver. 1.45：区画の道がなくなり、見つかる列が画面下の帯の下になることがあるので、列を画面の中央へ
   ok(!!row&&row.every(([x,y])=>has(x,y)),'[敷ける場所] 検算用の草地 '+((row||[]).length)+' マスは敷ける',JSON.stringify(row));
   const g0=(await st(pg)).gold;
   for(const [x,y] of row.slice(0,3))await tap(pg,x,y);
@@ -159,11 +160,10 @@ log('--- 取り除く ---');
   s=await st(pg);const t=await toastTxt(pg);
   ok(s.roads.length===0&&s.gold===g0&&/取り除けません/.test(t),'[取り除けない] 最初からある道（石畳・畑の通路）は取り除けない：「'+t+'」');
   await pg.context().close();
-  // 区画の道（Lv9）
-  const p9=await boot(base(4000,{gold:1000}));await p9.locator('#editHud').click();await p9.waitForTimeout(120);await p9.locator('#roadHud').click();await p9.waitForTimeout(200);
-  const E=(await H(p9,'ext3')).open[0],r0=E.roads[0];await H(p9,'camSet',r0.x*16+8,r0.y*16+8,1);await p9.waitForTimeout(300);
-  await tap(p9,r0.x,r0.y);const t9=await toastTxt(p9);const s9=await st(p9);
-  ok(s9.roads.length===0&&/取り除けません/.test(t9),'[取り除けない] 区画の道も取り除けない');await p9.context().close();
+  // 区画の道（Lv9）：Ver. 1.45 で区画の道は廃止。区画のデータに道が無いことを確かめる
+  const p9=await boot(base(4000,{gold:1000}));
+  const E=(await H(p9,'ext3')).open[0];
+  ok(!E.roads||E.roads.length===0,'[区画の道] Ver. 1.45：区画に自動の道は無い');await p9.context().close();
 }
 
 // ===== ⑤ 歩く =====

@@ -97,10 +97,9 @@ log('--- 区画の形 ---');
   ok(x.lv===15&&x.open.length===7&&x.plots===48,'[Lv15] 区画 7（'+x.open.map(d=>d.label).join('・')+'）・畑 '+x.plots);
   ok(JSON.stringify(x.boundsTiles)==='{"x0":-34,"y0":-12,"x1":42,"y1":24}','[最終形] 地図は x −34〜42 × y −12〜24：'+JSON.stringify(x.boundsTiles));
   const T=16,main=new Set(road.main),plaza='1,5';
-  // 道：区画の道・通路のマスはすべて広場からつながる網（main）に入る
-  const roadTiles=[];for(const D of x.open)for(const r of D.roads)for(let y=r.y;y<r.y+r.h;y++)for(let xx=r.x;xx<r.x+r.w;xx++)roadTiles.push(xx+','+y);
-  const offNet=roadTiles.filter(k=>!main.has(k));
-  ok(main.has(plaza)&&offNet.length===0,'[道] 区画の道 '+roadTiles.length+' マスが、すべて広場からつながっている',offNet.slice(0,5).join(' '));
+  // 道：Ver. 1.45 で区画の道（自動の道）は廃止。区画のデータに道は無く、広場は道の網に入る
+  const dWithRoads=x.open.filter(D=>D.roads&&D.roads.length);
+  ok(main.has(plaza)&&dWithRoads.length===0,'[道] 区画の道は無い（Ver. 1.45：自動の道の廃止）・広場は道の網にある',dWithRoads.map(D=>D.label).join(' '));
   // 畑：区画の四角の中・互いに重ならない・道に面する（上か下のマスが道）・川沿いでない
   const tiles=new Map();let clash=[],notRoad=[],outR=[];
   for(const D of x.open){D.plots.forEach(([px,py],j)=>{const r=D.rect;if(!(px>=r.x0&&px+2<=r.x1&&py>=r.y0&&py+2<=r.y1))outR.push(D.label+j);

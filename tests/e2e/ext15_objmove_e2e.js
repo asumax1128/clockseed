@@ -35,7 +35,7 @@ const g0=(await st()).gold;await tapTile(dest[0],dest[1]);
 let s=await st();ok(s.housePos&&s.housePos.h0&&s.gold===g0-100,'[家] 置けた（housePos記録・−100G）',JSON.stringify(s.housePos&&s.housePos.h0),s.gold);
 await R('set',false);await pg.waitForTimeout(100);
 // ③ 木
-const trees=await R('trees');const tr=trees.find(t=>t.shown);
+const trees=await R('trees');const hs0=await R('houses');const tr=trees.find(t=>t.shown&&!trees.some(q=>q!==t&&q.shown&&Math.abs(q.tx-t.tx)<=1&&Math.abs(q.ty-t.ty)<=2)&&!hs0.some(h=>h.shown&&Math.abs(h.tx-t.tx)<=2&&Math.abs(h.ty-t.ty)<=2))||trees.find(t=>t.shown);   // Ver1.44：林の中の木は手前の木に重なるので、離れて立つ木を選ぶ
 await tapObj(tr.id);
 ok(await pg.isVisible('#objPanel'),'[木] タップでパネルが出る');
 ok((await pg.locator('#objBody').innerText()).includes('10G'),'[木] 費用10Gと出る');

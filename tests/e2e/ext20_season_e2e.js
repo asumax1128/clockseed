@@ -29,7 +29,8 @@ const { chromium } = require('playwright');
   ok(await seasonAt(2027, 10, 29) === '冬', '② 1年後（52週後）も同じ週は冬', await seasonAt(2027, 10, 29));
   ok(await seasonAt(2027, 0, 4) === '春', '② 年をまたいでも周期は続く（1/4の週＝春）', await seasonAt(2027, 0, 4));
 
-  await H('camSet', 264, 300, 2); await pg.waitForTimeout(300);
+  const fa = await pg.evaluate(() => window.__clockseed.terrain().fishAnch[1]);   // Ver1.44：釣り看板は川に追従するので、看板の位置にカメラを合わせる
+  await H('camSet', fa.cx, fa.top - 16, 2); await pg.waitForTimeout(300);
   const fc = await H('fishCenter'); await pg.mouse.click(fc.x, fc.y); await pg.waitForTimeout(350);
   const txt = await pg.locator('#fishBody').innerText();
   ok(txt.includes('今週の季節：') && txt.includes('月曜に変わります'), '③ 釣りパネルに「今週の季節」が表示される');

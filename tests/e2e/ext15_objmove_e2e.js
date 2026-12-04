@@ -10,6 +10,7 @@ const b=await chromium.launch();
 const log=(...a)=>console.log(...a);let fail=0;const ok=(c,msg,...x)=>{log((c?'合格 ':'不合格 ')+msg,...x);if(!c)fail++;};
 const errs=[];
 const ctx=await b.newContext({viewport:{width:1180,height:820}});
+await ctx.addInitScript(()=>localStorage.setItem('clockseed.seedwish','2'));
 const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
 const H=(f,...a)=>pg.evaluate(([f,a])=>window.__clockseed[f](...a),[f,a]);
 const R=(f,...a)=>pg.evaluate(([f,a])=>window.__clockseed.reloc[f](...a),[f,a]);

@@ -101,7 +101,7 @@ const pixelAt = (pg, wx, wy) => pg.evaluate(([wx, wy]) => {
     ok(w[2] > 150 && w[2] > w[0] + 50, '[川] Lv9で東の区画の川（行' + ry + '）が水になっている', w);
     const ry35 = await pg.evaluate(() => window.__clockseed.terrain().riverRowAt(35)); await H(pg, 'camSet', 35 * 16 + 8, ry35 * 16 + 8, 2); await pg.waitForTimeout(300);
     const br = await pixelAt(pg, 35 * 16 + 8, ry35 * 16 + 8);
-    ok(!(br[2] > 150 && br[2] > br[0] + 50), '[川] 脊柱通路（タイル35）の所は橋（水ではない）', br);
+    ok(br[2] > 150 && br[2] > br[0] + 50, '[川] Ver1.44：区画の通路と通路の橋は廃止したので、タイル35も川（水）', br);
     await ctx.close();
   }
   {

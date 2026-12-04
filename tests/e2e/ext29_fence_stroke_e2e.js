@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
     return null;
   }, n);
 
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.44', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.45', '① タイトルは Ver. 1.41');
 
   // ===== ② 補間：5マスを一気に飛ばす =====
   const row = await freeRow(5);

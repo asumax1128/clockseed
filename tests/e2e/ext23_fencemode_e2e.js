@@ -25,7 +25,7 @@ const { chromium } = require('playwright');
   const wood = () => pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).storage.wood || 0);
   const nFences = async () => (await R(pg, 'fences')).length;
 
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.44', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.45', '① タイトルは Ver. 1.41');
   ok(await pg.locator('#editHud').isVisible(), '① 「編集」ボタンが見える');
   await pg.locator('#editHud').click(); await pg.waitForTimeout(150);
   ok(await pg.locator('#fenceHud').isVisible(), '① 編集バーに「柵」ボタンが見える');

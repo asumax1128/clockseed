@@ -41,7 +41,7 @@
     box-shadow:0 -4px 0 0 var(--frame),0 4px 0 0 var(--frame),-4px 0 0 0 var(--frame),4px 0 0 0 var(--frame),
       inset 0 4px 0 0 var(--panel-hi),inset 0 -4px 0 0 var(--panel-lo),0 8px 0 0 #0003}
 
-  #topbar{display:flex;align-items:center;gap:0 8px;flex-wrap:wrap}
+  #topbar{display:flex;align-items:center;gap:0 8px;flex-wrap:nowrap}   /* 拡張43：倉庫の帯が増えても上の帯が2段にならないように（帯の中身は横スクロールで見る） */
   #title{padding:4px 12px;font-size:20px;font-weight:bold;letter-spacing:.14em;display:flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer}   /* 拡張34：タップでタイトルへ戻る */
   #title img{width:24px;height:24px}
   #fastBadge{background:#b8503c;color:#fff4e4;padding:1px 6px;font-size:11px;letter-spacing:.05em;display:none}
@@ -51,8 +51,9 @@
   #expText{font-size:13px;color:var(--ink-soft);min-width:42px}
   #gold{display:flex;align-items:center;gap:6px;padding:4px 14px;font-weight:bold;font-size:20px}
   #gold img{width:26px;height:26px}
-  #warehouse{display:flex;align-items:center;gap:9px;padding:4px 12px;font-weight:bold;font-size:18px;
+  #warehouse{display:flex;align-items:center;gap:9px;padding:4px 12px;font-weight:bold;font-size:18px;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
     border:0;font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+  #warehouse::-webkit-scrollbar{display:none}
   #warehouse .ttl{font-size:13px;color:var(--ink-soft);letter-spacing:.12em}
   .stock{display:flex;align-items:center;gap:4px}
   .stock img{width:26px;height:26px}
@@ -281,7 +282,7 @@
   .spbtns .tp-entry{background:#e0f5ea}.spbtns .tp-entry b{font-size:13px;line-height:1.25}
   .spbtns .fxf-entry{background:#e8e4ff}
   #tradeHud{padding:6px 10px;font-size:13px}#tradeHud.locked{opacity:.6;font-size:11px}
-  #roadHud,#moveHud,#fenceHud,#editHud,#buildHud{padding:6px 10px;font-size:13px}#roadHud[aria-pressed="true"],#moveHud[aria-pressed="true"],#fenceHud[aria-pressed="true"],#editHud[aria-pressed="true"]{background:#ffe9a8;box-shadow:inset 0 0 0 3px #e0a23a}#roadHud:disabled,#moveHud:disabled,#fenceHud:disabled,#editHud:disabled,#buildHud:disabled{opacity:.55}
+  #roadHud,#moveHud,#fenceHud,#bridgeHud,#editHud,#buildHud{padding:6px 10px;font-size:13px}#roadHud[aria-pressed="true"],#moveHud[aria-pressed="true"],#fenceHud[aria-pressed="true"],#bridgeHud[aria-pressed="true"],#editHud[aria-pressed="true"]{background:#ffe9a8;box-shadow:inset 0 0 0 3px #e0a23a}#roadHud:disabled,#moveHud:disabled,#fenceHud:disabled,#bridgeHud:disabled,#editHud:disabled,#buildHud:disabled{opacity:.55}
   /* 道づくりモード（拡張4）：上に帯を出し、畑・作物ボタンは操作できない見た目に */
   #roadBar,#moveBar,#fenceBar,#editBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--topH,86px) + 6px);z-index:30;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 16px);padding:6px 8px 6px 14px;background:#fff1c8;color:#5a3a22;box-shadow:0 0 0 3px #e0a23a,0 4px 10px #0006;border-radius:10px}
   #decorStoreList .drow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed #c8b290}#decorStoreList .drow img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}#decorStoreList .drow .dn{flex:1;font-weight:bold}#decorStoreList .drow .dn small{display:block;font-weight:normal;font-size:11px;color:#7a5a3a}#decorStoreList .dcnt{font-weight:bold;white-space:nowrap}#decorStoreList .dempty{padding:14px 6px;text-align:center;color:#7a5a3a}#decorStorePanel .box{max-height:80vh;overflow:auto;max-width:520px;width:100%}#decorStoreList .drow .dn{text-align:left}
@@ -441,7 +442,7 @@
     #dexHud{order:6;flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:13px}
     #gachaHud{order:7;flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:13px}
     #tradeHud{order:8;flex:0 1 auto;min-width:0;min-height:40px;padding:2px 8px;font-size:12px;white-space:normal;line-height:1.15;text-align:center}#tradeHud.locked{font-size:10px}
-    #roadHud,#moveHud,#fenceHud,#editHud,#buildHud{flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:12px}
+    #roadHud,#moveHud,#fenceHud,#bridgeHud,#editHud,#buildHud{flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:12px}
     #tradeHud .tlk{display:block;font-size:9px;opacity:.85}
     #drillHud img,#dexHud img,#gachaHud img{width:16px;height:16px}#drillHud span,#dexHud span,#gachaHud span{gap:2px}
     #logLine{order:8;flex:1 1 100%;max-width:none;min-width:0;min-height:40px;font-size:13px;padding:2px 10px}
@@ -677,7 +678,7 @@
 <div id="buffLine" class="pix" style="display:none"></div>
 <span id="topBrk" aria-hidden="true"></span>
 <div id="visitBar" class="pix" style="display:none"><span id="visitText"></span><button class="tool pix act" id="visitEnd">見学を終わる</button></div>
-<div id="editBar" class="pix" style="display:none"><span class="rbt"><b>町の編集</b></span><button id="roadHud" class="pix" aria-pressed="false" title="道づくり（草地に道を敷く・1マス10G）"><span id="roadHudText">道づくり</span></button><button id="fenceHud" class="pix" aria-pressed="false" title="柵モード（なぞって一気に置く・片付ける）"><span id="fenceHudText">柵</span></button><button id="moveHud" class="pix" aria-pressed="false" title="引越し（施設・家・木・飾り・畑を別の空き地へ動かす）"><span id="moveHudText">引越し</span></button></div>
+<div id="editBar" class="pix" style="display:none"><span class="rbt"><b>町の編集</b></span><button id="roadHud" class="pix" aria-pressed="false" title="道づくり（草地に道を敷く・1マス10G）"><span id="roadHudText">道づくり</span></button><button id="fenceHud" class="pix" aria-pressed="false" title="柵モード（なぞって一気に置く・片付ける）"><span id="fenceHudText">柵</span></button><button id="bridgeHud" class="pix" aria-pressed="false" title="橋づくり（川のマスに橋を架ける）"><span id="bridgeHudText">橋</span></button><button id="moveHud" class="pix" aria-pressed="false" title="引越し（施設・家・木・飾り・畑を別の空き地へ動かす）"><span id="moveHudText">引越し</span></button></div>
 <div id="moveBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b>引越しモード中</b><small id="moveBarTip"></small></span><span id="moveBarGold" class="rbg"></span><button id="moveFence" class="tool pix" style="display:none">柵を買う（10G）</button><button id="moveStow" class="tool pix" style="display:none">しまう（無料）</button><button id="moveCancel" class="tool pix" style="display:none">やめる</button><button id="moveExit" class="tool pix act">引越しを終わる</button></div>
 </div>
 <canvas id="world" aria-label="みんなのときまきタウンの町（畑と時計塔）"></canvas>
@@ -815,7 +816,7 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.41</div>
+  <div class="tver">Ver. 1.42</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -829,7 +830,9 @@
   <div class="row" style="justify-content:center;gap:12px"><button class="tool pix act" id="resetYes">消して始める</button><button class="tool pix" id="resetNo">やめる</button></div>
 </div></div>
 <div id="roadBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b>道づくりモード中</b><small id="roadBarTip">草地のマスをタップ（なぞる）で道を敷く（1マス10G）／自分で敷いた道をタップで取り除く（返金なし）／畑・施設の操作はできません</small></span><span id="roadTypes"></span><span id="roadBarGold" class="rbg"></span><button id="roadExit" class="tool pix act">道づくりを終わる</button></div>
-<div id="fenceBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b>柵モード中</b><small id="fenceBarTip">草地をタップ（なぞる）で柵を置く（1マス10G）／自分の柵をタップ（なぞる）で片付ける（無料・返金なし）／畑・施設の操作はできません</small></span><span id="fenceBarGold" class="rbg"></span><button id="fenceExit" class="tool pix act">柵モードを終わる</button></div>
+<div id="fenceBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b>柵モード中</b><small id="fenceBarTip">草地をタップ（なぞる）で柵を置く（1マス木材×1）／自分の柵をタップ（なぞる）で片付ける（無料・返金なし）／畑・施設の操作はできません</small></span><span id="fenceBarGold" class="rbg"></span><button id="fenceExit" class="tool pix act">柵モードを終わる</button></div>
+<div id="bridgeBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b>橋づくりモード中</b><small id="bridgeBarTip"></small></span><span id="bridgeMats"></span><span id="bridgeBarInv" class="rbg"></span><button id="bridgeExit" class="tool pix act">橋づくりを終わる</button></div>
+<div id="plantBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b>植樹モード中</b><small id="plantBarTip"></small></span><span id="plantBarInv" class="rbg"></span><button id="plantExit" class="tool pix act">植樹を終わる</button></div>
 <div id="toast" class="pix"></div>
 <div id="rotateNotice" role="alertdialog" aria-live="assertive" aria-label="スマホは縦画面で遊んでね">
   <div class="rn-box">
@@ -2438,7 +2441,7 @@
 (() => {
   'use strict';
   const SAVE_KEY = 'clockseed.save';
-  const SAVE_VERSION = 23;             // 15：施設の加工が job（1件）から jobs（進化Lvと同じ数まで同時）になった／16：町Lv9以降と新区画（畑の配列が24より長くなる）／17：自分で敷いた道（roads：[x,y] のマス）／18：施設の引越し（facPos・housePos・treePos・decorLay：動かした施設・家・木・飾りの位置）／19：ドリルの段階を A〜F の6段階に再編（タイプ別の成績のIDを付け替え）／20：畑の引越し（plotPos：動かした畑の位置）／21：柵のパーツ化（fences：[x,y] のマス。無いセーブは今までの柵の輪から生成）／22：道の種類（roads：[x,y] は土の道、3要素目が種類番号 1＝石の道・2＝道路）／23：町のseedと地形（seed・terrainV。川の形・森の濃さ・家の位置は seed から決まる。旧セーブは従来地形のまま移行）
+  const SAVE_VERSION = 24;             // 15：施設の加工が job（1件）から jobs（進化Lvと同じ数まで同時）になった／16：町Lv9以降と新区画（畑の配列が24より長くなる）／17：自分で敷いた道（roads：[x,y] のマス）／18：施設の引越し（facPos・housePos・treePos・decorLay：動かした施設・家・木・飾りの位置）／19：ドリルの段階を A〜F の6段階に再編（タイプ別の成績のIDを付け替え）／20：畑の引越し（plotPos：動かした畑の位置）／21：柵のパーツ化（fences：[x,y] のマス。無いセーブは今までの柵の輪から生成）／22：道の種類（roads：[x,y] は土の道、3要素目が種類番号 1＝石の道・2＝道路）／23：町のseedと地形（seed・terrainV。川の形・森の濃さ・家の位置は seed から決まる。旧セーブは従来地形のまま移行）／24：橋（bridges：自分で架けた橋のマスと材料）と林業（trees：植えた木・cutTrees：切った自然木・sapStock：苗木の在庫）
   const MAX_PLOTS = 24;                // 区画の最大数（町Lv8で24）
   const ORDER_COUNT = 3;               // 同時に出る注文の数
   const ORDER_MIN = 3, ORDER_MAX = 9;  // 生の作物の注文の個数の範囲
@@ -2482,16 +2485,17 @@
     mill:    { name: '製粉所',   unlockLv: 2, cost: 100, buildMs: 3 * 60 * 1000, buildText: '石を積んでいます…' },
     kitchen: { name: 'キッチン', unlockLv: 2, cost: 150, buildMs: 5 * 60 * 1000, buildText: '板を打っています…' },
     bakery:     { name: 'パン屋',     unlockLv: 3, cost: 300,  buildMs: 10 * 60 * 1000,  buildText: 'かまどを据えています…' },
+    sawmill:    { name: '製材所',     unlockLv: 3, cost: 400,  buildMs: 15 * 60 * 1000,  buildText: '丸太を積んでいます…' },
     ranch:      { name: '牧場',       unlockLv: 4, cost: 400,  buildMs: 15 * 60 * 1000,  buildText: '牛舎を建てています…' },
     coop:       { name: '養鶏場',     unlockLv: 5, cost: 600,  buildMs: 20 * 60 * 1000,  buildText: '鶏小屋を建てています…' },
     dairy:      { name: '乳製品工房', unlockLv: 4, cost: 500,  buildMs: 20 * 60 * 1000,  buildText: '樽を運び込んでいます…' },
     jam:        { name: 'ジャム工房', unlockLv: 5, cost: 800,  buildMs: 30 * 60 * 1000,  buildText: '大鍋を据えています…' },
-    restaurant: { name: 'レストラン', unlockLv: 6, cost: 1500, buildMs: 60 * 60 * 1000,  buildText: 'テーブルを並べています…' },
-    cake:       { name: 'ケーキ屋',   unlockLv: 7, cost: 2500, buildMs: 120 * 60 * 1000, buildText: 'ショーケースを磨いています…' },
-    furnace:    { name: 'かまど',     unlockLv: 6, cost: 1200, buildMs: 45 * 60 * 1000,   buildText: '窯を築いています…' },
-    apiary:     { name: '養蜂場',     unlockLv: 9, cost: 4000, buildMs: 150 * 60 * 1000,  buildText: '巣箱を並べています…' },
-    orchard:    { name: '果樹園',     unlockLv: 10, cost: 5000, buildMs: 180 * 60 * 1000, buildText: '苗木を植えています…' },
-    museum:  { name: '博物館',   unlockLv: 6, cost: 2000, buildMs: 90 * 60 * 1000,  buildText: '本棚を運び込んでいます…' },
+    restaurant: { name: 'レストラン', unlockLv: 6, cost: 1500, wood: 6, buildMs: 60 * 60 * 1000,  buildText: 'テーブルを並べています…' },
+    cake:       { name: 'ケーキ屋',   unlockLv: 7, cost: 2500, wood: 6, buildMs: 120 * 60 * 1000, buildText: 'ショーケースを磨いています…' },
+    furnace:    { name: 'かまど',     unlockLv: 6, cost: 1200, wood: 4, buildMs: 45 * 60 * 1000,   buildText: '窯を築いています…' },
+    apiary:     { name: '養蜂場',     unlockLv: 9, cost: 4000, wood: 6, buildMs: 150 * 60 * 1000,  buildText: '巣箱を並べています…' },
+    orchard:    { name: '果樹園',     unlockLv: 10, cost: 5000, wood: 8, buildMs: 180 * 60 * 1000, buildText: '苗木を植えています…' },
+    museum:  { name: '博物館',   unlockLv: 6, cost: 2000, wood: 5, buildMs: 90 * 60 * 1000,  buildText: '本棚を運び込んでいます…' },
   };
   // 施設の進化（段階8a）：最大Lv3。加工時間の割合（%）と、進化の費用（建設費×2／×4、10G単位に切り上げ）
   const EVO_MAX = 3, EVO_PCT = { 1: 100, 2: 85, 3: 70 };
@@ -2569,6 +2573,17 @@
                 product: { key: 'ajam', name: 'りんごジャム', icon: 'ic_ajam', qty: 1, price: 280, orderExp: 32, orderQty: [2, 5] } },
     mjam:     { building: 'jam', unlockLv: 10, inputs: { peach: 3 }, ms: 12 * 60 * 1000,
                 product: { key: 'mjam', name: 'ももジャム', icon: 'ic_mjam', qty: 1, price: 330, orderExp: 35, orderQty: [2, 5] } },
+    // 林業（拡張43）：製材所は丸太を木材にし、木工品も作る。炭はかまどで木材から
+    wood:     { building: 'sawmill', inputs: { log: 1 }, ms: 8 * 60 * 1000,
+                product: { key: 'wood', name: '木材', icon: 'ic_wood', qty: 2, price: 40, orderExp: 14, orderQty: [2, 6] } },
+    woodsign: { building: 'sawmill', inputs: { wood: 2 }, ms: 15 * 60 * 1000,
+                product: { key: 'woodsign', name: '木の看板', icon: 'ic_wsign', qty: 1, price: 260, orderExp: 28, orderQty: [1, 3] } },
+    woodchair: { building: 'sawmill', inputs: { wood: 2 }, ms: 20 * 60 * 1000,
+                product: { key: 'woodchair', name: '木の椅子', icon: 'ic_wchair', qty: 1, price: 300, orderExp: 30, orderQty: [1, 3] } },
+    woodbench: { building: 'sawmill', inputs: { wood: 3 }, ms: 30 * 60 * 1000,
+                product: { key: 'woodbench', name: '木のベンチ', icon: 'ic_wbench', qty: 1, price: 480, orderExp: 36, orderQty: [1, 2] } },
+    charcoal: { building: 'furnace', unlockLv: 6, inputs: { wood: 2 }, ms: 20 * 60 * 1000,
+                product: { key: 'charcoal', name: '炭', icon: 'ic_charcoal', qty: 1, price: 150, orderExp: 26, orderQty: [2, 5] } },
     // 鉱物（拡張18）：鉱山の素材を加工する。素材も加工品も注文には出ない（itemAvailable の noOrder と材料チェックで鉱物ライン全体が注文外）
     copper_bar: { building: 'furnace', unlockLv: 6, inputs: { copper_ore: 2 }, ms: 20 * 60 * 1000,
                 product: { key: 'copper_bar', name: '銅の延べ棒', icon: 'ic_cubar', qty: 1, price: 260, orderExp: 30, orderQty: [1, 2] } },
@@ -2644,6 +2659,7 @@
   // 素材（拡張18）：鉱山で掘れるもの。作物でも加工品でもないので専用テーブルから登録する。注文には出ない（noOrder）
   const MATERIALS = {
     stone:      { name: '石',     icon: 'ic_stone', price: 10 },
+    log:        { name: '丸太',   icon: 'ic_log', price: 30, noOrder: false, unlockLv: 2, orderQty: [2, 6], orderExp: 12 },   // 拡張43：林業の素材。素材では唯一、町の注文に出る
     copper_ore: { name: '銅鉱石', icon: 'ic_cuore', price: 60 },
     iron_ore:   { name: '鉄鉱石', icon: 'ic_feore', price: 120 },
     silver_ore: { name: '銀鉱石', icon: 'ic_agore', price: 250 },
@@ -2651,6 +2667,14 @@
     gem:        { name: '宝石',   icon: 'ic_gem',   price: 1200 },
   };
   for (const [k, m] of Object.entries(MATERIALS)) ITEMS[k] = Object.assign({ noOrder: true, material: true, unlockLv: 6, orderQty: [1, 1], orderExp: 0 }, m);
+  // 木の種類（拡張43・林業）：植えて、数日で成木になり、伐採すると丸太が手に入る。kind は見た目の元になる自然木
+  const TREE_SP = {
+    tquick:  { name: 'はやての木', price: 100, growMs: 2 * 24 * 3600 * 1000, logs: 2, kind: 'pine' },
+    toak:    { name: 'ふつうの木', price: 150, growMs: 3 * 24 * 3600 * 1000, logs: 3, kind: 'oak' },
+    tbig:    { name: 'おおきな木', price: 250, growMs: 5 * 24 * 3600 * 1000, logs: 6, kind: 'oak', big: true },
+    tsakura: { name: 'さくらの木', price: 300, growMs: 4 * 24 * 3600 * 1000, logs: 3, kind: 'oak', sakura: true },
+  };
+  const ptreeStage = tr => { const sp = TREE_SP[tr.sp]; if (!sp) return 2; const a = (now() - tr.at) / (sp.growMs / FAST); return a >= 1 ? 2 : a >= .5 ? 1 : 0; };   // 拡張43：植えた木の段階（0 苗・1 若木・2 成木）
   // 魚（拡張19）：釣りで手に入る素材。注文には出ない（noOrder）。ヌシ（金のコイ）は品目にせず記録制（FISH_NUSHI）
   const FISH_ITEMS = {
     dojou:    { name: 'ドジョウ',     icon: 'ic_dojou',    price: 30 },
@@ -2788,7 +2812,7 @@
   const plotName = i => (i < PLOT_NAMES.length ? PLOT_NAMES[i] : district(distOfPlot(i)).label + (i - DIST_PLOT_OFF[distOfPlot(i)] + 1));   // 新区画の畑は「東1」〜「東8」「西の奥3」など
   // 施設の敷地（2×2タイルの左上）
   const FACILITY_TILES = { mill: { tx: 15, ty: 2 }, kitchen: { tx: 12, ty: 2 }, bakery: { tx: 22, ty: 4 }, jam: { tx: 24, ty: 4 },
-                           restaurant: { tx: 22, ty: 9 }, cake: { tx: 27, ty: 9 }, ranch: { tx: 9, ty: -5 }, dairy: { tx: 13, ty: -5 }, coop: { tx: 17, ty: -5 }, furnace: { tx: 18, ty: 2 },
+                           restaurant: { tx: 22, ty: 9 }, cake: { tx: 27, ty: 9 }, ranch: { tx: 9, ty: -5 }, dairy: { tx: 13, ty: -5 }, coop: { tx: 17, ty: -5 }, sawmill: { tx: 20, ty: -5 }, furnace: { tx: 18, ty: 2 },
                            apiary: { tx: 22, ty: 16 }, orchard: { tx: 25, ty: 16 }, museum: { tx: 24, ty: -4 } };
   const FACILITY_HOME = JSON.parse(JSON.stringify(FACILITY_TILES));   // 拡張5：施設の引越し前の位置。動かした位置は state.facPos（FACILITY_TILES はそれを写して使う）
   // ---------- 隣接ルール（10%短縮）----------
@@ -2993,7 +3017,7 @@
   function freshState() {
     const st = { saveVersion: SAVE_VERSION, seed: rollSeed(), terrainV: 1, plots: Array(MAX_PLOTS).fill(null),
                  storage: {}, gold: 0, townExp: 0, orders: [], orderIds: [], nextOrder: null, buildings: {}, drill: freshDrill(), gacha: window.ClockseedGacha.freshState(),
-                 buffs: freshBuffs(), helpers: freshHelpers(), decor: { treeAt: 0 }, roads: [], facPos: {}, housePos: {}, treePos: {}, plotPos: {}, fences: null,
+                 buffs: freshBuffs(), helpers: freshHelpers(), decor: { treeAt: 0 }, roads: [], bridges: [], trees: [], cutTrees: [], sapStock: {}, facPos: {}, housePos: {}, treePos: {}, plotPos: {}, fences: null,
                  trade: { uid: window.ClockseedCode.randomId(6), stock: {}, received: [] },
                  plotWip: {}, lvNote: null,
                  mine: freshMine(),
@@ -3109,6 +3133,23 @@
           seen.add(k); const rt = (r[2] === 1 || r[2] === 2) ? r[2] : 0; s.roads.push(rt ? [r[0], r[1], rt] : [r[0], r[1]]);   // 拡張16：種類（無い・不正なら土の道）
         }
       }
+      if (Array.isArray(d.bridges)) {   // 拡張43：自分で架けた橋（{x, y, k:'w' 木／'s' 石}）
+        const seen = new Set();
+        for (const r of d.bridges) {
+          if (!r || !Number.isInteger(r.x) || !Number.isInteger(r.y) || Math.abs(r.x) > 2000 || Math.abs(r.y) > 2000) continue;
+          const k = r.x + ',' + r.y; if (seen.has(k) || s.bridges.length >= 400) continue;
+          seen.add(k); s.bridges.push({ x: r.x, y: r.y, k: r.k === 's' ? 's' : 'w' });
+        }
+      }
+      if (Array.isArray(d.trees)) {   // 拡張43：植えた木（{id, sp, tx, ty, at}）
+        for (const r of d.trees) {
+          if (!r || typeof r.id !== 'string' || typeof r.sp !== 'string' || !Number.isInteger(r.tx) || !Number.isInteger(r.ty) || !Number.isFinite(r.at)) continue;
+          if (s.trees.length >= 400) break;
+          s.trees.push({ id: r.id, sp: r.sp, tx: r.tx, ty: r.ty, at: r.at });
+        }
+      }
+      if (Array.isArray(d.cutTrees)) for (const id of d.cutTrees) { if (typeof id === 'string' && s.cutTrees.length < 2000) s.cutTrees.push(id); }   // 拡張43：切った自然木の id
+      if (d.sapStock && typeof d.sapStock === 'object' && !Array.isArray(d.sapStock)) for (const k of Object.keys(d.sapStock)) { const n = d.sapStock[k]; if (Number.isInteger(n) && n > 0) s.sapStock[k] = Math.min(999, n); }   // 拡張43：苗木の在庫
       // 拡張5：動かした施設の位置（version 18〜）。version 17 以前は「動かしていない（今までどおりの位置）」から。施設の名前と整数の座標だけを取り込む
       if (d.facPos && typeof d.facPos === 'object' && !Array.isArray(d.facPos)) {
         for (const k of BUILDING_KEYS) { const q = d.facPos[k]; if (q && Number.isInteger(q.tx) && Number.isInteger(q.ty) && Math.abs(q.tx) <= 2000 && Math.abs(q.ty) <= 2000) s.facPos[k] = { tx: q.tx, ty: q.ty }; }
@@ -3291,8 +3332,10 @@
   function startBuild(key) {
     const B = BUILDINGS[key];
     if (!B || townLevel() < B.unlockLv || state.buildings[key] || state.gold < B.cost) return false;
+    if (B.wood && (state.storage.wood || 0) < B.wood) return false;   // 拡張43：施設の一部は木材も要る
     const t = now();
     state.gold -= B.cost;
+    if (B.wood) state.storage.wood -= B.wood;
     state.buildings[key] = { startedAt: t, builtAt: t + B.buildMs / FAST, jobs: [], lv: 1 };
     save(); return true;
   }
@@ -4005,6 +4048,8 @@
   // 道の網は、広場からつながっているマスだけ（畑のあいだの別の通路など、つながっていない道は使わない）。目的地が道に面していなければ、最寄りの道のマスまで
   const tkey = (x, y) => x + ',' + y;
   // 自分で敷いた道（拡張4）：state.roads から作るマスの集合。変わったら roadsDirty を立てて、地面と道の網を作り直す
+  let BRIDGES = new Set(), BRIDGEK = new Map(), bridgesRef = null, bridgeVer = 0;   // 拡張43：自分で架けた橋のマスと材料。tileAt で川の上に橋として重ねる
+  function syncBridges() { BRIDGES = new Set(); BRIDGEK = new Map(); for (const b of (state.bridges || [])) { const k = b.x + ',' + b.y; BRIDGES.add(k); BRIDGEK.set(k, b.k); } bridgesRef = state.bridges; bridgeVer++; }
   let OWNR = new Set(), OWNT = new Map(), ownRoadsRef = null, roadsDirty = false;   // OWNT（拡張16）：自分の道の種類（マス→種類番号）
   function syncOwnRoads() { OWNR = new Set(); OWNT = new Map(); for (const r of (state.roads || [])) { const k = tkey(r[0], r[1]); OWNR.add(k); OWNT.set(k, (r[2] === 1 || r[2] === 2) ? r[2] : 0); } ownRoadsRef = state.roads; for (const k in roadCache) delete roadCache[k]; }
   const roadCache = {};
@@ -4084,7 +4129,21 @@
       }
     }
     const riverRowAt = x => rowArr[Math.max(X0, Math.min(X1, x)) - X0];
-    const isRiver = (x, y) => y === riverRowAt(x) || y === riverRowAt(x) + 1;
+    // 拡張43：川の向き（seed の町だけ縦もありうる。legacy は横）。縦は基準列28、畑と通路の帯（y 4〜19）は列28に固定し、それ以外は列28〜29を緩やかに蛇行
+    const orient = v1 ? (rngFrom((seed ^ 0x9e37) >>> 0)() < .5 ? 'h' : 'v') : 'h';
+    const Y0 = -12, Y1 = 24, colArr = [];
+    if (orient === 'v') {
+      const r = rngFrom((seed ^ 0x31cd) >>> 0);
+      let c = 28, run = 99;
+      for (let y = Y0; y <= Y1; y++) {
+        if (y >= 4 && y <= 19) c = 28;
+        else if (run >= 3) { const d = r(); if (d < .32 && c > 28) c--; else if (d > .68 && c < 29) c++; run = 0; }
+        colArr.push(c); run++;
+      }
+    }
+    const riverColAt = y => orient === 'v' ? colArr[Math.max(Y0, Math.min(Y1, y)) - Y0] : 28;
+    const isRiver = (x, y) => orient === 'v' ? (x === riverColAt(y) || x === riverColAt(y) + 1) : (y === riverRowAt(x) || y === riverRowAt(x) + 1);
+    const farSide = (x, y) => orient === 'v' ? x > riverColAt(y) + 1 : y > riverRowAt(x) + 1;   // 川の向こう側（横＝南、縦＝東）
     const forestF = v1 ? .6 + rngFrom((seed ^ 0x77c1) >>> 0)() * .9 : 1;   // 森の濃さ（0.6〜1.5。濃い seed は林業の当たり）
     // 家の位置（seed の町だけ。legacy は authored のまま）
     const housePos = {};
@@ -4096,7 +4155,7 @@
       for (const z of LAYOUT.keepClear) ban(z.x, z.y, z.w, z.h, 0);
       for (const [x, y] of PLOT_TILES) { ban(x, y, 2, 2, 0); ban(x - 1, y + 1, 3, 1); }
       for (const k of Object.keys(FACILITY_TILES)) { const f = FACILITY_TILES[k]; ban(f.tx - 1, f.ty - 1, 4, 4, 0); }   // 施設の敷地＋1マス（従来の keepClear と同じ余白。絵の重なりは従来レイアウトにもある範囲で許す）
-      for (let x = X0; x <= X1; x++) for (let y = 19; y <= 24; y++) if (isRiver(x, y)) ban(x, y, 1, 1, 1);
+      for (let x = X0; x <= X1; x++) for (let y = Y0; y <= Y1; y++) if (isRiver(x, y)) ban(x, y, 1, 1, 1);
       const dists = [];
       for (let d = 0; d < DIST_COUNT; d++) { const D = district(d); dists.push(D);
         for (const r of D.roads) ban(r.x, r.y, r.w, r.h, 1);
@@ -4111,22 +4170,23 @@
         return true;
       };
       const zones = [];
-      const ok = (tx, ty) => {
+      const ok = (tx, ty, banFar) => {
         for (let yy = ty; yy < ty + 2; yy++) for (let xx = tx; xx < tx + 2; xx++) if (!groundOk(xx, yy) || blocked.has(xx + ',' + yy)) return false;
+        if (banFar && (farSide(tx, ty) || farSide(tx + 1, ty + 1))) return false;   // 拡張43：本町の家は川の向こうに建たない（区画の家は区画ごと向こう側がありうるので対象外）
         return !zones.some(z => tx - 1 < z.x + z.w && z.x < tx + 2 && ty - 1 < z.y + z.h && z.y < ty + 2);
       };
       const hr = rngFrom((seed ^ 0xbeef) >>> 0);
-      const roll = (hid, region, home) => {
+      const roll = (hid, region, home, banFar) => {
         for (let t = 0; t < 500; t++) {
           const tx = region.x0 + Math.floor(hr() * (region.x1 - region.x0 - 1)), ty = region.y0 + Math.floor(hr() * (region.y1 - region.y0 - 1));
-          if (ok(tx, ty)) { housePos[hid] = { tx, ty }; zones.push({ x: tx - 1, y: ty - 1, w: 3, h: 3 }); return; }
+          if (ok(tx, ty, banFar)) { housePos[hid] = { tx, ty }; zones.push({ x: tx - 1, y: ty - 1, w: 3, h: 3 }); return; }
         }
         housePos[hid] = { tx: home.tx, ty: home.ty }; zones.push({ x: home.tx - 1, y: home.ty - 1, w: 3, h: 3 });
       };
-      LAYOUT.houses.forEach((h, i) => { const B = BOUNDS0(h.lv); roll('h' + i, { x0: B.x0, y0: B.y0, x1: B.x1, y1: B.y1 }, h); });
+      LAYOUT.houses.forEach((h, i) => { const B = BOUNDS0(h.lv); roll('h' + i, { x0: B.x0, y0: B.y0, x1: B.x1, y1: B.y1 }, h, true); });
       for (let d = 0; d < DIST_COUNT; d++) { const D = dists[d], R = D.rect; D.houses.forEach((h, j) => roll('d' + d + '-' + j, { x0: R.x0 + 1, y0: R.y0 + 1, x1: R.x1 - 1, y1: R.y1 - 1 }, h)); }
     }
-    return { seed, v1, riverRowAt, isRiver, forestF, housePos };
+    return { seed, v1, orient, riverRowAt, riverColAt, isRiver, farSide, forestF, housePos };
   })();
 
 
@@ -4791,6 +4851,21 @@
     return gridRows(g);
   })();
   SPR_SRC.kitchen_site = SPR_SRC.mill_site;
+  SPR_SRC.sawmill = (() => {                                   // 製材所：木の壁の小屋＋丸鋸＋丸太の山
+    const W = 36, H = 40, g = mkGrid(W, H);
+    const rect = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) g[j][i] = c; };
+    rect(5, 18, 26, 20, 'W'); rect(20, 18, 11, 20, 'V');
+    for (let x = 9; x < 31; x += 4) rect(x, 18, 1, 20, 'V');
+    rect(5, 26, 26, 1, 'V'); rect(5, 33, 26, 1, 'V');
+    for (let y = 6; y <= 17; y++) { const hw = Math.round(2 + (y - 6) * 15 / 11); for (let x = 18 - hw; x < 18 + hw; x++) g[y][x] = (y % 2 === 0) ? 'u' : 't'; g[y][18 - hw] = 'X'; g[y][18 + hw - 1] = 'X'; }
+    rect(2, 17, 32, 2, 'X'); rect(2, 17, 32, 1, 't');
+    rect(8, 27, 7, 11, 'X'); rect(9, 28, 5, 10, 'u');
+    rect(21, 22, 7, 6, 'X'); rect(22, 23, 5, 4, 'i');
+    for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) { const dx = i - 4, dy = j - 4, d2 = dx * dx + dy * dy; if (d2 <= 18) g[27 + j][24 + i] = d2 <= 2 ? 'v' : '~'; }
+    rect(3, 34, 12, 3, 'O'); rect(3, 34, 12, 1, 'N'); rect(4, 37, 9, 2, 'O'); rect(4, 37, 9, 1, 'N');
+    rect(4, 38, 28, 1, 'B'); rect(4, 39, 28, 1, 'm');
+    return gridRows(g);
+  })();
 
   // ======== 段階5：作物5種（3段階）・品目アイコン・施設6棟・家・屋台・牛 ========
   Object.assign(SPR_SRC, {
@@ -4873,6 +4948,13 @@
   const barIc = (a, b) => ['............', '............', '............', '....' + a + a + a + a + '....', '...' + a + a + a + a + a + a + '...', '..' + a + b + a + a + b + a + a + '..', '..' + a + a + a + a + a + a + a + '..', '...' + b + b + b + b + '...', '............', '............', '............', '............'];
   SPR_SRC.ic_cubar = barIc('%', '&'); SPR_SRC.ic_febar = barIc('~', 'v'); SPR_SRC.ic_agbar = barIc('L', 'i'); SPR_SRC.ic_aubar = barIc('z', '8');
   SPR_SRC.ic_gem = ['............', '.....ii.....', '....iAAi....', '...iAAAAi...', '..iAAiiAAi..', '..iAAAAAi...', '...iAAAi....', '....iAi.....', '.....i......', '............', '............', '............'];
+  SPR_SRC.ic_log = ['............', '............', '............', '..OOOOOOOO..', '.ONNNNNNNN..', 'ONMMMMMMMM..', 'ONMMMMMMMM..', '.ONNNNNNNN..', '..OOOOOOOO..', '............', '............', '............'];
+  SPR_SRC.ic_wood = ['............', '............', '.MMMMMMMMM..', '.MNMMMNMMX..', '.MMMMMMMMM..', '.MMMMMMMMM..', '..MMMMMMMM..', '.MNMMMNMMX..', '.MMMMMMMMM..', '............', '............', '............'];
+  SPR_SRC.ic_charcoal = ['............', '............', '....0000....', '..00000000..', '.00~000000..', '.0000000~0..', '..00000000..', '...000000...', '............', '............', '............', '............'];
+  SPR_SRC.ic_wsign = ['............', '..MMMMMMMM..', '..MNXXXXNM..', '..MMMMMMMM..', '.....XX.....', '.....XX.....', '.....XX.....', '....XXXX....', '............', '............', '............', '............'];
+  SPR_SRC.ic_wchair = ['............', '..MM........', '..MM........', '..MMMMMMM...', '..MMMMMMM...', '..MM...MM...', '..MM...MM...', '..MM...MM...', '............', '............', '............', '............'];
+  SPR_SRC.ic_wbench = ['............', '............', '.MMMMMMMMM..', '.MMMMMMMMM..', '..MM....MM..', '..MM....MM..', '..MM....MM..', '.MMMM..MMMM.', '............', '............', '............', '............'];
+  SPR_SRC.sapling = ['....jj....', '...jJJj...', '..jJjjJj..', '...jjjj...', '....ee....', '....e.....', '...tTt....', '....t.....', '..TTTTT...', '..........'];
   SPR_SRC.ic_tools = ['............', '..~~~~......', '.~vvvv~.W...', '..~~~~.WW...', '......WW....', '.....WW.....', '....WW..~~..', '...WW..~XX~.', '........~~..', '............', '............', '............'];
   SPR_SRC.ic_ornament = ['............', '.....zz.....', '....z88z....', '...z8zz8z...', '...z8zz8z...', '....z88z....', '.....zz.....', '....XXXX....', '..XXXXXXXX..', '............', '............', '............'];
   // 魚のアイコン（拡張19）：同じ魚の形に種ごとの色。料理は別絵
@@ -5033,7 +5115,7 @@
     return gridRows(g);
   })();
   // 新しい施設の建設中・予定地は共通の絵
-  for (const k of ['bakery', 'ranch', 'dairy', 'jam', 'restaurant', 'cake', 'furnace', 'coop', 'apiary', 'orchard', 'museum']) { SPR_SRC[k + '_wip'] = SPR_SRC.kitchen_wip; SPR_SRC[k + '_site'] = SPR_SRC.mill_site; }
+  for (const k of ['bakery', 'ranch', 'dairy', 'jam', 'restaurant', 'cake', 'furnace', 'coop', 'apiary', 'orchard', 'museum', 'sawmill']) { SPR_SRC[k + '_wip'] = SPR_SRC.kitchen_wip; SPR_SRC[k + '_site'] = SPR_SRC.mill_site; }
   // 家（32×32）：町Lvで増える。屋根と壁の色で3種
   function makeHouse(roof, wall) {
     const W = 32, H = 32, g = mkGrid(W, H);
@@ -5182,11 +5264,22 @@
   }
   for (const k of ['house0', 'house1', 'house2', 'mine', 'museum'].concat(BUILDING_KEYS)) if (SPR[k]) SPR[k + '_win'] = snowCap(SPR[k]);
   SPR.oak_spring = leafShift(SPR.oak, 'spring'); SPR.oak_autumn = leafShift(SPR.oak, 'autumn'); SPR.oak_winter = snowCap(leafShift(SPR.oak, 'winter'));
+  SPR.sakura = (() => {   // 拡張43：さくらの木（春だけ使う）。oak の緑の色相を桃色へ寄せた絵
+    const src = SPR.oak, w = src.width, h = src.height, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d'); cx.drawImage(src, 0, 0);
+    const im = cx.getImageData(0, 0, w, h), d = im.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (!d[i + 3]) continue;
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      if (g >= r && g >= b) { const t = (g - Math.min(r, b)) / 255; d[i] = Math.min(255, r + 120 + t * 60); d[i + 1] = Math.round(g * .78); d[i + 2] = Math.min(255, b + 90); }
+    }
+    cx.putImageData(im, 0, 0); return cv;
+  })();
   SPR.pine_winter = snowCap(SPR.pine);
   for (const b of ['bush', 'bushB']) { SPR[b + '_spring'] = leafShift(SPR[b], 'spring'); SPR[b + '_autumn'] = leafShift(SPR[b], 'autumn'); SPR[b + '_winter'] = snowCap(leafShift(SPR[b], 'winter')); }
   // 夜に光る窓の位置（絵の左上からのドット座標）
   const WIN_PTS = { house0: [[20, 22]], house1: [[20, 22]], house2: [[20, 22]], mill: [[18, 26]], kitchen: [[24, 26]], ranch: [[18, 13]],
-    bakery: [[23, 28]], dairy: [[23, 28]], jam: [[23, 28]], restaurant: [[23, 28]], coop: [[23, 28]], cake: [[23, 28]], furnace: [[23, 28]], apiary: [[23, 28]], orchard: [[23, 28]] };
+    bakery: [[23, 28]], dairy: [[23, 28]], jam: [[23, 28]], restaurant: [[23, 28]], coop: [[23, 28]], cake: [[23, 28]], furnace: [[23, 28]], apiary: [[23, 28]], orchard: [[23, 28]], sawmill: [[23, 28]] };
 
   // ---------- 飾り（段階5.6）：14種のドット絵。固定の表示位置に、所持数に応じて最大3か所 ----------
   const DECOR_SPR = (() => {
@@ -5341,7 +5434,7 @@
   const ground = { x0: WORLD.x0, y0: WORLD.y0, w: WORLD.x1 - WORLD.x0, h: WORLD.y1 - WORLD.y0, a: [] };
   // 拡張3：新区画の道・畑などは基本の地面より優先（DOVR）。町（Lv8 の範囲）の外は、開いた区画なら草地、そうでなければ「まだ開いていない土地」
   let DOVR = new Map(), DOPEN = [], DEXT = false;
-  const tileAt = (x, y) => {
+  const tileAtRaw = (x, y) => {
     const o = DOVR.get(x + ',' + y); if (o !== undefined) return o;
     if (OWNR.size && OWNR.has(x + ',' + y)) { const rt = OWNT.get(x + ',' + y) || 0; return rt === 2 ? TILE.ASPHALT : rt === 1 ? TILE.STONE : TILE.DIRT; }       // 拡張16：自分で敷いた道は種類で返す（土＝土のタイル／石＝石畳／道路＝アスファルト）
     if (!(x < ground.x0 || y < ground.y0 || x >= ground.x0 + ground.w || y >= ground.y0 + ground.h)) return ground.a[(y - ground.y0) * ground.w + (x - ground.x0)];
@@ -5349,6 +5442,7 @@
     for (const D of DOPEN) { const r = D.rect; if (x >= r.x0 && x < r.x1 && y >= r.y0 && y < r.y1) return TILE[D.tile]; }
     return TILE.WILD;
   };
+  const tileAt = (x, y) => { const t = tileAtRaw(x, y); return t === TILE.WATER && BRIDGES.has(x + ',' + y) ? TILE.BRIDGE : t; };   // 拡張43：自分の橋がかかっている川は橋として扱う
   const setTile = (x, y, v) => { if (tileAt(x, y) !== -1) ground.a[(y - ground.y0) * ground.w + (x - ground.x0)] = v; };
   const fillT = (r, v) => { for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) setTile(x, y, v); };
   function layoutGround(lv) {
@@ -5366,7 +5460,8 @@
       if (!TERRAIN.v1) {
         fillT({ x: WORLD.x0, y: RIVER.y, w: ground.w, h: RIVER.h }, TILE.WATER);
         fillT({ x: LAYOUT.bridge.x, y: RIVER.y, w: LAYOUT.bridge.w, h: RIVER.h }, TILE.BRIDGE);
-      } else for (let x = WORLD.x0; x < WORLD.x1; x++) { const ry = TERRAIN.riverRowAt(x); setTile(x, ry, TILE.WATER); setTile(x, ry + 1, TILE.WATER); }
+      } else if (TERRAIN.orient === 'v') { for (let y = WORLD.y0; y < WORLD.y1; y++) { const cx = TERRAIN.riverColAt(y); setTile(cx, y, TILE.WATER); setTile(cx + 1, y, TILE.WATER); } }
+      else for (let x = WORLD.x0; x < WORLD.x1; x++) { const ry = TERRAIN.riverRowAt(x); setTile(x, ry, TILE.WATER); setTile(x, ry + 1, TILE.WATER); }
     }
     const outField = [];   // 拡張6：引越し先が区画側（地面の範囲の外）の畑は、あとで DOVR に入れる
     for (let i = 0, n = Math.min(plotsForLevel(lv), PLOT_TILES.length); i < n; i++) { if (!state.plotBuilt[i]) continue; const [x, y] = plotTile(i); if (x >= ground.x0 && y >= ground.y0 && x + 1 < ground.x0 + ground.w && y + 1 < ground.y0 + ground.h) fillT({ x, y, w: 2, h: 2 }, TILE.FIELD); else outField.push([x, y]); }   // 拡張28：作ってある畑だけ土にする（更地は草のまま）
@@ -5386,7 +5481,12 @@
           put({ x: D.rect.x0, y: RIVER.y, w: D.rect.x1 - D.rect.x0, h: RIVER.h }, TILE.WATER);
           const cross = r => { const y0 = Math.max(r.y, RIVER.y), y1 = Math.min(r.y + r.h, RIVER.y + RIVER.h); if (y1 > y0) put({ x: r.x, y: y0, w: r.w, h: y1 - y0 }, TILE.BRIDGE); };
           D.roads.forEach(cross); D.aisles.forEach(cross);
-        } else for (let x = D.rect.x0; x < D.rect.x1; x++) for (const y of [TERRAIN.riverRowAt(x), TERRAIN.riverRowAt(x) + 1]) {
+        } else if (TERRAIN.orient === 'v') { if (D.rect.x0 < 30 && D.rect.x1 > 27) for (let y = D.rect.y0; y < D.rect.y1; y++) for (const x of [TERRAIN.riverColAt(y), TERRAIN.riverColAt(y) + 1]) {
+          if (x < D.rect.x0 || x >= D.rect.x1) continue;
+          const cur = DOVR.get(x + ',' + y);
+          DOVR.set(x + ',' + y, (cur === TILE.STONE || cur === TILE.DIRT) ? TILE.BRIDGE : TILE.WATER);
+        } }
+        else for (let x = D.rect.x0; x < D.rect.x1; x++) for (const y of [TERRAIN.riverRowAt(x), TERRAIN.riverRowAt(x) + 1]) {
           if (y < D.rect.y0 || y >= D.rect.y1) continue;
           const cur = DOVR.get(x + ',' + y);
           DOVR.set(x + ',' + y, (cur === TILE.STONE || cur === TILE.DIRT) ? TILE.BRIDGE : TILE.WATER);
@@ -5633,9 +5733,13 @@
   // 釣りスポット（川の北岸に3つ。釣れたら「！」を出す。拡張19）
   const FISH_PX = [88, 232, 376];   // 拡張34：川沿いの畑と重ならないよう、畑の列の隙間（タイル5・14・23の中央）へ
   const FISH_TOP = FISH_PX.map(cx => TERRAIN.riverRowAt(Math.floor(cx / T)) * T);   // 拡張42：看板の足元は、その列の川の上の行
-  FISH_PX.forEach((cx, i) => {
-    const s = SPR.fishspot, x = cx - (s.width >> 1), y = FISH_TOP[i] - s.height;
-    statics.push({ y: FISH_TOP[i], shadow: [cx, FISH_TOP[i] - 1, 10, 3], draw: c => {
+  // 拡張43：釣り場のアンカー（看板の中心x・足元y）。横の川は北岸、縦の川は西岸に3つ
+  const FISH_ANCH = TERRAIN.orient === 'v'
+    ? [0, 8, 16].map(ry => ({ cx: TERRAIN.riverColAt(ry) * T - 8, top: (ry + 1) * T }))
+    : FISH_PX.map((cx, i) => ({ cx, top: FISH_TOP[i] }));
+  FISH_ANCH.forEach((a, i) => {
+    const cx = a.cx, s = SPR.fishspot, x = cx - (s.width >> 1), y = a.top - s.height;
+    statics.push({ y: a.top, shadow: [cx, a.top - 1, 10, 3], draw: c => {
       c.drawImage(s, x, y);
       const sp = state.fish && state.fish.spots[i];
       if (sp && Date.now() >= sp.at) { px(c, cx - 1, y - 10, '#ffd84a', 2, 6); px(c, cx - 1, y - 2, '#ffd84a', 2, 2); }
@@ -5691,6 +5795,7 @@
   let liftedStatic = null;                                   // 引越しで持ち上げ中の家・木（元の場所でうすく見せる）
   {
     const r = rngFrom((TERRAIN.v1 ? TERRAIN.seed : WORLD_SEED) + 3), placed = []; let treeSeq = 0;
+    const cutSet = new Set(state.cutTrees || []);   // 拡張43：伐採した自然木（id で記録。生成の並びは変えない）
     const tryPlace = (kind, n, minD) => {
       for (let tries = 0; tries < 900 && n > 0; tries++) {
         const tx = WORLD.x0 + Math.floor(r() * ground.w), ty = WORLD.y0 + 1 + Math.floor(r() * (ground.h - 1)), t = tileAt(tx, ty);
@@ -5701,7 +5806,7 @@
         const big = kind !== 'bush' && kind !== 'bushB';
         const o = { y: fy, fx, fy, nat: true, w: s.width, h: s.height, shadow: [fx + 1, fy - 1, big ? 9 : 5, big ? 3 : 2], tree: big, kind, id: 't' + (treeSeq++), spr: s, home: { fx, fy } };   // 拡張5：木（oak・pine）は引越しできる。id は固定シードで並ぶ順番
         o.draw = c => { const l = liftedStatic === o; if (l) { c.save(); c.globalAlpha = .4; } const ss = SPR[o.kind + '_' + seasonEn(now())] || s; c.drawImage(ss, o.fx - (ss.width >> 1), o.fy - ss.height); if (l) c.restore(); };   // 拡張38：季節の絵
-        statics.push(o);
+        if (!(o.tree && cutSet.has(o.id))) statics.push(o);   // 拡張43：切った木は出さない
       }
     };
     // 拡張42：seed の町は「森」として群生させる（空き地の中から中心を3か所決めて、その周りに密に生やす。森の中では間隔を狭くし、余白は margin 0 で詰める）
@@ -5723,12 +5828,30 @@
         const s = SPR[kind], fx = tx * T + 8 + Math.floor(r() * 5) - 2, fy = ty * T + 14;
         const o = { y: fy, fx, fy, nat: true, w: s.width, h: s.height, shadow: [fx + 1, fy - 1, 9, 3], tree: true, kind, id: 't' + (treeSeq++), spr: s, home: { fx, fy } };
         o.draw = c => { const l = liftedStatic === o; if (l) { c.save(); c.globalAlpha = .4; } const ss = SPR[o.kind + '_' + seasonEn(now())] || s; c.drawImage(ss, o.fx - (ss.width >> 1), o.fy - ss.height); if (l) c.restore(); };
-        statics.push(o);
+        if (!cutSet.has(o.id)) statics.push(o);   // 拡張43：切った木は出さない
       }
     };
     if (TERRAIN.v1) { tryPlaceForest('oak', Math.round(22 * TERRAIN.forestF)); tryPlaceForest('pine', Math.round(22 * TERRAIN.forestF)); }
     else { tryPlace('oak', 18, 2.4); tryPlace('pine', 18, 2.2); }
     tryPlace('bush', 11, 1.5); tryPlace('bushB', 9, 1.5);
+  }
+  // 拡張43：植えた木（成長段階で絵が変わる。位置は記録が正本で、applyMovedStatic の対象外＝home に植えた場所を入れておく）
+  for (const tr of (state.trees || [])) {
+    const sp = TREE_SP[tr.sp]; if (!sp) continue;
+    const base = SPR[sp.kind], fx = tr.tx * T + 8, fy = (tr.ty + 1) * T - 2;
+    const o = { y: fy, fx, fy, w: base.width, h: base.height, shadow: [fx + 1, fy - 1, 9, 3], tree: true, planted: tr, kind: sp.kind, id: tr.id, home: { fx, fy } };
+    o.draw = c => {
+      const l = liftedStatic === o; if (l) { c.save(); c.globalAlpha = .4; }
+      const st = ptreeStage(tr);
+      if (st === 0) { const ss = SPR.sapling; c.drawImage(ss, o.fx - (ss.width >> 1), o.fy - ss.height); }
+      else {
+        const ss = sp.sakura && seasonEn(now()) === 'spring' ? SPR.sakura : (SPR[sp.kind + '_' + seasonEn(now())] || base);
+        const sc = (st === 1 ? .62 : 1) * (sp.big ? 1.25 : 1), w = Math.round(ss.width * sc), h = Math.round(ss.height * sc);
+        c.drawImage(ss, o.fx - (w >> 1), o.fy - h, w, h);
+      }
+      if (l) c.restore();
+    };
+    statics.push(o);
   }
   // 家（町Lvで増える）
   const pushHouse = h => {
@@ -6012,9 +6135,10 @@
     for (const k of BUILDING_KEYS) {
       if (!facUnlocked(k)) continue;
       const L = facLv(k, t), f = FAC[k], st = bState(k, t), w38 = st === 'built' && seasonEn(t) === 'winter';
-      const spr = st === 'none' ? SPR[k + '_site'] : st === 'building' ? SPR[k + '_wip'] : lvSprite(k, w38 ? (SPR[k + '_win'] || SPR[k]) : SPR[k], L, w38 ? k + '_win' : k);   // 拡張38：冬は屋根に雪
+      if (st === 'none') continue;   // 拡張43：建設予定地は廃止。未建設の施設は地図に描かない（建設は「建設」パネルから場所を選んで建てる）
+      const spr = st === 'building' ? SPR[k + '_wip'] : lvSprite(k, w38 ? (SPR[k + '_win'] || SPR[k]) : SPR[k], L, w38 ? k + '_win' : k);   // 拡張38：冬は屋根に雪
       const x = f.left, evo = st === 'built' && evolving(k, t);
-      objs.push({ y: f.y, shadow: st === 'none' ? null : [f.x, f.y - 1, 15, 3.5],
+      objs.push({ y: f.y, shadow: [f.x, f.y - 1, 15, 3.5],
         draw: c => {
           const u = facPop[k] != null ? (ts - facPop[k]) / .6 : 9, dy = u < 1 ? -Math.round(Math.sin(u * Math.PI) * 5 * (1 - u * .4)) : 0;   // 完成：軽く跳ねる
           const y = f.y - spr.height + dy, top = f.top + dy, bot = f.y + dy, lifted = moveMode && !!moveSel && moveSel.t === 'fac' && moveSel.id === k;
@@ -6058,11 +6182,7 @@
     for (const k of BUILDING_KEYS) {
       if (!facUnlocked(k)) continue;
       const f = FAC[k], st = bState(k, t), b = state.buildings[k];
-      if (st === 'none') {                                       // 建設予定地：金貨が跳ねる（足りないときは薄く）
-        ctx.globalAlpha = state.gold >= BUILDINGS[k].cost ? 1 : .5;
-        ctx.drawImage(SPR.ic_gold, f.x - 6, f.y - 28 + bob);
-        ctx.globalAlpha = 1;
-      } else if (st === 'building') {
+      if (st === 'building') {
         gaugeBar(f.x - 14, f.y + 4, 28, (t - b.startedAt) / (b.builtAt - b.startedAt));
       } else if (evolving(k, t)) {
         gaugeBar(f.x - 14, f.y + 4, 28, (t - b.up.startedAt) / (b.up.readyAt - b.up.startedAt));
@@ -6323,6 +6443,7 @@
   let GROUND = null, builtLevel = 0, builtSeason = '', visStatics = [];
   function rebuildWorld() {            // 町レベルが変わったとき：地面・柵・見える物（木・家・屋台）を作り直す
     if (state.roads !== ownRoadsRef) syncOwnRoads();
+    if (state.bridges !== bridgesRef) syncBridges();
     const lv = townLevel(), B = curBounds();
     layoutGround(lv);
     ensureDistrictStatics(lv);
@@ -6332,7 +6453,7 @@
     visStatics = statics.filter(o => (o.minLv || 1) <= lv && (o.fx === undefined || (o.fx >= B.x0 - 4 && o.fx <= B.x1 + 4 && o.fy >= B.y0 + 8 && o.fy <= B.y1 + 4)) && !(o.nat && decorBlocks(o)) && !onDistrictGround(o, lv));
     builtLevel = lv; builtSeason = seasonOf(now());
   }
-  syncOwnRoads(); syncFacPos();
+  syncOwnRoads(); syncBridges(); syncFacPos();
   rebuildWorld();
   const shadow = (c, x, y, rx, ry, a = .26) => {
     c.fillStyle = `rgba(48,30,20,${a})`; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fill();
@@ -6350,6 +6471,7 @@
     if (!bootFramed) { bootFramed = true; if (!camUser && !camTarget) initialCamera(); }
     const t = now(), ts = tms / 1000;
     if (state.roads !== ownRoadsRef) { syncOwnRoads(); roadsDirty = true; }      // 見学から戻った・セーブを読み直した
+    if (state.bridges !== bridgesRef) { syncBridges(); roadsDirty = true; }
     reconcileDecor();                                                              // 飾りの置き場（初めて手に入れた飾りを置く・持っている数より多い置き場を減らす）
     if (state.facPos !== facPosRef || state.housePos !== housePosRef || state.treePos !== treePosRef) { syncFacPos(); roadsDirty = true; }   // 引越し・見学・読み込みで施設・家・木の位置が変わった
     if (seasonOf(t) !== builtSeason) roadsDirty = true;   // 拡張38：季節が変わったら地面を作り直す
@@ -6420,7 +6542,10 @@
     drawFacilityMarkers(ts, t);
     if (builtLevel >= LAYOUT.festLv) drawFestival(ts);
     if (builtLevel >= RIVER.lv) for (let k = 0; k < 14; k++) {          // 川のきらめき
-      const RB = BOUNDS(builtLevel), x = ((k * 37 + ts * 9) % ((RB.x1 - RB.x0) * T)) + RB.x0 * T, y = TERRAIN.riverRowAt(Math.floor(x / T)) * T + 4 + (k * 7) % 22;   // 拡張34：区画の幅まで／拡張42：川の行は seed で決まる
+      const RB = BOUNDS(builtLevel);   // 拡張34：区画の幅まで／拡張42・43：川の位置は seed で決まる（縦の川は列から x を出す）
+      let x, y;
+      if (TERRAIN.orient === 'v') { y = ((k * 37 + ts * 9) % ((RB.y1 - RB.y0) * T)) + RB.y0 * T; x = TERRAIN.riverColAt(Math.floor(y / T)) * T + 4 + (k * 7) % 22; }
+      else { x = ((k * 37 + ts * 9) % ((RB.x1 - RB.x0) * T)) + RB.x0 * T; y = TERRAIN.riverRowAt(Math.floor(x / T)) * T + 4 + (k * 7) % 22; }
       if (Math.sin(ts * 2 + k) > .3) px(ctx, Math.round(x), y, '#d8f0ff', 2, 1);
     }
     if (state.drill.day !== localDay() || state.drill.dayCount === 0) {      // 時計塔：今日まだドリルをしていなければ砂時計の吹き出し
@@ -6504,7 +6629,7 @@
     drawFacChips(t);
     drawMoveTags();
     drawDistrictTag();
-    { const off = !!visit || tutActive(); if (off !== roadBtnOff) { roadBtnOff = off; $('roadHud').disabled = off; } if (off && roadMode) setRoadMode(false); if (off !== moveBtnOff) { moveBtnOff = off; $('moveHud').disabled = off; } if ((!!visit || (tutActive() && !plotBuildTut)) && moveMode) setMoveMode(false); if (off !== fenceBtnOff) { fenceBtnOff = off; $('fenceHud').disabled = off; } if (off && fenceMode) setFenceMode(false); if (off !== editBtnOff) { editBtnOff = off; $('editHud').disabled = off; } if (off && editBarOpen) setEditBar(false); const offB = !!visit || (tutActive() && !tutPlotBuildGuide()); if (offB !== buildBtnOff) { buildBtnOff = offB; $('buildHud').disabled = offB; } if (offB && $('buildPanel').style.display === 'flex') $('buildPanel').style.display = 'none'; }   // 拡張41：チュートリアルの畑づくり案内の間は、建設ボタンとパネルを開ける   // 見学中・チュートリアル中は道づくり・引越し・柵モードできない
+    { const off = !!visit || tutActive(); if (off !== roadBtnOff) { roadBtnOff = off; $('roadHud').disabled = off; } if (off && roadMode) setRoadMode(false); if (off !== moveBtnOff) { moveBtnOff = off; $('moveHud').disabled = off; } if ((!!visit || (tutActive() && !plotBuildTut)) && moveMode) setMoveMode(false); if (off !== fenceBtnOff) { fenceBtnOff = off; $('fenceHud').disabled = off; } if (off && fenceMode) setFenceMode(false); if (off !== bridgeBtnOff) { bridgeBtnOff = off; $('bridgeHud').disabled = off; } if (off && bridgeMode) setBridgeMode(false); if ((!!visit || tutActive()) && plantMode) setPlantMode(null); if (off !== editBtnOff) { editBtnOff = off; $('editHud').disabled = off; } if (off && editBarOpen) setEditBar(false); const offB = !!visit || (tutActive() && !tutPlotBuildGuide()); if (offB !== buildBtnOff) { buildBtnOff = offB; $('buildHud').disabled = offB; } if (offB && $('buildPanel').style.display === 'flex') $('buildPanel').style.display = 'none'; }   // 拡張41：チュートリアルの畑づくり案内の間は、建設ボタンとパネルを開ける   // 見学中・チュートリアル中は道づくり・引越し・柵モードできない
 
     watchEvents(t);                                    // 出来事のログ（お手伝いの自動受け取りより先に見る）
     if (!visit) helperTick(t);                         // 見学中はお手伝い（自動の受け取り・通知）も止める
@@ -7389,7 +7514,7 @@
         const r = readyPlot('carrot'); if (r >= 0) return { text: '育った にんじん を収穫しよう', world: plotPt(r) };
         if (!hasCrop('carrot')) return plantGuide('carrot', 'にんじんを植えよう');
         return { text: 'にんじんが育つのを待とう（時計塔の「時短を使う」でも進められます）' }; }
-      case 7: return panelOpen('facPanel') ? { text: '製粉所を建てよう（100G）', dom: '#facBuildBtn' } : { text: '町Lv2で製粉所が建てられる！ 建設予定地をタップしよう', world: millPt() };
+      case 7: return panelOpen('buildPanel') ? { text: '製粉所の「場所を選ぶ」を押そう', dom: '#brow_mill', buildFac: true } : { text: '町Lv2で製粉所が建てられる！ 上の「建設」から建ててみよう', dom: '#buildHud', buildFac: true };
       case 8: return drillGuide('もう1セット、ドリル5問に挑戦しよう');
       case 9: {
         const r = readyPlot('wheat');
@@ -8121,6 +8246,9 @@
     if (TRADE_LV === lv) add('交換掲示板', 'trade', '町のコード・変種のギフトを交換できる', null, '上の「交換掲示板」ボタンから開けます');
     if (FISH_UNLOCK_LV === lv) add('釣り', 'fishing', '釣り', null, '川辺の看板をタップ。竿を仕掛けて30分で引き上げられます');   // 拡張22：段階9の一覧に無かった仕組み＋やり方
     if (MINE_UNLOCK_LV === lv) add('採掘', 'mining', '採掘', null, '北の丘の鉱山をタップ。岩盤を掘ると鉱石が手に入ります');
+    if (lv === 2) add('林業', 'forestry', '植樹と伐採', null, '「建設」から苗木を植えられます。町の木や育てた木は、タップして伐採すると丸太が手に入ります');   // 拡張43
+    if (lv === RIVER.lv) add('橋', 'bridge', '橋づくり', null, '「編集」の「橋」から、川に橋を架けられます。橋を架けると、川の向こうの土地も使えるようになります');   // 拡張43
+    if (lv === 6) add('橋', 'stonebridge', '石の橋', null, '「橋」で石の橋が選べます。木の橋を選んでタップすると、石の橋に架け替えられます');   // 拡張43
     if (MUSEUM_UNLOCK_LV === lv) add('博物館', 'museum', '博物館', null, '「建設」から建てられます。作った物や採った物を寄贈して、町の図鑑を埋められます');   // 拡張24／拡張42：施設化
     ROAD_TYPES.forEach((rt, ri) => { if (ri > 0 && rt.unlockLv === lv) add('道', 'road' + ri, rt.name, null, '「道づくり」で選べます'); });
     if (REGION_TEXT[lv]) add('町', 'region', REGION_TEXT[lv] + 'が広がりました');
@@ -8341,7 +8469,7 @@
     for (const r of LAYOUT.path.concat(LAYOUT.aisle)) add(r.x * T, r.y * T, r.w * T, r.h * T);   // これからできる道・通路
     for (const D of ds) D.roads.concat(D.aisles).forEach(r => add(r.x * T, r.y * T, r.w * T, r.h * T));
     add(LAYOUT.plaza.x * T, LAYOUT.plaza.y * T, LAYOUT.plaza.w * T, LAYOUT.plaza.h * T);
-    for (const k of BUILDING_KEYS) { const f = FAC[k]; add(f.left - 2, f.top - 2, SPR[k].width + 4, f.y - f.top + 8); }   // 施設（建設予定地も）
+    for (const k of BUILDING_KEYS) { if (!state.buildings[k]) continue; const f = FAC[k]; add(f.left - 2, f.top - 2, SPR[k].width + 4, f.y - f.top + 8); }   // 施設（拡張43：建っている・建設中だけ。未建設の定位置は塞がない）
     for (const h of LAYOUT.houses) { const sp = SPR['house' + h.v], fx = (h.tx + 1) * T, fy = (h.ty + 1) * T - 1; add(fx - (sp.width >> 1), fy - sp.height, sp.width, sp.height); }
     add(BOARD.x, BOARD.y, BOARD.w, BOARD.h);
     for (const [ftx, fty] of state.fences || []) add(ftx * T, fty * T, T, T);   // 柵（拡張7：パーツのあるマス）
@@ -8359,6 +8487,7 @@
     if (t !== TILE.GRASS && t !== TILE.HILL) return TILE_WHY[t] || 'ここには敷けません';
     const x0 = tx * T, y0 = ty * T;
     for (const r of blk || roadBlockers()) if (x0 < r.x + r.w && x0 + T > r.x && y0 < r.y + r.h && y0 + T > r.y) return '畑・施設・家・木や飾りのある場所には敷けません';
+    if (!visit && TERRAIN.v1 && townLevel() >= RIVER.lv && tileLocked(tx, ty)) return '橋がかかっていない川の向こうには敷けません';
     return '';
   }
   const roadOkKey = () => builtLevel + '|' + moveGen + '|' + OWNR.size + '|' + visStatics.length + '|' + decorGen;
@@ -8372,7 +8501,7 @@
   function setRoadMode(on) {
     on = !!on && !visit && !tutActive();
     if (on === roadMode) return roadMode;
-    if (on) { setMoveMode(false); setFenceMode(false); }
+    if (on) { setMoveMode(false); setFenceMode(false); setBridgeMode(false); setPlantMode(null); }
     roadMode = on; roadStroke = null;
     if (on) setEditBar(false);
     document.body.classList.toggle('roadmode', on); $('roadBar').style.display = on ? 'flex' : 'none'; $('roadHud').setAttribute('aria-pressed', String(on));
@@ -8433,18 +8562,18 @@
   function setFenceMode(on) {
     on = !!on && !visit && !tutActive();
     if (on === fenceMode) return fenceMode;
-    if (on) { setRoadMode(false); setMoveMode(false); }
+    if (on) { setRoadMode(false); setMoveMode(false); setBridgeMode(false); setPlantMode(null); }
     fenceMode = on; fStroke = null;
     if (on) setEditBar(false);
     document.body.classList.toggle('fencemode', on); $('fenceBar').style.display = on ? 'flex' : 'none'; $('fenceHud').setAttribute('aria-pressed', String(on));
     if (on) {
       for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'museumPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
-      toast('柵モード：草地をなぞると柵を置く（1マス' + FENCE_COST + 'G）。自分の柵をなぞると片付けます（無料）', 3600);
+      toast('柵モード：草地をなぞると柵を置く（1マス木材×1）。自分の柵をなぞると片付けます（無料）', 3600);
     } else toast('柵モードを終わりました', 1800);
     fenceBarGold(); return on;
   }
-  const fenceBarGold = () => { $('fenceBarGold').textContent = state.gold + 'G'; };
+  const fenceBarGold = () => { $('fenceBarGold').textContent = '木材×' + (state.storage.wood || 0); };   // 拡張43：柵の費用は木材
   function fenceRemove(tx, ty) {                             // 柵を1マス片付ける（無料・返金なし）
     const k = fenceKey(tx, ty);
     if (!FENCESET.has(k)) return 'refused';
@@ -8464,9 +8593,131 @@
     }
     const r = fenceAct(tx, ty, false);                       // 置くほうは拡張7の購入処理をそのまま使う（理由は記録だけ）
     if (r === 'bought') { fStroke.n++; fenceBarGold(); }
-    else { const last = fenceLog[fenceLog.length - 1]; if (last && last.why === 'gold' && !fStroke.said.has('gold')) { fStroke.said.add('gold'); toast('ゴールドが足りません（柵は1マス' + FENCE_COST + 'G）', 2400); } }
+    else { const last = fenceLog[fenceLog.length - 1]; if (last && last.why === 'wood' && !fStroke.said.has('wood')) { fStroke.said.add('wood'); toast('木材が足りません（柵は1マス木材×1）', 2400); } }
   }
   $('fenceHud').onclick = () => setFenceMode(!fenceMode);
+
+  // ---------- 橋モード（拡張43）：川のマスになぞって架ける。木の橋＝木材／石の橋＝石 ----------
+  let bridgeMode = false, bridgeBtnOff = false, bridgeMat = 'w', bStroke = null;   // bStroke：なぞり中の動き { kind:'build'|'remove'|'retype', n, said:Set, last }
+  const BRIDGE_MATS = { w: { name: '木の橋', item: 'wood', itemName: '木材', unlockLv: 5 }, s: { name: '石の橋', item: 'stone', itemName: '石', unlockLv: 6 } };
+  const bridgeLog = [];                                       // 検品用：架けた・取り除いた・断った記録
+  function bridgeGroups() {   // 橋の「か所」数（4方向でつながった橋マスの集まり。1か所だけの間は撤去できない）
+    const seen = new Set(); let g = 0;
+    for (const b of (state.bridges || [])) {
+      const k = b.x + ',' + b.y; if (seen.has(k)) continue;
+      g++; const q = [[b.x, b.y]]; seen.add(k);
+      while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nk = (x + dx) + ',' + (y + dy); if (BRIDGES.has(nk) && !seen.has(nk)) { seen.add(nk); q.push([x + dx, y + dy]); } } }
+    }
+    return g;
+  }
+  const bridgeBarInv = () => { $('bridgeBarInv').textContent = '木材×' + (state.storage.wood || 0) + '／石×' + (state.storage.stone || 0); };
+  function renderBridgeMats() {
+    const el = $('bridgeMats'); el.innerHTML = '';
+    for (const k of ['w', 's']) {
+      const M = BRIDGE_MATS[k], btn = document.createElement('button');
+      btn.className = 'tool pix' + (bridgeMat === k ? ' act' : ''); btn.textContent = M.name + '（' + M.itemName + '×1）';
+      btn.disabled = townLevel() < M.unlockLv;
+      btn.onclick = () => { bridgeMat = k; renderBridgeMats(); bridgeTip(); };
+      el.appendChild(btn);
+    }
+  }
+  function bridgeTip() { const M = BRIDGE_MATS[bridgeMat]; $('bridgeBarTip').textContent = '川のマスをタップ（なぞる）で' + M.name + 'を架ける（1マス ' + M.itemName + '×1）／自分の橋はタップで取り除く（無料・返金なし。向こう側が孤立する橋と、1つだけの橋は取り除けません）／木の橋は石の橋に架け替えできます'; bridgeBarInv(); }
+  function setBridgeMode(on) {
+    on = !!on && !visit && !tutActive();
+    if (on && !TERRAIN.v1) { toast('この町では、橋はもう架かっています', 2600); return bridgeMode; }
+    if (on && townLevel() < RIVER.lv) { toast('橋は、川が流れる町Lv' + RIVER.lv + 'から架けられます', 2600); return bridgeMode; }
+    if (on === bridgeMode) return bridgeMode;
+    if (on) { setRoadMode(false); setFenceMode(false); setMoveMode(false); setPlantMode(null); }
+    bridgeMode = on; bStroke = null;
+    if (on) setEditBar(false);
+    document.body.classList.toggle('bridgemode', on); $('bridgeBar').style.display = on ? 'flex' : 'none'; $('bridgeHud').setAttribute('aria-pressed', String(on));
+    if (on) {
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'museumPanel']) { $(id).style.display = 'none'; }
+      ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
+      renderBridgeMats(); bridgeTip();
+      toast('橋づくりモード：川のマスをタップ（なぞる）で橋を架けます（' + BRIDGE_MATS[bridgeMat].name + '・1マス ' + BRIDGE_MATS[bridgeMat].itemName + '×1）', 3600);
+    } else toast('橋づくりモードを終わりました', 1800);
+    return on;
+  }
+  $('bridgeHud').onclick = () => setBridgeMode(!bridgeMode);
+  $('bridgeExit').onclick = () => setBridgeMode(false);
+  function bridgeAct(tx, ty) {                                // 1マスぶんの操作。戻り値：'built' | 'removed' | 'retyped' | 'refused'
+    const key = tkey(tx, ty), ownK = BRIDGEK.get(key), M = BRIDGE_MATS[bridgeMat];
+    if (!bStroke) bStroke = { kind: ownK ? (ownK === bridgeMat ? 'remove' : 'retype') : 'build', n: 0, said: new Set(), last: null };
+    const say = (m, why) => { bridgeLog.push({ tx, ty, did: 'refused', why }); if (!bStroke.said.has(why)) { bStroke.said.add(why); toast(m, 2600); } return 'refused'; };
+    if (bStroke.kind === 'remove') {
+      if (!ownK) return 'refused';
+      if (bridgeGroups() < 2) return say('橋が1つだけの間は、取り除けません', 'only');
+      const saved = state.bridges, csBefore = connectedSet();
+      state.bridges = saved.filter(b => !(b.x === tx && b.y === ty)); syncBridges();
+      const cs = connectedSet(); let iso = false; for (const k of usedTiles()) if (csBefore.has(k) && !cs.has(k)) { iso = true; break; }   // 今つながっている使用マスが孤立する場合だけ断る（未開放の区画の物は数えない）
+      if (iso) { state.bridges = saved; syncBridges(); return say('取り除くと、川の向こうの土地が孤立してしまう橋は取り除けません', 'isolate'); }
+      bridgeLog.push({ tx, ty, did: 'removed' }); bStroke.n++; roadsDirty = true; save(); sfx('pop'); bridgeBarInv(); return 'removed';
+    }
+    if (bStroke.kind === 'retype') {                         // 木の橋 → 石の橋の架け替え（常時可。石を1つ払う）
+      if (ownK !== 'w' || bridgeMat !== 's') return 'refused';
+      if (townLevel() < BRIDGE_MATS.s.unlockLv) return say('石の橋は町Lv6で解放されます', 'locked');
+      if ((state.storage.stone || 0) < 1) return say('石が足りません（鉱山で掘れます）', 'stone');
+      state.storage.stone--; state.bridges = state.bridges.map(b => (b.x === tx && b.y === ty) ? { x: tx, y: ty, k: 's' } : b); syncBridges();
+      bridgeLog.push({ tx, ty, did: 'retyped' }); bStroke.n++; roadsDirty = true; save(); sfx('plant'); hudSig = ''; bridgeBarInv(); return 'retyped';
+    }
+    if (ownK) return 'refused';
+    if (tileAtRaw(tx, ty) !== TILE.WATER) return say('橋は川の上にだけ架けられます', 'water');
+    if (townLevel() < M.unlockLv) return say(M.name + 'は町Lv' + M.unlockLv + 'で解放されます', 'locked');
+    if ((state.storage[M.item] || 0) < 1) return say(M.itemName + 'が足りません' + (M.item === 'wood' ? '（製材所で木材を作れます）' : '（鉱山で掘れます）'), 'mat');
+    state.storage[M.item]--; state.bridges = state.bridges.concat([{ x: tx, y: ty, k: bridgeMat }]); syncBridges();
+    bridgeLog.push({ tx, ty, did: 'built', k: bridgeMat }); bStroke.n++; roadsDirty = true; save(); sfx('plant'); hudSig = ''; bridgeBarInv(); return 'built';
+  }
+  // ---------- 植樹モード（拡張43）：建設パネルから入る。タップ（なぞる）で苗木を植える ----------
+  let plantMode = null, plStroke = null;   // plantMode: { sp }／plStroke: { said:Set, last }
+  function plantBarUpdate() { if (!plantMode) return; const sp = TREE_SP[plantMode.sp]; $('plantBarTip').textContent = sp.name + 'を植えます：草地をタップ（なぞる）。苗木 ' + sp.price + 'G（在庫があれば在庫から使います）／' + Math.round(sp.growMs / 86400000) + '日で成木・丸太×' + sp.logs; $('plantBarInv').textContent = '苗木の在庫×' + (state.sapStock[plantMode.sp] || 0) + '／' + state.gold + 'G'; }
+  function setPlantMode(sp) {
+    if (sp) {
+      if (visit || tutActive() || !TREE_SP[sp]) return false;
+      if (townLevel() < 2) { toast('植樹は町Lv2で解放されます', 2600); return false; }
+      setRoadMode(false); setFenceMode(false); setBridgeMode(false); setMoveMode(false);
+      plantMode = { sp }; plStroke = null;
+      $('plantBar').style.display = 'flex';
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'museumPanel', 'buildPanel']) { $(id).style.display = 'none'; }
+      plantBarUpdate();
+      toast('植樹モード：草地をタップ（なぞる）で' + TREE_SP[sp].name + 'を植えます', 3200);
+      return true;
+    }
+    plantMode = null; plStroke = null; $('plantBar').style.display = 'none'; return false;
+  }
+  $('plantExit').onclick = () => setPlantMode(null);
+  let plantBlkCache = null, plantBlkSig = '';
+  function plantBlockers() {   // 植えられないマス（物のある場所）。畑・施設はこれから置かれる場所も含めて塞ぐ
+    const sig = moveGen + '|' + builtLevel + '|' + (state.trees || []).length + '|' + (state.fences || []).length;
+    if (plantBlkCache && plantBlkSig === sig) return plantBlkCache;
+    const s = new Set();
+    for (let i = 0; i < PLOT_TILES.length + 24; i++) { const [tx, ty] = plotTile(i); for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) s.add(tkey(tx + dx, ty + dy)); }
+    for (const k of BUILDING_KEYS) { const f = FAC[k]; for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) s.add(tkey(f.tx + dx, f.ty + dy)); }
+    for (const o of visStatics) {
+      if (o.house) { const tx = Math.round(o.fx / T) - 1, ty = Math.round((o.fy + 1) / T) - 1; for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) s.add(tkey(tx + dx, ty + dy)); }
+      else if (o.tree) s.add(tkey(Math.floor(o.fx / T), Math.floor((o.fy - 2) / T)));
+    }
+    for (const dq of decorList()) s.add(tkey(Math.floor(dq.x / T), Math.floor(dq.y / T)));
+    for (const f of (state.fences || [])) s.add(tkey(f[0], f[1]));
+    const mx = Math.floor(LAYOUT.mine.x / T), my = Math.floor(LAYOUT.mine.y / T);
+    for (let dy = -2; dy <= 0; dy++) for (let dx = -1; dx <= 1; dx++) s.add(tkey(mx + dx, my + dy));
+    for (const a of FISH_ANCH) s.add(tkey(Math.floor(a.cx / T), Math.floor(a.top / T)));
+    plantBlkSig = sig; return (plantBlkCache = s);
+  }
+  function plantAct(tx, ty) {   // 1マスぶん。戻り値：'planted' | 'refused'
+    if (!plantMode) return 'refused';
+    const sp = TREE_SP[plantMode.sp];
+    if (!plStroke) plStroke = { said: new Set(), last: null };
+    const say = (m, why) => { if (!plStroke.said.has(why)) { plStroke.said.add(why); toast(m, 2600); } return 'refused'; };
+    const w = relocTileWhy(tx, ty); if (w) return say(w, 'where:' + w);
+    if (plantBlockers().has(tkey(tx, ty))) return say('物のある場所には植えられません', 'blocked');
+    const stock = state.sapStock[plantMode.sp] || 0;
+    if (stock > 0) state.sapStock[plantMode.sp] = stock - 1;
+    else if (state.gold >= sp.price) state.gold -= sp.price;
+    else return say('ゴールドが足りません（苗木は' + sp.price + 'G）', 'gold');
+    state.trees = (state.trees || []).concat([{ id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e5).toString(36), sp: plantMode.sp, tx, ty, at: now() }]);
+    moveGen++; roadsDirty = true; save(); sfx('plant'); hudSig = ''; plantBarUpdate(); return 'planted';
+  }
   $('fenceExit').onclick = () => setFenceMode(false);
   $('roadExit').onclick = () => setRoadMode(false);
   function drawRoadOverlay(t) {                             // 道づくりモード中の目印（ワールド座標）：敷けるマスはうすく、自分で敷いた道は橙のふち
@@ -8533,7 +8784,7 @@
     for (const r of LAYOUT.path.concat(LAYOUT.aisle)) add('', '道', true, r.x * T, r.y * T, r.w * T, r.h * T);        // これからできる道・通路
     for (let d = 0; d < DIST_COUNT; d++) district(d).roads.concat(district(d).aisles).forEach(r => add('', '道', true, r.x * T, r.y * T, r.w * T, r.h * T));   // 区画の道（先の区画のぶんも：あとで道が通る場所をふさがない）
     add('', '広場', true, LAYOUT.plaza.x * T, LAYOUT.plaza.y * T, LAYOUT.plaza.w * T, LAYOUT.plaza.h * T);
-    for (const o of BUILDING_KEYS) { const F = FACILITY_TILES[o], r = rectOf(F.tx, F.ty, 2, 2); add('fac:' + o, 'ほかの施設', true, r.x, r.y, r.w, r.h); }   // ほかの施設（建設予定地も）
+    for (const o of BUILDING_KEYS) { if (!state.buildings[o]) continue; const F = FACILITY_TILES[o], r = rectOf(F.tx, F.ty, 2, 2); add('fac:' + o, 'ほかの施設', true, r.x, r.y, r.w, r.h); }   // ほかの施設（拡張43：建っている・建設中だけ）
     add('', '注文掲示板', false, BOARD.x, BOARD.y, BOARD.w, BOARD.h);
     add('', '時計塔', false, LAYOUT.tower.x - 16, LAYOUT.tower.y - SPR.tower.height, 32, SPR.tower.height);
     for (const [ftx, fty] of state.fences || []) add('fence:' + ftx + ',' + fty, '柵', true, ftx * T, fty * T, T, T);   // 柵（拡張7：パーツのあるマス。持ち上げ中の柵自身は除く）
@@ -8544,10 +8795,43 @@
   }
   const RELOC_TILE_WHY = { [TILE.FIELD]: '畑の上には置けません', [TILE.WATER]: '川の上には置けません', [TILE.BRIDGE]: '橋の上には置けません', [TILE.PLAZA]: '広場の上には置けません', [TILE.FEST]: '広場の上には置けません',
                            [TILE.STONE]: '道の上には置けません', [TILE.DIRT]: '道の上には置けません', [TILE.ASPHALT]: '道の上には置けません', [TILE.CLIFF]: '崖の上には置けません', [TILE.STAIRS]: '石段の上には置けません', [TILE.WILD]: 'まだ開いていない土地には置けません', [TILE.LOT]: '施設用地には置けません' };
+  // ---------- 拡張43：川の接続判定（橋がかかっていない向こう側には置けない。seed の町だけ） ----------
+  let connCache = null, connSig = '';
+  function connectedSet() {
+    if (!TERRAIN.v1) return null;
+    const sig = builtLevel + '|' + bridgeVer + '|' + moveGen;
+    if (connCache && connSig === sig) return connCache;
+    const set = new Set(), q = [], P = LAYOUT.plaza;
+    for (let y = P.y; y < P.y + P.h; y++) for (let x = P.x; x < P.x + P.w; x++) { const k = tkey(x, y); if (!set.has(k)) { set.add(k); q.push([x, y]); } }
+    while (q.length) {
+      const [x, y] = q.pop();
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy, k = tkey(nx, ny);
+        if (set.has(k) || nx < -34 || nx >= 42 || ny < -12 || ny >= 24) continue;
+        const t = tileAt(nx, ny);
+        if (t === TILE.WATER || t === TILE.WILD || t === -1) continue;
+        set.add(k); q.push([nx, ny]);
+      }
+    }
+    connSig = sig; return (connCache = set);
+  }
+  const tileLocked = (tx, ty) => { const s = connectedSet(); return !!s && !s.has(tkey(tx, ty)); };
+  function usedTiles() {   // 撤去ガード用：いま物が置いてあるマス（孤立させてはいけない）
+    const s = new Set();
+    for (const k of BUILDING_KEYS) if (state.buildings[k]) { const f = FAC[k]; for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) s.add(tkey(f.tx + dx, f.ty + dy)); }
+    for (let i = 0; i < PLOT_TILES.length + 24; i++) { if (state.plotBuilt[i]) { const [tx, ty] = plotTile(i); for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) s.add(tkey(tx + dx, ty + dy)); } }
+    for (const o of visStatics) if (o.house) { const tx = Math.round(o.fx / T) - 1, ty = Math.round((o.fy + 1) / T) - 1; for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) s.add(tkey(tx + dx, ty + dy)); }
+    for (const dq of decorList()) s.add(tkey(Math.floor(dq.x / T), Math.floor(dq.y / T)));
+    for (const r of (state.roads || [])) s.add(tkey(r[0], r[1]));
+    for (const f of (state.fences || [])) s.add(tkey(f[0], f[1]));
+    for (const tr of (state.trees || [])) s.add(tkey(tr.tx, tr.ty));
+    return s;
+  }
   function relocTileWhy(tx, ty) {
     const t = tileAt(tx, ty);
     if (t === -1 || !inOpenArea(tx, ty, townLevel())) return t === TILE.WILD ? RELOC_TILE_WHY[TILE.WILD] : 'ここは地図の外です（まだ開いていない土地）';
     if (t !== TILE.GRASS && t !== TILE.HILL) return RELOC_TILE_WHY[t] || 'ここには置けません';
+    if (!visit && TERRAIN.v1 && townLevel() >= RIVER.lv && tileLocked(tx, ty)) return '橋がかかっていない川の向こうには置けません';
     return '';
   }
   let placeBlkCache = null, placeBlkKey = '';
@@ -8577,18 +8861,18 @@
   function moveBarUpdate() {
     const s = moveSel;
     $('moveBarTip').textContent = s
-      ? (s.build ? (s.t === 'plot' ? '畑を作る場所を決めます：費用 ' + PLOT_BUILD_COST + 'G（置いた時に払います）／置きたい場所のマスをタップ（そのマスが左上になります）／やめるなら「やめる」' : selName(s) + 'の建設場所を決めます：建設費 ' + BUILDINGS[s.id].cost + 'G（置いた時に払います）／置きたい場所のマスをタップ（そのマスが左上になります）／やめるなら「やめる」')
+      ? (s.build ? (s.t === 'plot' ? '畑を作る場所を決めます：費用 ' + PLOT_BUILD_COST + 'G（置いた時に払います）／置きたい場所のマスをタップ（そのマスが左上になります）／やめるなら「やめる」' : selName(s) + 'の建設場所を決めます：建設費 ' + BUILDINGS[s.id].cost + 'G' + (BUILDINGS[s.id].wood ? '＋木材×' + BUILDINGS[s.id].wood : '') + '（置いた時に払います）／置きたい場所のマスをタップ（そのマスが左上になります）／やめるなら「やめる」')
         : s.t === 'decor' && s.k < 0 ? selName(s) + '（飾りの倉庫から）を置きます：無料／置きたい場所のマスをタップ（そのマスが左はしになります）／やめるなら「やめる」'
         : selName(s) + 'を持ち上げ中：引越し費 ' + selCost(s) + 'G（置いた時に払います）／置きたい場所のマスをタップ（そのマスが左上になります）／' + (s.t === 'decor' ? 'しまうなら「しまう」（無料）／' : '') + 'やめるなら「やめる」')
-      : fenceBuy ? '柵を買っています：草地のマスをタップ（なぞる）で、1マス' + FENCE_COST + 'Gで置きます／終わるなら「買うのをやめる」'
+      : fenceBuy ? '柵を買っています：草地のマスをタップ（なぞる）で、1マス木材×1で置きます／終わるなら「買うのをやめる」'
       : '動かしたい加工施設・家・木・飾り・畑・柵をタップして持ち上げます（引越し費：施設は建設費の50%・家は100G・木・飾り・畑・柵は' + MOVE_COST_TREE + 'G）／時計塔・広場などは動かせません';
     $('moveCancel').style.display = s ? '' : 'none'; $('moveStow').style.display = s && s.t === 'decor' && s.k >= 0 ? '' : 'none'; $('moveBarGold').textContent = state.gold + 'G';
-    const fb = $('moveFence'); fb.style.display = s ? 'none' : ''; fb.textContent = fenceBuy ? '買うのをやめる' : '柵を買う（' + FENCE_COST + 'G）'; fb.classList.toggle('act', fenceBuy);
+    const fb = $('moveFence'); fb.style.display = s ? 'none' : ''; fb.textContent = fenceBuy ? '買うのをやめる' : '柵を買う（木材×1）'; fb.classList.toggle('act', fenceBuy);
   }
   function setMoveMode(on) {
     on = !!on && !visit && (!tutActive() || plotBuildTut);   // 拡張41：チュートリアルの「畑を作ろう」案内の間だけ、畑づくりの配置を許可する
     if (on === moveMode) return moveMode;
-    if (on) { setRoadMode(false); setFenceMode(false); }
+    if (on) { setRoadMode(false); setFenceMode(false); setBridgeMode(false); setPlantMode(null); }
     moveMode = on; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null; liftedDecor = null; liftedFence = null; fenceBuy = false; fenceStroke = null; buildPlace = null; plotBuild = null; if (!on) plotBuildTut = false;
     if (on) setEditBar(false);
     document.body.classList.toggle('movemode', on); $('moveBar').style.display = on ? 'flex' : 'none'; $('moveHud').setAttribute('aria-pressed', String(on));
@@ -8875,12 +9159,40 @@
     return null;
   }
   let objSel = null, objTapSel = null;
+  function cutTree(sel) {   // 拡張43：伐採（自然木は id を記録して更地に、植えた木は記録を消す。たまに苗木が落ちる）
+    const o = sel && sel.o; if (!o || visit) return false;
+    let logs = 0;
+    if (o.planted) {
+      const sp = TREE_SP[o.planted.sp]; if (!sp || ptreeStage(o.planted) < 2) return false;
+      logs = sp.logs;
+      state.trees = (state.trees || []).filter(t => t.id !== o.planted.id);
+      if (Math.random() < .2) { state.sapStock[o.planted.sp] = (state.sapStock[o.planted.sp] || 0) + 1; toast('苗木が落ちました（' + sp.name + 'の苗木の在庫 +1）', 3000); }
+    } else {
+      if (!o.tree) return false;
+      logs = o.kind === 'pine' ? 2 : 3;
+      state.cutTrees = (state.cutTrees || []).concat([o.id]);
+    }
+    state.storage.log = (state.storage.log || 0) + logs;
+    moveGen++; roadsDirty = true; save(); sfx('pop'); hudSig = '';
+    toast('伐採しました（丸太×' + logs + '）', 2600);
+    return true;
+  }
   function openObjPanel(sel) {
     objSel = sel;
     $('objTitle').textContent = selName(sel);
-    const info = sel.t === 'house' ? '住人の家です。' : sel.t === 'tree' ? '町の木です。' : '町の飾りです。';
+    const psp = sel.t === 'tree' && sel.o && sel.o.planted ? TREE_SP[sel.o.planted.sp] : null;
+    if (psp) $('objTitle').textContent = psp.name;
+    const info = sel.t === 'house' ? '住人の家です。' : sel.t === 'tree' ? (psp ? '育てている木です。' : '町の木です。') : '町の飾りです。';
     const body = $('objBody'); body.innerHTML = '';
     const note = document.createElement('div'); note.className = 'tnote'; note.textContent = info + '引越し費用は ' + selCost(sel) + 'G（置いた時に払います）。'; body.appendChild(note);
+    if (sel.t === 'tree' && !visit) {   // 拡張43：伐採の案内とボタン
+      const o = sel.o, mature = psp ? ptreeStage(o.planted) >= 2 : true, logs = psp ? psp.logs : (o && o.kind === 'pine' ? 2 : 3);
+      const note2 = document.createElement('div'); note2.className = 'tnote';
+      if (psp && !mature) { const remain = Math.max(0, psp.growMs / FAST - (now() - o.planted.at)); note2.textContent = 'まだ育っている途中です。成木まで、あと' + (remain >= 86400000 ? Math.ceil(remain / 86400000) + '日' : Math.max(1, Math.ceil(remain / 3600000)) + '時間') + 'ほどかかります。'; }
+      else note2.textContent = '伐採すると丸太×' + logs + 'が手に入ります' + (psp ? '。伐採のときに、たまに苗木が落ちます。' : '。切った場所は更地になります。');
+      body.appendChild(note2);
+      if (mature) { const row2 = document.createElement('div'); row2.className = 'mact'; row2.appendChild(Object.assign(mkBtn('伐採する（丸太×' + logs + '）', false, () => { $('objPanel').style.display = 'none'; cutTree(sel); }), { id: 'objCutBtn' })); body.appendChild(row2); }
+    }
     const row = document.createElement('div'); row.className = 'mact';
     row.appendChild(Object.assign(mkBtn('引っ越す', false, () => { $('objPanel').style.display = 'none'; if (setMoveMode(true)) moveSelect(objSel); }), { id: 'objMoveBtn' }));
     body.appendChild(row);
@@ -8897,7 +9209,7 @@
     toast(B.name + 'を建てる場所を決めてください：置きたい場所のマスをタップ（そのマスが左上になります）。建設費は置いた時に払います', 4200);
     return true;
   }
-  const tutPlotBuildGuide = () => { if (!tutActive()) return false; const g = tutGuide(); return !!(g && g.buildPlot); };   // 拡張41：いまのチュートリアル案内が「畑を作ろう」かどうか
+  const tutPlotBuildGuide = () => { if (!tutActive()) return false; const g = tutGuide(); return !!(g && (g.buildPlot || g.buildFac)); };   // 拡張41：いまのチュートリアル案内が「畑を作ろう」かどうか／拡張43：手順7の「建設から建てよう」も建設パネルを開ける
   function enterPlotBuild() {   // 拡張41：畑を作る場所を選ぶ（引越しモードの仕組みを流用。費用は置いた時に払う）
     if (visit) return false;
     if (tutActive() && !tutPlotBuildGuide()) return false;
@@ -8946,6 +9258,7 @@
     if (s.build) {   // 拡張35：建設の配置。ホーム以外の場所なら facPos に記録し、建設費を払って建設を始める
       const B = BUILDINGS[s.id], whyB = relocWhy(s, tx, ty); if (whyB) return say(whyB + '（ほかの場所を選べます）', 'where:' + whyB);
       if (state.gold < B.cost) return say('ゴールドが足りません（' + B.name + 'の建設は ' + B.cost + 'G・いま ' + state.gold + 'G）', 'gold');
+      if (B.wood && (state.storage.wood || 0) < B.wood) return say('木材が足りません（' + B.name + 'の建設には木材×' + B.wood + '・いま ' + (state.storage.wood || 0) + '）', 'wood');
       const home = FACILITY_HOME[s.id];
       if (tx !== home.tx || ty !== home.ty) state.facPos = Object.assign({}, state.facPos, { [s.id]: { tx, ty } });
       buildPlace = null; moveSel = null; moveHover = null; moveHoverObj = null; syncFacPos(); roadsDirty = true;
@@ -8965,7 +9278,8 @@
       const lay = layOf(), arr = (lay[s.id] || []).slice(), q = { tx, ty };
       if (s.k >= 0) arr[s.k] = q; else arr.push(q);
       state.decorLay = Object.assign({}, lay, { [s.id]: arr }); decorLayRef = state.decorLay; decorGen++; moveGen++;
-    } else state.treePos = Object.assign({}, state.treePos, { [s.id]: { tx, ty } });
+    } else if (s.t === 'tree' && s.o && s.o.planted) { state.trees = (state.trees || []).map(t => t.id === s.o.planted.id ? Object.assign({}, t, { tx, ty }) : t); moveGen++; }   // 拡張43：植えた木は記録の方が正本
+    else state.treePos = Object.assign({}, state.treePos, { [s.id]: { tx, ty } });
     syncFacPos(); roadsDirty = true; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null; liftedDecor = null; liftedFence = null; hudSig = '';
     moveLog.push({ did: 'moved', t: s.t, id: s.id, from: cur, to: { tx, ty }, cost, gold: state.gold }); save(); sfx('plant'); moveBarUpdate();
     toast(s.t === 'decor' && s.k < 0 ? selName(s) + 'を置きました（無料）' : selName(s) + 'を引越ししました（−' + cost + 'G）', 3000); return 'moved';
@@ -8980,9 +9294,9 @@
   function fenceAct(tx, ty, loud) {                         // 柵を1マス買って置く。loud のときだけ理由を声に出す（なぞり中は記録だけ）
     const why = fenceWhy(tx, ty);
     if (why) { fenceLog.push({ did: 'refused', tx, ty, why }); if (loud) toast(why, 2400); return 'refused'; }
-    if (state.gold < FENCE_COST) { fenceLog.push({ did: 'refused', tx, ty, why: 'gold' }); if (loud) toast('ゴールドが足りません（柵は1マス' + FENCE_COST + 'G・いま ' + state.gold + 'G）', 2600); return 'refused'; }
-    state.gold -= FENCE_COST; state.fences = (state.fences || []).concat([[tx, ty]]); FENCESET.add(fenceKey(tx, ty)); moveGen++; roadsDirty = true;
-    fenceLog.push({ did: 'bought', tx, ty, gold: state.gold }); save(); sfx('plant'); moveBarUpdate(); return 'bought';
+    if ((state.storage.wood || 0) < 1) { fenceLog.push({ did: 'refused', tx, ty, why: 'wood' }); if (loud) toast('木材が足りません（柵は1マス木材×1・製材所で作れます）', 2600); return 'refused'; }   // 拡張43：柵は木材で買う
+    state.storage.wood--; state.fences = (state.fences || []).concat([[tx, ty]]); FENCESET.add(fenceKey(tx, ty)); moveGen++; roadsDirty = true;
+    fenceLog.push({ did: 'bought', tx, ty, wood: state.storage.wood }); save(); sfx('plant'); moveBarUpdate(); return 'bought';
   }
   function moveStow() {                                     // 置いてある飾りを倉庫にしまう（無料）
     const s = moveSel; if (!s || s.t !== 'decor' || s.k < 0) return false;
@@ -9016,7 +9330,7 @@
   function openDecorStore() { if (visit || tutActive()) return; for (const id of ['warehousePanel', 'dexPanel']) $(id).style.display = 'none'; renderDecorStore(); $('decorStorePanel').style.display = 'flex'; }
   $('decorStoreClose').onclick = () => { $('decorStorePanel').style.display = 'none'; };
   document.querySelectorAll('.decorStoreOpen').forEach(b => { b.onclick = openDecorStore; });
-  $('moveFence').onclick = () => { if (!moveMode || moveSel) return; fenceBuy = !fenceBuy; fenceStroke = null; sfx('pop'); moveBarUpdate(); if (fenceBuy) toast('柵を買います：置きたい草地のマスをタップ（なぞっても置けます）。1マス' + FENCE_COST + 'G', 3200); };
+  $('moveFence').onclick = () => { if (!moveMode || moveSel) return; fenceBuy = !fenceBuy; fenceStroke = null; sfx('pop'); moveBarUpdate(); if (fenceBuy) toast('柵を買います：置きたい草地のマスをタップ（なぞっても置けます）。1マス木材×1', 3200); };
   $('moveHud').onclick = () => setMoveMode(!moveMode);
   function setEditBar(on) { editBarOpen = !!on; $('editBar').style.display = on ? 'flex' : 'none'; $('editHud').setAttribute('aria-pressed', String(!!on)); }
   $('editHud').onclick = () => setEditBar(!editBarOpen);
@@ -9039,6 +9353,22 @@
       }
       list.appendChild(row);
     }
+    if (townLevel() >= 2) {   // 拡張43：植樹の行（林業）
+      const hd = document.createElement('div'); hd.className = 'brow'; hd.id = 'brow_trees';
+      const hn = document.createElement('span'); hn.className = 'bname'; hn.textContent = '植樹'; hd.appendChild(hn);
+      const hi = document.createElement('span'); hi.className = 'binfo'; hi.textContent = '木を植えて育てると、伐採して丸太が手に入ります'; hd.appendChild(hi);
+      list.appendChild(hd);
+      for (const spk of Object.keys(TREE_SP)) {
+        const sp = TREE_SP[spk], row = document.createElement('div'); row.className = 'brow'; row.id = 'brow_tree_' + spk;
+        const nm = document.createElement('span'); nm.className = 'bname'; nm.textContent = sp.name; row.appendChild(nm);
+        const info = document.createElement('span'); info.className = 'binfo';
+        info.textContent = '苗木 ' + sp.price + 'G（在庫 ' + (state.sapStock[spk] || 0) + '）／ ' + Math.round(sp.growMs / 86400000) + '日で成木・丸太×' + sp.logs;
+        row.appendChild(info);
+        const btn = mkBtn('植える', false, () => { $('buildPanel').style.display = 'none'; setPlantMode(spk); });
+        btn.id = 'plantBtn_' + spk; row.appendChild(btn);
+        list.appendChild(row);
+      }
+    }
     for (const k of BUILDING_KEYS) {
       const B = BUILDINGS[k], st = bState(k), row = document.createElement('div'); row.className = 'brow'; row.id = 'brow_' + k;
       const nm = document.createElement('span'); nm.className = 'bname'; nm.textContent = B.name; row.appendChild(nm);
@@ -9047,10 +9377,11 @@
       else if (st === 'building') { info.textContent = '建設中'; row.appendChild(info); }
       else if (st === 'built') { info.textContent = '完成'; row.appendChild(info); }
       else {
-        info.innerHTML = '建設費 ' + goldImg + B.cost + 'G ／ 建設時間 ' + (B.buildMs / 60000) + '分';
+        info.innerHTML = '建設費 ' + goldImg + B.cost + 'G' + (B.wood ? '＋木材×' + B.wood : '') + ' ／ 建設時間 ' + (B.buildMs / 60000) + '分';
         row.appendChild(info);
-        const btn = state.gold >= B.cost ? mkBtn('場所を選ぶ', false, () => { $('buildPanel').style.display = 'none'; if (tutActive() || visit) startBuild(k); else enterBuildPlace(k); })
-                                         : mkBtn('あと' + (B.cost - state.gold) + 'G 必要', true);
+        const woodShort = B.wood && (state.storage.wood || 0) < B.wood;
+        const btn = state.gold >= B.cost && !woodShort ? mkBtn('場所を選ぶ', false, () => { $('buildPanel').style.display = 'none'; if (tutActive() || visit) startBuild(k); else enterBuildPlace(k); })
+                                         : mkBtn(state.gold < B.cost ? 'あと' + (B.cost - state.gold) + 'G 必要' : '木材が足りません', true);
         btn.id = 'buildBtn_' + k; row.appendChild(btn);
       }
       list.appendChild(row);
@@ -9121,17 +9452,18 @@
   }
   function hitFish(sx, sy) {         // 釣りスポット（タップで釣りパネル。拡張19）
     const w = toWorld(sx, sy);
-    return FISH_PX.some((cx, i) => w.x >= cx - 15 && w.x < cx + 15 && w.y >= FISH_TOP[i] - SPR.fishspot.height - 4 && w.y < FISH_TOP[i] + 2);
+    return FISH_ANCH.some(a => w.x >= a.cx - 15 && w.x < a.cx + 15 && w.y >= a.top - SPR.fishspot.height - 4 && w.y < a.top + 2);
   }
   function hitMuseum(sx, sy) {       // 博物館（タップで町の図鑑。拡張24／拡張42：施設化。建っているときだけ）
     if (!buildingBuilt(state.buildings, 'museum')) return false;
     const w = toWorld(sx, sy), f = FAC.museum, x0 = f.x - 24, y0 = f.top - 3;
     return w.x >= x0 && w.x < x0 + 48 && w.y >= y0 && w.y < f.y + 2;
   }
-  function hitFac(sx, sy) {         // タップした施設のキー（なければ null）
+  function hitFac(sx, sy) {         // タップした施設のキー（なければ null）。拡張43：未建設の施設は対象外（建設予定地の廃止）
     const w = toWorld(sx, sy);
     for (const k of BUILDING_KEYS) {
       if (!facUnlocked(k)) continue;
+      if (!state.buildings[k]) continue;
       const R = facRect(k);
       if (w.x >= R.x && w.x < R.x + R.w && w.y >= R.y && w.y < R.y + R.h) return k;
     }
@@ -9162,6 +9494,12 @@
     if (ptrs.size === 2) { startPinch(); return; }
     if (ptrs.size > 2) return;
     if (visit) { startPan(ex(e), ey(e), false); return; }   // 見学中：町を見回すだけ（植える・収穫・注文・施設・ドリル・鐘は無効）
+    if (plantMode) {                                          // 植樹モード：タップ（なぞる）で苗木を植える。畑・施設などは操作できない（2本指でカメラ）
+      gesture = 'plant'; plStroke = null; const q = roadAt(ex(e), ey(e)); plantAct(q.tx, q.ty); if (plStroke) plStroke.last = q.tx + ',' + q.ty; return;
+    }
+    if (bridgeMode) {                                          // 橋モード：タップ（なぞる）で橋を架ける／自分の橋は取り除く。畑・施設などは操作できない（2本指でカメラ）
+      gesture = 'bridge'; bStroke = null; const q = roadAt(ex(e), ey(e)); bridgeAct(q.tx, q.ty); if (bStroke) bStroke.last = q.tx + ',' + q.ty; return;
+    }
     if (fenceMode) {                                          // 柵モード：タップ（なぞる）で柵を置く／自分の柵は片付ける。畑・施設などは操作できない（2本指でカメラ）
       gesture = 'fencemode'; fStroke = null; const q = roadAt(ex(e), ey(e)); fenceModeAct(q.tx, q.ty); if (fStroke) fStroke.last = q.tx + ',' + q.ty; return;
     }
@@ -9211,6 +9549,10 @@
       const q = roadAt(ex(e), ey(e)); if (fStroke) fStroke.last = strokeTiles(fStroke.last, q, fenceModeAct);   // 拡張29：間のマスも処理する
     } else if (gesture === 'road' && roadMode) {
       const q = roadAt(ex(e), ey(e)); if (roadStroke) roadStroke.last = strokeTiles(roadStroke.last, q, roadAct);   // 拡張29：間のマスも処理する
+    } else if (gesture === 'bridge' && bridgeMode) {
+      const q = roadAt(ex(e), ey(e)); if (bStroke) bStroke.last = strokeTiles(bStroke.last, q, bridgeAct);
+    } else if (gesture === 'plant' && plantMode) {
+      const q = roadAt(ex(e), ey(e)); if (plStroke) plStroke.last = strokeTiles(plStroke.last, q, plantAct);
     }
   });
   const up = e => {
@@ -9220,6 +9562,8 @@
       if (growTap && e.type === 'pointerup' && Math.hypot(ex(e) - growTap.x, ey(e) - growTap.y) < 10) { const gi = growTap.i; if (state.plots[gi] && !isReady(state.plots[gi], now())) openGrow(gi); }
       growTap = null;
       if (gesture === 'road') roadStroke = null;
+      if (gesture === 'bridge') bStroke = null;
+      if (gesture === 'plant') plStroke = null;
       if (gesture === 'fencemode') fStroke = null;
       if (gesture === 'fencebuy') fenceStroke = null;
       if (gesture === 'move' && moveMode && moveSel && e.type === 'pointerup') { const q = moveAnchor(ex(e), ey(e)); movePlace(q.tx, q.ty); }
@@ -9332,6 +9676,8 @@
       pos: () => ({ house: JSON.parse(JSON.stringify(state.housePos || {})), tree: JSON.parse(JSON.stringify(state.treePos || {})) }),
       log: () => moveLog.slice(), clearLog: () => { moveLog.length = 0; }, tileScreen: (tx, ty) => scr(tx * T + T / 2, ty * T + T / 2), facScreen: k => scr(FAC[k].x, FAC[k].y - 14), objScreen: id => { const o = statics.find(q => q.id === id); return scr(o.fx, o.fy - (o.h >> 1)); }, movable: k => movable(k),
       info: () => ({ mode: moveMode, sel: moveSel && { t: moveSel.t, id: moveSel.id }, bar: $('moveBar').style.display, tip: $('moveBarTip').textContent, cancelShown: $('moveCancel').style.display !== 'none', btn: { pressed: $('moveHud').getAttribute('aria-pressed'), disabled: $('moveHud').disabled }, palette: getComputedStyle($('palette')).pointerEvents }) },
+    forest: { sp: () => TREE_SP, stage: id => { const tr = (state.trees || []).find(t => t.id === id); return tr ? ptreeStage(tr) : -1; }, trees: () => JSON.parse(JSON.stringify(state.trees || [])), cutTrees: () => (state.cutTrees || []).slice(), sapStock: () => Object.assign({}, state.sapStock), plant: (sp, tx, ty) => { plantMode = { sp }; plStroke = null; return plantAct(tx, ty); }, act: (tx, ty) => plantAct(tx, ty), setPlant: sp => setPlantMode(sp), endPlant: () => setPlantMode(null), plantMode: () => plantMode, cut: sel => cutTree(sel), natureTrees: () => visStatics.filter(o => o.tree && !o.planted).map(o => ({ id: o.id, kind: o.kind, tree: true, fx: o.fx, fy: o.fy, tx: Math.floor(o.fx / T), ty: Math.floor((o.fy - 2) / T) })), treeStatics: () => visStatics.filter(o => o.tree).map(o => ({ id: o.id, kind: o.kind, planted: o.planted || null, fx: o.fx, fy: o.fy })) },
+    bridge: { mode: () => bridgeMode, set: on => setBridgeMode(on), act: (tx, ty) => bridgeAct(tx, ty), resetStroke: () => { bStroke = null; }, mat: () => bridgeMat, setMat: k => { bridgeMat = k; if (bridgeMode) { renderBridgeMats(); bridgeTip(); } }, list: () => JSON.parse(JSON.stringify(state.bridges)), log: () => bridgeLog.slice(), locked: (x, y) => tileLocked(x, y), connected: (x, y) => { const s = connectedSet(); return s ? s.has(tkey(x, y)) : true; }, info: () => ({ mode: bridgeMode, bar: $('bridgeBar').style.display, btn: { pressed: $('bridgeHud').getAttribute('aria-pressed'), disabled: $('bridgeHud').disabled } }) },
     fmode: { mode: () => fenceMode, set: on => setFenceMode(on), act: (tx, ty) => fenceModeAct(tx, ty), resetStroke: () => { fStroke = null; }, kind: () => fStroke && fStroke.kind, info: () => ({ mode: fenceMode, bar: $('fenceBar').style.display, btn: { pressed: $('fenceHud').getAttribute('aria-pressed'), disabled: $('fenceHud').disabled } }) },
     museum: () => JSON.parse(JSON.stringify(state.museum)), museumInfo: () => ({ total: museumTotal(), donated: museumCount(), recipeOpen: museumRecipeOpen(), cats: museumCats().map(c => c.items.length), bundles: MUSEUM_BUNDLES.map(b => ({ id: b.id, got: bundleGot(b), need: bundleNeed(b), done: bundleDone(b) })) }), museumCenter: () => scr(FAC.museum.x, FAC.museum.y - 22), meal: { eat: k => eatDish(k), buffs: () => state.buffs, text: () => mealBuffText(), eatable: k => eatableOf(k) },
     lotInfo: () => facLotList(townLevel()).map(L => ({ d: L.d, j: L.j, x: L.x, y: L.y, name: lotName(L) })), lotCenter: li => { const L = facLotList(townLevel())[li]; return L ? scr((L.x + 1) * T, (L.y + 1) * T) : null; },
@@ -9340,7 +9686,7 @@
     expNeed: lv => townExpNeed(lv),
     levelOf: exp => townLevelOf(exp),
     camSet: (x, y, zoom) => { camTarget = null; if (zoom !== undefined) cam.zoom = zoom; cam.x = x; cam.y = y; clampCam(); return { x: cam.x, y: cam.y, zoom: cam.zoom }; },
-    terrain: () => ({ seed: TERRAIN.seed, terrainV: TERRAIN.v1 ? 1 : 0, forestF: TERRAIN.forestF, riverRowAt: x => TERRAIN.riverRowAt(x), housePos: JSON.parse(JSON.stringify(TERRAIN.housePos)), fishTop: FISH_TOP.slice() }),
+    terrain: () => ({ seed: TERRAIN.seed, terrainV: TERRAIN.v1 ? 1 : 0, orient: TERRAIN.orient, forestF: TERRAIN.forestF, riverRowAt: x => TERRAIN.riverRowAt(x), riverColAt: y => TERRAIN.riverColAt(y), isRiver: (x, y) => TERRAIN.isRiver(x, y), farSide: (x, y) => TERRAIN.farSide(x, y), housePos: JSON.parse(JSON.stringify(TERRAIN.housePos)), fishTop: FISH_ANCH.map(a => a.top), fishAnch: FISH_ANCH.map(a => ({ cx: a.cx, top: a.top })) }),
     mapInfo: () => ({ level: townLevel(), bounds: curBounds(), plots: activePlots(), houses: visStatics.filter(o => o.house).length, festival: builtLevel >= LAYOUT.festLv, river: builtLevel >= RIVER.lv, hill: builtLevel >= LAYOUT.hill.lv,
       riverPlots: Array.from({ length: activePlots() }, (_, i) => i).filter(i => plotNearRiver(i, townLevel())), facilities: BUILDING_KEYS.filter(k => facUnlocked(k)), crops: paletteCrops().filter(k => CROPS[k].unlockLv <= townLevel()) }),
     facPos: k => ({ x: FAC[k].x, y: FAC[k].y, top: FAC[k].top }),

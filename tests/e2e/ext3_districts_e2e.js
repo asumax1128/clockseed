@@ -111,7 +111,8 @@ log('--- 区画の形 ---');
   // 家：道・畑・ほかの家と重ならない（家の四角＝ブロッカー）
   const houses=bl.filter(r=>r.kind==='house'),plotsR=bl.filter(r=>r.kind==='plot'),facs=bl.filter(r=>r.kind==='fac');
   const inter=(a,c)=>a.x<c.x+c.w&&c.x<a.x+a.w&&a.y<c.y+c.h&&c.y<a.y+a.h;
-  const hBad=houses.filter((h,i)=>plotsR.some(p=>inter(h,p))||facs.some(f=>inter(h,f))||houses.some((g,j)=>j!==i&&inter(h,g)));
+  const hIn=h=>Object.assign({},h,{y:h.y+1,h:h.h-1});   // Ver1.44：家の絵の上端は1px上の行にかかる（タイルの重なりではない）ので1pxは許す
+  const hBad=houses.filter((h,i)=>plotsR.some(p=>inter(hIn(h),p))||facs.some(f=>inter(h,f))||houses.some((g,j)=>j!==i&&inter(h,g)));
   const hRoad=houses.filter(h=>{for(let yy=Math.floor(h.y/T);yy<=Math.floor((h.y+h.h-1)/T);yy++)for(let xx=Math.floor(h.x/T);xx<=Math.floor((h.x+h.w-1)/T);xx++)if(main.has(xx+','+yy)&&yy===Math.floor((h.y+h.h-1)/T))return true;return false;});
   ok(houses.length===10+14&&hBad.length===0&&hRoad.length===0,'[家] 家 '+houses.length+' 軒（町10＋区画14）：畑・施設・ほかの家と重ならず、家の足元は道の上にない',JSON.stringify(hBad.slice(0,2)));
   // 区画の向きと並び

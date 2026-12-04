@@ -15,16 +15,17 @@ const { chromium } = require('playwright');
   const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
   await pg.goto(url); await pg.waitForTimeout(400);
   const s = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
-  s.tutorial.done = true; s.tutorial.step = 10; s.gold = 5000; s.townExp = 120; s.fences = null;   // Lv3（柵はレベルに合わせて作り直させる＝40枚の形）
+  s.tutorial.done = true; s.tutorial.step = 10; s.gold = 5000; s.townExp = 120; s.fences = null; s.storage.wood = 100;   // Lv3（柵はレベルに合わせて作り直させる＝40枚の形）／拡張43：柵は木材で買う
   await pg.evaluate(sv => { localStorage.setItem('clockseed.save', sv); }, JSON.stringify(s));
   await pg.goto(url); await pg.waitForTimeout(600);
   const H = (pg, f, ...a) => pg.evaluate(([f, a]) => window.__clockseed[f](...a), [f, a]);
   const R = (pg, f, ...a) => pg.evaluate(([f, a]) => window.__clockseed.reloc[f](...a), [f, a]);
   const FM = (pg, f, ...a) => pg.evaluate(([f, a]) => window.__clockseed.fmode[f](...a), [f, a]);
   const gold = () => pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).gold);
+  const wood = () => pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).storage.wood || 0);
   const nFences = async () => (await R(pg, 'fences')).length;
 
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.41', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.42', '① タイトルは Ver. 1.41');
   ok(await pg.locator('#editHud').isVisible(), '① 「編集」ボタンが見える');
   await pg.locator('#editHud').click(); await pg.waitForTimeout(150);
   ok(await pg.locator('#fenceHud').isVisible(), '① 編集バーに「柵」ボタンが見える');
@@ -47,7 +48,7 @@ const { chromium } = require('playwright');
   await FM(pg, 'resetStroke');
   for (const [x, y] of free) await FM(pg, 'act', x, y);
   ok(await FM(pg, 'kind') === 'build', '② ストロークの種類は設置');
-  ok(await nFences() === n0 + 3 && await gold() === 4970, '② 3枚置けて −30G', await nFences(), await gold());
+  ok(await nFences() === n0 + 3 && await wood() === 97 && await gold() === 5000, '② 3枚置けて 木材×3（ゴールドは減らない）', await nFences(), await wood(), await gold());
   let log = await R(pg, 'fenceLog');
   ok(log.filter(e => e.did === 'bought').length === 3, '② ログに bought×3');
 
@@ -55,7 +56,7 @@ const { chromium } = require('playwright');
   await FM(pg, 'resetStroke');
   for (const [x, y] of free) await FM(pg, 'act', x, y);
   ok(await FM(pg, 'kind') === 'remove', '③ 柵から始めると撤去ストロークになる');
-  ok(await nFences() === n0 && await gold() === 4970, '③ 3枚片付いてゴールドは戻らない（無料・返金なし）', await nFences(), await gold());
+  ok(await nFences() === n0 && await wood() === 97 && await gold() === 5000, '③ 3枚片付いて木材は戻らない（無料・返金なし）', await nFences(), await wood(), await gold());
   log = await R(pg, 'fenceLog');
   ok(log.filter(e => e.did === 'removed').length === 3, '③ ログに removed×3');
 
@@ -85,16 +86,16 @@ const { chromium } = require('playwright');
   ok(await nFences() === n0, '⑤ 後片付けで枚数が戻る');
 
   // ===== ⑥ ゴールド不足 =====
-  await pg.evaluate(() => { const sv = JSON.parse(localStorage.getItem('clockseed.save')); sv.gold = 15; localStorage.setItem('clockseed.save', JSON.stringify(sv)); });
+  await pg.evaluate(() => { const sv = JSON.parse(localStorage.getItem('clockseed.save')); sv.storage.wood = 1; localStorage.setItem('clockseed.save', JSON.stringify(sv)); });   // 拡張43：柵の不足は木材で見る
   await pg.goto(url); await pg.waitForTimeout(600);
   await pg.locator('#editHud').click(); await pg.waitForTimeout(120);
   await pg.locator('#fenceHud').click(); await pg.waitForTimeout(250);
   await R(pg, 'clearFenceLog');
   await FM(pg, 'resetStroke');
   for (const [x, y] of free.slice(0, 2)) await FM(pg, 'act', x, y);
-  ok(await nFences() === n0 + 1, '⑥ 15Gでは1枚だけ置ける', await nFences());
+  ok(await nFences() === n0 + 1, '⑥ 木材×1では1枚だけ置ける', await nFences());
   log = await R(pg, 'fenceLog');
-  ok(log.some(e => e.did === 'refused' && e.why === 'gold'), '⑥ 足りない分は gold で断られる');
+  ok(log.some(e => e.did === 'refused' && e.why === 'wood'), '⑥ 足りない分は wood で断られる');
   await pg.locator('#fenceExit').click(); await pg.waitForTimeout(200);
   ok(!(await FM(pg, 'mode')) && await pg.locator('#fenceBar').isHidden(), '⑥ 終わるボタンで柵モードを抜ける');
 

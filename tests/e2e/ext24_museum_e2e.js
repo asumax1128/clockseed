@@ -34,9 +34,9 @@ const { chromium } = require('playwright');
   await setSave(s);
   await pg.goto(url); await pg.waitForTimeout(600);
 
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.41', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.42', '① タイトルは Ver. 1.41');
   const inf0 = await info();
-  ok(inf0.total === 89 && inf0.cats.join() === '27,45,6,11', '① カタログは89品目（作物27・加工品45・素材6・魚11）', JSON.stringify(inf0.cats));
+  ok(inf0.total === 95 && inf0.cats.join() === '27,50,7,11', '① カタログは95品目（作物27・加工品50・素材7・魚11）', JSON.stringify(inf0.cats));
   ok(inf0.bundles.length === 6 && inf0.donated === 0 && !inf0.recipeOpen, '① バンドル6つ・登録0・フルコース未解放');
 
   // ===== ② Lv5では開かない =====
@@ -124,7 +124,7 @@ const { chromium } = require('playwright');
   s = await save(); delete s.museum; await setSave(s);
   await pg.goto(url); await pg.waitForTimeout(600);
   const inf8 = await info();
-  ok(inf8 && inf8.total === 89 && inf8.donated === 1, '⑧ museum 無しのセーブでも起動し、ヌシだけ登録済みになる', JSON.stringify(inf8 && inf8.donated));
+  ok(inf8 && inf8.total === 95 && inf8.donated === 1, '⑧ museum 無しのセーブでも起動し、ヌシだけ登録済みになる', JSON.stringify(inf8 && inf8.donated));
 
   ok(errs.length === 0, 'JSエラーなし', errs.join(';'));
   console.log(fail === 0 ? '=== 全て合格 ===' : '=== 不合格 ' + fail + ' 件 ===');

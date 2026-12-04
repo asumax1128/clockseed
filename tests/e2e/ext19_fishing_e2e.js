@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
     const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
     await pg.goto(url); await pg.waitForTimeout(400);
     const s = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
-    s.tutorial.done = true; s.tutorial.step = 10; s.gold = 99999;
+    s.tutorial.done = true; s.tutorial.step = 10; s.gold = 99999; s.seed = 2;   // 拡張43：横向きの川に固定（釣り場の位置が安定する）
     if (mutate) mutate(s);
     await pg.evaluate((sv) => { localStorage.setItem('clockseed.save', sv); }, JSON.stringify(s));
     await pg.goto(url); await pg.waitForTimeout(600);
@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
 
   // ===== ① データと注文の除外 =====
   let [ctx, pg] = await boot(s => { s.townExp = 1100; s.buildings.kitchen = built(); });
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.41', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.42', '① タイトルは Ver. 1.41');
   const C = await H(pg, 'constants');
   ok(['shioyaki', 'kanroni', 'meuniere'].every(k => C.RECIPES[k] && C.RECIPES[k].building === 'kitchen'), '① 魚料理3品はキッチンのレシピ');
   ok(['dojou', 'oikawa', 'funa', 'wakasagi', 'koi', 'ayu', 'namazu', 'bass', 'nijimasu', 'unagi'].every(k => C.ITEMS[k] && C.ITEMS[k].price > 0), '① 魚10種が単価つきで登録されている');

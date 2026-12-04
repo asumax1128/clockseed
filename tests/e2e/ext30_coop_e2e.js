@@ -27,23 +27,22 @@ const { chromium } = require('playwright');
   await pg.goto(url); await pg.waitForTimeout(600);
 
   // ===== ① データ =====
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.41', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.42', '① タイトルは Ver. 1.41');
   const C = await H('constants');
   ok(C.BUILDINGS.coop && C.BUILDINGS.coop.unlockLv === 5 && C.BUILDINGS.coop.cost === 600, '① 養鶏場は町Lv5・600G', JSON.stringify(C.BUILDINGS.coop));
-  ok(Object.keys(C.RECIPES).length === 45, '① レシピは45品（拡張40で+8）', Object.keys(C.RECIPES).length);
+  ok(Object.keys(C.RECIPES).length === 50, '① レシピは50品（拡張43で+5）', Object.keys(C.RECIPES).length);
   ok(C.RECIPES.egg.building === 'coop' && C.RECIPES.egg.ms === 600000 && C.RECIPES.egg.product.qty === 3 && C.RECIPES.egg.product.price === 30, '① 卵：養鶏場・10分・×3・30G');
   ok(C.RECIPES.chicken.building === 'coop' && C.RECIPES.chicken.ms === 2700000 && C.RECIPES.chicken.product.qty === 2 && C.RECIPES.chicken.product.price === 110, '① 鶏肉：養鶏場・45分・×2・110G');
   ok(C.RECIPES.oyakodon.building === 'restaurant' && JSON.stringify(C.RECIPES.oyakodon.inputs) === JSON.stringify({ chicken: 1, egg: 1, rice: 1 }), '① 親子丼：レストラン・鶏肉+卵+米');
   ok(C.RECIPES.karaage.building === 'restaurant' && JSON.stringify(C.RECIPES.karaage.inputs) === JSON.stringify({ chicken: 1, flour: 1 }), '① からあげ：レストラン・鶏肉+小麦粉');
   ok(!C.ITEMS.pr_egg && !C.ITEMS.pr_chicken && !!C.ITEMS.pr_flour, '① 卵・鶏肉に特上版はない（小麦粉にはある）');
   const mi = await H('museumInfo');
-  ok(mi.total === 89 && mi.cats.join() === '27,45,6,11', '① 博物館カタログは89品目（加工品45）', JSON.stringify(mi.cats));
+  ok(mi.total === 95 && mi.cats.join() === '27,50,7,11', '① 博物館カタログは95品目（加工品50）', JSON.stringify(mi.cats));
 
-  // ===== ② 建設 =====
-  await openFac('coop');
-  ok(await pg.locator('#facPanel').isVisible(), '② 養鶏場のパネルが開く');
-  ok(await pg.locator('#facBuildBtn').isVisible(), '② 「建設開始」ボタンがある');
-  await pg.evaluate(() => document.querySelector('#facBuildBtn').click()); await pg.waitForTimeout(300);
+  // ===== ② 建設（拡張43：建設予定地は廃止。建設パネルから建てる） =====
+  await pg.evaluate(() => document.querySelector('#buildHud').click()); await pg.waitForTimeout(300);
+  ok(await pg.locator('#buildPanel').isVisible(), '② 建設パネルが開く');
+  await pg.evaluate(() => document.querySelector('#brow_coop button').click()); await pg.waitForTimeout(300);
   await pg.evaluate(() => { const H = window.__clockseed, home = H.reloc.home().coop; H.reloc.place(home.tx, home.ty); }); await pg.waitForTimeout(300);
   let s = await save();
   ok(!!s.buildings.coop && (await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).gold)) === 4400, '② 建設開始で −600G', s.gold);

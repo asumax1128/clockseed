@@ -15,9 +15,9 @@ const H=(f,...a)=>pg.evaluate(([f,a])=>window.__clockseed[f](...a),[f,a]);
 const R=(f,...a)=>pg.evaluate(([f,a])=>window.__clockseed.reloc[f](...a),[f,a]);
 const st=()=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')));
 await pg.goto('file:///home/user/clockseed/index.html?debug=1');await pg.waitForTimeout(500);
-ok((await pg.locator('#titleScreen .tver').innerText())==='Ver. 1.41','[タイトル] Ver. 1.41 と出る');
+ok((await pg.locator('#titleScreen .tver').innerText())==='Ver. 1.42','[タイトル] Ver. 1.41 と出る');
 await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));s.tutorial.done=true;s.tutorial.step=10;
-  s.gold=5000;s.townExp=600;s.gacha.items={dc01:1};s.gacha.dex={dc01:1};localStorage.setItem('clockseed.save',JSON.stringify(s));});
+  s.gold=5000;s.townExp=600;s.gacha.items={dc01:1};s.gacha.dex={dc01:1};s.buildings.mill={startedAt:0,builtAt:1,jobs:[],lv:1};localStorage.setItem('clockseed.save',JSON.stringify(s));});
 await pg.goto('file:///home/user/clockseed/index.html?debug=1&intro=0');await pg.waitForTimeout(500);
 async function tapObj(id){const o=(await R(id[0]==='h'?'houses':'trees')).find(q=>q.id===id);await H('camSet',o.fx,o.fy-8,1.6);await pg.waitForTimeout(150);const c=await R('objScreen',id);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(150);}
 async function tapTile(tx,ty){await H('camSet',tx*16+8,ty*16+8,1.6);await pg.waitForTimeout(150);const c=await R('tileScreen',tx,ty);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(120);}
@@ -49,7 +49,7 @@ ok((await pg.locator('#objTitle').innerText()).includes('ベンチ'),'[飾り] �
 await pg.locator('#objMoveBtn').click();await pg.waitForTimeout(150);
 sel=await R('sel');ok(sel&&sel.t==='decor'&&sel.id==='dc01','[飾り] 持ち上がった',JSON.stringify(sel));
 await R('cancel');await R('set',false);await pg.waitForTimeout(100);
-// ⑤ 施設（製粉所は未建築でもパネルが開く。objPanel は出ない）／草地では何も出ない
+// ⑤ 施設（建っている製粉所はタップでパネルが開く。objPanel は出ない）／草地では何も出ない
 const mt=await R('tile','mill');await H('camSet',mt.tx*16+16,mt.ty*16+16,1.6);await pg.waitForTimeout(150);
 const fc=await pg.evaluate(()=>window.__clockseed.facCenter('mill'));await pg.mouse.click(fc.x,fc.y);await pg.waitForTimeout(200);
 ok(await pg.isVisible('#facPanel')&&!(await pg.isVisible('#objPanel')),'[施設] 従来どおり施設パネルだけ出る');

@@ -1,7 +1,7 @@
 // 拡張7：柵のパーツ化（生成・引越し・購入）＋引越しバーの圧縮
 //  ① v20以前のセーブ・新規セーブでは、今までの柵の輪がタイルのパーツとして生成される（門は開く）
 //  ② 柵は引越しモードで10Gで動かせる（置けない場所は理由を伝える）
-//  ③ 「柵を買う」ボタンで買う態勢に入り、タップで1マス10Gで置ける
+//  ③ 「柵を買う」ボタンで買う態勢に入り、タップで1マス木材×1で置ける（拡張43）
 //  ④ 柵のあるマスには他の物を置けない・道も敷けない
 //  ⑤ 引越しバーの案内文に施設ごとの価格リストが無い（短い）
 //  ⑥ JS エラー 0
@@ -22,7 +22,7 @@ const log = (...a) => console.log(...a); let fail = 0; const ok = (c, msg, ...x)
   const st = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
   const toast = pg => pg.evaluate(() => document.getElementById('toast').textContent);
   let pg0 = (await boot(null)).pg; const FRESH = await st(pg0); await pg0.context().close();
-  const base = (exp, extra) => { const s = JSON.parse(JSON.stringify(FRESH)); s.fences = null; s.townExp = exp; s.gold = 5000; s.tutorial = Object.assign({}, s.tutorial, { done: true, step: 10 }); s.orders = []; s.orderIds = []; s.nextOrder = null; return Object.assign(s, extra || {}); };
+  const base = (exp, extra) => { const s = JSON.parse(JSON.stringify(FRESH)); s.fences = null; s.townExp = exp; s.gold = 5000; s.seed = 2; s.storage.wood = 10; s.tutorial = Object.assign({}, s.tutorial, { done: true, step: 10 }); s.orders = []; s.orderIds = []; s.nextOrder = null; return Object.assign(s, extra || {}); };   // 拡張43：seed 2（横向きの川）に固定・柵は木材で買う
   const tapTile = async (pg, tx, ty) => { const p = await R(pg, 'tileScreen', tx, ty); await pg.mouse.click(p.x, p.y); await pg.waitForTimeout(130); };
 
   // ---------- ① 生成（Lv1：門は西だけ・Lv3：東も門） ----------
@@ -33,7 +33,7 @@ const log = (...a) => console.log(...a); let fail = 0; const ok = (c, msg, ...x)
     ok(await R(pg, 'fenceAt', 8, 5) && await R(pg, 'fenceAt', 17, 10) && await R(pg, 'fenceAt', 12, 4), '[生成・Lv1] 輪の位置にパーツがある');
     ok(!(await R(pg, 'fenceAt', 8, 7)), '[生成・Lv1] 西の門（通路の行）は開いている');
     ok(await R(pg, 'fenceAt', 17, 7), '[生成・Lv1] 東はまだ門が無い（Lv3から）');
-    ok((await st(pg)).saveVersion === 23 && (await st(pg)).fences.length === 29, '[生成・Lv1] セーブ v23 に保存される');
+    ok((await st(pg)).saveVersion === 24 && (await st(pg)).fences.length === 29, '[生成・Lv1] セーブ v24 に保存される');
     ok(errs.length === 0, '[生成・Lv1] JS エラー 0 件', errs.slice(0, 2).join(' / '));
     await ctx.close();
   }
@@ -96,7 +96,7 @@ const log = (...a) => console.log(...a); let fail = 0; const ok = (c, msg, ...x)
     await H(pg, 'camSet', (spot[0] + 1) * 16, (spot[1] + 1) * 16, 1.6); await pg.waitForTimeout(150);
     await tapTile(pg, spot[0], spot[1]);
     let g = await st(pg);
-    ok(g.gold === 4990 && await R(pg, 'fenceAt', spot[0], spot[1]), '[買う] タップで1マス10Gで置ける');
+    ok(g.storage.wood === 9 && g.gold === 5000 && await R(pg, 'fenceAt', spot[0], spot[1]), '[買う] タップで1マス木材×1で置ける（ゴールドは減らない）');
     ok((await R(pg, 'fenceLog')).some(e => e.did === 'bought' && e.tx === spot[0] && e.ty === spot[1]), '[買う] 記録が残る');
     ok(/すでに柵/.test(await R(pg, 'fenceWhy', spot[0], spot[1])), '[買えない] 同じマスには重ねられない');
     ok(/畑|川|道|広場/.test(await R(pg, 'fenceWhy', 4, 21)), '[買えない] 川には置けない');
@@ -106,10 +106,11 @@ const log = (...a) => console.log(...a); let fail = 0; const ok = (c, msg, ...x)
     await ctx.close();
   }
   {
-    const { ctx, pg } = await boot(base(2800, { gold: 5 }));
+    const sv = base(2800); sv.storage.wood = 0;   // 拡張43：柵の不足は木材で見る
+    const { ctx, pg } = await boot(sv);
     await R(pg, 'set', true); await R(pg, 'setFenceBuy', true);
     const spot = await pg.evaluate(() => { const w = window.__clockseed.reloc.fenceWhy; for (let y = 1; y < 18; y++) for (let x = 2; x < 25; x++) if (w(x, y) === '') return [x, y]; return null; });
-    ok((await R(pg, 'fenceAct', spot[0], spot[1])) === 'refused' && (await st(pg)).gold === 5 && /ゴールドが足りません/.test(await toast(pg)), '[お金不足] 置けず、お金もそのまま');
+    ok((await R(pg, 'fenceAct', spot[0], spot[1])) === 'refused' && (await st(pg)).storage.wood === 0 && /木材が足りません/.test(await toast(pg)), '[木材不足] 置けず、木材もそのまま');
     await ctx.close();
   }
 

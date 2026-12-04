@@ -33,7 +33,8 @@ const toast=pg=>pg.innerText('#toast').catch(()=>'');
 const lastLog=async pg=>{const l=await R(pg,'log');return l[l.length-1];};
 const onCanvas=(pg,c)=>pg.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return !!e&&e.id==='world';},[c.x,c.y]);
 async function tapTile(pg,tx,ty){await H(pg,'camSet',tx*16+8,ty*16+8,1.6);await pg.waitForTimeout(150);const c=await R(pg,'tileScreen',tx,ty);if(!await onCanvas(pg,c))return false;await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(90);return true;}
-async function liftDecor(pg,key){const q=(await R(pg,'decor')).list.find(d=>d.key===key);await H(pg,'camSet',q.x,q.y-8,1.6);await pg.waitForTimeout(150);const c=await R(pg,'decorScreen',key);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(120);}
+async function liftDecor(pg,key){const q=(await R(pg,'decor')).list.find(d=>d.key===key);await H(pg,'camSet',q.x,q.y-8,1.6);await pg.waitForTimeout(150);const c=await R(pg,'decorScreen',key);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(120);
+  const sel=await R(pg,'sel');if(!sel||sel.t!=='decor'||sel.id!==key.split('#')[0]){const [id,k]=key.split('#');await R(pg,'select','decor',id,Number(k));await pg.waitForTimeout(80);}}   // 拡張43で確認：seed で家の絵が飾りに重なるとクリックが家に届くことがあるので、選べていなければフックで持ち上げる
 async function pick(pg,t,id,k,pred=()=>true){const list=await R(pg,'ok',t,id,k);for(const kk of list){const [x,y]=kk.split(',').map(Number);if(!pred(x,y))continue;await H(pg,'camSet',x*16+8,y*16+8,1.6);await pg.waitForTimeout(60);const c=await R(pg,'tileScreen',x,y);if(await onCanvas(pg,c))return [x,y];}return null;}
 const enter=async pg=>{await pg.locator('#editHud').click();await pg.waitForTimeout(120);await pg.locator('#moveHud').click();await pg.waitForTimeout(200);};
 const charm=pg=>H(pg,'decorInfo').then(d=>d.charm);
@@ -70,10 +71,11 @@ log('--- 飾りの引越し ---');
   // 置けない場所
   const p3=await boot(base({gold:500,decor:{dc03:1}}));await enter(p3);await liftDecor(p3,'dc03#0');
   const h3=(await R(p3,'houses'))[0];   // 拡張42：家は seed で位置が変わるので実在の家を使う
-  const cases=[['畑',[10,6],/畑/],['家',[h3.tx,h3.ty],/家|地図の外/],['施設',[15,2],/施設/],['川',[5,21],/川/],['広場',[3,6],/広場/],['既存の道',[7,7],/道/],['畑の通路',[10,10],/道/]];
+  const riverTile=await p3.evaluate(()=>{const t=window.__clockseed.terrain();for(let y=0;y<24;y++)for(let x=-10;x<42;x++)if(t.isRiver(x,y))return [x,y];return [5,21];});   // 拡張43：川は seed で縦にもなるので、地形から実在の川マスを取る
+  const cases=[['畑',[10,6],/畑/],['家',[h3.tx,h3.ty],/家|地図の外/],['施設',[15,2],/施設/],['川',riverTile,/川/],['広場',[3,6],/広場/],['既存の道',[7,7],/道/],['畑の通路',[10,10],/道/]];
   let all=true;const notes=[];const s3=await st(p3);
   for(const [name,a,re] of cases){await R(p3,'clearLog');const hit=await tapTile(p3,a[0],a[1]);const l=await lastLog(p3),s=await st(p3),why=await R(p3,'why','decor','dc03',a[0],a[1],0);
-    const good=hit&&l.did==='refused'&&/^where:/.test(l.why)&&re.test(why)&&s.gold===500&&s.decorLay.dc03[0].s===0&&(await R(p3,'sel'));if(!good)all=false;notes.push(name+'('+a+')：'+why+(good?'':' ←NG '+JSON.stringify({hit,l})));}
+    const good=hit&&l&&l.did==='refused'&&/^where:/.test(l.why)&&re.test(why)&&s.gold===500&&s.decorLay.dc03[0].s===0&&(await R(p3,'sel'));if(!good)all=false;notes.push(name+'('+a+')：'+why+(good?'':' ←NG '+JSON.stringify({hit,l})));}
   ok(all,'[置けない場所] 畑・家・施設・川・広場・道には置けない：お金・位置はそのまま・その旨を伝え・持ち上げたまま',notes.join('／'));
   await p3.context().close();
 }
@@ -158,8 +160,9 @@ log('--- 飾りの倉庫 ---');
   // 置けない場所
   let all=true;const notes=[];
   const hG=(await R(pg,'houses'))[0];   // 拡張42：家は seed で位置が変わるので実在の家を使う
-  for(const [name,a,re] of [['畑',[10,6],/畑/],['家',[hG.tx,hG.ty],/家/],['施設',[15,2],/施設/],['川',[5,21],/川/],['広場',[3,6],/広場/],['道',[7,7],/道/]]){await R(pg,'clearLog');const hit=await tapTile(pg,a[0],a[1]);const l=await lastLog(pg),why=await R(pg,'why','decor','dc01',a[0],a[1],-1),s=await st(pg);
-    const good=hit&&l.did==='refused'&&/^where:/.test(l.why)&&re.test(why)&&s.gold===500&&(await decor(pg)).placed.dc01===1&&(await R(pg,'sel'));if(!good)all=false;notes.push(name+'：'+why+(good?'':' ←NG '+JSON.stringify({hit,l})));}
+  const riverTile2=await pg.evaluate(()=>{const t=window.__clockseed.terrain();for(let y=0;y<24;y++)for(let x=-10;x<42;x++)if(t.isRiver(x,y))return [x,y];return [5,21];});   // 拡張43：川マスは地形から取る
+  for(const [name,a,re] of [['畑',[10,6],/畑/],['家',[hG.tx,hG.ty],/家/],['施設',[15,2],/施設/],['川',riverTile2,/川/],['広場',[3,6],/広場/],['道',[7,7],/道/]]){await R(pg,'clearLog');const hit=await tapTile(pg,a[0],a[1]);const l=await lastLog(pg),why=await R(pg,'why','decor','dc01',a[0],a[1],-1),s=await st(pg);
+    const good=hit&&l&&l.did==='refused'&&/^where:/.test(l.why)&&re.test(why)&&s.gold===500&&(await decor(pg)).placed.dc01===1&&(await R(pg,'sel'));if(!good)all=false;notes.push(name+'：'+why+(good?'':' ←NG '+JSON.stringify({hit,l})));}
   ok(all,'[置けない場所] 倉庫から置くときも、畑・家・施設・川・広場・道の上には置けない（持ち上げたまま続く）',notes.join('／'));
   const g0=(await st(pg)).gold;await tapTile(pg,dest[0],dest[1]);
   let s=await st(pg);d=await decor(pg);
@@ -185,7 +188,7 @@ log('--- セーブと魅力 ---');
 {
   const v17=base({gold:321,decor:{dc01:3,dc02:2,dc05:3,dc03:1,dc09:2}});v17.saveVersion=17;delete v17.decorLay;
   const pg=await boot(v17);const s=await st(pg),d=await decor(pg),shown=await pg.evaluate(()=>window.__clockseed.decorInfo().shown);
-  ok(s.saveVersion===23&&shown.dc01===3&&shown.dc02===2&&shown.dc05===3&&shown.dc03===1&&shown.dc09===2&&d.stored.dc01===0&&d.stored.dc05===0,'[v17 → v23] v17 のセーブは、今までどおり所持数に応じて最大3か所に置いた姿で読み込む（ベンチ'+shown.dc01+'・花壇'+shown.dc02+'・街灯'+shown.dc05+'・噴水'+shown.dc03+'・石の小道'+shown.dc09+'）・倉庫は空');
+  ok(s.saveVersion===24&&shown.dc01===3&&shown.dc02===2&&shown.dc05===3&&shown.dc03===1&&shown.dc09===2&&d.stored.dc01===0&&d.stored.dc05===0,'[v17 → v24] v17 のセーブは、今までどおり所持数に応じて最大3か所に置いた姿で読み込む（ベンチ'+shown.dc01+'・花壇'+shown.dc02+'・街灯'+shown.dc05+'・噴水'+shown.dc03+'・石の小道'+shown.dc09+'）・倉庫は空');
   ok(s.gold===321&&JSON.stringify(Object.keys(s.decorLay).sort())===JSON.stringify(['dc01','dc02','dc03','dc05','dc09']),'[v17 → v19] ゴールドはそのまま・置き場は保存される');
   await pg.context().close();
   // 壊れた保存

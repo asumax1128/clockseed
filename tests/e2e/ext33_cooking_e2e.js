@@ -25,18 +25,18 @@ const { chromium } = require('playwright');
 
   await pg.goto(url); await pg.waitForTimeout(500);
   const s0 = await save();
-  s0.tutorial.done = true; s0.tutorial.step = 10; s0.gold = 5000; s0.townExp = 600;   // 町Lv5
+  s0.tutorial.done = true; s0.tutorial.step = 10; s0.gold = 5000; s0.townExp = 600; s0.seed = 2;   // 町Lv5／拡張43：横向きの川に固定（釣り場の位置が安定する）
   await setSave(s0);
   await pg.goto(url); await pg.waitForTimeout(600);
 
   // ===== ① データ =====
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.41', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.42', '① タイトルは Ver. 1.41');
   const C = await H('constants');
-  ok(Object.keys(C.RECIPES).length === 45, '① レシピは45品（拡張40で+8）', Object.keys(C.RECIPES).length);
+  ok(Object.keys(C.RECIPES).length === 50, '① レシピは50品（拡張43で+5）', Object.keys(C.RECIPES).length);
   ok(C.RECIPES.soup.building === 'kitchen' && C.RECIPES.soup.unlockLv === 3 && C.RECIPES.soup.ms === 600000 && C.RECIPES.soup.product.price === 180 && JSON.stringify(C.RECIPES.soup.inputs) === JSON.stringify({ carrot: 1, tomato: 1, potato: 1 }), '① 野菜スープ：キッチンLv3・にんじん+トマト+じゃがいも・10分・180G');
   ok(C.RECIPES.omelette.building === 'kitchen' && C.RECIPES.omelette.unlockLv === 5 && C.RECIPES.omelette.ms === 600000 && C.RECIPES.omelette.product.price === 200 && JSON.stringify(C.RECIPES.omelette.inputs) === JSON.stringify({ egg: 1, milk: 1 }), '① オムレツ：キッチンLv5・卵+牛乳・10分・200G');
   const mi = await H('museumInfo');
-  ok(mi.total === 89 && mi.cats.join() === '27,45,6,11', '① 博物館カタログは89品目（加工品45）', JSON.stringify(mi.cats));
+  ok(mi.total === 95 && mi.cats.join() === '27,50,7,11', '① 博物館カタログは95品目（加工品50）', JSON.stringify(mi.cats));
   const eat = async k => !!(await pg.evaluate(kk => window.__clockseed.meal.eatable(kk), k));
   for (const k of ['soup', 'omelette', 'shioyaki', 'kanroni', 'meuniere', 'gcake', 'fullcourse', 'pr_soup']) ok(await eat(k), '① 食べられる：' + k);
   ok(!(await eat('wheat')) && !(await eat('flour')), '① 小麦・小麦粉は食べられない');

@@ -56,13 +56,14 @@ for(const [k,sp] of Object.entries(SPEC_RECIPES)){
   ok(!!r&&r.product.name===sp.name&&r.building===sp.building&&JSON.stringify(r.inputs)===JSON.stringify(sp.inputs)&&r.ms===sp.ms&&r.product.price===sp.price&&r.unlockLv===sp.unlockLv&&r.product.qty===1,
     '[加工品 '+sp.name+'] '+sp.building+'・材料 '+Object.entries(sp.inputs).map(([i,n])=>(C.ITEMS[i]?(C.CROPS[i]?C.CROPS[i].name:i):i)+'×'+n).join('・')+'・加工 '+sp.ms/H1+'時間・単価 '+sp.price+'G・町Lv'+sp.unlockLv+'で解放');
 }
-ok(Object.keys(C.CROPS).length===11&&Object.keys(C.RECIPES).length===45,'[数] 作物 11種（既存8＋新3）・レシピ 45（拡張40で+8）',Object.keys(C.CROPS).length+'/'+Object.keys(C.RECIPES).length);
+ok(Object.keys(C.CROPS).length===11&&Object.keys(C.RECIPES).length===50,'[数] 作物 11種（既存8＋新3）・レシピ 50（拡張43で+5）',Object.keys(C.CROPS).length+'/'+Object.keys(C.RECIPES).length);
 { // 既存の数値は変わらない（main の定義と同じ）
   const MAIN='/tmp/clockseed_main_ext2.html';fs.writeFileSync(MAIN,cp.execSync('git -C /home/user/clockseed show origin/main:index.html',{maxBuffer:64e6}));fs.copyFileSync('/home/user/clockseed/title-logo.webp','/tmp/title-logo.webp');
   const pm=await boot(null,{file:'file://'+MAIN});const CM=await H(pm,'constants');await pm.context().close();
   const sameCrops=Object.keys(CM.CROPS).every(k=>JSON.stringify(CM.CROPS[k])===JSON.stringify(C.CROPS[k]));
   const sameRec=Object.keys(CM.RECIPES).every(k=>JSON.stringify(CM.RECIPES[k])===JSON.stringify(C.RECIPES[k]));
-  const sameBld=Object.keys(CM.BUILDINGS).every(k=>JSON.stringify(CM.BUILDINGS[k])===JSON.stringify(C.BUILDINGS[k]))&&JSON.stringify(CM.TOWN_LV_EXP.slice(0,8))===JSON.stringify(C.TOWN_LV_EXP.slice(0,8))&&JSON.stringify(CM.PLOTS_BY_LV)===JSON.stringify(C.PLOTS_BY_LV);
+  const bldS=o=>JSON.stringify(Object.fromEntries(Object.entries(o).filter(([kk])=>kk!=='wood')));   // 拡張43：施設の木材コスト（wood）は新規追加の項目なので、既存の数値の比較からは外す
+  const sameBld=Object.keys(CM.BUILDINGS).every(k=>bldS(CM.BUILDINGS[k])===bldS(C.BUILDINGS[k]))&&JSON.stringify(CM.TOWN_LV_EXP.slice(0,8))===JSON.stringify(C.TOWN_LV_EXP.slice(0,8))&&JSON.stringify(CM.PLOTS_BY_LV)===JSON.stringify(C.PLOTS_BY_LV);
   ok(sameCrops&&sameRec&&sameBld,'[既存の数値] 既存の作物 8種・加工品 14種・施設・町Lv・畑の数は main と1つも変わらない');
 }
 { // 実際に植える → 育つ時間・収穫数

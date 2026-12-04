@@ -4244,7 +4244,7 @@
           const R = region, hk = (x, y) => x + ',' + y, M = mtn, D6 = dists[DIST_COUNT - 1];
           const ban2 = new Set(M.anchor.map(([x, y]) => hk(x, y)).concat([hk(M.ex, M.ey), hk(M.ex - 1, M.ey)]));
           const onRoad = (x, y) => D6.roads.some(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
-          const occ = (x, y) => zones.some(z => x >= z.x + 1 && x < z.x + z.w - 1 && y >= z.y + 1 && y < z.y + z.h - 1);
+          const occ = (x, y) => zones.some(z => x >= z.x + 1 && x < z.x + 3 && y >= z.y + 1 && y < z.y + 3);   // ほかの家の足もと（2×2）
           const flatT = (x, y) => groundOk(x, y) && !rock.has(hk(x, y)) && !isRiver(x, y) && !ban2.has(hk(x, y)) && !onRoad(x, y) && !occ(x, y);
           const near = (x, y) => Math.abs(x - M.anchor[0][0]) + Math.abs(y - M.ey);
           let best = null;

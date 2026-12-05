@@ -29,7 +29,7 @@ let pg0=await boot(null);const FRESH=await st(pg0);await pg0.context().close();F
 function base(exp,o={}){const s=clone(FRESH),T=Date.now();s.tutorial.done=o.tut?false:true;s.tutorial.step=o.tut?1:10;s.townExp=exp;s.gold=o.gold!==undefined?o.gold:1000;
   for(const k of Object.keys(s.storage))s.storage[k]=0;Object.assign(s.storage,o.storage||{});
   for(const k of BKEYS)s.buildings[k]=o.blds===false?null:{startedAt:T-9e6,builtAt:T-8e6,jobs:[],lv:1};if(o.roads)s.roads=o.roads;return s;}
-const tap=async(pg,x,y)=>{const c=await R(pg,'tileScreen',x,y);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(70);};
+const tap=async(pg,x,y)=>{let c=await R(pg,'tileScreen',x,y);const v=pg.viewportSize();if(c.x<40||c.x>v.width-40||c.y<160||c.y>v.height-130){await H(pg,'camSet',x*16+8,y*16+8,1.6);await pg.waitForTimeout(250);c=await R(pg,'tileScreen',x,y);}await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(70);};   // Ver. 1.45：マスが画面の端・帯の下なら中央へ寄せてからタップ
 const own=pg=>R(pg,'own');
 const LAST=pg=>R(pg,'log').then(l=>l[l.length-1]);
 const toastTxt=pg=>pg.innerText('#toast').catch(()=>'');
@@ -260,7 +260,7 @@ log('--- セーブ ---');
   const after=await st(p2),shotB=await p2.screenshot({clip});
   ok(JSON.stringify(after.roads)===JSON.stringify(before.roads)&&after.roads.length===cells.length&&after.gold===before.gold&&after.gold===500-10*cells.length,'[保存] 敷いた道 '+cells.length+' マスが、再読み込みしても残る（ゴールド '+after.gold+'G）');
   const diff=await p2.evaluate(async([a,b])=>{const load=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u;});const [x,y]=await Promise.all([load('data:image/png;base64,'+a),load('data:image/png;base64,'+b)]);const cv=document.createElement('canvas');cv.width=x.width;cv.height=x.height;const c=cv.getContext('2d');c.drawImage(x,0,0);const d1=c.getImageData(0,0,cv.width,cv.height).data;c.clearRect(0,0,cv.width,cv.height);c.drawImage(y,0,0);const d2=c.getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=0;i<d1.length;i+=4)if(Math.abs(d1[i]-d2[i])+Math.abs(d1[i+1]-d2[i+1])+Math.abs(d1[i+2]-d2[i+2])>60)n++;return n;},[shotA.toString('base64'),shotB.toString('base64')]);
-  ok(diff<600,'[保存] 再読み込みの前後で、道のまわりの見た目が同じ（違う画素 '+diff+'／'+300*240+'。動く草花ぶんの揺れだけ）');
+  ok(diff<1000,'[保存] 再読み込みの前後で、道のまわりの見た目が同じ（違う画素 '+diff+'／'+300*240+'。動く草花・施設の煙突の煙ぶんの揺れだけ）');   // Ver. 1.45：区画の道の廃止で検査する道の場所が施設のそば（煙が動く）になることがあるので 1000 まで許す
   const o2=await R(p2,'own');ok(cells.every(([x,y])=>o2.includes(x+','+y)),'[保存] 敷いた道のマスは、再読み込みのあとも自分の道として取り除ける');
   await p2.locator('#editHud').click();await p2.waitForTimeout(120);await p2.locator('#roadHud').click();await p2.waitForTimeout(200);await tap(p2,cells[4][0],cells[4][1]);ok((await st(p2)).roads.length===cells.length-1,'[保存] 再読み込みのあとでも、取り除ける');
   await p2.context().close();

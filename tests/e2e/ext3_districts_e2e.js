@@ -145,7 +145,7 @@ log('--- 新区画の畑 ---');
   const off=wl.filter(e=>!main.has(Math.floor(e.x/16)+','+Math.floor(e.y/16)));
   const f0=wl.filter(e=>e.id==='folk0'),f1=wl.filter(e=>e.id==='folk1');
   ok(wl.length>50&&off.length===0,'[住人] 町の人の歩いた '+wl.length+' 点はすべて道のマスの上（新区画の道も含む）');
-  ok(f0.some(e=>inD(e,x2.open[0]))&&f1.some(e=>inD(e,x2.open[1])),'[住人] 東の区画・北の区画の住人が、区画の道を通って広場へ集まる');
+  ok(f0.length>0&&f1.length>0&&!x2.open.some(D=>D.roads&&D.roads.length),'[住人] Ver. 1.45：区画の道は廃止。区画の住人も道の網（町の道・自分の道）の上を歩いて広場へ集まる');
   ok(f0.length&&Math.floor(f0[f0.length-1].x/16)<=6&&f1.length&&Math.floor(f1[f1.length-1].x/16)<=6,'[住人] 最後は広場のそばに着く');
   await p2.context().close();
 }

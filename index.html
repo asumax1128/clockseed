@@ -6500,8 +6500,12 @@
   const cam = { x: 150, y: 85, zoom: 1 };
   const scale = () => BASE * cam.zoom;
   // 下限倍率：マップが画面の幅・高さをちょうど覆う倍率（左右・上下に余白を出さない）
-  const mapBoundsPx = () => ({ x0: MAP.x0 * T, y0: MAP.y0 * T, x1: MAP.x1 * T, y1: MAP.y1 * T });
   const curBounds = () => { const b = BOUNDS(townLevel()); return { x0: b.x0 * T, y0: b.y0 * T, x1: b.x1 * T, y1: b.y1 * T }; };
+  // Ver. 1.47：カメラの移動範囲は従来どおり「解放済みの町」（curBounds）。ただし鉱山は Lv6 から地区に関係なく使えるので、Lv6 以上では
+  // 麓の鉱山の敷地（小屋の平地・入口・入口前・洞窟の口＋まわり2マス）までは届くようにする。下限倍率・はじめの構図は町の範囲のまま
+  const camBounds = () => { const b = curBounds(); if (townLevel() < MINE_UNLOCK_LV) return b; const M = TERRAIN.mtn;
+    for (const [x, y] of [M.mouth, M.apron, M.cave].concat(M.hut)) { b.x0 = Math.min(b.x0, (x - 2) * T); b.y0 = Math.min(b.y0, (y - 3) * T); b.x1 = Math.max(b.x1, (x + 3) * T); b.y1 = Math.max(b.y1, (y + 3) * T); }
+    return b; };
   // 下限倍率（段階8a）：町全体（いまの町Lvの範囲）が中央の帯にちょうど収まる倍率。それより引くと、町の外は地面の色で埋まる
   // 幅600px以下（スマホ縦）では、はじめの構図の下限を「町全体が帯に収まる倍率」まで下げ、町が画面の幅に収まる倍率から始める（段階8c）。スマホ横・タブレットは従来どおり
   const isCompact = () => innerWidth <= 600 || innerHeight <= 520;
@@ -6514,9 +6518,9 @@
   const toScreen = (wx, wy) => ({ x: (wx - cam.x) * scale() + VW / 2, y: (wy - cam.y) * scale() + VH / 2 });
   function clampCam(fb) {                                  // fb：構図用の範囲（拡張3：自動の構図は Lv8 までの町の範囲で決める）
     cam.zoom = Math.min(ZOOM_MAX, Math.max(fb ? zoomMinOf(fb) : zoomMin(), cam.zoom));
-    const S = scale(), hw = VW / 2 / S, hh = VH / 2 / S, b = fb || mapBoundsPx();   // Ver. 1.47：地形ははじめから見えるので、マップ全体を見渡せる（行ける範囲は区画の解放で広がる）
-    cam.x = hw * 2 >= b.x1 - b.x0 ? (b.x0 + b.x1) / 2 : Math.min(b.x1 - hw, Math.max(b.x0 + hw, cam.x));
-    cam.y = hh * 2 >= b.y1 - b.y0 ? (b.y0 + b.y1) / 2 : Math.min(b.y1 - hh, Math.max(b.y0 + hh, cam.y));
+    const S = scale(), hw = VW / 2 / S, hh = VH / 2 / S, t = fb || curBounds(), b = fb || camBounds();   // t：町の範囲（従来の基準）／b：Lv6 からは麓の鉱山まで
+    cam.x = hw * 2 >= t.x1 - t.x0 ? (t.x0 + t.x1) / 2 : Math.min(b.x1 - hw, Math.max(b.x0 + hw, cam.x));   // 画面が町を覆う向きは従来どおり町の中央。寄ったときだけ鉱山まで動かせる
+    cam.y = hh * 2 >= t.y1 - t.y0 ? (t.y0 + t.y1) / 2 : Math.min(b.y1 - hh, Math.max(b.y0 + hh, cam.y));
   }
   let camUser = false, prevVW = 0, prevVH = 0;             // camUser：自分でカメラを動かした（向きが変わっても構図を直さない）
   function resize() {

@@ -10,6 +10,7 @@
 //  7. レベル解放表に Lv15 の岩山の行
 const { chromium } = require('playwright');
 (async () => {
+const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])if(await pg.isVisible('#'+id)){await pg.click('#'+id);await pg.waitForTimeout(120);}};   // Ver. 1.46：なぞり設置は仮置き → 帯の確定ボタンで適用
   const b = await chromium.launch();
   const URLI = 'file:///home/user/clockseed/index.html?debug=1&intro=0', URLT = 'file:///home/user/clockseed/index.html?debug=1';
   let fail = 0; const ok = (c, m, ...x) => { console.log((c ? '合格 ' : '不合格 ') + m, ...x); if (!c) fail++; };
@@ -44,8 +45,8 @@ const { chromium } = require('playwright');
   const st = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
   const LV25 = s => { s.townExp = 99999999; s.gold = 500000; };
   const look = async (pg, wx, wy, z = 1.6) => { await H(pg, 'camSet', wx, wy, z); await pg.waitForTimeout(250); };
-  const tapW = async (pg, wx, wy) => { const p = await H(pg, 'worldToScreen', wx, wy); await pg.mouse.click(p.x, p.y); await pg.waitForTimeout(250); };
-  const toast = pg => pg.innerText('#toast').catch(() => '');
+  const tapW = async (pg, wx, wy) => { const p = await H(pg, 'worldToScreen', wx, wy); await pg.mouse.click(p.x, p.y); await pg.waitForTimeout(250); await okPend(pg); };
+  const toast = pg=>pg.evaluate(()=>{const l=window.__clockseed.pend.log(),t=document.getElementById('toast');return (l.length?l[l.length-1].m:'')+'｜'+(t.style.display!=='none'?t.textContent:'');});
   const geoInfo = pg => pg.evaluate(() => {   // 地形の検査（このファイルで数える）
     const m = window.__clockseed.mtn(), t = window.__clockseed.terrain(), R = m.geo.rect, rk = new Set(m.rock), K = (x, y) => x + ',' + y;
     const flat = []; for (let y = R.y0; y < R.y1; y++) for (let x = R.x0; x < R.x1; x++) if (!rk.has(K(x, y)) && !t.isRiver(x, y)) flat.push(K(x, y));
@@ -60,7 +61,7 @@ const { chromium } = require('playwright');
   // ===== ① 版とセーブ =====
   {
     const pg = await boot(11, null, { title: true });
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.45', '① タイトルは Ver. 1.44');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.46', '① タイトルは Ver. 1.44');
     const s = await st(pg);
     ok(s.saveVersion === 25 && s.terrainV === 2 && s.mtn && s.mtn.stage === 0 && s.mtn.until === 0, '① 新しい町はセーブ v25・terrainV=2・mtn = { stage: 0, until: 0 }', JSON.stringify([s.saveVersion, s.terrainV, s.mtn]));
     await pg.context().close();

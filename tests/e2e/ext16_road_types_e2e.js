@@ -9,6 +9,7 @@
 //  ⑧ 読み込み：[x,y]／[x,y,1]／[x,y,2] がそのまま復元され、タイルも種類どおり
 const { chromium } = require('playwright');
 (async () => {
+const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])if(await pg.isVisible('#'+id)){await pg.click('#'+id);await pg.waitForTimeout(120);}};   // Ver. 1.46：なぞり設置は仮置き → 帯の確定ボタンで適用
   const b = await chromium.launch();
   const url = 'file:///home/user/clockseed/index.html?debug=1&intro=0';
   let fail = 0; const ok = (c, m, ...x) => { console.log((c ? '合格 ' : '不合格 ') + m, ...x); if (!c) fail++; };
@@ -35,11 +36,11 @@ const { chromium } = require('playwright');
     }
     return out;
   }
-  const tap = async (pg, c) => { await pg.mouse.click(c.x, c.y); await pg.waitForTimeout(90); };
+  const tap = async (pg, c) => { await pg.mouse.click(c.x, c.y); await pg.waitForTimeout(90); await okPend(pg); };
 
   // ===== Lv8：全種類 =====
   let [ctx, pg] = await boot(null);
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.45', '① タイトルは Ver. 1.44');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.46', '① タイトルは Ver. 1.44');
   await R(pg, 'set', true); await pg.waitForTimeout(150);
   const btns = await pg.locator('#roadTypes .rtype').count();
   const dis = await pg.evaluate(() => [...document.querySelectorAll('#roadTypes .rtype')].map(b => b.disabled));

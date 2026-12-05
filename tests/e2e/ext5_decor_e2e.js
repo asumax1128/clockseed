@@ -29,7 +29,7 @@ function base(o={}){const s=clone(FRESH),T=Date.now();s.tutorial.done=true;s.tut
   for(const k of BKEYS)s.buildings[k]={startedAt:T-9e6,builtAt:T-8e6,jobs:[],lv:1};
   s.gacha.firstUsed=true;for(const [id,n] of Object.entries(o.decor||{})){s.gacha.items[id]=n;s.gacha.dex[id]=1;}
   if(o.lay)s.decorLay=o.lay;if(o.shards)s.drill.shards=o.shards;if(o.saveVersion)s.saveVersion=o.saveVersion;return s;}
-const toast=pg=>pg.innerText('#toast').catch(()=>'');
+const toast=pg=>pg.evaluate(()=>{const l=window.__clockseed.pend.log(),t=document.getElementById('toast');return (l.length?l[l.length-1].m:'')+'｜'+(t.style.display!=='none'?t.textContent:'');});   // Ver. 1.46：モードの文言は帯へ
 const lastLog=async pg=>{const l=await R(pg,'log');return l[l.length-1];};
 const onCanvas=(pg,c)=>pg.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return !!e&&e.id==='world';},[c.x,c.y]);
 async function tapTile(pg,tx,ty){await H(pg,'camSet',tx*16+8,ty*16+8,1.6);await pg.waitForTimeout(150);const c=await R(pg,'tileScreen',tx,ty);if(!await onCanvas(pg,c))return false;await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(90);return true;}

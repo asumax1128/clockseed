@@ -284,12 +284,14 @@
   #tradeHud{padding:6px 10px;font-size:13px}#tradeHud.locked{opacity:.6;font-size:11px}
   #roadHud,#moveHud,#fenceHud,#bridgeHud,#editHud,#buildHud{padding:6px 10px;font-size:13px}#roadHud[aria-pressed="true"],#moveHud[aria-pressed="true"],#fenceHud[aria-pressed="true"],#bridgeHud[aria-pressed="true"],#editHud[aria-pressed="true"]{background:#ffe9a8;box-shadow:inset 0 0 0 3px #e0a23a}#roadHud:disabled,#moveHud:disabled,#fenceHud:disabled,#bridgeHud:disabled,#editHud:disabled,#buildHud:disabled{opacity:.55}
   /* 道づくりモード（拡張4）：上に帯を出し、畑・作物ボタンは操作できない見た目に */
-  #roadBar,#moveBar,#fenceBar,#editBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--topH,86px) + 6px);z-index:30;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 16px);padding:6px 8px 6px 14px;background:#fff1c8;color:#5a3a22;box-shadow:0 0 0 3px #e0a23a,0 4px 10px #0006;border-radius:10px}
+  #roadBar,#moveBar,#fenceBar,#plantBar,#bridgeBar,#editBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--topH,86px) + 6px);z-index:30;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 16px);padding:6px 8px 6px 14px;background:#fff1c8;color:#5a3a22;box-shadow:0 0 0 3px #e0a23a,0 4px 10px #0006;border-radius:10px}
   #decorStoreList .drow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed #c8b290}#decorStoreList .drow img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}#decorStoreList .drow .dn{flex:1;font-weight:bold}#decorStoreList .drow .dn small{display:block;font-weight:normal;font-size:11px;color:#7a5a3a}#decorStoreList .dcnt{font-weight:bold;white-space:nowrap}#decorStoreList .dempty{padding:14px 6px;text-align:center;color:#7a5a3a}#decorStorePanel .box{max-height:80vh;overflow:auto;max-width:520px;width:100%}#decorStoreList .drow .dn{text-align:left}
   #moveBar,#editBar{position:static;transform:none;margin:4px 0 2px;max-width:none;z-index:auto}
-  #roadBar .rbt,#moveBar .rbt,#fenceBar .rbt{display:flex;flex-direction:column;gap:1px;min-width:0}#roadBar b,#moveBar b,#fenceBar b{font-size:15px;color:#a8541a}#roadBar small,#moveBar small,#fenceBar small{font-size:12px;line-height:1.3}
-  #roadBar .rbg,#moveBar .rbg,#fenceBar .rbg{flex:none;font-weight:bold;font-size:14px;white-space:nowrap}#roadBar button,#moveBar button,#fenceBar button{flex:none;min-height:44px;min-width:44px;padding:4px 12px;font-size:14px}
-  #roadBar,#fenceBar{flex-wrap:wrap;width:min(1060px,calc(100vw - 16px))}#roadBar .rbt,#fenceBar .rbt{flex:1 1 160px}
+  #roadBar .rbt,#moveBar .rbt,#fenceBar .rbt,#plantBar .rbt,#bridgeBar .rbt{display:flex;flex-direction:column;gap:1px;min-width:0}#roadBar b,#moveBar b,#fenceBar b,#plantBar b,#bridgeBar b{font-size:15px;color:#a8541a}#roadBar small,#moveBar small,#fenceBar small,#plantBar small,#bridgeBar small{font-size:12px;line-height:1.3}
+  #roadBar .rbg,#moveBar .rbg,#fenceBar .rbg,#plantBar .rbg,#bridgeBar .rbg{flex:none;font-weight:bold;font-size:14px;white-space:nowrap}#roadBar button,#moveBar button,#fenceBar button,#plantBar button,#bridgeBar button{flex:none;min-height:44px;min-width:44px;padding:4px 12px;font-size:14px}
+  #roadBar,#fenceBar,#plantBar,#bridgeBar{flex-wrap:wrap;width:min(1060px,calc(100vw - 16px))}#roadBar .rbt,#fenceBar .rbt,#plantBar .rbt,#bridgeBar .rbt{flex:1 1 160px}
+  @media (max-width:600px){#plantBarTip,#fenceBarTip,#roadBarTip,#bridgeBarTip{display:none}#plantBar,#fenceBar,#bridgeBar{padding:6px 8px;gap:6px}#plantBar .rbt,#fenceBar .rbt,#bridgeBar .rbt{flex:1 1 100%}}   /* Ver. 1.46：スマホでは常設の長い説明を隠し、帯の文言欄だけにする */
+  .bmsg{font-size:12px;line-height:1.3;color:#6a4a20}.bmsg:empty{display:none}.bmsg.warn{color:#b8321a;font-weight:bold}.pendv{color:#a8541a}   /* Ver. 1.46：帯の文言欄・仮置きの数 */
   #roadTypes{display:flex;gap:6px;flex:none}#roadBar .rtype[aria-pressed="true"]{background:#ffd98a;box-shadow:inset 0 0 0 2px #a8541a}#roadBar .rtype:disabled{opacity:.55}
   body.roadmode #palette,body.roadmode #variantPop,body.movemode #palette,body.movemode #variantPop,body.fencemode #palette,body.fencemode #variantPop{opacity:.45;pointer-events:none}body.roadmode #world,body.movemode #world,body.fencemode #world{cursor:crosshair}
   @media (max-width:600px){#roadBar,#moveBar,#editBar{flex-wrap:wrap;justify-content:flex-end;padding:6px 8px}#roadBar .rbt,#moveBar .rbt{flex:1 1 100%}#roadBar small,#moveBar small{font-size:11px}}
@@ -816,7 +818,7 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.45</div>
+  <div class="tver">Ver. 1.46</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -6202,6 +6204,10 @@
     o.draw = c => {
       const l = liftedStatic === o; if (l) { c.save(); c.globalAlpha = .4; }
       const st = ptreeStage(tr);
+      if (st < 2) { c.fillStyle = '#6e4626'; c.beginPath(); c.ellipse(o.fx, o.fy - 1, 7, 2.8, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = '#9a6a3c'; c.beginPath(); c.ellipse(o.fx, o.fy - 1.6, 5, 1.6, 0, 0, Math.PI * 2); c.fill(); }   // Ver. 1.46：成木になるまでは土の盛り（雪の上でも場所が分かる）
+      const gl = plantGlow.get(tr.id), pn = performance.now();
+      if (gl && pn < gl) { const a = .35 + .55 * Math.abs(Math.sin((gl - pn) / 260)); c.save(); c.strokeStyle = 'rgba(255,224,90,' + a.toFixed(2) + ')'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(o.fx, o.fy - 5, 9, 8, 0, 0, Math.PI * 2); c.stroke(); c.restore(); }   // Ver. 1.46：植えた直後は輪が明滅
+      else if (gl) plantGlow.delete(tr.id);
       if (st === 0) { const ss = SPR.sapling; c.drawImage(ss, o.fx - (ss.width >> 1), o.fy - ss.height); }
       else {
         const ss = sp.sakura && seasonEn(now()) === 'spring' ? SPR.sakura : (SPR[sp.kind + '_' + seasonEn(now())] || base);
@@ -6828,7 +6834,7 @@
     ctx.drawImage(GROUND.cv, GROUND.x, GROUND.y);
     for (const H of GROUND.hi) ctx.drawImage(H.cv, H.x, H.y, H.w, H.h);   // Ver. 1.45：岩山・川の2倍解像度の層
     drawFlatDecor(ctx, t);
-    drawRoadOverlay(t); drawMoveOverlay(t);
+    drawRoadOverlay(t); drawMoveOverlay(t); drawPendOverlay();
 
     // 区画の土
     const objs = visStatics.concat(fenceObjs);
@@ -8765,6 +8771,7 @@
   // 草地のマスをタップ（なぞる）で道を敷く（1マス ROAD_COST）。自分で敷いた道は、タップで取り除ける（返金なし）。
   // 敷けるのは、開いている区画・町の中の草地だけ。畑・施設・家・川・広場・既存の道・木・飾り・柵・牧場・これから畑や道ができる予定地の上には敷けない。
   let roadMode = false, roadBtnOff = false, roadStroke = null;
+  let pend = null; const barLog = [], plantGlow = new Map();   // Ver. 1.46：なぞり設置の仮置き（保存しない）／帯の文言の記録（検品用）／植えた直後の苗木のハイライト（id → 終わる時刻）
   let buildBtnOff = false;
   let editBarOpen = false, editBtnOff = false;   // 拡張26：編集バー（道・柵・引越しの入口）                  // roadStroke：なぞり中の動き { kind:'build'|'remove'|'retype', n, said:Set }
   let roadType = 0;                                          // 拡張16：いま選んでいる道の種類（ROAD_TYPES の番号）
@@ -8776,7 +8783,7 @@
       const locked = townLevel() < rt.unlockLv;
       b.textContent = rt.name + ' ' + rt.cost + 'G' + (locked ? ' Lv' + rt.unlockLv + '〜' : '');
       b.disabled = locked; b.setAttribute('aria-pressed', String(i === roadType));
-      b.onclick = () => { roadType = i; renderRoadTypes(); roadTip(); };
+      b.onclick = () => { if (pend && roadType !== i) pendDrop('道の種類を変えたので、仮置きを取り消しました'); roadType = i; renderRoadTypes(); roadTip(); };
       box.appendChild(b);
     });
   }
@@ -8824,46 +8831,31 @@
     on = !!on && !visit && !tutActive();
     if (on === roadMode) return roadMode;
     if (on) { setMoveMode(false); setFenceMode(false); setBridgeMode(false); setPlantMode(null); }
-    roadMode = on; roadStroke = null;
+    roadMode = on; roadStroke = null; pendDrop();
     if (on) setEditBar(false);
     document.body.classList.toggle('roadmode', on); $('roadBar').style.display = on ? 'flex' : 'none'; $('roadHud').setAttribute('aria-pressed', String(on));
     if (on) {
       renderRoadTypes(); roadTip();
       for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'museumPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
-      toast('道づくりモード：草地をタップ（なぞる）で道を敷けます（' + ROAD_TYPES[roadType].name + '・1マス' + ROAD_TYPES[roadType].cost + 'G）', 3600);
+      barSay('road', '草地をなぞって道を仮置き → 指を離したら「敷く」で確定（' + ROAD_TYPES[roadType].name + '・1マス' + ROAD_TYPES[roadType].cost + 'G）');
     } else toast('道づくりモードを終わりました', 1800);
     roadBarGold(); return on;
   }
   const roadBarGold = () => { $('roadBarGold').textContent = state.gold + 'G'; };
   function roadAt(sx, sy) { const w = toWorld(sx, sy); return { tx: Math.floor(w.x / T), ty: Math.floor(w.y / T) }; }
-  function roadAct(tx, ty) {                                // 1マスぶんの操作。戻り値：'built' | 'removed' | 'retyped' | 'refused'
-    const key = tkey(tx, ty), own = OWNR.has(key), cur = own ? (OWNT.get(key) || 0) : -1, sel = ROAD_TYPES[roadType];
+  function roadAct(tx, ty) {                                // 1マスぶんの操作。戻り値：'pending'（仮置き）| 'removed' | 'refused'。Ver. 1.46：敷く・貼り替えは仮置き → 確定、取り除きは従来どおり即時
+    const key = tkey(tx, ty), own = OWNR.has(key), cur = own ? (OWNT.get(key) || 0) : -1;
     if (!roadStroke) roadStroke = { kind: own ? (cur === roadType ? 'remove' : 'retype') : 'build', n: 0, said: new Set() };
-    const say = (m, why) => { roadLog.push({ tx, ty, did: 'refused', why }); if (!roadStroke.said.has(why)) { roadStroke.said.add(why); toast(m, 2600); } return 'refused'; };
+    const say = (m, why) => { roadLog.push({ tx, ty, did: 'refused', why }); if (!roadStroke.said.has(why)) { roadStroke.said.add(why); barSay('road', m, 'warn'); } return 'refused'; };
     if (roadStroke.kind === 'remove') {
       if (!own) { if (roadStroke.n === 0 && (tileAt(tx, ty) === TILE.STONE || tileAt(tx, ty) === TILE.DIRT || tileAt(tx, ty) === TILE.ASPHALT || tileAt(tx, ty) === TILE.PLAZA || tileAt(tx, ty) === TILE.FEST)) return say('最初からある道・区画の道は取り除けません', 'fixed'); return 'refused'; }
       state.roads = state.roads.filter(r => r[0] !== tx || r[1] !== ty);   // 新しい配列にして、保存・描き直しの印にする（返金なし）
       roadStroke.n++; roadLog.push({ tx, ty, did: 'removed', gold: state.gold }); roadsDirty = true; save(); sfx('pop'); roadBarGold(); return 'removed';
     }
-    if (roadStroke.kind === 'retype') {                     // 拡張16：違う種類を選んで自分の道をタップ（なぞる）と、差額で貼り替え（安い種類へは無料・返金なし）
-      if (!own || cur === roadType) return 'refused';
-      const diff = Math.max(0, sel.cost - ROAD_TYPES[cur].cost);
-      if (state.gold < diff) return say('ゴールドが足りません（貼り替えの差額は' + diff + 'G・いま ' + state.gold + 'G）', 'gold');
-      state.gold -= diff;
-      state.roads = state.roads.map(r => (r[0] === tx && r[1] === ty) ? (roadType ? [tx, ty, roadType] : [tx, ty]) : r);
-      roadStroke.n++; roadLog.push({ tx, ty, did: 'retyped', gold: state.gold, type: roadType }); roadsDirty = true; save(); sfx('plant'); hudSig = ''; roadBarGold(); return 'retyped';
-    }
-    if (own) return 'refused';
-    const tt = tileAt(tx, ty);
-    if (tt === TILE.STONE || tt === TILE.DIRT || tt === TILE.ASPHALT) return say('最初からある道・区画の道は取り除けません', 'fixed');
-    const why = roadWhy(tx, ty);
-    if (why) return say(why, 'where:' + why);
-    if (townLevel() < sel.unlockLv) return say(sel.name + 'は町のレベル' + sel.unlockLv + 'で解放されます', 'locked');
-    if (state.gold < sel.cost) return say('ゴールドが足りません（' + sel.name + 'は1マス' + sel.cost + 'G・いま ' + state.gold + 'G）', 'gold');
-    if (state.roads.length >= ROADS_MAX) return say('これ以上は敷けません（道は最大 ' + ROADS_MAX + ' マス）', 'max');
-    state.gold -= sel.cost; state.roads = state.roads.concat([roadType ? [tx, ty, roadType] : [tx, ty]]);
-    roadStroke.n++; roadLog.push({ tx, ty, did: 'built', gold: state.gold, type: roadType }); roadsDirty = true; save(); sfx('plant'); hudSig = ''; roadBarGold(); return 'built';
+    const r = pendAdd(roadStroke.kind === 'retype' ? 'retype' : 'road', tx, ty, say);
+    if (r === 'pending') { roadStroke.n++; roadLog.push({ tx, ty, did: 'pending', type: roadType }); }
+    return r;
   }
   function strokeLine(x0, y0, x1, y1) {                     // 拡張29：なぞりの補間。(x0,y0)から(x1,y1)までのマス列（始点は含まない）。タッチでは pointermove がまばらにしか届かず、そのままでは間のマスを飛ばしてしまう
     const out = [], dx = x1 - x0, dy = y1 - y0, steps = Math.max(Math.abs(dx), Math.abs(dy));
@@ -8877,6 +8869,167 @@
     for (const [tx, ty] of strokeLine(lx, ly, q.tx, q.ty)) act(tx, ty);
     return q.tx + ',' + q.ty;
   }
+  // ---------- Ver. 1.46：有料のなぞり設置は「仮置き → 確定」（植樹・道の敷設と貼り替え・柵の設置） ----------
+  // なぞっている間はマスを集めるだけ（状態・お金・材料・セーブは変えない）。指を離すと帯に「確定」「やめる」。確定の瞬間に一括で適用する。
+  // 足りない場合の方針：仮置きの時点で、足りる分までしか集めない（足りなくなったマスは帯で理由を伝えて加えない）。
+  // 確定の瞬間に足りなければ（その間にお金・材料が減った等）、一部だけ払うことはせず、まったく適用しない（引越し・建設の「足りなければ置かない」に合わせる）。
+  // 置けなくなったマス（その間に物が置かれた等）は、そのマスだけ除いて残りを適用し、払うのは適用した分だけ。
+  const PEND_BAR = { plant: 'plant', road: 'road', retype: 'road', fence: 'fence', fencebuy: 'move' };
+  const PEND_RES = new Set(['gold', 'wood', 'max', 'locked']);           // 足りない（場所の問題ではない）理由
+  function barSay(k, m, kind) {                             // モードの帯の文言欄（中央の toast の代わり）。kind==='warn' は断りの理由（赤）
+    const e = $(k + 'Msg'); if (!e) return;
+    e.textContent = m || ''; e.classList.toggle('warn', kind === 'warn');
+    if (m) barLog.push({ k, m, warn: kind === 'warn' });
+  }
+  function pendWhy(kind, tx, ty) {                         // このマスを仮置きに加えられるか：null＝黙って飛ばす／['理由', 'コード']＝断る／''＝加えられる（足りるかは仮置き済みの分も含めて数える）
+    const key = tkey(tx, ty), P = pend, n = P ? P.tiles.length : 0;
+    if (P && P.set.has(key)) return null;
+    if (kind === 'plant') {
+      const spk = pend ? pend.sp : plantMode.sp, sp = TREE_SP[spk];
+      const w = relocTileWhy(tx, ty); if (w) return [w, 'where:' + w];
+      if (plantBlockers().has(key)) return ['物のある場所には植えられません', 'blocked'];
+      const buy = Math.max(0, n + 1 - (state.sapStock[spk] || 0));
+      if (buy * sp.price > state.gold) return ['ゴールドが足りません（苗木は' + sp.price + 'G・いま ' + state.gold + 'G）', 'gold'];
+      return '';
+    }
+    if (kind === 'road') {
+      const sel = ROAD_TYPES[roadType];
+      if (OWNR.has(key)) return null;
+      const tt = tileAt(tx, ty);
+      if (tt === TILE.STONE || tt === TILE.DIRT || tt === TILE.ASPHALT) return ['最初からある道・区画の道は取り除けません', 'fixed'];
+      const why = roadWhy(tx, ty); if (why) return [why, 'where:' + why];
+      if (townLevel() < sel.unlockLv) return [sel.name + 'は町のレベル' + sel.unlockLv + 'で解放されます', 'locked'];
+      if ((n + 1) * sel.cost > state.gold) return ['ゴールドが足りません（' + sel.name + 'は1マス' + sel.cost + 'G・いま ' + state.gold + 'G）', 'gold'];
+      if (state.roads.length + n + 1 > ROADS_MAX) return ['これ以上は敷けません（道は最大 ' + ROADS_MAX + ' マス）', 'max'];
+      return '';
+    }
+    if (kind === 'retype') {
+      if (!OWNR.has(key) || (OWNT.get(key) || 0) === roadType) return null;
+      const d = pendTotals().gold + Math.max(0, ROAD_TYPES[roadType].cost - ROAD_TYPES[OWNT.get(key) || 0].cost);
+      if (d > state.gold) return ['ゴールドが足りません（貼り替えの差額は合計' + d + 'G・いま ' + state.gold + 'G）', 'gold'];
+      return '';
+    }
+    if (kind === 'fence' || kind === 'fencebuy') {
+      const w = fenceWhy(tx, ty); if (w) return [w, 'where:' + w];
+      if ((state.storage.wood || 0) < n + 1) return ['木材が足りません（柵は1マス木材×1・製材所で作れます）', 'wood'];
+      return '';
+    }
+    return null;
+  }
+  function pendTotals(P = pend) {                          // 仮置きの合計：本数（マス数）・在庫から・購入・ゴールド・木材
+    const t = { n: 0, stock: 0, buy: 0, gold: 0, wood: 0 }; if (!P) return t;
+    t.n = P.tiles.length;
+    if (P.kind === 'plant') { const sp = TREE_SP[P.sp]; t.stock = Math.min(t.n, state.sapStock[P.sp] || 0); t.buy = t.n - t.stock; t.gold = t.buy * sp.price; }
+    else if (P.kind === 'road') t.gold = t.n * ROAD_TYPES[P.type].cost;
+    else if (P.kind === 'retype') for (const [x, y] of P.tiles) t.gold += Math.max(0, ROAD_TYPES[P.type].cost - ROAD_TYPES[OWNT.get(tkey(x, y)) || 0].cost);
+    else t.wood = t.n;
+    return t;
+  }
+  function pendAdd(kind, tx, ty, say) {                    // なぞりの1マス。戻り値：'pending' | 'refused'
+    if (!pend || pend.kind !== kind || (kind === 'plant' && pend.sp !== plantMode.sp) || ((kind === 'road' || kind === 'retype') && pend.type !== roadType)) {
+      if (pend) pendDrop();
+      pend = { kind, sp: kind === 'plant' ? plantMode.sp : null, type: roadType, tiles: [], set: new Set(), ready: false };
+    }
+    pend.ready = false;
+    const w = pendWhy(kind, tx, ty);
+    if (w === null) { pendRender(); return 'refused'; }
+    if (w) { pendRender(); return say(w[0], w[1]); }
+    pend.tiles.push([tx, ty]); pend.set.add(tkey(tx, ty)); pendRender(); return 'pending';
+  }
+  function fenceBuyAct(tx, ty) {                           // 引越しモードの「柵を買う」：仮置き
+    return pendAdd('fencebuy', tx, ty, (m, why) => { fenceLog.push({ did: 'refused', tx, ty, why: why === 'wood' ? 'wood' : m }); if (!fenceStroke || !fenceStroke.said.has(why)) { if (fenceStroke) fenceStroke.said.add(why); barSay('move', m, 'warn'); } return 'refused'; });
+  }
+  const pendNoun = P => P.kind === 'plant' ? '植える' : P.kind === 'road' ? '敷く' : P.kind === 'retype' ? '貼り替える' : '置く';
+  function pendText(P = pend) {
+    const t = pendTotals(P);
+    if (P.kind === 'plant') return t.n + '本' + (t.stock ? '（在庫' + t.stock + '・購入' + t.buy + '）' : '') + '・' + t.gold + 'G';
+    if (P.kind === 'road') return t.n + 'マス・' + t.gold + 'G';
+    if (P.kind === 'retype') return '貼り替え ' + t.n + 'マス・' + t.gold + 'G';
+    return '柵 ' + t.n + 'マス・木材×' + t.wood;
+  }
+  function pendRender() {                                  // 帯の「仮置きの数・合計」と「確定」「やめる」
+    for (const k of ['plant', 'road', 'fence', 'move']) {
+      const on = !!pend && PEND_BAR[pend.kind] === k && pend.tiles.length > 0, ok = $(k + 'Ok'), no = $(k + 'No'), sp = $(k + 'Pend');
+      if (!sp) continue;
+      sp.textContent = on ? '仮置き ' + pendText() : ''; sp.style.display = on ? '' : 'none';
+      ok.style.display = on && pend.ready ? '' : 'none'; no.style.display = on && pend.ready ? '' : 'none';
+      if (on) ok.textContent = pendNoun(pend) + '（' + pendText().replace(/^貼り替え /, '').replace(/^柵 /, '') + '）';
+    }
+  }
+  function pendReady() {                                   // 指を離した：確定の確認を出す（モードは続く）
+    if (!pend) return;
+    if (!pend.tiles.length) { pend = null; pendRender(); return; }
+    pend.ready = true; pendRender();
+    barSay(PEND_BAR[pend.kind], '「' + pendNoun(pend) + '」で確定・「やめる」で取り消し（続けてなぞると追加できます）');
+  }
+  function pendDrop(msg) {                                 // 仮置きを捨てる（お金・材料は最初から減らしていない）
+    if (!pend) return false;
+    const k = PEND_BAR[pend.kind]; pend = null; pendRender();
+    if (msg) barSay(k, msg);
+    return true;
+  }
+  function pendCommit() {                                  // 確定：まとめて適用。戻り値：適用したマス数（0＝何もしなかった）
+    const P = pend; if (!P || !P.tiles.length) return 0;
+    const k = PEND_BAR[P.kind], tiles = P.tiles; P.tiles = []; P.set = new Set();
+    let skipped = 0, short = null;
+    for (const [tx, ty] of tiles) {                        // 置けなくなったマスは除く／足りなくなったら全部やめる
+      const w = pendWhy(P.kind, tx, ty);
+      if (w === null) { skipped++; continue; }
+      if (w) { if (PEND_RES.has(w[1])) { short = w[0]; break; } skipped++; continue; }
+      P.tiles.push([tx, ty]); P.set.add(tkey(tx, ty));
+    }
+    if (short) { pend = null; pendRender(); barSay(k, short + '。仮置きは確定しませんでした（お金・材料は減っていません）', 'warn'); return 0; }
+    const t = pendTotals(P), n = P.tiles.length;
+    if (!n) { pend = null; pendRender(); barSay(k, '置ける場所が残っていないので、確定しませんでした', 'warn'); return 0; }
+    if (P.kind === 'plant') {
+      let stock = state.sapStock[P.sp] || 0; const add = [], until = performance.now() + 4000;
+      for (const [tx, ty] of P.tiles) {
+        if (stock > 0) stock--; else state.gold -= TREE_SP[P.sp].price;
+        const id = 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e5).toString(36) + add.length;
+        add.push({ id, sp: P.sp, tx, ty, at: now() }); plantGlow.set(id, until);
+      }
+      state.sapStock[P.sp] = stock; state.trees = (state.trees || []).concat(add); moveGen++;
+    } else if (P.kind === 'road') {
+      state.gold -= t.gold; state.roads = state.roads.concat(P.tiles.map(([x, y]) => P.type ? [x, y, P.type] : [x, y]));
+      for (const [x, y] of P.tiles) roadLog.push({ tx: x, ty: y, did: 'built', gold: state.gold, type: P.type });
+    } else if (P.kind === 'retype') {
+      state.gold -= t.gold;
+      state.roads = state.roads.map(r => P.set.has(tkey(r[0], r[1])) ? (P.type ? [r[0], r[1], P.type] : [r[0], r[1]]) : r);
+      for (const [x, y] of P.tiles) roadLog.push({ tx: x, ty: y, did: 'retyped', gold: state.gold, type: P.type });
+    } else {
+      state.storage.wood -= n; state.fences = (state.fences || []).concat(P.tiles.map(([x, y]) => [x, y]));
+      for (const [x, y] of P.tiles) { FENCESET.add(fenceKey(x, y)); fenceLog.push({ did: 'bought', tx: x, ty: y, wood: state.storage.wood }); }
+      moveGen++;
+    }
+    pend = null; roadsDirty = true; hudSig = ''; save(); sfx('plant');
+    roadBarGold(); fenceBarGold(); plantBarUpdate(); moveBarUpdate(); pendRender();
+    const done = P.kind === 'plant' ? TREE_SP[P.sp].name + 'を' + n + '本植えました' + (t.gold ? '（−' + t.gold + 'G）' : '（在庫から）')
+      : P.kind === 'road' ? '道を' + n + 'マス敷きました（−' + t.gold + 'G）' : P.kind === 'retype' ? '道を' + n + 'マス貼り替えました（−' + t.gold + 'G）' : '柵を' + n + 'マス置きました（木材−' + n + '）';
+    barSay(k, done + (skipped ? '／置けなくなった ' + skipped + 'マスは除きました' : ''));
+    return n;
+  }
+  for (const [k, bar, exit] of [['plant', 'plantBar', 'plantExit'], ['road', 'roadBar', 'roadExit'], ['fence', 'fenceBar', 'fenceExit'], ['move', 'moveBar', 'moveExit'], ['bridge', 'bridgeBar', 'bridgeExit']]) {   // 帯に文言欄と確定の部品を足す
+    const B = $(bar), rbt = B.querySelector('.rbt'), m = document.createElement('small'); m.className = 'bmsg'; m.id = k + 'Msg'; rbt.appendChild(m);
+    if (k === 'bridge') continue;
+    const sp = document.createElement('span'); sp.className = 'rbg pendv'; sp.id = k + 'Pend'; sp.style.display = 'none';
+    const ok = document.createElement('button'); ok.className = 'tool pix act'; ok.id = k + 'Ok'; ok.style.display = 'none'; ok.onclick = () => pendCommit();
+    const no = document.createElement('button'); no.className = 'tool pix'; no.id = k + 'No'; no.textContent = 'やめる'; no.style.display = 'none'; no.onclick = () => pendDrop('仮置きを取り消しました（お金・材料は減っていません）');
+    const ex = $(exit); B.insertBefore(sp, ex); B.insertBefore(ok, ex); B.insertBefore(no, ex);
+  }
+  function drawPendOverlay() {                             // 仮置きのプレビュー（半透明のゴースト）
+    if (!pend || !pend.tiles.length) return;
+    ctx.save();
+    const RC = ['#a57a4c', '#a29d92', '#55575c'];
+    for (const [x, y] of pend.tiles) {
+      const fx = x * T + 8, fy = (y + 1) * T - 2;
+      ctx.globalAlpha = .55;
+      if (pend.kind === 'plant') { ctx.fillStyle = '#7a4e2a'; ctx.beginPath(); ctx.ellipse(fx, fy - 1, 6.5, 2.6, 0, 0, Math.PI * 2); ctx.fill(); const ss = SPR.sapling; ctx.drawImage(ss, fx - (ss.width >> 1), fy - ss.height); }
+      else if (pend.kind === 'road' || pend.kind === 'retype') { ctx.fillStyle = RC[pend.type] || RC[0]; ctx.fillRect(x * T + 1, y * T + 1, T - 2, T - 2); }
+      else { const P = SPR.post; ctx.drawImage(P, fx - (P.width >> 1), y * T + 14 - P.height); }
+      ctx.globalAlpha = .9; ctx.strokeStyle = '#fff6c8'; ctx.lineWidth = 1; ctx.setLineDash([2, 2]); ctx.strokeRect(x * T + 1.5, y * T + 1.5, T - 3, T - 3); ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
   $('roadHud').onclick = () => setRoadMode(!roadMode);
 
   // ---------- 柵モード（拡張23）：なぞって一気に置く・片付ける ----------
@@ -8885,13 +9038,13 @@
     on = !!on && !visit && !tutActive();
     if (on === fenceMode) return fenceMode;
     if (on) { setRoadMode(false); setMoveMode(false); setBridgeMode(false); setPlantMode(null); }
-    fenceMode = on; fStroke = null;
+    fenceMode = on; fStroke = null; pendDrop();
     if (on) setEditBar(false);
     document.body.classList.toggle('fencemode', on); $('fenceBar').style.display = on ? 'flex' : 'none'; $('fenceHud').setAttribute('aria-pressed', String(on));
     if (on) {
       for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'museumPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
-      toast('柵モード：草地をなぞると柵を置く（1マス木材×1）。自分の柵をなぞると片付けます（無料）', 3600);
+      barSay('fence', '草地をなぞって柵を仮置き → 指を離したら「置く」で確定（1マス木材×1）。自分の柵をなぞると片付けます（無料・すぐ）');
     } else toast('柵モードを終わりました', 1800);
     fenceBarGold(); return on;
   }
@@ -8913,9 +9066,9 @@
         fStroke.kind = 'build'; fStroke.n = 0;
       } else { if (fenceRemove(tx, ty) === 'removed') { fStroke.n++; fenceBarGold(); } return; }
     }
-    const r = fenceAct(tx, ty, false);                       // 置くほうは拡張7の購入処理をそのまま使う（理由は記録だけ）
-    if (r === 'bought') { fStroke.n++; fenceBarGold(); }
-    else { const last = fenceLog[fenceLog.length - 1]; if (last && last.why === 'wood' && !fStroke.said.has('wood')) { fStroke.said.add('wood'); toast('木材が足りません（柵は1マス木材×1）', 2400); } }
+    const r = pendAdd('fence', tx, ty, (m, why) => { fenceLog.push({ did: 'refused', tx, ty, why: why === 'wood' ? 'wood' : m }); if (!fStroke.said.has(why)) { fStroke.said.add(why); barSay('fence', m, 'warn'); } return 'refused'; });   // Ver. 1.46：置くほうは仮置き（確定で木材を払う）
+    if (r === 'pending') fStroke.n++;
+    return r;
   }
   $('fenceHud').onclick = () => setFenceMode(!fenceMode);
 
@@ -8957,7 +9110,7 @@
       for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'museumPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
       renderBridgeMats(); bridgeTip();
-      toast('橋づくりモード：川のマスをタップ（なぞる）で橋を架けます（' + BRIDGE_MATS[bridgeMat].name + '・1マス ' + BRIDGE_MATS[bridgeMat].itemName + '×1）', 3600);
+      barSay('bridge', '川のマスをタップ（なぞる）で橋を架けます（' + BRIDGE_MATS[bridgeMat].name + '・1マス ' + BRIDGE_MATS[bridgeMat].itemName + '×1）');
     } else toast('橋づくりモードを終わりました', 1800);
     return on;
   }
@@ -8966,7 +9119,7 @@
   function bridgeAct(tx, ty) {                                // 1マスぶんの操作。戻り値：'built' | 'removed' | 'retyped' | 'refused'
     const key = tkey(tx, ty), ownK = BRIDGEK.get(key), M = BRIDGE_MATS[bridgeMat];
     if (!bStroke) bStroke = { kind: ownK ? (ownK === bridgeMat ? 'remove' : 'retype') : 'build', n: 0, said: new Set(), last: null };
-    const say = (m, why) => { bridgeLog.push({ tx, ty, did: 'refused', why }); if (!bStroke.said.has(why)) { bStroke.said.add(why); toast(m, 2600); } return 'refused'; };
+    const say = (m, why) => { bridgeLog.push({ tx, ty, did: 'refused', why }); if (!bStroke.said.has(why)) { bStroke.said.add(why); barSay('bridge', m, 'warn'); } return 'refused'; };
     if (bStroke.kind === 'remove') {
       if (!ownK) return 'refused';
       if (bridgeGroups() < 2) return say('橋が1つだけの間は、取り除けません', 'only');
@@ -8998,14 +9151,14 @@
       if (visit || tutActive() || !TREE_SP[sp]) return false;
       if (townLevel() < 2) { toast('植樹は町Lv2で解放されます', 2600); return false; }
       setRoadMode(false); setFenceMode(false); setBridgeMode(false); setMoveMode(false);
-      plantMode = { sp }; plStroke = null;
+      pendDrop(); plantMode = { sp }; plStroke = null;
       $('plantBar').style.display = 'flex';
       for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'museumPanel', 'buildPanel']) { $(id).style.display = 'none'; }
       plantBarUpdate();
-      toast('植樹モード：草地をタップ（なぞる）で' + TREE_SP[sp].name + 'を植えます', 3200);
+      barSay('plant', '草地をなぞって' + TREE_SP[sp].name + 'を仮置き → 指を離したら「植える」で確定（お金はその時に払います）');
       return true;
     }
-    plantMode = null; plStroke = null; $('plantBar').style.display = 'none'; return false;
+    pendDrop(); plantMode = null; plStroke = null; $('plantBar').style.display = 'none'; return false;
   }
   $('plantExit').onclick = () => setPlantMode(null);
   let plantBlkCache = null, plantBlkSig = '';
@@ -9026,19 +9179,10 @@
     for (const a of FISH_ANCH) s.add(tkey(Math.floor(a.cx / T), Math.floor(a.top / T)));
     plantBlkSig = sig; return (plantBlkCache = s);
   }
-  function plantAct(tx, ty) {   // 1マスぶん。戻り値：'planted' | 'refused'
+  function plantAct(tx, ty) {   // 1マスぶん。戻り値：'pending'（仮置き）| 'refused'。Ver. 1.46：植えるのは「植える」で確定したとき
     if (!plantMode) return 'refused';
-    const sp = TREE_SP[plantMode.sp];
     if (!plStroke) plStroke = { said: new Set(), last: null };
-    const say = (m, why) => { if (!plStroke.said.has(why)) { plStroke.said.add(why); toast(m, 2600); } return 'refused'; };
-    const w = relocTileWhy(tx, ty); if (w) return say(w, 'where:' + w);
-    if (plantBlockers().has(tkey(tx, ty))) return say('物のある場所には植えられません', 'blocked');
-    const stock = state.sapStock[plantMode.sp] || 0;
-    if (stock > 0) state.sapStock[plantMode.sp] = stock - 1;
-    else if (state.gold >= sp.price) state.gold -= sp.price;
-    else return say('ゴールドが足りません（苗木は' + sp.price + 'G）', 'gold');
-    state.trees = (state.trees || []).concat([{ id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e5).toString(36), sp: plantMode.sp, tx, ty, at: now() }]);
-    moveGen++; roadsDirty = true; save(); sfx('plant'); hudSig = ''; plantBarUpdate(); return 'planted';
+    return pendAdd('plant', tx, ty, (m, why) => { if (!plStroke.said.has(why)) { plStroke.said.add(why); barSay('plant', m, 'warn'); } return 'refused'; });
   }
   $('fenceExit').onclick = () => setFenceMode(false);
   $('roadExit').onclick = () => setRoadMode(false);
@@ -9200,13 +9344,14 @@
     if (on === moveMode) return moveMode;
     if (on) { setRoadMode(false); setFenceMode(false); setBridgeMode(false); setPlantMode(null); }
     const wasBuild = moveSel && moveSel.build ? (moveSel.t === 'plot' ? 'plot' : 'fac') : null;   // Ver. 1.45：終わるときの案内を、建設・畑づくりの言葉にする
+    if (!on || fenceBuy) pendDrop();
     moveMode = on; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null; liftedDecor = null; liftedFence = null; fenceBuy = false; fenceStroke = null; buildPlace = null; plotBuild = null; if (!on) plotBuildTut = false;
     if (on) setEditBar(false);
     document.body.classList.toggle('movemode', on); $('moveBar').style.display = on ? 'flex' : 'none'; $('moveHud').setAttribute('aria-pressed', String(on));
     if (on) {
       for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'museumPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
-      toast('引越しモード：動かしたい加工施設・家・木・飾り・畑・柵をタップしてください', 3600);
+      barSay('move', '動かしたい加工施設・家・木・飾り・畑・柵をタップしてください');
     } else toast(wasBuild === 'fac' ? '建設をやめました（お金は減っていません）' : wasBuild === 'plot' ? '畑づくりをやめました（お金は減っていません）' : '引越しモードを終わりました', 1800);
     moveBarUpdate(); return on;
   }
@@ -9604,7 +9749,7 @@
     if (!setMoveMode(true)) { plotBuildTut = false; return false; }
     buildPlace = key; moveSel = { t: 'fac', id: key, build: true }; moveHover = { tx: FACILITY_TILES[key].tx, ty: FACILITY_TILES[key].ty };
     moveBarUpdate();
-    toast(B.name + 'を建てる場所を決めてください：置きたい場所のマスをタップ（そのマスが左上になります）。建設費は置いた時に払います', 4200);
+    barSay('move', B.name + 'を建てる場所を決めてください：置きたい場所のマスをタップ（そのマスが左上になります）。建設費は置いた時に払います');
     return true;
   }
   const tutPlotBuildGuide = () => { if (!tutActive()) return false; const g = tutGuide(); return !!(g && (g.buildPlot || g.buildFac)); };   // 拡張41：いまのチュートリアル案内が「畑を作ろう」かどうか／拡張43：手順7の「建設から建てよう」も建設パネルを開ける
@@ -9620,18 +9765,18 @@
     plotBuild = i; moveSel = { t: 'plot', id: i, build: true };
     const hp = plotTileHome(i); moveHover = { tx: hp[0], ty: hp[1] };
     moveBarUpdate();
-    toast('畑を作る場所を決めてください：置きたい場所のマスをタップ（そのマスが左上になります）。費用は置いた時に払います', 4200);
+    barSay('move', '畑を作る場所を決めてください：置きたい場所のマスをタップ（そのマスが左上になります）。費用は置いた時に払います');
     return true;
   }
   function moveSelect(sel) {                                // 持ち上げる（持ち上げられないときは理由を伝える）。sel は hitMove の結果、または施設のキー
     if (typeof sel === 'string') sel = { t: 'fac', id: sel };
-    if (sel.t === 'fac' && !movable(sel.id)) { const why = bState(sel.id) === 'building' ? 'まだ建設中なので、引越しできません' : 'まだ建てていない施設は、引越しできません'; moveLog.push({ did: 'refused', t: 'fac', id: sel.id, why: 'unbuilt' }); toast(why, 2600); return false; }
-    if (sel.t === 'plot' && plotWipAt(sel.id)) { moveLog.push({ did: 'refused', t: 'plot', id: sel.id, why: 'wip' }); toast('工事中の畑は、引越しできません', 2600); return false; }   // 拡張41
-    if (sel.t === 'plot' && !plotBuiltAt(sel.id)) { moveLog.push({ did: 'refused', t: 'plot', id: sel.id, why: 'notbuilt' }); toast('まだ作っていない畑は、引越しできません', 2600); return false; }   // 拡張28
-    if (sel.t === 'plot' && state.plots[sel.id]) { const why = isReady(state.plots[sel.id], now()) ? '収穫できる畑は、引越しできません（先に収穫してください）' : '作物が育っている畑は、引越しできません（空の畑だけ動かせます）'; moveLog.push({ did: 'refused', t: 'plot', id: sel.id, why: 'notempty' }); toast(why, 2600); return false; }
+    if (sel.t === 'fac' && !movable(sel.id)) { const why = bState(sel.id) === 'building' ? 'まだ建設中なので、引越しできません' : 'まだ建てていない施設は、引越しできません'; moveLog.push({ did: 'refused', t: 'fac', id: sel.id, why: 'unbuilt' }); barSay('move', why, 'warn'); return false; }
+    if (sel.t === 'plot' && plotWipAt(sel.id)) { moveLog.push({ did: 'refused', t: 'plot', id: sel.id, why: 'wip' }); barSay('move', '工事中の畑は、引越しできません', 'warn'); return false; }   // 拡張41
+    if (sel.t === 'plot' && !plotBuiltAt(sel.id)) { moveLog.push({ did: 'refused', t: 'plot', id: sel.id, why: 'notbuilt' }); barSay('move', 'まだ作っていない畑は、引越しできません', 'warn'); return false; }   // 拡張28
+    if (sel.t === 'plot' && state.plots[sel.id]) { const why = isReady(state.plots[sel.id], now()) ? '収穫できる畑は、引越しできません（先に収穫してください）' : '作物が育っている畑は、引越しできません（空の畑だけ動かせます）'; moveLog.push({ did: 'refused', t: 'plot', id: sel.id, why: 'notempty' }); barSay('move', why, 'warn'); return false; }
     moveSel = sel; moveHover = null; liftedStatic = sel.o || null; liftedDecor = sel.t === 'decor' && sel.k >= 0 ? sel.id + '#' + sel.k : null; liftedFence = sel.t === 'fence' ? sel.id : null;
     moveLog.push({ did: 'lift', t: sel.t, id: sel.id, k: sel.k, cost: selCost(sel), gold: state.gold }); sfx('pop'); moveBarUpdate();
-    toast(sel.t === 'decor' && sel.k < 0 ? selName(sel) + 'を倉庫から出しました。置きたい場所をタップ（無料）' : selName(sel) + 'を持ち上げました。引越し費は ' + selCost(sel) + 'G（置いた時に払います）', 3400); return true;
+    barSay('move', sel.t === 'decor' && sel.k < 0 ? selName(sel) + 'を倉庫から出しました。置きたい場所をタップ（無料）' : selName(sel) + 'を持ち上げました。引越し費は ' + selCost(sel) + 'G（置いた時に払います）'); return true;
   }
   function moveCancel() {
     if (!moveSel) return false;
@@ -9639,11 +9784,11 @@
     if (s.build && s.t === 'plot') { plotBuild = null; moveSel = null; moveHover = null; moveLog.push({ did: 'cancel', t: 'plot', id: s.id, build: true, gold: state.gold }); setMoveMode(false); toast('畑づくりをやめました（お金は払っていません）', 2600); return true; }   // 拡張41
     if (s.build) { buildPlace = null; moveSel = null; moveHover = null; moveLog.push({ did: 'cancel', t: 'fac', id: s.id, build: true, gold: state.gold }); setMoveMode(false); toast(selName(s) + 'の建設をやめました（お金は払っていません）', 2600); return true; }
     moveSel = null; moveHover = null; liftedStatic = null; liftedDecor = null; liftedFence = null; moveLog.push({ did: 'cancel', t: s.t, id: s.id, gold: state.gold }); moveBarUpdate();
-    toast(s.t === 'decor' && s.k < 0 ? selName(s) + 'は倉庫のままです' : selName(s) + 'は元の場所のままです（お金は払っていません）', 2600); return true;
+    barSay('move', s.t === 'decor' && s.k < 0 ? selName(s) + 'は倉庫のままです' : selName(s) + 'は元の場所のままです（お金は払っていません）'); return true;
   }
   function movePlace(tx, ty) {                              // 持ち上げ中のものを (tx,ty)（左上のマス）に置く。戻り値：'moved' | 'refused'
     const s = moveSel; if (!s) return 'refused';
-    const cost = selCost(s), cur = selTile(s), say = (m, why) => { moveLog.push({ did: 'refused', t: s.t, id: s.id, why, tx, ty }); toast(m, 3000); return 'refused'; };
+    const cost = selCost(s), cur = selTile(s), say = (m, why) => { moveLog.push({ did: 'refused', t: s.t, id: s.id, why, tx, ty }); barSay('move', m, 'warn'); return 'refused'; };
     if (s.build && s.t === 'plot') {   // 拡張41：畑づくりの配置。場所が決まったら plotPos に記録して、畑づくりを始める
       const whyP = relocWhy(s, tx, ty); if (whyP) return say(whyP + '（ほかの場所を選べます）', 'where:' + whyP);
       if (state.gold < PLOT_BUILD_COST) return say('ゴールドが足りません（畑は ' + PLOT_BUILD_COST + 'G・いま ' + state.gold + 'G）', 'gold');
@@ -9680,7 +9825,7 @@
     else state.treePos = Object.assign({}, state.treePos, { [s.id]: { tx, ty } });
     syncFacPos(); roadsDirty = true; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null; liftedDecor = null; liftedFence = null; hudSig = '';
     moveLog.push({ did: 'moved', t: s.t, id: s.id, from: cur, to: { tx, ty }, cost, gold: state.gold }); save(); sfx('plant'); moveBarUpdate();
-    toast(s.t === 'decor' && s.k < 0 ? selName(s) + 'を置きました（無料）' : selName(s) + 'を引越ししました（−' + cost + 'G）', 3000); return 'moved';
+    barSay('move', s.t === 'decor' && s.k < 0 ? selName(s) + 'を置きました（無料）' : selName(s) + 'を引越ししました（−' + cost + 'G）'); return 'moved';
   }
   function fenceWhy(tx, ty) {                               // 柵を置けない理由（置けるなら ''）。判定は引越しの1マス物と同じ
     const w = relocTileWhy(tx, ty); if (w) return w;
@@ -9691,8 +9836,8 @@
   }
   function fenceAct(tx, ty, loud) {                         // 柵を1マス買って置く。loud のときだけ理由を声に出す（なぞり中は記録だけ）
     const why = fenceWhy(tx, ty);
-    if (why) { fenceLog.push({ did: 'refused', tx, ty, why }); if (loud) toast(why, 2400); return 'refused'; }
-    if ((state.storage.wood || 0) < 1) { fenceLog.push({ did: 'refused', tx, ty, why: 'wood' }); if (loud) toast('木材が足りません（柵は1マス木材×1・製材所で作れます）', 2600); return 'refused'; }   // 拡張43：柵は木材で買う
+    if (why) { fenceLog.push({ did: 'refused', tx, ty, why }); if (loud) barSay(fenceMode ? 'fence' : 'move', why, 'warn'); return 'refused'; }
+    if ((state.storage.wood || 0) < 1) { fenceLog.push({ did: 'refused', tx, ty, why: 'wood' }); if (loud) barSay(fenceMode ? 'fence' : 'move', '木材が足りません（柵は1マス木材×1・製材所で作れます）', 'warn'); return 'refused'; }   // 拡張43：柵は木材で買う
     state.storage.wood--; state.fences = (state.fences || []).concat([[tx, ty]]); FENCESET.add(fenceKey(tx, ty)); moveGen++; roadsDirty = true;
     fenceLog.push({ did: 'bought', tx, ty, wood: state.storage.wood }); save(); sfx('plant'); moveBarUpdate(); return 'bought';
   }
@@ -9701,7 +9846,7 @@
     const lay = layOf(); state.decorLay = Object.assign({}, lay, { [s.id]: (lay[s.id] || []).filter((_, i) => i !== s.k) }); decorLayRef = state.decorLay; decorGen++; moveGen++;
     moveSel = null; moveHover = null; moveHoverObj = null; liftedDecor = null; roadsDirty = true;
     moveLog.push({ did: 'stow', t: 'decor', id: s.id, k: s.k, gold: state.gold, stored: decorStored(s.id) }); save(); sfx('pop'); moveBarUpdate();
-    toast(selName(s) + 'を飾りの倉庫にしまいました（無料・倉庫に ' + decorStored(s.id) + '個）', 3000); return true;
+    barSay('move', selName(s) + 'を飾りの倉庫にしまいました（無料・倉庫に ' + decorStored(s.id) + '個）'); return true;
   }
   // 飾りの倉庫（未配置の飾りの一覧）：持っている数 − 置いてある数。「置く」で配置モード（無料）
   function renderDecorStore() {
@@ -9728,7 +9873,7 @@
   function openDecorStore() { if (visit || tutActive()) return; for (const id of ['warehousePanel', 'dexPanel']) $(id).style.display = 'none'; renderDecorStore(); $('decorStorePanel').style.display = 'flex'; }
   $('decorStoreClose').onclick = () => { $('decorStorePanel').style.display = 'none'; };
   document.querySelectorAll('.decorStoreOpen').forEach(b => { b.onclick = openDecorStore; });
-  $('moveFence').onclick = () => { if (!moveMode || moveSel) return; fenceBuy = !fenceBuy; fenceStroke = null; sfx('pop'); moveBarUpdate(); if (fenceBuy) toast('柵を買います：置きたい草地のマスをタップ（なぞっても置けます）。1マス木材×1', 3200); };
+  $('moveFence').onclick = () => { if (!moveMode || moveSel) return; fenceBuy = !fenceBuy; fenceStroke = null; pendDrop(); sfx('pop'); moveBarUpdate(); barSay('move', fenceBuy ? '草地をなぞって柵を仮置き → 指を離したら「置く」で確定（1マス木材×1）' : '柵を買うのをやめました'); };
   $('moveHud').onclick = () => setMoveMode(!moveMode);
   function setEditBar(on) { editBarOpen = !!on; $('editBar').style.display = on ? 'flex' : 'none'; $('editHud').setAttribute('aria-pressed', String(!!on)); }
   $('editHud').onclick = () => setEditBar(!editBarOpen);
@@ -9874,6 +10019,7 @@
   }
   function hitBoard(sx, sy) { const w = toWorld(sx, sy); return w.x >= BOARD.x && w.x < BOARD.x + BOARD.w && w.y >= BOARD.y && w.y < BOARD.y + BOARD.h; }
   function startPinch() {
+    if (pend) pendDrop('2本指でカメラを動かしたので、仮置きを取り消しました（お金・材料は減っていません）');   // Ver. 1.46
     mode = null; gesture = 'pinch';
     const m = mid(); pinch = { d0: Math.max(10, m.d), z0: cam.zoom, w: toWorld(m.x, m.y) };
   }
@@ -9905,7 +10051,7 @@
       gesture = 'road'; roadStroke = null; const q = roadAt(ex(e), ey(e)); roadAct(q.tx, q.ty); if (roadStroke) roadStroke.last = q.tx + ',' + q.ty; return;
     }
     if (moveMode) {                                          // 引越しモード：施設をタップして持ち上げ → 置きたい場所のマスをタップ（押している間は置き場所の見本が出る）。畑・掲示板・時計塔などは操作できない（2本指でカメラ）
-      if (fenceBuy) { gesture = 'fencebuy'; const q = moveAnchor(ex(e), ey(e)); fenceAct(q.tx, q.ty, true); fenceStroke = { last: q.tx + ',' + q.ty }; return; }   // 拡張7：柵を買う態勢では、タップ（なぞる）で柵を置く
+      if (fenceBuy) { gesture = 'fencebuy'; const q = moveAnchor(ex(e), ey(e)); fenceStroke = { last: q.tx + ',' + q.ty, said: new Set() }; fenceBuyAct(q.tx, q.ty); return; }   // Ver. 1.46：仮置き → 確定   // 拡張7：柵を買う態勢では、タップ（なぞる）で柵を置く
       if (moveSel) { gesture = 'move'; moveHover = moveAnchor(ex(e), ey(e)); return; }
       const hm = hitMove(ex(e), ey(e));
       if (hm) { gesture = 'movesel'; moveSelect(hm); return; }
@@ -9942,7 +10088,7 @@
     } else if (gesture === 'move' && moveMode) {
       moveHover = moveAnchor(ex(e), ey(e));
     } else if (gesture === 'fencebuy' && moveMode) {
-      const q = moveAnchor(ex(e), ey(e)); if (fenceStroke) fenceStroke.last = strokeTiles(fenceStroke.last, q, (tx, ty) => fenceAct(tx, ty, false));   // 拡張29：間のマスも処理する
+      const q = moveAnchor(ex(e), ey(e)); if (fenceStroke) fenceStroke.last = strokeTiles(fenceStroke.last, q, fenceBuyAct);   // 拡張29：間のマスも処理する
     } else if (gesture === 'fencemode' && fenceMode) {
       const q = roadAt(ex(e), ey(e)); if (fStroke) fStroke.last = strokeTiles(fStroke.last, q, fenceModeAct);   // 拡張29：間のマスも処理する
     } else if (gesture === 'road' && roadMode) {
@@ -9964,10 +10110,11 @@
       if (gesture === 'plant') plStroke = null;
       if (gesture === 'fencemode') fStroke = null;
       if (gesture === 'fencebuy') fenceStroke = null;
+      if (gesture === 'road' || gesture === 'plant' || gesture === 'fencemode' || gesture === 'fencebuy') pendReady();   // Ver. 1.46：指を離したら確定の確認を帯に出す
       if (gesture === 'move' && moveMode && moveSel && e.type === 'pointerup') { const q = moveAnchor(ex(e), ey(e)); movePlace(q.tx, q.ty); }
       const tapped = e.type === 'pointerup' && gesture === 'pan' && pan && pan.tap && pan.moved < 8 ? pan.tap : null;
       gesture = null; mode = null; touched = new Set(); canvas.classList.remove('grabbing');
-      if (tapped === 'mv') toast('引越しできるのは加工施設・家・木・飾り・畑・柵だけです（時計塔・広場などは動かせません）', 2600);
+      if (tapped === 'mv') barSay('move', '引越しできるのは加工施設・家・木・飾り・畑・柵だけです（時計塔・広場などは動かせません）', 'warn');
       else if (tapped === 'board') openOrders(); else if (tapped === 'bell') ringBell(); else if (tapped === 'tower') openDrill(); else if (tapped === 'mine') openMine(); else if (tapped === 'mtn') openMtn(); else if (tapped === 'cave') toast('洞窟の奥は暗くて、まだ先へは進めない', 2600); else if (tapped === 'fish') openFish(); else if (tapped === 'museum') openMuseum(); else if (tapped && tapped.startsWith('fac:')) openFac(tapped.slice(4)); else if (tapped === 'obj' && objTapSel) openObjPanel(objTapSel);
     }
     else if (gesture === 'pinch' && ptrs.size === 1) { const [q] = ptrs.values(); startPan(q.x, q.y); }
@@ -10077,11 +10224,12 @@
       pos: () => ({ house: JSON.parse(JSON.stringify(state.housePos || {})), tree: JSON.parse(JSON.stringify(state.treePos || {})) }),
       log: () => moveLog.slice(), clearLog: () => { moveLog.length = 0; }, tileScreen: (tx, ty) => scr(tx * T + T / 2, ty * T + T / 2), facScreen: k => scr(FAC[k].x, FAC[k].y - 14), objScreen: id => { const o = statics.find(q => q.id === id); return scr(o.fx, o.fy - (o.h >> 1)); }, movable: k => movable(k),
       info: () => ({ mode: moveMode, sel: moveSel && { t: moveSel.t, id: moveSel.id }, bar: $('moveBar').style.display, tip: $('moveBarTip').textContent, cancelShown: $('moveCancel').style.display !== 'none', btn: { pressed: $('moveHud').getAttribute('aria-pressed'), disabled: $('moveHud').disabled }, palette: getComputedStyle($('palette')).pointerEvents }) },
-    forest: { sp: () => TREE_SP, stage: id => { const tr = (state.trees || []).find(t => t.id === id); return tr ? ptreeStage(tr) : -1; }, trees: () => JSON.parse(JSON.stringify(state.trees || [])), cutTrees: () => (state.cutTrees || []).slice(), sapStock: () => Object.assign({}, state.sapStock), plant: (sp, tx, ty) => { plantMode = { sp }; plStroke = null; return plantAct(tx, ty); }, act: (tx, ty) => plantAct(tx, ty), setPlant: sp => setPlantMode(sp), endPlant: () => setPlantMode(null), plantMode: () => plantMode, cut: sel => cutTree(sel), natureTrees: () => visStatics.filter(o => o.tree && !o.planted).map(o => ({ id: o.id, kind: o.kind, tree: true, fx: o.fx, fy: o.fy, tx: Math.floor(o.fx / T), ty: Math.floor((o.fy - 2) / T) })), treeStatics: () => visStatics.filter(o => o.tree).map(o => ({ id: o.id, kind: o.kind, planted: o.planted || null, fx: o.fx, fy: o.fy })) },
+    forest: { sp: () => TREE_SP, stage: id => { const tr = (state.trees || []).find(t => t.id === id); return tr ? ptreeStage(tr) : -1; }, trees: () => JSON.parse(JSON.stringify(state.trees || [])), cutTrees: () => (state.cutTrees || []).slice(), sapStock: () => Object.assign({}, state.sapStock), plant: (sp, tx, ty) => { plantMode = { sp }; plStroke = null; const r = plantAct(tx, ty); plStroke = null; return r === 'pending' && pendCommit() ? 'planted' : 'refused'; }, act: (tx, ty) => { const r = plantAct(tx, ty); return r === 'pending' && pendCommit() ? 'planted' : 'refused'; },   /* Ver. 1.46：検品用のすぐ植える近道（仮置き→確定を1マスで行う） */ marks: () => (state.trees || []).map(t => ({ id: t.id, stage: ptreeStage(t), mound: ptreeStage(t) < 2, glow: (plantGlow.get(t.id) || 0) > performance.now() })), setPlant: sp => setPlantMode(sp), endPlant: () => setPlantMode(null), plantMode: () => plantMode, cut: sel => cutTree(sel), natureTrees: () => visStatics.filter(o => o.tree && !o.planted).map(o => ({ id: o.id, kind: o.kind, tree: true, fx: o.fx, fy: o.fy, tx: Math.floor(o.fx / T), ty: Math.floor((o.fy - 2) / T) })), treeStatics: () => visStatics.filter(o => o.tree).map(o => ({ id: o.id, kind: o.kind, planted: o.planted || null, fx: o.fx, fy: o.fy })) },
     bridge: { mode: () => bridgeMode, set: on => setBridgeMode(on), act: (tx, ty) => bridgeAct(tx, ty), resetStroke: () => { bStroke = null; }, mat: () => bridgeMat, setMat: k => { bridgeMat = k; if (bridgeMode) { renderBridgeMats(); bridgeTip(); } }, list: () => JSON.parse(JSON.stringify(state.bridges)), log: () => bridgeLog.slice(), locked: (x, y) => tileLocked(x, y), connected: (x, y) => { const s = connectedSet(); return s ? s.has(tkey(x, y)) : true; }, info: () => ({ mode: bridgeMode, bar: $('bridgeBar').style.display, btn: { pressed: $('bridgeHud').getAttribute('aria-pressed'), disabled: $('bridgeHud').disabled } }) },
-    fmode: { mode: () => fenceMode, set: on => setFenceMode(on), act: (tx, ty) => fenceModeAct(tx, ty), resetStroke: () => { fStroke = null; }, kind: () => fStroke && fStroke.kind, info: () => ({ mode: fenceMode, bar: $('fenceBar').style.display, btn: { pressed: $('fenceHud').getAttribute('aria-pressed'), disabled: $('fenceHud').disabled } }) },
+    fmode: { mode: () => fenceMode, set: on => setFenceMode(on), act: (tx, ty) => { const r = fenceModeAct(tx, ty); if (r === 'pending') pendCommit(); return r; }, resetStroke: () => { fStroke = null; }, kind: () => fStroke && fStroke.kind, info: () => ({ mode: fenceMode, bar: $('fenceBar').style.display, btn: { pressed: $('fenceHud').getAttribute('aria-pressed'), disabled: $('fenceHud').disabled } }) },
     museum: () => JSON.parse(JSON.stringify(state.museum)), museumInfo: () => ({ total: museumTotal(), donated: museumCount(), recipeOpen: museumRecipeOpen(), cats: museumCats().map(c => c.items.length), bundles: MUSEUM_BUNDLES.map(b => ({ id: b.id, got: bundleGot(b), need: bundleNeed(b), done: bundleDone(b) })) }), museumCenter: () => scr(FAC.museum.x, FAC.museum.y - 22), meal: { eat: k => eatDish(k), buffs: () => state.buffs, text: () => mealBuffText(), eatable: k => eatableOf(k) },
     lotInfo: () => [], lotCenter: () => null,   // Ver. 1.44：施設用地は廃止
+    pend: { why: (k, tx, ty) => { const w = pendWhy(k, tx, ty); return w === null ? 'skip' : w ? w[0] : ''; }, info: () => pend ? { kind: pend.kind, n: pend.tiles.length, tiles: pend.tiles.map(a => a.slice()), ready: pend.ready, totals: pendTotals(), text: pendText() } : null, commit: () => pendCommit(), drop: () => pendDrop(''), setGold: g => { state.gold = g; hudSig = ''; }, bar: k => ({ msg: ($(k + 'Msg') || {}).textContent, warn: !!($(k + 'Msg') && $(k + 'Msg').classList.contains('warn')), pend: ($(k + 'Pend') || {}).textContent || '', ok: $(k + 'Ok') ? { shown: $(k + 'Ok').style.display !== 'none', text: $(k + 'Ok').textContent } : null }), log: () => barLog.slice() },   // Ver. 1.46
     road: { mode: () => roadMode, set: on => setRoadMode(on), why: (tx, ty) => roadWhy(tx, ty), ok: () => [...roadOkSet()], own: () => [...OWNR], log: () => roadLog.slice(), clearLog: () => { roadLog.length = 0; },
       tileScreen: (tx, ty) => scr(tx * T + T / 2, ty * T + T / 2), cost: ROAD_COST, roads: () => JSON.parse(JSON.stringify(state.roads)), type: () => roadType, setType: i => { roadType = i; if (roadMode) { renderRoadTypes(); roadTip(); } }, types: () => ROAD_TYPES.map(r => ({ name: r.name, cost: r.cost, unlockLv: r.unlockLv })), tile: (tx, ty) => tileAt(tx, ty), dirty: () => roadsDirty, info: () => ({ mode: roadMode, bar: $('roadBar').style.display, btn: { pressed: $('roadHud').getAttribute('aria-pressed'), disabled: $('roadHud').disabled }, palette: getComputedStyle($('palette')).pointerEvents }) },
     expNeed: lv => townExpNeed(lv),

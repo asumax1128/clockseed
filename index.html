@@ -818,7 +818,7 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.47</div>
+  <div class="tver">Ver. 1.48</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -9865,19 +9865,26 @@
     return null;
   }
   let objSel = null, objTapSel = null;
+  function dropTreeStatic(o) {   // Ver. 1.48：切った木を statics・visStatics・farStatics から取り除く（自然木は id、植えた木は記録の id で見分ける）
+    const same = o.planted ? q => q.tree && q.planted && q.planted.id === o.planted.id : q => q.tree && !q.planted && q.id === o.id;
+    for (let i = statics.length - 1; i >= 0; i--) if (same(statics[i])) statics.splice(i, 1);
+    visStatics = visStatics.filter(q => !same(q)); farStatics = farStatics.filter(q => !same(q));
+  }
   function cutTree(sel) {   // 拡張43：伐採（自然木は id を記録して更地に、植えた木は記録を消す。たまに苗木が落ちる）
     const o = sel && sel.o; if (!o || visit) return false;
     let logs = 0;
     if (o.planted) {
-      const sp = TREE_SP[o.planted.sp]; if (!sp || ptreeStage(o.planted) < 2) return false;
+      const pid = o.planted.id, tr = (state.trees || []).find(t => t.id === pid);   // Ver. 1.48：記録がもう無い木（切った後）は切れない
+      const sp = tr && TREE_SP[tr.sp]; if (!sp || ptreeStage(tr) < 2) return false;
       logs = sp.logs;
-      state.trees = (state.trees || []).filter(t => t.id !== o.planted.id);
-      if (Math.random() < .2) { state.sapStock[o.planted.sp] = (state.sapStock[o.planted.sp] || 0) + 1; toast('苗木が落ちました（' + sp.name + 'の苗木の在庫 +1）', 3000); }
+      state.trees = (state.trees || []).filter(t => t.id !== pid);
+      if (Math.random() < .2) { state.sapStock[tr.sp] = (state.sapStock[tr.sp] || 0) + 1; toast('苗木が落ちました（' + sp.name + 'の苗木の在庫 +1）', 3000); }
     } else {
-      if (!o.tree) return false;
+      if (!o.tree || (state.cutTrees || []).includes(o.id)) return false;   // Ver. 1.48：切った自然木は二度と切れない（丸太の二重取りを防ぐ）
       logs = o.kind === 'pine' ? 2 : 3;
       state.cutTrees = (state.cutTrees || []).concat([o.id]);
     }
+    dropTreeStatic(o);   // Ver. 1.48：画面の木もその場で消す（再読込や町Lvの変化を待たない）
     state.storage.log = (state.storage.log || 0) + logs;
     moveGen++; roadsDirty = true; save(); sfx('pop'); hudSig = '';
     toast('伐採しました（丸太×' + logs + '）', 2600);

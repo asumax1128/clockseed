@@ -4,7 +4,7 @@
 //  ③ 橋と川ロック（対岸はロック→橋で開く／撤去ガード／石橋はLv6・Ver. 1.47 で旧来の町も新しい地形なので橋モード可）
 //  ④ 建設予定地の廃止（未建設の施設はタップで開かない）＋建設パネルから建てられる
 //  ⑤ チュートリアル手順7（「建設から建ててみよう」→パネルで製粉所→手順8へ）
-//  ⑥ 林業（植樹→成長→伐採→丸太／自然木の伐採／苗木の在庫）
+//  ⑥ 林業（植樹→成長→伐採→丸太／自然木の伐採／苗木の在庫／Ver. 1.48：切った木はその場で消え、二度切れない）
 //  ⑦ 製材所（丸太→木材・木工品）とかまど（炭）
 //  ⑧ 柵は木材で買う／施設の建設費に木材
 //  ⑨ JS エラー 0
@@ -38,7 +38,7 @@ const { chromium } = require('playwright');
   // ===== ① バージョンとデータ =====
   {
     const pg = await boot('4', rich(1100));
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.47', '① タイトルは Ver. 1.44');
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.48', '① タイトルは Ver. 1.44');
     const s = await save(pg);
     ok(s.saveVersion === 25 && Array.isArray(s.bridges) && Array.isArray(s.trees) && Array.isArray(s.cutTrees), '① セーブv25（bridges・trees・cutTrees）', s.saveVersion);
     const C = await pg.evaluate(() => window.__clockseed.constants());
@@ -177,12 +177,19 @@ const { chromium } = require('playwright');
     ok(await F(pg, 'cut', { t: 'tree', o: mine }) === true, '⑥ 伐採できる');
     s = await save(pg);
     ok((s.storage.log || 0) === 3 && s.trees.length === 0, '⑥ 丸太×3が手に入り、木は消える', s.storage.log);
+    // Ver. 1.48：切った木はその場で画面から消え、二度目の伐採はできない
+    ok(!(await F(pg, 'treeStatics')).some(o => o.planted && o.planted.id === tid), '⑥ 植えた木は再読込なしで画面から消える');
+    ok(await F(pg, 'cut', { t: 'tree', o: mine }) === false && ((await save(pg)).storage.log || 0) === 3, '⑥ 切った植えた木はもう一度は切れない（丸太は増えない）');
     // 自然木の伐採
     const nat = await F(pg, 'natureTrees');
     const n0 = nat[0], want = n0.kind === 'pine' ? 2 : 3;
     ok(await F(pg, 'cut', { t: 'tree', o: n0 }) === true, '⑥ 自然木も伐採できる');
     s = await save(pg);
     ok((s.storage.log || 0) === 3 + want && (s.cutTrees || []).includes(n0.id), '⑥ 自然木の丸太と更地化の記録', s.storage.log);
+    ok(!(await F(pg, 'treeStatics')).some(o => o.id === n0.id) && !(await F(pg, 'natureTrees')).some(o => o.id === n0.id), '⑥ 切った自然木は再読込なしで画面から消える');
+    ok(await F(pg, 'cut', { t: 'tree', o: n0 }) === false, '⑥ 同じ自然木はもう一度は切れない');
+    s = await save(pg);
+    ok((s.storage.log || 0) === 3 + want && s.cutTrees.filter(i => i === n0.id).length === 1, '⑥ 二度目で丸太は増えず、記録も1件のまま', s.storage.log);
     await pg.goto(URL); await pg.waitForTimeout(650);
     const st2 = await F(pg, 'treeStatics');
     ok(!st2.some(o => o.id === n0.id), '⑥ 切った自然木は再読込でも出てこない');

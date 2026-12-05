@@ -34,7 +34,7 @@ const { chromium } = require('playwright');
   const enter = async pg => { await R(pg, 'set', true); await pg.waitForTimeout(120); };
   const tapTile = async (pg, tx, ty) => { await H(pg, 'camSet', (tx + 1) * 16, (ty + 1) * 16, 1.6); await pg.waitForTimeout(150); const c = await R(pg, 'tileScreen', tx, ty); await pg.mouse.click(c.x, c.y); await pg.waitForTimeout(150); };
   const pickOk = async (pg, id, pred) => { const list = (await R(pg, 'ok', 'plot', id)).map(k => k.split(',').map(Number)); return list.find(([x, y]) => pred(x, y)) || null; };
-  const toast = pg => pg.innerText('#toast').catch(() => '');
+  const toast = pg=>pg.evaluate(()=>{const l=window.__clockseed.pend.log(),t=document.getElementById('toast');return (l.length?l[l.length-1].m:'')+'｜'+(t.style.display!=='none'?t.textContent:'');});   // Ver. 1.46：モードの文言は帯へ
 
   // ===== ①②③ 基本の流れ =====
   {

@@ -9,6 +9,7 @@
 //  ⑧ 見た目・スマホ縦：道づくりの画面と、自分で敷いた道のある町
 const {chromium}=require('playwright');
 (async()=>{
+const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])if(await pg.isVisible('#'+id)){await pg.click('#'+id);await pg.waitForTimeout(120);}};   // Ver. 1.46：なぞり設置は仮置き → 帯の確定ボタンで適用
 const b=await chromium.launch();
 const URLQ='file:///home/user/clockseed/index.html?debug=1&intro=0',O='/home/user/clockseed/screenshots/';
 const log=(...a)=>console.log(...a);let fail=0;const ok=(c,msg,...x)=>{log((c?'合格 ':'不合格 ')+msg,...x);if(!c)fail++;};
@@ -29,10 +30,10 @@ let pg0=await boot(null);const FRESH=await st(pg0);await pg0.context().close();F
 function base(exp,o={}){const s=clone(FRESH),T=Date.now();s.tutorial.done=o.tut?false:true;s.tutorial.step=o.tut?1:10;s.townExp=exp;s.gold=o.gold!==undefined?o.gold:1000;
   for(const k of Object.keys(s.storage))s.storage[k]=0;Object.assign(s.storage,o.storage||{});
   for(const k of BKEYS)s.buildings[k]=o.blds===false?null:{startedAt:T-9e6,builtAt:T-8e6,jobs:[],lv:1};if(o.roads)s.roads=o.roads;return s;}
-const tap=async(pg,x,y)=>{let c=await R(pg,'tileScreen',x,y);const v=pg.viewportSize();if(c.x<40||c.x>v.width-40||c.y<160||c.y>v.height-130){await H(pg,'camSet',x*16+8,y*16+8,1.6);await pg.waitForTimeout(250);c=await R(pg,'tileScreen',x,y);}await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(70);};   // Ver. 1.45：マスが画面の端・帯の下なら中央へ寄せてからタップ
+const tap=async(pg,x,y)=>{let c=await R(pg,'tileScreen',x,y);const v=pg.viewportSize();if(c.x<40||c.x>v.width-40||c.y<160||c.y>v.height-130){await H(pg,'camSet',x*16+8,y*16+8,1.6);await pg.waitForTimeout(250);c=await R(pg,'tileScreen',x,y);}await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(70);await okPend(pg);};   // Ver. 1.45：マスが画面の端・帯の下なら中央へ寄せてからタップ
 const own=pg=>R(pg,'own');
 const LAST=pg=>R(pg,'log').then(l=>l[l.length-1]);
-const toastTxt=pg=>pg.innerText('#toast').catch(()=>'');
+const toastTxt=pg=>pg.evaluate(()=>{const l=window.__clockseed.pend.log(),t=document.getElementById('toast');return (l.length?l[l.length-1].m:'')+'｜'+(t.style.display!=='none'?t.textContent:'');});   // Ver. 1.46：モードの文言は帯へ
 
 // ===== ① 道づくりモード =====
 log('--- 道づくりモード ---');
@@ -83,7 +84,7 @@ const findRow=async pg=>{const okSet=await R(pg,'ok');const set=new Set(okSet); 
   await tap(pg,row[1][0],row[1][1]);   // 戻す
   // なぞって続けて敷く
   const g1=(await st(pg)).gold,A=await R(pg,'tileScreen',row[3][0],row[3][1]),B=await R(pg,'tileScreen',row[4][0],row[4][1]);
-  await pg.mouse.move(A.x,A.y);await pg.mouse.down();await pg.mouse.move((A.x+B.x)/2,A.y,{steps:4});await pg.mouse.move(B.x,B.y,{steps:4});await pg.mouse.up();await pg.waitForTimeout(100);
+  await pg.mouse.move(A.x,A.y);await pg.mouse.down();await pg.mouse.move((A.x+B.x)/2,A.y,{steps:4});await pg.mouse.move(B.x,B.y,{steps:4});await pg.mouse.up();await pg.waitForTimeout(100);await okPend(pg);
   s=await st(pg);ok(s.roads.some(r=>r[0]===row[3][0]&&r[1]===row[3][1])&&s.roads.some(r=>r[0]===row[4][0]&&r[1]===row[4][1])&&s.gold===g1-20,'[なぞる] なぞって続けて敷ける（2マス・'+(g1-s.gold)+'G）');
   // ゴールドが足りない
   await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));});
@@ -121,7 +122,7 @@ log('--- 敷けない場所 ---');
   const s0=await st(pg);let all=true;const notes=[];
   for(const [name,[x,y],re] of cases){
     const why=await R(pg,'why',x,y);await R(pg,'clearLog');
-    const c=await R(pg,'tileScreen',x,y);const inView=c.x>0&&c.x<1180&&c.y>100&&c.y<700;if(inView)await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(60);
+    const c=await R(pg,'tileScreen',x,y);const inView=c.x>0&&c.x<1180&&c.y>100&&c.y<700;if(inView)await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(60);await okPend(pg);
     const l=await R(pg,'log');const s=await st(pg);
     const good=!!why&&re.test(why)&&s.roads.length===0&&s.gold===s0.gold&&(!inView||(l.length&&l[l.length-1].did==='refused'));
     if(!good)all=false;notes.push(name+'('+x+','+y+')：'+(why||'敷ける?!'));
@@ -152,7 +153,7 @@ log('--- 取り除く ---');
   ok((await R(pg,'why',row3[1][0],row3[1][1]))==='','[取り除く] 取り除いたマスは、また敷ける');
   // なぞって取り除く（始めたマスが自分の道 → 取り除くなぞり）
   const A=await R(pg,'tileScreen',row3[0][0],row3[0][1]),B=await R(pg,'tileScreen',row3[2][0],row3[2][1]);
-  await pg.mouse.move(A.x,A.y);await pg.mouse.down();await pg.mouse.move(B.x,B.y,{steps:10});await pg.mouse.up();await pg.waitForTimeout(100);
+  await pg.mouse.move(A.x,A.y);await pg.mouse.down();await pg.mouse.move(B.x,B.y,{steps:10});await pg.mouse.up();await pg.waitForTimeout(100);await okPend(pg);
   s=await st(pg);ok(s.roads.length===0&&s.gold===g0,'[取り除く] 自分の道の上からなぞると、続けて取り除ける（返金なし）');
   // 最初からある道は取り除けない
   const road0=await H(pg,'roadInfo');await R(pg,'clearLog');

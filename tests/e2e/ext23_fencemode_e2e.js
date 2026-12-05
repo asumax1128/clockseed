@@ -7,6 +7,7 @@
 //  ⑥ ゴールド不足では途中から置けない
 const { chromium } = require('playwright');
 (async () => {
+const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])if(await pg.isVisible('#'+id)){await pg.click('#'+id);await pg.waitForTimeout(120);}};   // Ver. 1.46：なぞり設置は仮置き → 帯の確定ボタンで適用
   const b = await chromium.launch();
   const url = 'file:///home/user/clockseed/index.html?debug=1&intro=0';
   let fail = 0; const ok = (c, m, ...x) => { console.log((c ? '合格 ' : '不合格 ') + m, ...x); if (!c) fail++; };
@@ -73,7 +74,7 @@ const { chromium } = require('playwright');
   // ===== ⑤ 実際のマウスなぞり＋相互終了 =====
   const scr = (x, y) => pg.evaluate(([x, y]) => window.__clockseed.road.tileScreen(x, y), [x, y]);
   const p1 = await scr(free[0][0], free[0][1]), p2 = await scr(free[1][0], free[1][1]);
-  await pg.mouse.move(p1.x, p1.y); await pg.mouse.down(); await pg.mouse.move(p2.x, p2.y, { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(250);
+  await pg.mouse.move(p1.x, p1.y); await pg.mouse.down(); await pg.mouse.move(p2.x, p2.y, { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(250); await okPend(pg);
   ok(await R(pg, 'fenceAt', free[0][0], free[0][1]) && await R(pg, 'fenceAt', free[1][0], free[1][1]), '⑤ マウスのなぞりで2枚置ける');
   await pg.locator('#editHud').click(); await pg.waitForTimeout(120);
   await pg.locator('#roadHud').click(); await pg.waitForTimeout(250);

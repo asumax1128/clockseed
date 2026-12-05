@@ -9,6 +9,7 @@ const { chromium } = require('playwright');
 const URL = 'file:///home/user/clockseed/index.html?debug=1&intro=0', KEY = 'clockseed.save';
 const log = (...a) => console.log(...a); let fail = 0; const ok = (c, msg, ...x) => { log((c ? '合格 ' : '不合格 ') + msg, ...x); if (!c) fail++; };
 (async () => {
+const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])if(await pg.isVisible('#'+id)){await pg.click('#'+id);await pg.waitForTimeout(120);}};   // Ver. 1.46：なぞり設置は仮置き → 帯の確定ボタンで適用
   const b = await chromium.launch();
   async function boot(save) {
     const ctx = await b.newContext({ viewport: { width: 1180, height: 820 } });
@@ -20,10 +21,10 @@ const log = (...a) => console.log(...a); let fail = 0; const ok = (c, msg, ...x)
   const H = (pg, n, ...a) => pg.evaluate(([n, a]) => window.__clockseed[n](...a), [n, a]);
   const R = (pg, n, ...a) => pg.evaluate(([n, a]) => window.__clockseed.reloc[n](...a), [n, a]);
   const st = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
-  const toast = pg => pg.evaluate(() => document.getElementById('toast').textContent);
+  const toast = pg=>pg.evaluate(()=>{const l=window.__clockseed.pend.log(),t=document.getElementById('toast');return (l.length?l[l.length-1].m:'')+'｜'+(t.style.display!=='none'?t.textContent:'');});
   let pg0 = (await boot(null)).pg; const FRESH = await st(pg0); await pg0.context().close();
   const base = (exp, extra) => { const s = JSON.parse(JSON.stringify(FRESH)); s.fences = null; s.townExp = exp; s.gold = 5000; s.seed = 2; s.storage.wood = 10; s.tutorial = Object.assign({}, s.tutorial, { done: true, step: 10 }); s.orders = []; s.orderIds = []; s.nextOrder = null; return Object.assign(s, extra || {}); };   // 拡張43：seed 2（横向きの川）に固定・柵は木材で買う
-  const tapTile = async (pg, tx, ty) => { const p = await R(pg, 'tileScreen', tx, ty); await pg.mouse.click(p.x, p.y); await pg.waitForTimeout(130); };
+  const tapTile = async (pg, tx, ty) => { const p = await R(pg, 'tileScreen', tx, ty); await pg.mouse.click(p.x, p.y); await pg.waitForTimeout(130); await okPend(pg); };
 
   // ---------- ① 生成（Lv1：門は西だけ・Lv3：東も門） ----------
   {

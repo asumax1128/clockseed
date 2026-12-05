@@ -6,6 +6,7 @@
 //  ⑤ 道モードでも速いなぞりで間が埋まる
 const { chromium } = require('playwright');
 (async () => {
+const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])if(await pg.isVisible('#'+id)){await pg.click('#'+id);await pg.waitForTimeout(120);}};   // Ver. 1.46：なぞり設置は仮置き → 帯の確定ボタンで適用
   const b = await chromium.launch();
   const url = 'file:///home/user/clockseed/index.html?debug=1&intro=0';
   let fail = 0; const ok = (c, m, ...x) => { console.log((c ? '合格 ' : '不合格 ') + m, ...x); if (!c) fail++; };
@@ -41,7 +42,7 @@ const { chromium } = require('playwright');
   await pg.locator('#fenceHud').click(); await pg.waitForTimeout(250);
   const g0 = await gold(); const w0 = await wood();
   let p = await scr(row[0][0], row[0][1]); await pg.mouse.move(p.x, p.y); await pg.mouse.down();
-  p = await scr(row[4][0], row[4][1]); await pg.mouse.move(p.x, p.y); await pg.mouse.up(); await pg.waitForTimeout(300);
+  p = await scr(row[4][0], row[4][1]); await pg.mouse.move(p.x, p.y); await pg.mouse.up(); await pg.waitForTimeout(300); await okPend(pg);
   let all = true; for (const [x, y] of row) all = all && await fenceAt(x, y);
   ok(all, '② 一気に飛ばしても間のマスまで全部置ける（5枚）');
   ok((await wood()) === w0 - 5 && (await gold()) === g0, '② 5枚ぶん 木材×5（ゴールドは減らない）', await wood(), await gold());
@@ -65,7 +66,7 @@ const { chromium } = require('playwright');
   const g1 = await gold(); const w1 = await wood();
   p = await scr(A[0], A[1]); await pg.mouse.move(p.x, p.y); await pg.mouse.down();
   p = await scr(B[0], B[1]); await pg.mouse.move(p.x, p.y, { steps: 2 });
-  p = await scr(C[0], C[1]); await pg.mouse.move(p.x, p.y, { steps: 2 }); await pg.mouse.up(); await pg.waitForTimeout(300);
+  p = await scr(C[0], C[1]); await pg.mouse.move(p.x, p.y, { steps: 2 }); await pg.mouse.up(); await pg.waitForTimeout(300); await okPend(pg);
   ok(await fenceAt(A[0], A[1]), '③ 先頭の柵は消えていない（復元される）');
   ok((await fenceAt(B[0], B[1])) && (await fenceAt(C[0], C[1])), '③ 空き地に出たら並べるようになる（2枚）');
   ok((await wood()) === w1 - 2 && (await gold()) === g1, '③ 木材は新しい2枚ぶんだけ −2', await wood(), await gold());
@@ -77,11 +78,11 @@ const { chromium } = require('playwright');
   await pg.locator('#fenceHud').click(); await pg.waitForTimeout(250);
   const g2 = await gold();
   p = await scr(row2[0][0], row2[0][1]); await pg.mouse.move(p.x, p.y); await pg.mouse.down();
-  p = await scr(row2[1][0], row2[1][1]); await pg.mouse.move(p.x, p.y, { steps: 3 }); await pg.mouse.up(); await pg.waitForTimeout(300);
+  p = await scr(row2[1][0], row2[1][1]); await pg.mouse.move(p.x, p.y, { steps: 3 }); await pg.mouse.up(); await pg.waitForTimeout(300); await okPend(pg);
   let gone = true; for (const [x, y] of row2) gone = gone && !(await fenceAt(x, y));
   ok(gone, '④ 柵の上を続けてなぞれば片付く（2枚）');
   ok((await gold()) === g2, '④ 片付けは無料');
-  p = await scr(row[0][0], row[0][1]); await pg.mouse.click(p.x, p.y); await pg.waitForTimeout(300);
+  p = await scr(row[0][0], row[0][1]); await pg.mouse.click(p.x, p.y); await pg.waitForTimeout(300); await okPend(pg);
   ok(!(await fenceAt(row[0][0], row[0][1])), '④ タップ単体で1枚片付く');
   await pg.locator('#fenceExit').click(); await pg.waitForTimeout(200);
 
@@ -100,7 +101,7 @@ const { chromium } = require('playwright');
   if (roadFree) {
     const g3 = await gold();
     p = await scr(roadFree[0][0], roadFree[0][1]); await pg.mouse.move(p.x, p.y); await pg.mouse.down();
-    p = await scr(roadFree[3][0], roadFree[3][1]); await pg.mouse.move(p.x, p.y); await pg.mouse.up(); await pg.waitForTimeout(300);
+    p = await scr(roadFree[3][0], roadFree[3][1]); await pg.mouse.move(p.x, p.y); await pg.mouse.up(); await pg.waitForTimeout(300); await okPend(pg);
     const roads = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).roads);
     const has = ([x, y]) => roads.some(r => r[0] === x && r[1] === y);
     ok(roadFree.every(has), '⑤ 道も一気に飛ばして間が埋まる（4マス）');

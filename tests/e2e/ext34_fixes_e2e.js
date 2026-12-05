@@ -36,7 +36,7 @@ const pixelAt = (pg, wx, wy) => pg.evaluate(([wx, wy]) => {
   {
     const [ctx, pg] = await bootRaw(b, s => { base(s); });
     const ver = await pg.locator('#titleScreen .tver').textContent();
-    ok(ver === 'Ver. 1.46', '[タイトル] Ver. 1.44 と出る', ver);
+    ok(ver === 'Ver. 1.47', '[タイトル] Ver. 1.44 と出る', ver);
     await ctx.close();
   }
   // ②：注文XPのスケール（小麦の注文を掲示板から開いて表示経験値を読む）
@@ -73,14 +73,14 @@ const pixelAt = (pg, wx, wy) => pg.evaluate(([wx, wy]) => {
   {
     const T = Date.now();
     const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 2800; for (const k of ['mill', 'kitchen', 'bakery', 'ranch', 'dairy', 'coop', 'jam', 'restaurant', 'cake', 'furnace']) s.buildings[k] = { startedAt: T - 9e6, builtAt: T - 8e6, jobs: [], lv: 1 }; });
-    // 丘の列を1つのカメラで見て、鉱山と博物館の左右関係と画面内にあることを確かめる（カメラのクランプで絶対座標はぶれる）
+    // Ver. 1.47：北の丘は廃止。鉱山は岩山の麓（小屋の平地の上）、博物館は今まで通りの場所で画面に入る
     await H(pg, 'camSet', 360, -30, 1.5); await pg.waitForTimeout(300);
-    const mc = await H(pg, 'museumCenter'), mn = await H(pg, 'mineCenter');
-    ok(mc.x > mn.x + 80 && mc.x < 1180 && mn.x > 0, '[博物館・鉱山] 同じ画面で鉱山の右に博物館が並ぶ', { mn, mc });
+    const mc = await H(pg, 'museumCenter');
+    ok(mc.x > 0 && mc.x < 1180 && mc.y > 0 && mc.y < 820, '[博物館] 北の列のカメラで博物館が画面に入る', mc);
+    const mg = await H(pg, 'mtn'), ft = [Math.floor(mg.foot.x / 16), Math.floor((mg.foot.y - 1) / 16)];
+    ok(mg.geo.hut.some(([x, y]) => Math.abs(x - ft[0]) <= 1 && Math.abs(y - ft[1]) <= 1), '[鉱山] 鉱山は岩山の麓（小屋の平地の上・' + ft + '）');
     const past = await pg.evaluate(() => window.__clockseed.reloc.pasture());
     ok(409 - 23 > past.x1, '[博物館] 放牧地（〜' + past.x1 + '）と重ならない');
-    ok(409 - 23 > 128, '[博物館] 丘への道（タイル7＝〜128px）と重ならない');
-    ok(318 > 288 && 318 < 409, '[鉱山] 位置関係：養鶏場（288）＜鉱山（318）＜博物館（409）');
     await pg.screenshot({ path: 'screenshots/ext34_hill.png' });
     await H(pg, 'camSet', 56, 112, 2); await pg.waitForTimeout(300);
     const p1 = await pixelAt(pg, 8, 72), p2 = await pixelAt(pg, 104, 152);
@@ -101,7 +101,8 @@ const pixelAt = (pg, wx, wy) => pg.evaluate(([wx, wy]) => {
     ok(w[2] > 150 && w[2] > w[0] + 50, '[川] Lv9で東の区画の川（行' + ry + '）が水になっている', w);
     const ry35 = await pg.evaluate(() => window.__clockseed.terrain().riverRowAt(35)); await H(pg, 'camSet', 35 * 16 + 8, ry35 * 16 + 8, 2); await pg.waitForTimeout(300);
     const br = await pixelAt(pg, 35 * 16 + 8, ry35 * 16 + 8);
-    ok(br[2] > 150 && br[2] > br[0] + 50, '[川] Ver1.44：区画の通路と通路の橋は廃止したので、タイル35も川（水）', br);
+    const rk35 = (await H(pg, 'mtn')).rock.includes('35,' + ry35);   // Ver. 1.47：seed 2 は東の岩山。川は岩山のふもとで終わる
+    ok(rk35 ? !(br[2] > 150 && br[2] > br[0] + 50) : (br[2] > 150 && br[2] > br[0] + 50), '[川] タイル35は' + (rk35 ? '岩山（川は岩山の手前まで）' : '川（水）'), br);
     await ctx.close();
   }
   {
@@ -109,7 +110,7 @@ const pixelAt = (pg, wx, wy) => pg.evaluate(([wx, wy]) => {
     const ry = await pg.evaluate(() => window.__clockseed.terrain().riverRowAt(34));
     await H(pg, 'camSet', 34 * 16 + 8, ry * 16 + 8, 2); await pg.waitForTimeout(400);
     const w = await pixelAt(pg, 34 * 16 + 8, ry * 16 + 8);
-    ok(!(w[2] > 150 && w[2] > w[0] + 50), '[川] Lv8では区画の先は水にならない', w);
+    ok(w[2] > 150 && w[2] > w[0] + 50, '[川] Ver. 1.47：地形は最初から見えるので、Lv8 でも区画の先の川は水', w);
     await ctx.close();
   }
   // ⑦：ロゴ→確認→タイトル

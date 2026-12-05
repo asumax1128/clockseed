@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
     return [pg, rows];
   }
 
-  { const pg = await boot(null); ok(await pg.locator('.tver').innerText() === 'Ver. 1.46', '① タイトルは Ver. 1.41'); await pg.context().close(); }
+  { const pg = await boot(null); ok(await pg.locator('.tver').innerText() === 'Ver. 1.47', '① タイトルは Ver. 1.41'); await pg.context().close(); }
 
   let [pg, rows] = await levelUpTo(3);
   let sp = rows.find(r => r.ck === '特殊ドリル');
@@ -47,7 +47,7 @@ const { chromium } = require('playwright');
 
   [pg, rows] = await levelUpTo(6);
   let mi = rows.find(r => r.ck === '採掘'), rd = rows.find(r => r.ck === '道');
-  ok(!!mi && mi.desc === '北の丘の鉱山をタップ。岩盤を掘ると鉱石が手に入ります', '④ Lv6 採掘の行と説明', JSON.stringify(mi));
+  ok(!!mi && mi.desc === '岩山の麓の鉱山をタップ。岩盤を掘ると鉱石が手に入ります', '④ Lv6 採掘の行と説明', JSON.stringify(mi));
   ok(!!rd && rd.name === '石の道' && rd.desc === '「道づくり」で選べます', '④ Lv6 石の道の行', JSON.stringify(rd));
   await pg.screenshot({ path: '/home/user/clockseed/screenshots/ext22_lv6_panel.png' });
   await pg.context().close();

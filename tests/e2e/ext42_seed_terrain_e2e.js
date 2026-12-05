@@ -4,7 +4,7 @@
 //  ③ 川（Ver1.44）：畑の列（x 2〜26）は行21±1、全体は行18〜24で蛇行。釣り看板は北岸に追従
 //  ④ 家は24軒。施設・畑の定位置・博物館の敷地と重ならない。Lv15で24軒すべて見える
 //  ⑤ 森：seed の町は木が20本以上（legacy は9本・位置も従来通り）
-//  ⑥ 旧セーブ（v22・Lv8）は従来地形で移行し、博物館は建っているものとして引き継ぐ
+//  ⑥ 旧セーブ（v22・Lv8）は seed 20261127 の新しい地形（terrainV=3）で移行し、博物館は建っているものとして引き継ぐ
 //  ⑦ 博物館は建設式：未建設では開かず、建設すると開く。建設は「建設」パネルの行から
 //  ⑧ タイトルの seed 入力で、その seed の町が始まる。既存の町はタイトルに seed が出る
 //  ⑨ JS エラー 0
@@ -39,9 +39,9 @@ const { chromium } = require('playwright');
   // ===== ① 新しい町は v23 =====
   {
     const pg = await boot('2');
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.46', '① タイトルは Ver. 1.41');
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.47', '① タイトルは Ver. 1.41');
     const s = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
-    ok(s.saveVersion === 25 && s.seed === 2 && s.terrainV === 2, '① セーブv25・seed=2・terrainV=2（拡張44：新しい町は岩山つき）', s.saveVersion, s.seed, s.terrainV);
+    ok(s.saveVersion === 25 && s.seed === 2 && s.terrainV === 3, '① セーブv25・seed=2・terrainV=3（Ver. 1.47：全面地形）', s.saveVersion, s.seed, s.terrainV);
     await pg.context().close();
   }
 
@@ -69,7 +69,8 @@ const { chromium } = require('playwright');
   {
     const pg = await boot('2', s => { s.townExp = 25100; s.tutorial.done = true; });
     const mi = await H(pg, 'mapInfo');
-    ok(mi.houses === 24, '④ Lv15で家は24軒', mi.houses);
+    const cut = (await H(pg, 'terrain')).houseCut;   // Ver. 1.47：地形で置けない家は減らす（seed 2 は東の岩山で d3・d5 の各1軒）
+    ok(mi.houses === 24 - cut.length, '④ Lv15で家は24軒 − 地形で減らした' + cut.length + '軒（' + cut.join('・') + '）', mi.houses);
     const chk = await pg.evaluate(() => {
       const Hk = window.__clockseed, tiles = Hk.reloc.tiles(), houses = Hk.reloc.houses();
       const bad = [];
@@ -93,11 +94,11 @@ const { chromium } = require('playwright');
   {
     const pg = await boot(null, s => { s.saveVersion = 22; delete s.seed; delete s.terrainV; s.townExp = 2800; s.tutorial.done = true; s.buildings.museum = null; });
     const t = await terrainOf(pg);
-    ok(t.seed === 20261127 && t.terrainV === 0 && t.rows.every(r => r === 21), '⑥ 旧セーブは従来地形（seed=20261127・川は行21）');
+    ok(t.seed === 20261127 && t.terrainV === 3, '⑥ 旧セーブは seed=20261127 の新しい地形で作り直す（Ver. 1.47：terrainV=3）', t.seed, t.terrainV);
     const s2 = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
     ok(s2.saveVersion === 25 && s2.buildings.museum && s2.buildings.museum.builtAt === 1, '⑥ 移行で v25 になり、博物館は建設済みで引き継ぐ');
     const trees = await pg.evaluate(() => window.__clockseed.reloc.trees());
-    ok(JSON.stringify(trees.map(x => [x.tx, x.ty])) === '[[5,13],[20,23],[12,23],[23,23],[0,23],[2,2],[9,23],[0,1],[17,23]]', '⑥ 木の位置も従来通り（9本）', trees.length);
+    ok(trees.length >= 20, '⑥ 木も新しい地形の森（Ver. 1.47：従来の9本の配置は廃止）', trees.length);
     const mi = await H(pg, 'mapInfo');
     ok(mi.houses === 10, '⑥ Lv8の家は10軒（今まで通り）', mi.houses);
     await pg.context().close();
@@ -150,7 +151,7 @@ const { chromium } = require('playwright');
     await pg.locator('#titleNew').click();
     await pg.waitForTimeout(1200);
     const s = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
-    ok(s.seed === 777 && s.terrainV === 2, '⑧ 入力した seed の町が始まる', s.seed);
+    ok(s.seed === 777 && s.terrainV === 3, '⑧ 入力した seed の町が始まる', s.seed);
     await ctx.close();
     // 既存の町：タイトルに seed が出る
     const pg2 = await boot('2');

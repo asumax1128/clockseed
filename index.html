@@ -5861,8 +5861,11 @@
     for (let y = bx.y0; y < bx.y1; y++) for (let x = bx.x0; x < bx.x1; x++) if (pred(x, y)) mc.fillRect((x - bx.x0) * 2 * T, (y - bx.y0) * 2 * T, 2 * T, 2 * T);
     c.globalCompositeOperation = 'destination-in'; c.drawImage(m, 0, 0); c.globalCompositeOperation = 'source-over';   // 1枚のマスクで一度に切り抜く
   }
-  // Ver. 1.47：岩山（2倍解像度）。ドラクエ6式の「灰色のゴツゴツした岩肌の塊」：岩のこぶ（ボロノイの小さな塊）を左上からの光で陰影づけし、
-  // こぶの境に亀裂の影、上の縁に白いハイライト。大きな尾根の明暗を重ね、平地に接する縁はギザギザに欠いて暗い輪郭線、南の縁は岩壁の面。冬は頂と縁に雪
+  // Ver. 1.47：岩山（2倍解像度）。「タイルの集まり」ではなく「大きな岩の塊」に見せる：
+  //  高さ＝奥へ行くほど高い土台＋seed で決まる大きな岩塊（約3×2マス、塊ごとに高さと傾き）を、横の層（段）に刻む。
+  //  これを手前から奥へ列ごとに描く（高い所ほど上にずれる）ので、段差は南向きの岩壁（縦の筋・根元の暗い帯）、その上端は棚のふち（ハイライト）になる。
+  //  明るさは塊の面の傾きに左上からの光を当てて決める（同じ明るさの面はつなげ、明るさの違う塊の境だけ線を引く）。
+  //  裾は高さの下駄をはかせて必ず岩壁が立つ。西・東の岩山は町の側に縦の筋の崖の帯。冬は棚の上面とふちに雪。起動時に1回焼くだけ
   function bakeRockHi(B) {
     const isR = (x, y) => tileAt(x, y) === TILE.ROCK, b0 = hiBox(B, isR); if (!b0) return null;
     const bx = { x0: Math.max(B.x0, b0.x0 - 1), y0: Math.max(B.y0, b0.y0 - 1), x1: Math.min(B.x1, b0.x1 + 1), y1: Math.min(B.y1, b0.y1 + 1) };   // 周りの平地1マスも含める（縁の輪郭のため）
@@ -5877,38 +5880,100 @@
     const hh = (a, b2, s2) => { let h = Math.imul(a, 374761393) ^ Math.imul(b2, 668265263) ^ Math.imul(s2, 2246822519); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
     const vnoise = (x, y, S, salt) => { const gx = Math.floor(x / S), gy = Math.floor(y / S), fx = x / S - gx, fy = y / S - gy, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
       const a = hh(gx, gy, salt), b3 = hh(gx + 1, gy, salt), c3 = hh(gx, gy + 1, salt), d3 = hh(gx + 1, gy + 1, salt); return (a + (b3 - a) * sx) * (1 - sy) + (c3 + (d3 - c3) * sx) * sy; };
-    const cellOf = (S, salt) => (x, y) => { const gx = Math.floor(x / S), gy = Math.floor(y / S); let d1 = 1e9, d2 = 1e9, cx = 0, cy = 0, id = 0;
-      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const qx = gx + i, qy = gy + j, sx = (qx + .1 + hh(qx, qy, salt) * .8) * S, sy = (qy + .1 + hh(qx, qy, salt + 1) * .8) * S, d = (x - sx) * (x - sx) + (y - sy) * (y - sy) * 1.5;
-        if (d < d1) { d2 = d1; d1 = d; cx = sx; cy = sy; id = qx * 7919 + qy * 31; } else if (d < d2) d2 = d; }
-      return { e: Math.sqrt(d2) - Math.sqrt(d1), vx: (x - cx) / S, vy: (y - cy) / S, id }; };
-    const big = cellOf(21, 7), small = cellOf(8, 17);                // 大きな岩塊と、その中の細かい割れ
     const hx = c3 => [parseInt(c3.slice(1, 3), 16), parseInt(c3.slice(3, 5), 16), parseInt(c3.slice(5, 7), 16)];
-    const PAL = (W ? ['#25272d', '#4a4e56', '#6c7179', '#8f949b', '#b9bfc6', '#e8eef3'] : ['#272524', '#4b4845', '#6e6a64', '#8f8a81', '#b3ada1', '#e4dfd3']).map(hx);
-    const SNOW = hx('#f6f9fb'), SNOWS = hx('#cfdbe4'), LINE = hx(W ? '#1f2128' : '#1d1b19');
-    const cv = document.createElement('canvas'); cv.width = Wd; cv.height = Hd; const c = cv.getContext('2d'), im = c.createImageData(Wd, Hd), Dd = im.data;
+    // --- 1. 世界の各ピクセルの「高さ」：奥へ行くほど高い土台 ＋ 大きな岩塊（seed の決まった配置・塊ごとの高さと傾き）＋ 横の層（段）---
+    const M = TERRAIN.mtn, SALT = (TERRAIN.seed | 0) & 0xffff, SX = 92, SY = 68;   // 岩塊の大きさ（2倍ピクセル）：およそ 3×2 マス
+    const valid = new Uint8Array(N), RID = new Uint8Array(N), ER = new Float32Array(N), E = new Float32Array(N), LUM = new Float32Array(N), CID = new Int32Array(N);
+    const BASE = 15, RISE = 74, STEP = 34;
+    const hbOf = dd => BASE + RISE * (1 - Math.exp(-dd / 72));
     for (let y = 0; y < Hd; y++) for (let x = 0; x < Wd; x++) {
       const i = y * Wd + x; if (!inR[i]) continue;
-      const wx = x + OX, wy = y + OY, d = dr[i], jag = 1 + vnoise(wx, wy, 5, 3) * 5;   // 縁のギザギザ（平地側を欠く）
-      if (d < jag) continue;
-      const tx = bx.x0 + Math.floor(x / U), ty = bx.y0 + Math.floor(y / U), py = y % U;
-      const faceS = !isR(tx, ty + 1) && ty + 1 < MAP.y1 && (U - 1 - py) < 12 + vnoise(wx, wy, 7, 5) * 6;   // 南の縁：岩壁の面（手前に立ち上がる）
-      const C = big(wx, wy), Q = small(wx, wy), lit = -(C.vx * .9 + C.vy * 1.1), mass = vnoise(wx, wy, 52, 11) - .5, ridge = vnoise(wx, wy, 23, 13) - .5;
-      let lv;
-      if (d < jag + 1.4) lv = -1;                                      // 輪郭線
-      else if (faceS) {                                                // 岩壁：縦の筋と段（上が明るく下が暗い）
-        const k = hh(wx >> 1, 0, 21), fromBot = U - 1 - py;
-        lv = fromBot < 3 ? 0 : 1 + (k < .5 ? 0 : 1) + (fromBot > 8 ? 1 : 0); if (C.e < 1.2 || (k > .9)) lv = 0;
-        if (W && fromBot >= 11) lv = 6;
-      } else {
-        let t = 2.3 + lit * 1.5 + mass * 1.8 + ridge * .9 + (hh(C.id, 1, 31) - .5) * .8;
-        if (Q.e < .9 && hh(Q.id, 3, 37) < .45) t -= 1.1;               // 細かい割れ（まばら）
-        if (C.e < 1.6) t = lit < 0 ? 0 : (C.e < .9 ? 5 : t);           // 岩塊の境：影の側は亀裂、光の側は白い縁
-        else if (C.e < 3.2 && lit < -.2) t = Math.min(t, 1.4);         // 影の側のふち
-        lv = Math.max(0, Math.min(5, Math.round(t)));
-        if (lv >= 2 && hh(wx, wy, 41) < .05) lv--;                     // ざらつき
-        if (W && lv >= 3 && C.e >= 1.6) lv = lit > -.15 ? 6 : 7;       // 冬：頂と上向きの面に雪
+      const wx = x + OX, wy = y + OY, jag = 1 + vnoise(wx, wy, 5, 3) * 5; if (dr[i] < jag) continue;
+      valid[i] = 1; const dd = dr[i] - jag;
+      // 大きな岩塊（横長のボロノイ）
+      const ax = wx / SX, ay = wy / SY, gx = Math.floor(ax), gy = Math.floor(ay); let d1 = 1e9, q1x = 0, q1y = 0, c1x = 0, c1y = 0;
+      for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { const qx = gx + k, qy = gy + j, cx = qx + .15 + hh(qx, qy, SALT + 101) * .7, cy = qy + .15 + hh(qx, qy, SALT + 102) * .7, d = (ax - cx) * (ax - cx) + (ay - cy) * (ay - cy);
+        if (d < d1) { d1 = d; q1x = qx; q1y = qy; c1x = cx * SX; c1y = cy * SY; } }
+      // 塊は「屋根形」：尾根（ほぼ南北）の左が光の当たる面、右が影の面（ドラクエ6の山の明暗）。塊ごとに高さ・尾根の位置と傾き・奥への傾き
+      const o = (hh(q1x, q1y, SALT + 103) - .5) * 34, ang = (hh(q1x, q1y, SALT + 104) - .5) * .9, ca = Math.cos(ang), sa = Math.sin(ang);
+      const rk = .32 + hh(q1x, q1y, SALT + 105) * .38, rof = (hh(q1x, q1y, SALT + 107) - .5) * SX * .4, psy = -.18 + (hh(q1x, q1y, SALT + 108) - .5) * .3;
+      const ux = (wx - c1x - rof) * ca + (wy - c1y) * sa;              // 尾根からの横の距離（符号つき）
+      const w = Math.min(1, dd / 44), hb = hbOf(dd);
+      let e = hb + w * (o + 26 - rk * Math.abs(ux) + psy * (wy - c1y)) + (vnoise(wx, wy, 140, SALT + 7) - .5) * 18 * w;
+      const psx = -rk * Math.sign(ux) * ca, psyL = -rk * Math.sign(ux) * sa + psy;
+      e = Math.max(BASE, e);
+      const r2 = e - BASE, tq = Math.floor(r2 / STEP) * STEP + (r2 - Math.floor(r2 / STEP) * STEP) * .45;   // 段：平らな棚と、段差（岩壁）
+      E[i] = BASE + tq; ER[i] = e; if (Math.abs(ux) < 1.6 && w > .6) RID[i] = 1; CID[i] = q1x * 7919 + q1y * 31;
+      // 光（左上から）：塊の面の傾き＋土台の傾き。面ごとに同じ明るさになる
+      const xm = Math.max(0, x - 3), xp = Math.min(Wd - 1, x + 3), ym = Math.max(0, y - 3), yp = Math.min(Hd - 1, y + 3);
+      const k1 = RISE / 72 * Math.exp(-dd / 72), gdx = (dr[y * Wd + xp] - dr[y * Wd + xm]) / Math.max(1, xp - xm), gdy = (dr[yp * Wd + x] - dr[ym * Wd + x]) / Math.max(1, yp - ym);
+      const gx2 = w * psx + k1 * gdx, gy2 = w * psyL + k1 * gdy;
+      LUM[i] = .5 + (gx2 * 1.35 + gy2 * .6) / Math.sqrt(gx2 * gx2 + gy2 * gy2 + 1) * .62 + (vnoise(wx, wy, 210, SALT + 9) - .5) * .22 + (hh(q1x, q1y, SALT + 106) - .5) * .12;
+    }
+    // 町の側（西の岩山は東、東の岩山は西）までの横の距離：裾の崖の帯
+    const SIDE = M.edge === 'W' ? 1 : M.edge === 'E' ? -1 : 0, HD = new Float32Array(N).fill(1e4);
+    if (SIDE) for (let y = 0; y < Hd; y++) { let run = 1e4; for (let n = 0; n < Wd; n++) { const x = SIDE > 0 ? Wd - 1 - n : n, i = y * Wd + x; run = valid[i] ? run + 1 : 0; HD[i] = run; } }
+    // --- 2. 手前から奥へ、列ごとに描く（高い所ほど上にずれる）。段差の隙間が南向きの岩壁、その上端が棚のふち ---
+    // 壁の柱の区切り（x ごと。幅 5〜13）
+    const pillar = wx => { let k = wx - OX; const st = k - (PCUT[k] | 0); let en = k + 1; while (en < Wd && !PSTART[en]) en++; return { id: st + OX, l: k - st, r: en - 1 - k }; };
+    const PSTART = new Uint8Array(Wd + 1), PCUT = new Int32Array(Wd + 1);
+    { let k = 0; while (k < Wd) { PSTART[k] = 1; const w2 = 5 + Math.floor(hh(k + OX, 3, SALT + 25) * 9); for (let m = 0; m < w2 && k + m < Wd; m++) PCUT[k + m] = m; k += w2; } }
+    const ST = new Uint8Array(N), TONE = new Int8Array(N), SC = new Int32Array(N), WB = new Uint8Array(N), STR = new Uint8Array(N);   // 種類 1面 2壁 3ふち 4裾の崖／明るさ／岩塊／壁の下からの高さ
+    for (let x = 0; x < Wd; x++) {
+      let top = Hd;
+      for (let y = Hd - 1; y >= 0 && top > 0; y--) {
+        const i = y * Wd + x; if (!valid[i]) { if (y < top) top = y; continue; }
+        const sy = Math.round(y - E[i]); if (sy >= top) continue;
+        const wx = x + OX, cid = CID[i], tall = top - sy - 1;
+        const side = SIDE && HD[i] < 12 + vnoise(wx, y + OY, 9, SALT + 11) * 9;
+        for (let p = top - 1; p >= Math.max(0, sy); p--) {
+          const j = p * Wd + x; if (!valid[j]) continue;
+          SC[j] = cid;
+          if (p === sy || tall <= 3) {                                 // 小さな段差（1〜3ピクセル）は斜面の一部として面で塗る
+            if (side) { ST[j] = 4; TONE[j] = SIDE > 0 ? 1 : 2; continue; }
+            ST[j] = tall >= 4 && p === sy ? 3 : 1;
+            TONE[j] = Math.max(1, Math.min(4, Math.round(.5 + LUM[i] * 4.8 + (vnoise(x + OX, y + OY, 34, SALT + 61) - .5) * 1.3))); if (RID[i]) TONE[j] = Math.min(6, Math.max(TONE[j], 4) + 1);   // 尾根の白いハイライト
+            { const f = (ER[i] + (x + OX) * .08) / 7.5, fr = f - Math.floor(f); if (fr < .16 && vnoise(x + OX, Math.floor(f), 23, SALT + 51) > .42) STR[j] = 1; }   // 地層の筋（高さの等高線を途切れ途切れに）
+          } else {                                                   // 南向きの岩壁：縦の筋・上は棚の影・下は暗い帯
+            // 岩の柱：幅 5〜13 の柱に分け、柱ごとの明るさ＋左の縁は明るく右の縁は暗い（縦の筋）。根元は柱ごとにギザギザの暗い帯
+            const fromTop = p - sy, fromBot = top - 1 - p, pc = pillar(wx), r1 = hh(pc.id, cid, SALT + 21);
+            let t = 2 + (LUM[i] > .6 ? 1 : 0) + (r1 < .3 ? -1 : r1 > .8 ? 1 : 0);
+            if (pc.l === 0) t++; else if (pc.r === 0) t -= 2;
+            if (fromTop <= 1) t = Math.min(t, 1);
+            if (fromBot < 2 + Math.floor(r1 * 4)) t = 0;
+            ST[j] = 2; TONE[j] = Math.max(0, Math.min(4, t)); WB[j] = Math.min(255, fromBot);
+          }
+        }
+        top = sy;
       }
-      const col = lv < 0 ? LINE : lv === 6 ? SNOW : lv === 7 ? SNOWS : PAL[lv];
+    }
+    // --- 3. 色 ---
+    const PAL = (W ? ['#262c37', '#3f4857', '#5b6677', '#7a8697', '#9ca8b8', '#c3ccd8', '#e6ecf2'] : ['#222731', '#39414f', '#525d6e', '#6e7a8c', '#8f9bab', '#b4bfcc', '#dce3eb']).map(hx);
+    const SNOW = hx('#f5f8fb'), SNOWS = hx('#d3dfe9'), SNOWD = hx('#aebfcf'), LINE = hx('#1a1e27'), MOSS = hx('#5e7650'), MOSSL = hx('#78905f');
+    const cv = document.createElement('canvas'); cv.width = Wd; cv.height = Hd; const c = cv.getContext('2d'), im = c.createImageData(Wd, Hd), Dd = im.data;
+    for (let y = 0; y < Hd; y++) for (let x = 0; x < Wd; x++) {
+      const i = y * Wd + x; if (!valid[i] || !ST[i]) continue;
+      const wx = x + OX, wy = y + OY, st = ST[i]; let col;
+      const edge = (x > 0 && !valid[i - 1]) || (x < Wd - 1 && !valid[i + 1]) || (y > 0 && !valid[i - Wd]) || (y < Hd - 1 && !valid[i + Wd]);
+      if (edge) col = LINE;                                              // 平地との境の輪郭線
+      else if (st === 2 || st === 4) {
+        let t = TONE[i]; if (st === 4) { const r1 = hh(wx >> 1, 7, SALT + 23); t += r1 < .3 ? -1 : r1 > .85 ? 1 : 0; if (y < Hd - 1 && valid[i + Wd] && ST[i + Wd] !== 4) t = Math.max(t, 3); }
+        col = PAL[Math.max(0, Math.min(6, t))];
+      } else {
+        let t = TONE[i];
+        const nb = x < Wd - 1 ? i + 1 : -1, nd = y < Hd - 1 ? i + Wd : -1;   // 岩塊の境：明るさが違うときだけ細い影の線（同じ明るさの面はつなげる）
+        const seam = (nb >= 0 && (ST[nb] === 1 || ST[nb] === 3) && SC[nb] !== SC[i] && TONE[nb] !== t) || (nd >= 0 && (ST[nd] === 1 || ST[nd] === 3) && SC[nd] !== SC[i] && TONE[nd] !== t);
+        if (y > 0 && ST[i - Wd] === 2 && WB[i - Wd] < 2) t--;              // 壁の根元のすぐ下は一段暗い（層の下の影）
+        if (st === 3) t = Math.min(6, t + 2);                             // 棚のふち：白いハイライト
+        if (seam) t = Math.min(t, 1);
+        else if (STR[i] && st === 1) t--;                                  // 地層の筋
+        else if (st === 1 && hh(wx, wy, SALT + 31) < .025) t--;           // ざらつき（まばら）
+        if (W) col = st === 3 || t >= 4 ? SNOW : t >= 2 ? SNOWS : t >= 1 ? SNOWD : PAL[1];   // 冬：棚の上面とふちに雪
+        else {
+          col = PAL[Math.max(0, Math.min(6, t))];
+          if (st === 1 && t >= 2 && t <= 4 && vnoise(wx, wy, 30, SALT + 41) > .74 && hh(wx >> 1, wy >> 1, SALT + 42) < .55) col = t >= 4 ? MOSSL : MOSS;   // 苔（まばら）
+        }
+      }
       const j = i * 4; Dd[j] = col[0]; Dd[j + 1] = col[1]; Dd[j + 2] = col[2]; Dd[j + 3] = 255;
     }
     c.putImageData(im, 0, 0);

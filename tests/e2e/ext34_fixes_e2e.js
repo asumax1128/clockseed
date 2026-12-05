@@ -45,8 +45,11 @@ const pixelAt = (pg, wx, wy) => pg.evaluate(([wx, wy]) => {
     const TOWN_LV_EXP = await pg.evaluate(() => window.__clockseed.constants().TOWN_LV_EXP);
     const expFor = lv => { const a = TOWN_LV_EXP.slice(); while (a.length < lv) a.push(Math.round(a[a.length - 1] * 1.35 / 100) * 100); return a[lv - 1]; };   // Lv13以降は townExpNeed と同じ規則で延ばす
     const xpAt = async lvExpVal => {
-      await pg.evaluate(v => { const s = JSON.parse(localStorage.getItem('clockseed.save')); s.townExp = v; s.storage.wheat = 30; if (!s.orders[0] || s.orders[0].crop !== 'wheat') s.orders[0] = { crop: 'wheat', qty: 3 }; localStorage.setItem('clockseed.save', JSON.stringify(s)); }, lvExpVal);
-      await pg.reload(); await pg.waitForTimeout(800);
+      for (let k = 0; k < 4; k++) {   // Ver. 1.47：読み込み直しの直前にページ側の保存が書き戻すことがあるので、町経験値が入ったセーブで開けるまでやり直す
+        await pg.evaluate(v => { const s = JSON.parse(localStorage.getItem('clockseed.save')); s.townExp = v; s.storage.wheat = 30; if (!s.orders[0] || s.orders[0].crop !== 'wheat') s.orders[0] = { crop: 'wheat', qty: 3 }; localStorage.setItem('clockseed.save', JSON.stringify(s)); }, lvExpVal);
+        await pg.reload(); await pg.waitForTimeout(800);
+        if (await pg.evaluate(v => window.__clockseed.ext3().exp === v, lvExpVal)) break;
+      }
       await pg.evaluate(() => { const t = document.getElementById('titleScreen'); if (t && getComputedStyle(t).display !== 'none') { const c = document.getElementById('titleContinue'); if (c) c.click(); } });
       await pg.waitForTimeout(300);
       const lv = await pg.evaluate(() => window.__clockseed.mapInfo().level);

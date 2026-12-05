@@ -30,7 +30,7 @@ const { chromium } = require('playwright');
   };
 
   let [ctx, pg] = await boot();
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.46', '① タイトルは Ver. 1.44');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.47', '① タイトルは Ver. 1.44');
   await pg.evaluate(() => document.getElementById('gachaHud').click()); await pg.waitForTimeout(200);
 
   // ===== ② 集合は時間で進まない =====
@@ -99,7 +99,7 @@ const { chromium } = require('playwright');
     ok(sv.buildings.mill && sv.buildings.mill.builtAt <= Date.now() + 1000, '⑤ 即完成ONで建物がすぐ建つ', sv.buildings.mill && sv.buildings.mill.builtAt - Date.now());
     await pg.evaluate(() => { document.getElementById('facPanel').style.display = 'none'; });
     // 鉱山：掘るとすぐ終わる（旧バグ：例外で画面ループが止まっていた）
-    await pg.evaluate(() => window.__clockseed.camSet(264, -32, 1.6)); await pg.waitForTimeout(250);
+    await pg.evaluate(() => { const F = window.__clockseed.mtn().foot; window.__clockseed.camSet(F.x, F.y - 20, 1.6); }); await pg.waitForTimeout(250);   // Ver. 1.47：鉱山は岩山の麓
     const mc = await pg.evaluate(() => window.__clockseed.mineCenter());
     await pg.mouse.click(mc.x, mc.y); await pg.waitForTimeout(500);
     await pg.locator('#mineCell_0').click(); await pg.waitForTimeout(800);
@@ -117,7 +117,7 @@ const { chromium } = require('playwright');
     await pg.locator('#devHud').click(); await pg.waitForTimeout(250);
     await pg.locator('#devInstantBtn').click(); await pg.waitForTimeout(250);
     await pg.locator('#devClose').click(); await pg.waitForTimeout(200);
-    await pg.evaluate(() => window.__clockseed.camSet(264, -32, 1.6)); await pg.waitForTimeout(250);
+    await pg.evaluate(() => { const F = window.__clockseed.mtn().foot; window.__clockseed.camSet(F.x, F.y - 20, 1.6); }); await pg.waitForTimeout(250);   // Ver. 1.47：鉱山は岩山の麓
     const mc2 = await pg.evaluate(() => window.__clockseed.mineCenter());
     await pg.mouse.click(mc2.x, mc2.y); await pg.waitForTimeout(500);
     const idx = await pg.evaluate(() => { const M = window.__clockseed.mine(); return M.floors[M.cur].findIndex(c => c.s === 0); });

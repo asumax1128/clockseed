@@ -1,7 +1,7 @@
 // 拡張43「橋＋川ロック＋林業＋縦川＋建設予定地の廃止」の通しテスト
 //  ① Ver. 1.42／セーブv24／データ（製材所・木材・木工品・炭・丸太・博物館95）
 //  ② 縦向きの川（seedで縦/横・釣り場は西岸・家は川と重ならない）
-//  ③ 橋と川ロック（対岸はロック→橋で開く／撤去ガード／石橋はLv6・legacy町は橋モード不可）
+//  ③ 橋と川ロック（対岸はロック→橋で開く／撤去ガード／石橋はLv6・Ver. 1.47 で旧来の町も新しい地形なので橋モード可）
 //  ④ 建設予定地の廃止（未建設の施設はタップで開かない）＋建設パネルから建てられる
 //  ⑤ チュートリアル手順7（「建設から建ててみよう」→パネルで製粉所→手順8へ）
 //  ⑥ 林業（植樹→成長→伐採→丸太／自然木の伐採／苗木の在庫）
@@ -38,7 +38,7 @@ const { chromium } = require('playwright');
   // ===== ① バージョンとデータ =====
   {
     const pg = await boot('4', rich(1100));
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.46', '① タイトルは Ver. 1.44');
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.47', '① タイトルは Ver. 1.44');
     const s = await save(pg);
     ok(s.saveVersion === 25 && Array.isArray(s.bridges) && Array.isArray(s.trees) && Array.isArray(s.cutTrees), '① セーブv25（bridges・trees・cutTrees）', s.saveVersion);
     const C = await pg.evaluate(() => window.__clockseed.constants());
@@ -65,7 +65,7 @@ const { chromium } = require('playwright');
     ok(!overlap2, '② 家は川と重ならない');
     await pg.context().close();
     const pg2 = await boot('2');
-    const t2 = await pg2.evaluate(() => { const T = window.__clockseed.terrain(); return { orient: T.orient, row14: T.riverRowAt(14), r: T.isRiver(14, 21) }; });
+    const t2 = await pg2.evaluate(() => { const T = window.__clockseed.terrain(); return { orient: T.orient, row14: T.riverRowAt(14), r: T.isRiver(14, T.riverRowAt(14)) && T.isRiver(14, T.riverRowAt(14) + 1) }; });   // Ver. 1.47：行は±1 動くので、その行の2マスが川かを見る
     ok(t2.orient === 'h' && t2.row14 >= 20 && t2.row14 <= 22 && t2.r, '② seed 2 は横向きの川（畑の帯は行21±1）', t2.row14);
     await pg2.context().close();
   }
@@ -106,8 +106,8 @@ const { chromium } = require('playwright');
 
     const pgL = await boot(null, s => { s.saveVersion = 22; delete s.seed; delete s.terrainV; s.tutorial.done = true; s.townExp = 1100; });
     const tL = await pgL.evaluate(() => window.__clockseed.terrain());
-    ok(tL.terrainV === 0 && tL.orient === 'h', '③ 旧セーブは従来地形（横向き）');
-    ok(await B(pgL, 'set', true) === false && await B(pgL, 'locked', 10, 23) === false, '③ 旧来の町では橋モード不可・ロックなし');
+    ok(tL.terrainV === 3 && tL.seed === 20261127, '③ 旧セーブは seed 20261127 の新しい地形で作り直す（Ver. 1.47：terrainV=3）', tL.terrainV, tL.orient);
+    ok(await B(pgL, 'set', true) === true, '③ 作り直した旧来の町でも橋モードが使える（Ver. 1.47：川ロックは全部の町で同じ）'); await B(pgL, 'set', false);
     await pgL.context().close();
   }
 

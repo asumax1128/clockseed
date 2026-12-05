@@ -27,7 +27,7 @@ const { chromium } = require('playwright');
   await pg.goto(url); await pg.waitForTimeout(600);
 
   // ===== ① データ =====
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.46', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.47', '① タイトルは Ver. 1.41');
   const C = await H('constants');
   ok(C.BUILDINGS.coop && C.BUILDINGS.coop.unlockLv === 5 && C.BUILDINGS.coop.cost === 600, '① 養鶏場は町Lv5・600G', JSON.stringify(C.BUILDINGS.coop));
   ok(Object.keys(C.RECIPES).length === 50, '① レシピは50品（拡張43で+5）', Object.keys(C.RECIPES).length);

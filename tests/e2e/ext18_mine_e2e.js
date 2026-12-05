@@ -28,12 +28,12 @@ const { chromium } = require('playwright');
     await pg.goto(url); await pg.waitForTimeout(600);
     return [ctx, pg];
   }
-  const openMine = async pg => { await H(pg, 'camSet', 264, -40, 2); await pg.waitForTimeout(300); const c = await H(pg, 'mineCenter'); await pg.mouse.click(c.x, c.y); await pg.waitForTimeout(350); };
+  const openMine = async pg => { const F = (await H(pg, 'mtn')).foot; await H(pg, 'camSet', F.x, F.y - 20, 2);   /* Ver. 1.47：鉱山は岩山の麓 */ await pg.waitForTimeout(300); const c = await H(pg, 'mineCenter'); await pg.mouse.click(c.x, c.y); await pg.waitForTimeout(350); };
   const openFac = async (pg, k) => { for (let i = 0; i < 6 && await pg.locator('#zoomOut').isEnabled(); i++) { await pg.locator('#zoomOut').click(); await pg.waitForTimeout(80); } await pg.waitForTimeout(500); const c = await H(pg, 'facCenter', k); await pg.mouse.click(c.x, c.y); await pg.waitForTimeout(300); };
 
   // ===== ① データと注文の除外 =====
   let [ctx, pg] = await boot(s => { s.townExp = 4000; s.buildings.mill = built(); s.buildings.furnace = built(); });
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.46', '① タイトルは Ver. 1.44');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.47', '① タイトルは Ver. 1.44');
   const C = await H(pg, 'constants');
   ok(C.BUILDINGS.furnace && C.BUILDINGS.furnace.unlockLv === 6 && C.BUILDINGS.furnace.cost === 1200, '① かまど（Lv6・1200G）');
   const mineral = ['copper_bar', 'iron_bar', 'silver_bar', 'gold_bar', 'iron_tools', 'gold_ornament'];

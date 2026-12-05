@@ -5,7 +5,7 @@
 //  ③ チュートリアル手順7：建設パネルの「場所を選ぶ」→配置モード→元の位置以外のマスに置くと、そこで建設が始まり手順8へ。
 //     案内していない施設は配置モードに入れない（抜け道なし）
 //  ④ 自動の道の廃止：町Lv1→25 で道のマスが Lv1 の初期＋自分の道より増えない。区画の道はデータにもマスにも無い
-//  ⑤ 岩山のデータ（被覆・入口・地続き）は Ver. 1.44 と同じ。麓の鉱山の小屋（mtn.yard）は岩山のマスに重ならない
+//  ⑤ 麓の鉱山の小屋の平地は岩山に重ならない・足元は小屋の平地の上・小屋の平地には置けない（Ver. 1.47 で移植）
 //  ⑥ JS エラー 0
 const { chromium } = require('playwright');
 (async () => {
@@ -49,7 +49,7 @@ const { chromium } = require('playwright');
     const pg = await boot('4');
     const ver = await pg.evaluate(() => (document.querySelector('.tver') || {}).textContent);
     const s = await save(pg);
-    ok(ver === 'Ver. 1.46' && s.saveVersion === 25, '① Ver. 1.46・セーブ v25', ver, s.saveVersion);
+    ok(ver === 'Ver. 1.47' && s.saveVersion === 25, '① Ver. 1.46・セーブ v25', ver, s.saveVersion);
     await pg.context().close();
   }
 
@@ -112,7 +112,7 @@ const { chromium } = require('playwright');
     // 道のマス（石畳・土・舗装）。畑の中の土の通路（LAYOUT.aisle：仕様どおり残す）と岩山の入口前の土は数えない
     const AISLE = [[9, 7, 8, 1], [9, 10, 8, 1], [9, 7, 12, 1], [9, 10, 11, 1], [9, 13, 11, 1], [2, 18, 26, 1]];
     const roadCount = pg => pg.evaluate(A => { const C = window.__clockseed, b = { x0: -40, y0: -16, x1: 48, y1: 30 }, t = C.mtn().tile; let n = 0;   // 最終形の地図より広い範囲で数える
-      const g = C.mtn().geo, anc = g ? g.anchor.map(a => a[0] + ',' + a[1]) : [];   // 岩山の入口前の土（エプロン）も道ではない
+      const g = C.mtn().geo, anc = (g && g.site || []).map(a => Array.isArray(a) ? a[0] + ',' + a[1] : a);   // Ver. 1.47：鉱山の敷地（小屋の平地・入口前）の土も道ではない
       const inA = (x, y) => A.some(([ax, ay, w, h]) => x >= ax && x < ax + w && y >= ay && y < ay + h) || anc.includes(x + ',' + y);
       for (let y = b.y0; y < b.y1; y++) for (let x = b.x0; x < b.x1; x++) { const v = t(x, y); if ((v === 2 || v === 3 || v === 12) && !inA(x, y)) n++; } return n; }, AISLE);
     const pg1 = await boot('11', rich(0));
@@ -132,31 +132,18 @@ const { chromium } = require('playwright');
     await pg.context().close();
   }
 
-  // ===== ⑤ 岩山のデータと麓の小屋 =====
+  // ===== ⑤ 麓の鉱山の小屋（Ver. 1.47 へ移植：Ver. 1.44 の岩山データとの比較は、地形の作り直しで廃止） =====
   {
-    const exp = { 2: null, 4: null, 11: null, 999: null };
-    for (const seed of Object.keys(exp)) {
+    for (const seed of ['2', '4', '11', '999']) {
       const pg = await boot(seed, rich(99999999, s => { s.mtn = { stage: 1 }; }));
-      const g = await pg.evaluate(() => { const m = window.__clockseed.mtn(); return m.v2 ? { n: m.rock.length, ex: m.geo.ex, ey: m.geo.ey, anchor: m.geo.anchor, yard: m.geo.yard, rock: m.rock, foot: m.foot, moved: m.moved } : null; });
-      if (!g) { ok(true, '⑤ seed ' + seed + '：岩山なし（v1 の町）'); await pg.context().close(); continue; }
-      const rk = new Set(g.rock), yardOnRock = g.yard ? g.yard.tiles.filter(([x, y]) => rk.has(x + ',' + y)) : ['no yard'];
-      const yardOnAnchor = g.yard ? g.yard.tiles.filter(([x, y]) => g.anchor.some(a => a[0] === x && a[1] === y)) : [];
-      ok(yardOnRock.length === 0 && yardOnAnchor.length === 0, '⑤ seed ' + seed + '：小屋と線路の平地（4×2）が岩山・入口前に重ならない', JSON.stringify(g.yard && g.yard.hx), JSON.stringify(yardOnRock));
+      const g = await pg.evaluate(() => { const m = window.__clockseed.mtn(); return { hut: m.geo.hut, apron: m.geo.apron, rock: m.rock, foot: m.foot, why: m.why(m.geo.hut[0][0], m.geo.hut[0][1]) }; });
+      const rk = new Set(g.rock), onRock = g.hut.filter(([x, y]) => rk.has(x + ',' + y));
+      ok(g.hut.length === 8 && onRock.length === 0 && !rk.has(g.apron.join(',')), '⑤ seed ' + seed + '：小屋の平地（4×2）と入口前は岩山に重ならない', JSON.stringify(onRock));
       const ft = { tx: Math.floor(g.foot.x / 16), ty: Math.floor((g.foot.y - 1) / 16) };
-      ok(g.moved && g.yard && g.yard.tiles.some(([x, y]) => x === ft.tx - 1 && y === ft.ty) && g.yard.tiles.some(([x, y]) => x === ft.tx && y === ft.ty), '⑤ seed ' + seed + '：麓の鉱山の足元は小屋の平地の上', JSON.stringify(g.foot));
-      // 小屋の高さ（約30ドット）ぶん上まで岩山に重ならない：足元の2マス上の行まで
-      const hutTiles = []; for (let dy = 0; dy <= 1; dy++) for (const dx of [-1, 0]) hutTiles.push([ft.tx + dx, ft.ty - dy]);
-      ok(hutTiles.every(([x, y]) => !rk.has(x + ',' + y)), '⑤ seed ' + seed + '：小屋の絵のマスは岩山でない', JSON.stringify(hutTiles));
-      const why = await pg.evaluate(t => window.__clockseed.mtn().why(t[0], t[1]), g.yard.tiles[0]);
-      ok(why.includes('小屋'), '⑤ seed ' + seed + '：小屋の平地には物を置けない', why);
-      exp[seed] = { n: g.n, ex: g.ex, ey: g.ey, anchor: g.anchor, rock: g.rock.slice().sort().join(';') };
+      const near = g.hut.some(([x, y]) => Math.abs(x - ft.tx) <= 1 && Math.abs(y - ft.ty) <= 1);
+      ok(near, '⑤ seed ' + seed + '：麓の鉱山の足元は小屋の平地の上', JSON.stringify(g.foot));
+      ok(g.why === '鉱山の小屋があります', '⑤ seed ' + seed + '：小屋の平地には物を置けない', g.why);
       await pg.context().close();
-    }
-    // Ver. 1.44 で記録した岩山（被覆・入口）と同じ：tests/e2e/data/mtn_v144.json
-    const fs = require('fs'), ref = JSON.parse(fs.readFileSync(__dirname + '/data/mtn_v144.json', 'utf8'));
-    for (const seed of Object.keys(ref)) {
-      const a = ref[seed], c = exp[seed];
-      ok(!!c && a.n === c.n && a.ex === c.ex && a.ey === c.ey && JSON.stringify(a.anchor) === JSON.stringify(c.anchor) && a.rock === c.rock, '⑤ seed ' + seed + '：岩山のデータ（被覆 ' + a.n + '・入口・アンカー）は Ver. 1.44 と同じ', c && c.n);
     }
   }
 

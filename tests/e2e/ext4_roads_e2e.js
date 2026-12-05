@@ -171,14 +171,14 @@ log('--- 取り除く ---');
 log('--- 住人が歩く ---');
 {
   // つながっている：(0,9)(1,9) → 広場の下（広場のマス (1,9) の下）。つながっていない：離れた2マス
-  const pg=await boot(base(LV[7],{gold:1000,roads:[[3,10],[3,11],[22,13],[23,13],[24,13]]}));
+  const pg=await boot(base(LV[7],{gold:1000,roads:[[3,10],[3,11],[22,13],[23,13],[24,13],[7,9],[7,10]]}));   // Ver. 1.47：住人3の出発点（7,10）から広場へつながる自分の道
   const road=await H(pg,'roadInfo');
   ok(road.main.includes('3,10')&&road.main.includes('3,11')&&!road.main.includes('22,13')&&!road.main.includes('23,13')&&road.all.includes('22,13'),'[道の網] 広場とつながった自分の道（3,10・3,11）は歩ける網に入る／つながっていない道（22〜24,13）は入らない');
-  await H(pg,'walkClear');await H(pg,'ringBell');await pg.waitForTimeout(3500);
+  await H(pg,'walkClear');await H(pg,'ringBell');await pg.waitForTimeout(3500);   // Ver. 1.47：北の丘の道（x=7）は廃止。鐘で集まる住人3が、出発点から自分の道（7,10→7,9）を通って広場へ来るかを見る
   const wl=(await H(pg,'walkLog')).filter(e=>/^folk/.test(e.id)),tileIn=(e,x,y)=>Math.floor(e.x/16)===x&&Math.floor(e.y/16)===y;
   const onConn=wl.filter(e=>{const tx=Math.floor(e.x/16),ty=Math.floor(e.y/16);return tx<0||tx>6||ty<4||ty>9;}),onDisc=wl.filter(e=>[22,23,24].some(x=>tileIn(e,x,13)));   // 拡張34で広場が広がり、鐘の集合ルートは全て既存の道で完結する。自分の道が網に入ることは [道の網] で担保し、ここでは広場の外の道も歩くことを見る
   const offNet=wl.filter(e=>!road.main.includes(Math.floor(e.x/16)+','+Math.floor(e.y/16)));
-  ok(wl.length>100&&onConn.length>0,'[歩く] 住人が、広場の外の道（大通り）も歩く（記録 '+wl.length+' 点のうち、広場の外 '+onConn.length+' 点）');
+  ok(wl.length>100&&onConn.length>0,'[歩く] 住人が、広場の外の道（広場とつながった自分の道）も歩く（記録 '+wl.length+' 点のうち、広場の外 '+onConn.length+' 点）');
   ok(onDisc.length===0&&offNet.length===0,'[歩かない] つながっていない道は歩かない（その上の記録 '+onDisc.length+' 点）。歩いた点はすべて、広場とつながった道の上（外れ '+offNet.length+'）');
   await pg.context().close();
   // つなぐ：つながっていなかった道を、広場の道につなげると歩く網に入る。切ると外れる

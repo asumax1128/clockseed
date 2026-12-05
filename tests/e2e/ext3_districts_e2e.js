@@ -22,11 +22,11 @@ async function boot(save,{vp={width:1180,height:820},dsf=1,clock=false,url=URL}=
 const H=(pg,f,...a)=>pg.evaluate(([f,a])=>window.__clockseed[f](...a),[f,a]);
 const st=pg=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')));
 const clone=x=>JSON.parse(JSON.stringify(x));
-let pg0=await boot(null);const FRESH=await st(pg0);const C=await H(pg0,'constants');await pg0.context().close();
+let pg0=await boot(null);const FRESH=await st(pg0);const C=await H(pg0,'constants');const CUT=(await H(pg0,'terrain')).houseCut;await pg0.context().close();   // Ver. 1.47：地形で置けずに減らした家
 // しきい値の式（このテストに別に書いた）
 const NEED=[0,30,120,300,600,1100,1800,2800,4000,5600,7600,10200];
 const need=lv=>{while(NEED.length<lv)NEED.push(Math.round(NEED[NEED.length-1]*1.35/100)*100);return NEED[lv-1];};
-const DIST_PLOTS=[4,4,4,2,4,2,4],DIST_HOUSES=[1,3,3,1,2,1,3];   // 拡張32：畑は合計48／拡張42：家は合計24軒に削減
+const DIST_PLOTS=[4,4,4,2,4,2,4],DIST_HOUSES=[1,3,3,1,2,1,3].map((n,d)=>n-CUT.filter(c=>c.startsWith('d'+d+'-')).length);   // Ver. 1.47：地形で置けずに減らした家（houseCut）を引く   // 拡張32：畑は合計48／拡張42：家は合計24軒に削減
 const plotsAt=lv=>lv<=8?[6,9,12,14,16,18,20,24][lv-1]:24+DIST_PLOTS.slice(0,Math.min(7,lv-8)).reduce((a,c)=>a+c,0);
 const levelOfExp=exp=>{let l=1;while(l<25&&need(l+1)<=exp)l++;return l;};
 function base(exp,o={}){const s=clone(FRESH),T=Date.now();s.tutorial.done=true;s.tutorial.step=10;s.townExp=exp;s.gold=o.gold||1000;delete s.plotBuilt;delete s.plotWip;   // 拡張28：このテストの種は「そのレベルまで育った町」＝旧セーブ扱い（移行で上限まで作ってある）
@@ -69,7 +69,7 @@ const ORDER=['東の区画','北の区画','西の区画','東の奥の区画','
     if(lv<=15){const d=lv-9,D=ORDER[d];
       ok(x.lv===lv&&x.plots===plotsAt(lv)&&addP===DIST_PLOTS[d]&&addH===DIST_HOUSES[d],'[Lv'+lv+'] 畑 '+before.plots+'→'+x.plots+'（+'+addP+'）・家 '+before.houses+'→'+x.houses+'（+'+addH+'）');
       ok(x.open.map(d2=>d2.name).join()===ORDER.slice(0,d+1).join(),'[Lv'+lv+'] 開いている区画：'+x.open.map(d2=>d2.name).join('・')+(x.next?'（次は '+x.next.name+'）':'（次はない）'));
-      const want=['新区画:'+D+'がひらきました','畑:上限 +'+DIST_PLOTS[d]+'区画（全部で'+x.plots+'区画まで作れます）','町:家が'+DIST_HOUSES[d]+'軒ふえました'];
+      const want=['新区画:'+D+'がひらきました','畑:上限 +'+DIST_PLOTS[d]+'区画（全部で'+x.plots+'区画まで作れます）'].concat(DIST_HOUSES[d]?['町:家が'+DIST_HOUSES[d]+'軒ふえました']:[]);
       ok(panel.lvOpen&&want.every(w=>rows.includes(w))&&!panel.lvPanel.big,'[Lv'+lv+'] レベルアップのパネル：'+rows.join('／'));
     } else {
       ok(x.lv===16&&x.plots===48&&addP===0&&x.open.length===7&&x.next===null&&!rows.some(r=>r.startsWith('新区画')),'[Lv16] 土地は増えない（畑48のまま・区画は全7つ・次の区画なし）。パネル：'+rows.join('／'));

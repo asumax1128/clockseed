@@ -60,7 +60,7 @@ const { chromium } = require('playwright');
   // ===== ① 版とセーブ =====
   {
     const pg = await boot(11, null, { title: true });
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.44', '① タイトルは Ver. 1.44');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.45', '① タイトルは Ver. 1.44');
     const s = await st(pg);
     ok(s.saveVersion === 25 && s.terrainV === 2 && s.mtn && s.mtn.stage === 0 && s.mtn.until === 0, '① 新しい町はセーブ v25・terrainV=2・mtn = { stage: 0, until: 0 }', JSON.stringify([s.saveVersion, s.terrainV, s.mtn]));
     await pg.context().close();

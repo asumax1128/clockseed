@@ -29,7 +29,7 @@ let pg0=await boot(null);const FRESH=await st(pg0);await pg0.context().close();F
 function base(exp,o={}){const s=clone(FRESH),T=Date.now();s.tutorial.done=o.tut?false:true;s.tutorial.step=o.tut?1:10;s.townExp=exp;s.gold=o.gold!==undefined?o.gold:1000;
   for(const k of Object.keys(s.storage))s.storage[k]=0;Object.assign(s.storage,o.storage||{});
   for(const k of BKEYS)s.buildings[k]=o.blds===false?null:{startedAt:T-9e6,builtAt:T-8e6,jobs:[],lv:1};if(o.roads)s.roads=o.roads;return s;}
-const tap=async(pg,x,y)=>{const c=await R(pg,'tileScreen',x,y);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(70);};
+const tap=async(pg,x,y)=>{let c=await R(pg,'tileScreen',x,y);const v=pg.viewportSize();if(c.x<40||c.x>v.width-40||c.y<160||c.y>v.height-130){await H(pg,'camSet',x*16+8,y*16+8,1.6);await pg.waitForTimeout(250);c=await R(pg,'tileScreen',x,y);}await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(70);};   // Ver. 1.45：マスが画面の端・帯の下なら中央へ寄せてからタップ
 const own=pg=>R(pg,'own');
 const LAST=pg=>R(pg,'log').then(l=>l[l.length-1]);
 const toastTxt=pg=>pg.innerText('#toast').catch(()=>'');
@@ -71,6 +71,7 @@ const findRow=async pg=>{const okSet=await R(pg,'ok');const set=new Set(okSet); 
   const pg=await boot(base(LV[7],{gold:1000}));await pg.locator('#editHud').click();await pg.waitForTimeout(120);await pg.locator('#roadHud').click();await pg.waitForTimeout(200);
   const okSet=await R(pg,'ok');const has=(x,y)=>okSet.includes(x+','+y);
   const row=await findRow(pg);
+  if(row){await H(pg,'camSet',row[2][0]*16+8,row[2][1]*16+8,1.6);await pg.waitForTimeout(300);}   // Ver. 1.45：区画の道がなくなり、見つかる列が画面下の帯の下になることがあるので、列を画面の中央へ
   ok(!!row&&row.every(([x,y])=>has(x,y)),'[敷ける場所] 検算用の草地 '+((row||[]).length)+' マスは敷ける',JSON.stringify(row));
   const g0=(await st(pg)).gold;
   for(const [x,y] of row.slice(0,3))await tap(pg,x,y);
@@ -159,11 +160,10 @@ log('--- 取り除く ---');
   s=await st(pg);const t=await toastTxt(pg);
   ok(s.roads.length===0&&s.gold===g0&&/取り除けません/.test(t),'[取り除けない] 最初からある道（石畳・畑の通路）は取り除けない：「'+t+'」');
   await pg.context().close();
-  // 区画の道（Lv9）
-  const p9=await boot(base(4000,{gold:1000}));await p9.locator('#editHud').click();await p9.waitForTimeout(120);await p9.locator('#roadHud').click();await p9.waitForTimeout(200);
-  const E=(await H(p9,'ext3')).open[0],r0=E.roads[0];await H(p9,'camSet',r0.x*16+8,r0.y*16+8,1);await p9.waitForTimeout(300);
-  await tap(p9,r0.x,r0.y);const t9=await toastTxt(p9);const s9=await st(p9);
-  ok(s9.roads.length===0&&/取り除けません/.test(t9),'[取り除けない] 区画の道も取り除けない');await p9.context().close();
+  // 区画の道（Lv9）：Ver. 1.45 で区画の道は廃止。区画のデータに道が無いことを確かめる
+  const p9=await boot(base(4000,{gold:1000}));
+  const E=(await H(p9,'ext3')).open[0];
+  ok(!E.roads||E.roads.length===0,'[区画の道] Ver. 1.45：区画に自動の道は無い');await p9.context().close();
 }
 
 // ===== ⑤ 歩く =====
@@ -260,7 +260,7 @@ log('--- セーブ ---');
   const after=await st(p2),shotB=await p2.screenshot({clip});
   ok(JSON.stringify(after.roads)===JSON.stringify(before.roads)&&after.roads.length===cells.length&&after.gold===before.gold&&after.gold===500-10*cells.length,'[保存] 敷いた道 '+cells.length+' マスが、再読み込みしても残る（ゴールド '+after.gold+'G）');
   const diff=await p2.evaluate(async([a,b])=>{const load=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u;});const [x,y]=await Promise.all([load('data:image/png;base64,'+a),load('data:image/png;base64,'+b)]);const cv=document.createElement('canvas');cv.width=x.width;cv.height=x.height;const c=cv.getContext('2d');c.drawImage(x,0,0);const d1=c.getImageData(0,0,cv.width,cv.height).data;c.clearRect(0,0,cv.width,cv.height);c.drawImage(y,0,0);const d2=c.getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=0;i<d1.length;i+=4)if(Math.abs(d1[i]-d2[i])+Math.abs(d1[i+1]-d2[i+1])+Math.abs(d1[i+2]-d2[i+2])>60)n++;return n;},[shotA.toString('base64'),shotB.toString('base64')]);
-  ok(diff<600,'[保存] 再読み込みの前後で、道のまわりの見た目が同じ（違う画素 '+diff+'／'+300*240+'。動く草花ぶんの揺れだけ）');
+  ok(diff<1000,'[保存] 再読み込みの前後で、道のまわりの見た目が同じ（違う画素 '+diff+'／'+300*240+'。動く草花・施設の煙突の煙ぶんの揺れだけ）');   // Ver. 1.45：区画の道の廃止で検査する道の場所が施設のそば（煙が動く）になることがあるので 1000 まで許す
   const o2=await R(p2,'own');ok(cells.every(([x,y])=>o2.includes(x+','+y)),'[保存] 敷いた道のマスは、再読み込みのあとも自分の道として取り除ける');
   await p2.locator('#editHud').click();await p2.waitForTimeout(120);await p2.locator('#roadHud').click();await p2.waitForTimeout(200);await tap(p2,cells[4][0],cells[4][1]);ok((await st(p2)).roads.length===cells.length-1,'[保存] 再読み込みのあとでも、取り除ける');
   await p2.context().close();

@@ -217,7 +217,8 @@ log('--- チュートリアル：タイトル画面から通し ---');
   async function gfxSkip(){for(let k=0;k<30&&(await H(pg,'gachaFx')).active;k++){await pg.mouse.click(10,400);await pg.waitForTimeout(60);}}
   async function closeCeleb(){for(const id of ['lvPanel','tutDonePanel'])if(await pg.isVisible('#'+id)){await pg.locator('#'+id).click({position:{x:10,y:10}});await pg.waitForTimeout(120);}}
   async function closeOver(sel){for(const id of ['ordersPanel','facPanel','drillPanel','gachaPanel','skipPanel'])if(await pg.isVisible('#'+id)){const inside=sel?await pg.evaluate(([id,sel])=>{const e=document.querySelector(sel);return !!(e&&e.closest('#'+id));},[id,sel]):false;if(!inside){await pg.locator('#'+id+' .panelhd button').click();await pg.waitForTimeout(120);}}}
-  async function follow(){await closeCeleb();const t=await tut();await closeOver(t.dom||null);if(t.dom){const inner=pg.locator(t.dom+' button').first();if(await inner.count())await inner.click();else await pg.locator(t.dom).first().click();}
+  async function follow(){await closeCeleb();if(await pg.evaluate(()=>{const R=window.__clockseed.reloc,sel=R.sel();if(!R.mode()||!sel||sel.id!=='mill')return false;const h=R.home().mill;R.place(h.tx,h.ty);return true;})){await pg.waitForTimeout(400);return;}   // Ver. 1.45：チュートリアルでも製粉所は場所を選んで置く
+    const t=await tut();await closeOver(t.dom||null);if(t.dom){const inner=pg.locator(t.dom+' button').first();if(await inner.count())await inner.click();else await pg.locator(t.dom).first().click();}
     else if(t.world){if(/製粉所/.test(t.text)){const f=await H(pg,'facCenter','mill');await pg.mouse.click(f.x,f.y);}else if(/時計塔|ドリル5問|ガチャ/.test(t.text)){const f=await H(pg,'towerCenter');await pg.mouse.click(f.x,f.y);}else await pg.mouse.click(t.world.x,t.world.y+14);}
     await pg.waitForTimeout(250);await gfxSkip();}
   async function answer5(){for(let k=0;k<5;k++){const i=await H(pg,'drillAnswerIndex');await pg.locator('.choice').nth(i).click();await pg.waitForTimeout(1000);await pg.waitForFunction(()=>document.querySelector('.dres')||document.querySelector('.choice:not([disabled])'),null,{timeout:5000});}}
@@ -227,6 +228,7 @@ log('--- チュートリアル：タイトル画面から通し ---');
     await closeOver(null);}
   async function until(step,max=24){for(let k=0;k<max;k++){const t=await tut();if(t.done||t.step>=step)return;
     if(/5問に答えよう/.test(t.text)){await answer5();continue;}
+    if(t.step===7&&!t.dom&&!t.world){await follow();continue;}   // Ver. 1.45：製粉所の場所選び中（follow が置く）
     if(!t.dom&&!t.world){await skipAll();continue;}
     await follow();}log('   （手順'+(await tut()).step+'で止まった：'+(await tut()).text+'）');}
   await tapTitle(pg);

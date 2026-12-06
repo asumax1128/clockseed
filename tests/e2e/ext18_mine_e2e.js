@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
 
   // ===== ① データと注文の除外 =====
   let [ctx, pg] = await boot(s => { s.townExp = 4000; s.buildings.mill = built(); s.buildings.furnace = built(); });
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.47', '① タイトルは Ver. 1.44');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.48', '① タイトルは Ver. 1.44');
   const C = await H(pg, 'constants');
   ok(C.BUILDINGS.furnace && C.BUILDINGS.furnace.unlockLv === 6 && C.BUILDINGS.furnace.cost === 1200, '① かまど（Lv6・1200G）');
   const mineral = ['copper_bar', 'iron_bar', 'silver_bar', 'gold_bar', 'iron_tools', 'gold_ornament'];

@@ -58,7 +58,7 @@ const { chromium } = require('playwright');
     await tapTile(pg, dest[0], dest[1]);
     const s = await st(pg), tile = await R(pg, 'plotTile', 0);
     ok(!(await R(pg, 'sel')) && s.gold === 4990 && tile[0] === dest[0] && tile[1] === dest[1] && s.plotPos && s.plotPos[0] && s.plotPos[0].tx === dest[0], '[引越し] 10G払って畑が移り、位置が保存された（' + dest + '）');
-    ok(s.saveVersion === 25, '[セーブ] version 25');;
+    ok(s.saveVersion === 26, '[セーブ] version 25');;
     await reloadPg(pg);
     const tile2 = await R(pg, 'plotTile', 0);
     ok(tile2[0] === dest[0] && tile2[1] === dest[1], '[再読み込み] 動かした位置のまま');

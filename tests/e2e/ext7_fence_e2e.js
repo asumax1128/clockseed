@@ -34,7 +34,7 @@ const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])
     ok(await R(pg, 'fenceAt', 8, 5) && await R(pg, 'fenceAt', 17, 10) && await R(pg, 'fenceAt', 12, 4), '[生成・Lv1] 輪の位置にパーツがある');
     ok(!(await R(pg, 'fenceAt', 8, 7)), '[生成・Lv1] 西の門（通路の行）は開いている');
     ok(await R(pg, 'fenceAt', 17, 7), '[生成・Lv1] 東はまだ門が無い（Lv3から）');
-    ok((await st(pg)).saveVersion === 25 && (await st(pg)).fences.length === 29, '[生成・Lv1] セーブ v25 に保存される');
+    ok((await st(pg)).saveVersion === 26 && (await st(pg)).fences.length === 29, '[生成・Lv1] セーブ v25 に保存される');
     ok(errs.length === 0, '[生成・Lv1] JS エラー 0 件', errs.slice(0, 2).join(' / '));
     await ctx.close();
   }

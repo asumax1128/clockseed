@@ -38,9 +38,9 @@ const { chromium } = require('playwright');
   // ===== ① バージョンとデータ =====
   {
     const pg = await boot('4', rich(1100));
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.48', '① タイトルは Ver. 1.44');
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.49', '① タイトルは Ver. 1.44');
     const s = await save(pg);
-    ok(s.saveVersion === 25 && Array.isArray(s.bridges) && Array.isArray(s.trees) && Array.isArray(s.cutTrees), '① セーブv25（bridges・trees・cutTrees）', s.saveVersion);
+    ok(s.saveVersion === 26 && Array.isArray(s.bridges) && Array.isArray(s.trees) && Array.isArray(s.cutTrees), '① セーブv25（bridges・trees・cutTrees）', s.saveVersion);
     const C = await pg.evaluate(() => window.__clockseed.constants());
     ok(C.BUILDINGS.sawmill && C.BUILDINGS.sawmill.unlockLv === 3 && C.BUILDINGS.sawmill.cost === 400, '① 製材所は町Lv3・400G');
     ok(Object.keys(C.RECIPES).length === 50, '① レシピは50品', Object.keys(C.RECIPES).length);

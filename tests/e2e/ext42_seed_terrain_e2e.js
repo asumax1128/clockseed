@@ -39,9 +39,9 @@ const { chromium } = require('playwright');
   // ===== ① 新しい町は v23 =====
   {
     const pg = await boot('2');
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.48', '① タイトルは Ver. 1.41');
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.49', '① タイトルは Ver. 1.41');
     const s = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
-    ok(s.saveVersion === 25 && s.seed === 2 && s.terrainV === 3, '① セーブv25・seed=2・terrainV=3（Ver. 1.47：全面地形）', s.saveVersion, s.seed, s.terrainV);
+    ok(s.saveVersion === 26 && s.seed === 2 && s.terrainV === 3, '① セーブv25・seed=2・terrainV=3（Ver. 1.47：全面地形）', s.saveVersion, s.seed, s.terrainV);
     await pg.context().close();
   }
 
@@ -96,7 +96,7 @@ const { chromium } = require('playwright');
     const t = await terrainOf(pg);
     ok(t.seed === 20261127 && t.terrainV === 3, '⑥ 旧セーブは seed=20261127 の新しい地形で作り直す（Ver. 1.47：terrainV=3）', t.seed, t.terrainV);
     const s2 = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
-    ok(s2.saveVersion === 25 && s2.buildings.museum && s2.buildings.museum.builtAt === 1, '⑥ 移行で v25 になり、博物館は建設済みで引き継ぐ');
+    ok(s2.saveVersion === 26 && s2.buildings.museum && s2.buildings.museum.builtAt === 1, '⑥ 移行で v25 になり、博物館は建設済みで引き継ぐ');
     const trees = await pg.evaluate(() => window.__clockseed.reloc.trees());
     ok(trees.length >= 20, '⑥ 木も新しい地形の森（Ver. 1.47：従来の9本の配置は廃止）', trees.length);
     const mi = await H(pg, 'mapInfo');

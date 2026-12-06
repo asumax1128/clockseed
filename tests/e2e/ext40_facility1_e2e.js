@@ -34,7 +34,7 @@ const { chromium } = require('playwright');
   ok(C.BUILDINGS.apiary && C.BUILDINGS.apiary.unlockLv === 9 && C.BUILDINGS.apiary.cost === 4000, '① 養蜂場は町Lv9・4000G', JSON.stringify(C.BUILDINGS.apiary));
   ok(C.BUILDINGS.orchard && C.BUILDINGS.orchard.unlockLv === 10 && C.BUILDINGS.orchard.cost === 5000, '① 果樹園は町Lv10・5000G', JSON.stringify(C.BUILDINGS.orchard));
   ok(Object.keys(C.BUILDINGS).length === 14, '① 施設は14種', Object.keys(C.BUILDINGS).length);
-  ok(Object.keys(C.RECIPES).length === 50, '① レシピは50品', Object.keys(C.RECIPES).length);
+  ok(Object.keys(C.RECIPES).filter(k => !C.RECIPES[k].home).length === 50, '① レシピは50品（Ver. 1.50 の家庭のレシピは数えない）', Object.keys(C.RECIPES).length);
   ok(C.RECIPES.honey.building === 'apiary' && C.RECIPES.honey.ms === 1200000 && C.RECIPES.honey.product.qty === 2 && C.RECIPES.honey.product.price === 55, '① はちみつ：養蜂場・20分・×2・55G');
   ok(C.RECIPES.apple.building === 'orchard' && C.RECIPES.apple.ms === 1800000 && C.RECIPES.peach.ms === 2700000, '① りんご30分・もも45分（果樹園）');
   ok(C.RECIPES.honeybread.building === 'bakery' && JSON.stringify(C.RECIPES.honeybread.inputs) === JSON.stringify({ flour: 1, honey: 1 }), '① はちみつパン：パン屋・小麦粉+はちみつ');

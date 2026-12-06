@@ -43,7 +43,7 @@ const { chromium } = require('playwright');
     ok(s.saveVersion === 26 && Array.isArray(s.bridges) && Array.isArray(s.trees) && Array.isArray(s.cutTrees), '① セーブv25（bridges・trees・cutTrees）', s.saveVersion);
     const C = await pg.evaluate(() => window.__clockseed.constants());
     ok(C.BUILDINGS.sawmill && C.BUILDINGS.sawmill.unlockLv === 3 && C.BUILDINGS.sawmill.cost === 400, '① 製材所は町Lv3・400G');
-    ok(Object.keys(C.RECIPES).length === 50, '① レシピは50品', Object.keys(C.RECIPES).length);
+    ok(Object.keys(C.RECIPES).filter(k => !C.RECIPES[k].home).length === 50, '① レシピは50品（Ver. 1.50 の家庭のレシピは数えない）', Object.keys(C.RECIPES).length);
     ok(C.RECIPES.wood.building === 'sawmill' && C.RECIPES.wood.inputs.log === 1 && C.RECIPES.wood.product.qty === 2, '① 木材：製材所・丸太1→×2');
     ok(C.RECIPES.charcoal.building === 'furnace' && C.RECIPES.charcoal.unlockLv === 6 && C.RECIPES.charcoal.inputs.wood === 2, '① 炭：かまど・Lv6・木材2');
     ok(C.ITEMS.log && C.ITEMS.log.unlockLv === 2, '① 丸太は素材（Lv2）');

@@ -32,7 +32,11 @@ const { chromium } = require('playwright');
     }
     return pg;
   }
-  const reload = async pg => { await pg.goto(URL); await pg.waitForTimeout(650); };
+  const ready = async pg => { await pg.waitForFunction(() => { try { const q = window.__clockseed && window.__clockseed.quests; return !!(q && q.state() && q.state().quests); } catch (e) { return false; } }, null, { timeout: 20000 }); await pg.waitForTimeout(600); };
+  // 読み直しの直前のセーブ文字列を、次のページの最初に書き戻す（並列で重い時、ナビゲーションの直前の localStorage の書き込みが新しいページに届かないことがあるため。ゲームが書いた文字列そのものを読ませる）
+  const carry = async (pg, raw) => { const tok = 'c' + Math.random().toString(36).slice(2); await pg.context().addInitScript(([v, t]) => { if (!sessionStorage.getItem('__carry_' + t)) { sessionStorage.setItem('__carry_' + t, '1'); localStorage.setItem('clockseed.save', v); } }, [raw, tok]); };
+  const reload = async pg => { await carry(pg, await pg.evaluate(() => localStorage.getItem('clockseed.save'))); await pg.goto(URL); await ready(pg); };
+  const putSave = async (pg, s) => { await carry(pg, JSON.stringify(s)); await pg.goto(URL); await ready(pg); };
   const save = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
   const Q = (pg, m, ...a) => pg.evaluate(([m, a]) => window.__clockseed.quests[m](...a), [m, a]);
   const H = (pg, f, ...a) => pg.evaluate(([f, a]) => window.__clockseed[f](...a), [f, a]);
@@ -162,7 +166,8 @@ const { chromium } = require('playwright');
     ok(placed === 'moved' && qd2.placed.qd02 === 1 && qd2.stored.qd02 === 0 && list.some(d => d.id === 'qd02'), '⑥ 町に置ける（マス ' + (spot && spot.join(',')) + '・無料）', placed);
     ok((await H(pg, 'decorInfo')).charm === charm0, '⑥ 置いても魅力は増えない');
     await reload(pg);
-    ok((await Q(pg, 'qd')).placed.qd02 === 1 && (await pg.evaluate(() => window.__clockseed.reloc.decor().list)).some(d => d.id === 'qd02'), '⑥ 読み込み後も置いたまま');
+    { const pq = (await Q(pg, 'qd')).placed.qd02, inList = (await pg.evaluate(() => window.__clockseed.reloc.decor().list)).some(d => d.id === 'qd02');
+      ok(pq === 1 && inList, '⑥ 読み込み後も置いたまま', pq, inList); }
     await pg.screenshot({ path: 'screenshots/150_quest_qd_placed.png' });
     await pg.context().close();
     // たくさん持っても魅力は同じ
@@ -186,12 +191,12 @@ const { chromium } = require('playwright');
     // トマおばさんの2話目（体験：野菜スープを作る）→ レシピ
     await Q(pg, 'setEp', 'R03', 1); await Q(pg, 'accept', 'R03');
     const openFac = async k => { await pg.evaluate(k => window.__clockseed.camSet(window.__clockseed.facPos(k).x, window.__clockseed.facPos(k).y, 2), k); await pg.waitForTimeout(200);
-      const c = await H(pg, 'facCenter', k); await pg.mouse.click(c.x, c.y); await pg.waitForTimeout(300); };
+      for (let i = 0; i < 5; i++) { const c = await H(pg, 'facCenter', k); await pg.mouse.click(c.x, c.y); await pg.waitForTimeout(300); if (await pg.locator('#facClose').isVisible()) break; } };   // 重い時はタップが届かないことがあるので、パネルが開くまで押し直す
     await openFac('kitchen');
     ok(await pg.locator('#facJob_soup').isVisible() && !(await pg.locator('#facJob_cornpotage').count()), '⑦ キッチンにコーンポタージュの行はまだない');
     await pg.evaluate(() => document.querySelector('#facJob_soup').click()); await pg.waitForTimeout(200);
     await pg.evaluate(() => document.getElementById('facClose').click());
-    { const s = await save(pg); s.buildings.kitchen.jobs.forEach(j => { j.readyAt = 2000; }); await pg.evaluate(v => localStorage.setItem('clockseed.save', v), JSON.stringify(s)); await reload(pg); }
+    { const s = await save(pg); s.buildings.kitchen.jobs.forEach(j => { j.readyAt = 2000; }); await putSave(pg, s); }
     await openFac('kitchen'); await pg.evaluate(() => document.querySelector('#facCollect_0').click()); await pg.waitForTimeout(200);
     await pg.evaluate(() => document.getElementById('facClose').click());
     ok(await Q(pg, 'ready', 'R03'), '⑦ 野菜スープを受け取ると、トマおばさんの話が「♪」');
@@ -208,7 +213,7 @@ const { chromium } = require('playwright');
     let s1 = await save(pg);
     ok(s1.buildings.kitchen.jobs.some(j => j.recipe === 'cornpotage') && s1.storage.corn === 2 && s1.storage.milk === 1, '⑦ 作れる（とうもろこし2・牛乳1を使う）');
     await pg.evaluate(() => document.getElementById('facClose').click());
-    s1.buildings.kitchen.jobs.forEach(j => { j.readyAt = 2000; }); await pg.evaluate(v => localStorage.setItem('clockseed.save', v), JSON.stringify(s1)); await reload(pg);
+    s1.buildings.kitchen.jobs.forEach(j => { j.readyAt = 2000; }); await putSave(pg, s1);
     await openFac('kitchen'); await pg.evaluate(() => document.querySelector('#facCollect_0').click()); await pg.waitForTimeout(200);
     await pg.evaluate(() => document.getElementById('facClose').click());
     const s2 = await save(pg);
@@ -247,7 +252,7 @@ const { chromium } = require('playwright');
     await Q(pg, 'setEp', 'R24', 0); await Q(pg, 'accept', 'R24');
     ok(!(await Q(pg, 'ready', 'R24')), '⑧ 見せて（寄贈数）：寄贈0では「…」のまま');
     { const s2 = await save(pg); s2.museum = s2.museum || { donated: {}, bundles: {} }; for (const k of ['wheat', 'carrot', 'potato', 'tomato', 'corn', 'strawberry', 'pumpkin', 'grape', 'sweetpotato', 'rice', 'melon', 'flour', 'juice', 'fries', 'tsauce', 'bread', 'jambread', 'milk', 'egg', 'chicken']) s2.museum.donated[k] = true;
-      await pg.evaluate(v => localStorage.setItem('clockseed.save', v), JSON.stringify(s2)); await reload(pg); }
+      await putSave(pg, s2); }
     ok(await Q(pg, 'ready', 'R24'), '⑧ 寄贈20点で「♪」');
     t = await tap(pg, await hidOf(pg, 'R24'));
     ok((await Q(pg, 'state')).quests.res.R24.ep === 1, '⑧ ゴロウの1話目を終える');

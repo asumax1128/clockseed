@@ -49,6 +49,12 @@ for(const lv of [1,2,3,4,5,6,8]){
    for(let a=0;a<6;a++){const b=(a+1)%6,RA=pl[a],RB=pl[b];for(let k=0;k<=70;k++){const ease=k/70;pts.push({x:RA.x+16+(RB.x-RA.x)*ease,y:RA.y+32+3+(RB.y-RA.y)*ease});}}
    return pts.filter(e=>bl.some(r=>e.x>=r.x&&e.x<r.x+r.w&&e.y>=r.y&&e.y<r.y+r.h)).length;});
  ok(old>0,'[感度] 従来の動き（直線）は、6区画のめぐり1周で '+old+' 点が畑の上を通っていた → 今回の道の上だけの経路では 0');await pg.context().close();}
+// Ver. 1.49：住人の有無（おねがい帳ボタンの有無）で、世界の位置・大きさが変わらない（上の帯が2行に折り返さない）
+for(const [w,h] of [[1180,820],[768,1024],[1024,768],[1366,1024]]){const R={};
+  for(const lv of [1,5,8]){const pg=await boot(w,h,save(lv));await pg.waitForTimeout(200);
+    R[lv]=await pg.evaluate(()=>{const r=document.getElementById('world').getBoundingClientRect(),q=document.getElementById('questHud'),b=document.getElementById('topBand').getBoundingClientRect();return {y:Math.round(r.y),h:Math.round(r.height),q:q.style.display!=='none',band:Math.round(b.height)};});await pg.context().close();}
+  ok(!R[1].q&&R[5].q&&R[8].q&&R[1].y===R[5].y&&R[1].h===R[5].h&&R[1].y===R[8].y&&R[1].h===R[8].h&&R[1].band===R[5].band,
+    '['+w+'×'+h+'] 住人のいない町Lv1と住人のいる町Lv5・Lv8で、世界の y・高さ・上の帯の高さが一致（Lv1 y'+R[1].y+' h'+R[1].h+'／Lv5 y'+R[5].y+' h'+R[5].h+'／Lv8 y'+R[8].y+' h'+R[8].h+'・おねがい帳 '+[R[1].q,R[5].q,R[8].q].map(x=>x?'有':'無').join('')+'）');}
 // 鐘で集まる町の人
 for(const lv of [1,4,8]){
   const pg=await boot(1180,820,save(lv,{bell:true}),{clock:true});await pg.clock.install({time:Date.now()});await H(pg,'walkClear');await H(pg,'ringBell');

@@ -155,7 +155,7 @@ for(let lv=2;lv<=8;lv++){
   await pg.waitForFunction(()=>window.__clockseed.stage9().lvFanfareMs<=0,null,{timeout:8000}).catch(()=>{});
   await pg.locator('#lvPanel').click({position:{x:10,y:10}});await pg.waitForTimeout(150);
   ok(!(await S9(pg)).lvOpen,'[Lv'+lv+'] パネルはタップで閉じる（演出が終わったあと）');
-  { const nowSv = await st(pg), note = nowSv.lvNote; delete nowSv.lvNote; delete nowSv.townExp; const beforeSv = JSON.parse(sv0); delete beforeSv.lvNote; delete beforeSv.townExp;
+  { const nowSv = await st(pg), note = nowSv.lvNote; delete nowSv.lvNote; delete nowSv.townExp; delete nowSv.quests; const beforeSv = JSON.parse(sv0); delete beforeSv.lvNote; delete beforeSv.townExp; delete beforeSv.quests;   /* Ver. 1.49：住人の来訪（syncResidents）で quests が変わるのは正しい動き */
     ok(JSON.stringify(nowSv)===JSON.stringify(beforeSv)&&(await pg.locator('#lvText').innerText())==='町Lv'+lv,'[Lv'+lv+'] 演出とパネルではセーブは変わらない（拡張36の見直し記録 lvNote を除く。町Lvの表示は「町Lv'+lv+'」）');
     ok(!!note&&note.lv===lv&&note.from===lv-1,'[Lv'+lv+'] 見直し記録 lvNote が残る', JSON.stringify(note)); }
   await pg.context().close();

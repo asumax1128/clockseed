@@ -282,7 +282,11 @@
   .spbtns .tp-entry{background:#e0f5ea}.spbtns .tp-entry b{font-size:13px;line-height:1.25}
   .spbtns .fxf-entry{background:#e8e4ff}
   #tradeHud{padding:6px 10px;font-size:13px}#tradeHud.locked{opacity:.6;font-size:11px}
-  #roadHud,#moveHud,#fenceHud,#bridgeHud,#editHud,#buildHud{padding:6px 10px;font-size:13px}#roadHud[aria-pressed="true"],#moveHud[aria-pressed="true"],#fenceHud[aria-pressed="true"],#bridgeHud[aria-pressed="true"],#editHud[aria-pressed="true"]{background:#ffe9a8;box-shadow:inset 0 0 0 3px #e0a23a}#roadHud:disabled,#moveHud:disabled,#fenceHud:disabled,#bridgeHud:disabled,#editHud:disabled,#buildHud:disabled{opacity:.55}
+  #roadHud,#moveHud,#fenceHud,#bridgeHud,#editHud,#buildHud,#questHud{padding:6px 10px;font-size:13px}
+  .qrow{display:flex;gap:10px;align-items:flex-start;margin:6px 0}.qface{width:64px;height:64px;image-rendering:pixelated;flex:0 0 auto;border:2px solid #5a3a22;background:#fff6e0;border-radius:4px}
+  .qtalk{background:#fff6e0;border:2px solid #5a3a22;border-radius:6px;padding:6px 10px;flex:1 1 auto}.qtalk b{display:block}.qtalk small{display:block;opacity:.7;font-size:11px}.qtalk p{margin:4px 0}
+  .qgot{font-weight:bold;color:#3f6a2a}.qpick{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.qpick button{display:flex;align-items:center;gap:4px}
+  .qlog{display:flex;gap:8px;align-items:center;border-bottom:1px dashed #b9a37f;padding:6px 0}.qlog .qface{width:40px;height:40px}.qlog div{flex:1 1 auto}.qlog p{margin:2px 0}.qok{margin-left:6px;color:#3f8a4a;font-weight:bold}#roadHud[aria-pressed="true"],#moveHud[aria-pressed="true"],#fenceHud[aria-pressed="true"],#bridgeHud[aria-pressed="true"],#editHud[aria-pressed="true"]{background:#ffe9a8;box-shadow:inset 0 0 0 3px #e0a23a}#roadHud:disabled,#moveHud:disabled,#fenceHud:disabled,#bridgeHud:disabled,#editHud:disabled,#buildHud:disabled{opacity:.55}
   /* 道づくりモード（拡張4）：上に帯を出し、畑・作物ボタンは操作できない見た目に */
   #roadBar,#moveBar,#fenceBar,#plantBar,#bridgeBar,#editBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--topH,86px) + 6px);z-index:30;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 16px);padding:6px 8px 6px 14px;background:#fff1c8;color:#5a3a22;box-shadow:0 0 0 3px #e0a23a,0 4px 10px #0006;border-radius:10px}
   #decorStoreList .drow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed #c8b290}#decorStoreList .drow img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}#decorStoreList .drow .dn{flex:1;font-weight:bold}#decorStoreList .drow .dn small{display:block;font-weight:normal;font-size:11px;color:#7a5a3a}#decorStoreList .dcnt{font-weight:bold;white-space:nowrap}#decorStoreList .dempty{padding:14px 6px;text-align:center;color:#7a5a3a}#decorStorePanel .box{max-height:80vh;overflow:auto;max-width:520px;width:100%}#decorStoreList .drow .dn{text-align:left}
@@ -444,7 +448,7 @@
     #dexHud{order:6;flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:13px}
     #gachaHud{order:7;flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:13px}
     #tradeHud{order:8;flex:0 1 auto;min-width:0;min-height:40px;padding:2px 8px;font-size:12px;white-space:normal;line-height:1.15;text-align:center}#tradeHud.locked{font-size:10px}
-    #roadHud,#moveHud,#fenceHud,#bridgeHud,#editHud,#buildHud{flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:12px}
+    #roadHud,#moveHud,#fenceHud,#bridgeHud,#editHud,#buildHud,#questHud{flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:12px}
     #tradeHud .tlk{display:block;font-size:9px;opacity:.85}
     #drillHud img,#dexHud img,#gachaHud img{width:16px;height:16px}#drillHud span,#dexHud span,#gachaHud span{gap:2px}
     #logLine{order:8;flex:1 1 100%;max-width:none;min-width:0;min-height:40px;font-size:13px;padding:2px 10px}
@@ -494,13 +498,17 @@
   @media (max-height:520px) and (min-width:601px){
     #topBrk{display:block;order:5;flex:1 1 100%;height:0}
     #town{order:1}#gold{order:2}#warehouse{order:3;flex:1 1 0}#sndBtns{order:4}
-    #drillHud{order:6;flex:0 0 auto}#dexHud{order:7}#gachaHud{order:8}#tradeHud{order:9}#editHud{order:9}#buildHud{order:9}#logLine{order:10;flex:1 1 0}
+    #drillHud{order:6;flex:0 0 auto}#dexHud{order:7}#gachaHud{order:8}#tradeHud{order:9}#editHud{order:9}#buildHud{order:9}#questHud{order:9}#logLine{order:10;flex:1 1 0}
     #palette .tool small{display:none}#palette .tool{min-height:42px;padding:2px 10px 2px 6px}
     #tutBar{padding:3px 8px 3px 10px;font-size:13px}
     #zoomBtns{flex-direction:row}
     .sfull{display:inline}
   }
   /* PC横画面：チュートリアルの案内を大きく表示（2026-12-03 福山の指摘。スマホでは気にならないので広い画面だけ） */
+  @media (min-width:601px) and (min-height:521px){   /* Ver. 1.49：おねがい帳は上の帯の行に収める（住人の有無で世界の位置・大きさが変わらない） */
+    #questHud{padding:1px 10px}
+    #subHud.qOn #logLine{flex-basis:calc(220px - var(--qw,126px));min-width:0}
+  }
   @media (min-width:1200px) and (min-height:700px){
     #tutBar{font-size:20px;line-height:1.4;padding:12px 14px 12px 18px;gap:14px;max-width:min(900px,calc(100% - 32px))}
     #tutStep{font-size:15px;padding:3px 12px;border-radius:12px}
@@ -674,6 +682,7 @@
     <button id="tradeHud" class="pix" title="交換掲示板（町のコード・変種のギフト）"><span id="tradeHudText">交換掲示板</span></button>
     <button id="editHud" class="pix" aria-pressed="false" title="町の編集（道づくり・柵・引越し）"><span>編集</span></button>
     <button id="buildHud" class="pix" title="施設の建設（建てられる施設の一覧から場所を選んで建てる）"><span>建設</span></button>
+    <button id="questHud" class="pix" style="display:none" title="おねがい帳（住人から引き受けた話）"><span>おねがい帳 <span id="questHudNum">0/3</span></span></button>
     <button id="logLine" class="pix" title="最近の出来事（タップで履歴）"><span class="lgi">▸</span><span id="logText">出来事がここに流れます</span></button>
     <span id="sndBtns"><button id="bgmBtn" class="pix sndbtn" aria-pressed="true" title="BGM（音楽）のオン・オフ">♪ BGM</button><button id="seBtn" class="pix sndbtn" aria-pressed="true" title="効果音のオン・オフ">♬ <span class="sfull">効果音</span><span class="sshort">SE</span></button></span>
   </div>
@@ -727,6 +736,14 @@
   <div id="buildGold" class="mline sub"></div>
   <div id="buildList"></div>
   <div class="hint">「場所を選ぶ」を押すと、置く場所を決めてから建設が始まります（建設費は置いた時に払います）。ほかの施設と隣り合う場所だと、加工が少し速くなります</div>
+</div></div>
+<div id="questPanel" class="overlay"><div class="box pix">
+  <div class="panelhd"><b id="questTitle">住人の家</b><button id="questClose" aria-label="閉じる">×</button></div>
+  <div id="questBody"></div>
+</div></div>
+<div id="qlogPanel" class="overlay"><div class="box pix">
+  <div class="panelhd"><b>おねがい帳</b><button id="qlogClose" aria-label="閉じる">×</button></div>
+  <div id="qlogBody"></div>
 </div></div>
 <div id="objPanel" class="overlay"><div class="box pix">
   <div class="panelhd"><b id="objTitle">家</b><button id="objClose" aria-label="閉じる">×</button></div>
@@ -818,7 +835,7 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.48</div>
+  <div class="tver">Ver. 1.49</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -2443,7 +2460,7 @@
 (() => {
   'use strict';
   const SAVE_KEY = 'clockseed.save';
-  const SAVE_VERSION = 25;             // 15：施設の加工が job（1件）から jobs（進化Lvと同じ数まで同時）になった／16：町Lv9以降と新区画（畑の配列が24より長くなる）／17：自分で敷いた道（roads：[x,y] のマス）／18：施設の引越し（facPos・housePos・treePos・decorLay：動かした施設・家・木・飾りの位置）／19：ドリルの段階を A〜F の6段階に再編（タイプ別の成績のIDを付け替え）／20：畑の引越し（plotPos：動かした畑の位置）／21：柵のパーツ化（fences：[x,y] のマス。無いセーブは今までの柵の輪から生成）／22：道の種類（roads：[x,y] は土の道、3要素目が種類番号 1＝石の道・2＝道路）／23：町のseedと地形（seed・terrainV。川の形・森の濃さ・家の位置は seed から決まる。旧セーブは従来地形のまま移行）／24：橋（bridges：自分で架けた橋のマスと材料）と林業（trees：植えた木・cutTrees：切った自然木・sapStock：苗木の在庫）／25：岩山の整備（mtn）と terrainV=2（岩山のある町）
+  const SAVE_VERSION = 26;             // 15：施設の加工が job（1件）から jobs（進化Lvと同じ数まで同時）になった／16：町Lv9以降と新区画（畑の配列が24より長くなる）／17：自分で敷いた道（roads：[x,y] のマス）／18：施設の引越し（facPos・housePos・treePos・decorLay：動かした施設・家・木・飾りの位置）／19：ドリルの段階を A〜F の6段階に再編（タイプ別の成績のIDを付け替え）／20：畑の引越し（plotPos：動かした畑の位置）／21：柵のパーツ化（fences：[x,y] のマス。無いセーブは今までの柵の輪から生成）／22：道の種類（roads：[x,y] は土の道、3要素目が種類番号 1＝石の道・2＝道路）／23：町のseedと地形（seed・terrainV。川の形・森の濃さ・家の位置は seed から決まる。旧セーブは従来地形のまま移行）／24：橋（bridges：自分で架けた橋のマスと材料）と林業（trees：植えた木・cutTrees：切った自然木・sapStock：苗木の在庫）／25：岩山の整備（mtn）と terrainV=2（岩山のある町）／26：住人クエスト（quests・qdecor・qrecipe）
   const MAX_PLOTS = 24;                // 区画の最大数（町Lv8で24）
   const ORDER_COUNT = 3;               // 同時に出る注文の数
   const ORDER_MIN = 3, ORDER_MAX = 9;  // 生の作物の注文の個数の範囲
@@ -2937,6 +2954,7 @@
       return 'nushi:' + s.res;
     }
     st.storage[s.res] = (st.storage[s.res] || 0) + 1;
+    if (st.quests) st.quests.stats.fish += 1;   // Ver. 1.49：住人クエストの体験型（釣り上げた数。ヌシは数えない）
     return 'fish:' + s.res;
   }
 
@@ -3000,6 +3018,89 @@
     }
     return (Math.floor(Math.random() * 0x7fffffff) + 1) >>> 0;
   }
+  // ---------- 住人クエスト（Ver. 1.49：docs/design_quest_goal.md の P1 エンジン・P2 パイロット） ----------
+  // 住人は越してきた順に QUEST_CAST の順で家へ割り当てる（家の場所・座標には結びつけない）。話のデータがある住人だけが「！」を出す
+  const QUEST_CAST = Array.from({ length: 24 }, (_, i) => 'R' + String(i + 1).padStart(2, '0'));
+  const QUEST_ACTIVE_MAX = 3;                           // 同時に引き受けられる話
+  const QUEST_REWARD = [{ exp: 10, shards: 10 }, { exp: 15 }, { exp: 25 }];   // 町経験値は固定値（倍率なし）。2話目・3話目の品は住人ごと
+  const QUEST_STAT_KEYS = ['fish', 'drill'];            // 体験型のカウンタ（増えるだけ）。ほかに harvest:作物・craft:品目
+  const QD_NAMES = { qd01: 'ハルじいの古い懐中時計' };   // クエスト限定の飾り（ガチャの飾りとは別。魅力には数えない）
+  // 塔の5段階（判定だけ。修復の実行とパネルは P4）。residents：'all'＝いま町にいる住人の全員
+  const TOWER_STAGES = [
+    { name: '文字盤', lv: 6, bundles: 1, residents: 1 },
+    { name: '振り子', lv: 9, bundles: 2, residents: 3 },
+    { name: '歯車', lv: 12, bundles: 3, residents: 7 },
+    { name: '針', lv: 15, bundles: 5, residents: 14 },
+    { name: '鐘', lv: 18, bundles: 6, residents: 'all' },
+  ];
+  // 話の型：deliver（お届け）／riddle（なぞなぞ品）／show（見せて）／stat（町で体験）／letter（手紙のリレー）
+  // req：「！」を出す前提（item＝注文に出せる品、museum＝博物館が建っている、fish＝釣りが開いている、res＝相手の住人が町にいる）
+  const QUEST_DATA = {
+    R01: { name: 'ハルじい', face: 'face_R01', ep2: { decor: 'qd01' }, ep3: { seed: 'sd02', n: 2 }, eps: [
+      { title: 'はじめまして', type: 'deliver', need: { flour: 3 }, req: { item: 'flour' },
+        offer: ['やあ、あたらしい町長さんかい。わしはハル。むかし、あの時計塔のねじをまいとった', 'パンを焼きたいんじゃが、粉が切れてしもうてな。小麦粉を3つ、たのめるかい？'],
+        wait: ['小麦粉は、粉ひき小屋で小麦からつくれるよ'],
+        done: ['ありがとう。この町の粉は、むかしとおなじ、いいにおいじゃ'] },
+      { title: 'なかよし', type: 'riddle', answer: 'carrot', req: { item: 'carrot' },
+        offer: ['なぞなぞじゃ。土の中でそだつ、オレンジ色の、うさぎの大好物は、なーんだ？'],
+        wait: ['なぞなぞじゃ。土の中でそだつ、オレンジ色の、うさぎの大好物は、なーんだ？'],
+        wrong: ['ほっほ、それもうまそうじゃが、ちがうのう'],
+        done: ['そう、にんじんじゃ。むかし、塔の上でにんじんをかじりながら、ねじをまいたもんじゃ'] },
+      { title: 'ありがとう', type: 'stat', stat: 'drill', n: 1,
+        offer: ['時計塔で、きょうのドリルを1セットやってきておくれ。中の歯車の音を、もういちど聞きたいんじゃ'],
+        wait: ['時計塔で、きょうのドリルを1セットやってきておくれ。中の歯車の音を、もういちど聞きたいんじゃ'],
+        done: ['……聞こえた。まだ、歯車は生きとる', 'あの塔はな、町のみんながひとつずつ部品をもちよって建てたんじゃ。洞窟の奥に、その日の絵がのこっとると聞いたことがある'] },
+    ] },
+    R11: { name: 'ソラ', face: 'face_R11', ep2: { decor: 'qd01' }, ep3: { seed: 'sd15', n: 2 }, eps: [
+      { title: 'はじめまして', type: 'stat', stat: 'fish', n: 1, req: { fish: true },
+        offer: ['こんにちは！ ここ、川があるんだね。フナを1ぴき、釣るところを見てみたいな'],
+        wait: ['こんにちは！ ここ、川があるんだね。フナを1ぴき、釣るところを見てみたいな'],
+        done: ['わあ、ぴかぴか！ ぼく、この町が好きになりそう'] },
+      { title: 'なかよし', type: 'letter', to: 'R01', req: { res: 'R01' },
+        offer: ['ハルじいにお手紙をかいたんだ。ハルじいにとどけてくれる？'],
+        wait: ['ハルじいにお手紙をかいたんだ。ハルじいにとどけてくれる？'],
+        done: ['ほう、ソラから。……魚の絵じゃな。じょうずなもんじゃ'] },   // done は相手（ハルじい）の台詞
+      { title: 'ありがとう', type: 'show', museum: 'river', n: 3, req: { museum: true },
+        offer: ['博物館で、川の魚を3しゅるい見てみたい！'],
+        wait: ['博物館で、川の魚を3しゅるい見てみたい！'],
+        done: ['ハルじいが言ってた。時計塔が鳴ると、川の魚がはねるんだって。ぼく、それが見たいんだ'] },
+    ] },
+  };
+  let qDayOff = 0;                                      // テスト用の日付送り（__clockseed.quests.advanceDay だけが動かす。保存しない）
+  const questDay = () => localDay(Date.now() + qDayOff);
+  const freshQuests = () => ({ order: [], res: {}, tower: 0, ceremony: 0, stats: { fish: 0, drill: 0, harvest: {}, craft: {} } });
+  function towerCounts(st) {                            // 3本柱の数（塔の判定用）。住人は割り当て済み＝町にいる人
+    const Q = st.quests || freshQuests();
+    return { lv: townLevelOf(st.townExp), bundles: MUSEUM_BUNDLES.filter(b => st.museum && st.museum.bundles[b.id]).length,
+             done: Q.order.filter(rid => Q.res[rid] && Q.res[rid].ep >= 3).length, total: Q.order.length };
+  }
+  function towerStageMet(st, k) {                       // 段階 k（1〜5）の3条件がそろっているか
+    const S = TOWER_STAGES[k - 1], c = towerCounts(st); if (!S) return false;
+    const resOk = S.residents === 'all' ? c.total > 0 && c.done >= c.total : c.done >= S.residents;
+    return c.lv >= S.lv && c.bundles >= S.bundles && resOk;
+  }
+  function towerReach(st) { let k = 0; while (k < TOWER_STAGES.length && towerStageMet(st, k + 1)) k++; return k; }
+  function sanitizeQuests(dq, s) {                      // 読み込み時の修正（設計書 §5-1）
+    const Q = freshQuests(); if (!dq || typeof dq !== 'object') return Q;
+    const isDay = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v), seen = new Set();
+    for (const rid of Array.isArray(dq.order) ? dq.order : []) {
+      if (!QUEST_CAST.includes(rid) || seen.has(rid)) continue;
+      const r = dq.res && dq.res[rid]; if (!r || typeof r !== 'object' || typeof r.hid !== 'string') continue;
+      seen.add(rid);
+      const ep = Number.isInteger(r.ep) ? Math.max(0, Math.min(3, r.ep)) : 0, base = {};
+      if (r.base && typeof r.base === 'object') for (const [k, v] of Object.entries(r.base)) if (typeof k === 'string' && k.length < 40) base[k] = nat(v);
+      Q.res[rid] = { hid: r.hid, ep, act: r.act === 1 && ep < 3 && QUEST_DATA[rid] ? 1 : 0, base, day: isDay(r.day) ? r.day : '' };
+      Q.order.push(rid);
+    }
+    let act = 0; for (const rid of Q.order) { const r = Q.res[rid]; if (r.act) { if (act >= QUEST_ACTIVE_MAX) { r.act = 0; r.base = {}; } else act++; } }
+    const ds = dq.stats || {};
+    for (const k of QUEST_STAT_KEYS) Q.stats[k] = nat(ds[k]);
+    for (const m of ['harvest', 'craft']) if (ds[m] && typeof ds[m] === 'object') for (const [k, v] of Object.entries(ds[m])) if (ITEMS[k] && nat(v)) Q.stats[m][k] = nat(v);
+    Q.ceremony = dq.ceremony === 1 ? 1 : 0;
+    Q.tower = Number.isInteger(dq.tower) ? Math.max(0, Math.min(TOWER_STAGES.length, dq.tower)) : 0;
+    if (s) { Q.tower = Math.min(Q.tower, towerReach(Object.assign({}, s, { quests: Q }))); if (Q.tower < TOWER_STAGES.length) Q.ceremony = 0; }
+    return Q;
+  }
   function freshState() {
     const st = { saveVersion: SAVE_VERSION, seed: rollSeed(), terrainV: 3, mtn: { stage: 0, until: 0, startedAt: 0, skipMs: 0 }, plots: Array(MAX_PLOTS).fill(null),
                  storage: {}, gold: 0, townExp: 0, orders: [], orderIds: [], nextOrder: null, buildings: {}, drill: freshDrill(), gacha: window.ClockseedGacha.freshState(),
@@ -3010,6 +3111,7 @@
                  fish: freshFish(),
                  museum: freshMuseum(),
                  dev: { season: null, band: null, weather: null },
+                 quests: freshQuests(), qdecor: {}, qrecipe: [],   // Ver. 1.49：住人クエスト・クエスト限定の飾り・家庭のレシピ
                  tutorial: freshTutorial(), settings: { bgm: true, se: true }, seenAt: Date.now() };
     st.plotBuilt = Array(MAX_PLOTS).fill(false); for (let i = 0; i < 6; i++) st.plotBuilt[i] = true;   // 拡張28：新しい町は最初の6区画だけ作ってある
     for (const k of ITEM_KEYS) st.storage[k] = 0;
@@ -3218,6 +3320,10 @@
         if (d.museum.bundles && typeof d.museum.bundles === 'object') for (const b of MUSEUM_BUNDLES) if (d.museum.bundles[b.id]) s.museum.bundles[b.id] = true;
       }
       museumGateState = s.museum;
+      // 住人クエスト（Ver. 1.49・version 26〜）。古いセーブは空で作り、読み込み後の syncResidents で今いる家の住人を割り当てる
+      s.quests = sanitizeQuests(d.quests, s);
+      if (d.qdecor && typeof d.qdecor === 'object') for (const k of Object.keys(QD_NAMES)) { const n = nat(d.qdecor[k]); if (n) s.qdecor[k] = Math.min(99, n); }
+      if (Array.isArray(d.qrecipe)) s.qrecipe = d.qrecipe.filter(k => typeof k === 'string' && k.length < 40).slice(0, 20);
       // 消耗品の予約・お手伝いの記録（version 7 以前には無い → 初期値）
       if (d.buffs) for (const k of Object.keys(s.buffs)) s.buffs[k] = nat(d.buffs[k]);
       const dh = d.helpers || {}, isDay = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
@@ -3293,6 +3399,7 @@
     const key = p.v ? 'v_' + p.v : p.crop;
     state.storage[key] += n;
     state.plots[i] = null;
+    questStat('harvest:' + p.crop);   // Ver. 1.49：住人クエストの体験型（作物別の収穫回数）
     save(); return { key, n, fx };
   }
   const stageOf = (p, t) => !p ? 0 : t >= p.readyAt ? 3 : progress(p, t) >= 0.5 ? 2 : 1;
@@ -3404,6 +3511,7 @@
     const pr = jobProduct(j);
     state.storage[pr.key] += pr.qty;
     b.jobs.splice(i, 1);
+    questStat('craft:' + RECIPES[j.recipe].product.key);   // Ver. 1.49：住人クエストの体験型（品目別の受け取り回数）
     save(); return true;
   }
 
@@ -5358,6 +5466,13 @@
     } });
     return cv;
   }
+  // Ver. 1.49：住人の顔絵（16×16。台詞パネルで4倍に拡大して出す）
+  SPR_SRC.face_R01 = [   // ハルじい：白いもみあげとひげ・丸めがね・茶色のベストに金の鎖
+    '................', '......qqqq......', '....qqqqqqqq....', '...~qqqqqqqq~...', '..~~qqqqqqqq~~..', '..~~q00qq00q~~..', '..~qq00qq00qq~..', '...qqqqllqqqq...',
+    '...qLLLLLLLLq...', '....qLLrrLLq....', '.....qLLLLq.....', '......qqqq......', '...uuuuffuuuu...', '..uuuuuffuuuuu..', '..uuuu8ffuuuuu..', '..uuuuuffuuuuu..'];
+  SPR_SRC.face_R11 = [   // ソラ：青い帽子・茶色の髪・ほっぺ・しまの服
+    '................', '.....AAAAAA.....', '....AAAAAAAA....', '...AAAAAAAAAA...', '..DDDDDDDDDDDD..', '...UqqqqqqqqU...', '...Uq0qqqq0qU...', '...qq0qqqq0qq...',
+    '...qlqqqqqqlq...', '....qqqrrqqq....', '.....qqqqqq.....', '......qqqq......', '...iiiiiiiiii...', '..iiiiAAiiiiii..', '..iiiiiiiiiiii..', '..AAAAAAAAAAAA..'];
   const SPR = {};
   for (const k in SPR_SRC) SPR[k] = buildSprite(SPR_SRC[k]);
   // 変種：葉（緑）は残し、実・穂の色だけを置き換える。rainbow は横位置で色相を回す。star は星空の粒
@@ -6960,6 +7075,7 @@
     visStatics = statics.filter(o => (o.minLv || 1) <= lv && (o.fx === undefined || (o.fx >= B.x0 - 4 && o.fx <= B.x1 + 4 && o.fy >= B.y0 + 8 && o.fy <= B.y1 + 4)) && !(o.nat && (decorBlocks(o) || !natOpen(o))) && !onDistrictGround(o, lv));
     farStatics = statics.filter(o => o.nat && !natOpen(o) && !decorBlocks(o) && !onDistrictGround(o, lv) && inMap(Math.floor(o.fx / T), Math.floor((o.fy - 2) / T)));   // 開いていない土地の自然の木（見えるだけ。触れない）
     builtLevel = lv; builtSeason = seasonOf(now());
+    if (!visit) syncResidents();   // Ver. 1.49：新しく出た家に住人を割り当てる（町Lvが変わるたび・読み込み時）
   }
   syncOwnRoads(); syncBridges(); syncFacPos();
   rebuildWorld();
@@ -7039,6 +7155,7 @@
     for (const o of objs) if (o.shadow) shadow(ctx, ...o.shadow);
     objs.sort((a, b) => a.y - b.y);
     for (const o of objs) o.draw(ctx);
+    drawQuestMarks(ctx, ts);   // Ver. 1.49：住人の家の上の記号（！／…／♪／✉）
     if (GROUND.haze) ctx.drawImage(GROUND.haze.cv, GROUND.haze.x, GROUND.haze.y);   // Ver. 1.47：まだ開いていない土地は薄く霞む（地形は見える）
 
     // 納品できる注文があれば掲示板の上に「！」
@@ -7138,6 +7255,10 @@
     drawFacChips(t);
     drawMoveTags();
     drawDistrictTag();
+    { const on = questOn() && state.quests.order.some(rid => QUEST_DATA[rid]), qh = $('questHud');   // Ver. 1.49：おねがい帳（話のある住人が町にいるときだけ）
+      if (on !== (qh.style.display !== 'none')) { qh.style.display = on ? '' : 'none'; $('subHud').classList.toggle('qOn', on); }
+      if (on) { const t = questActiveN() + '/' + QUEST_ACTIVE_MAX; if ($('questHudNum').textContent !== t) $('questHudNum').textContent = t;
+        const qw = qh.offsetWidth + 14 + 'px'; if (questHudW !== qw) { questHudW = qw; $('subHud').style.setProperty('--qw', qw); } } }   // 帯の折り返しを Ver. 1.48 と同じにする（ボタンの幅＋すき間を出来事欄から差し引く）
     { const off = !!visit || tutActive(); if (off !== roadBtnOff) { roadBtnOff = off; $('roadHud').disabled = off; } if (off && roadMode) setRoadMode(false); if (off !== moveBtnOff) { moveBtnOff = off; $('moveHud').disabled = off; } if ((!!visit || (tutActive() && !plotBuildTut)) && moveMode) setMoveMode(false); if (off !== fenceBtnOff) { fenceBtnOff = off; $('fenceHud').disabled = off; } if (off && fenceMode) setFenceMode(false); if (off !== bridgeBtnOff) { bridgeBtnOff = off; $('bridgeHud').disabled = off; } if (off && bridgeMode) setBridgeMode(false); if ((!!visit || tutActive()) && plantMode) setPlantMode(null); if (off !== editBtnOff) { editBtnOff = off; $('editHud').disabled = off; } if (off && editBarOpen) setEditBar(false); const offB = !!visit || (tutActive() && !tutPlotBuildGuide()); if (offB !== buildBtnOff) { buildBtnOff = offB; $('buildHud').disabled = offB; } if (offB && $('buildPanel').style.display === 'flex') $('buildPanel').style.display = 'none'; }   // 拡張41：チュートリアルの畑づくり案内の間は、建設ボタンとパネルを開ける   // 見学中・チュートリアル中は道づくり・引越し・柵モードできない
 
     watchEvents(t);                                    // 出来事のログ（お手伝いの自動受け取りより先に見る）
@@ -7721,6 +7842,7 @@
   }
   function renderDrillResult() {
     if (!state.tutorial.done) { state.tutorial.sets += 1; save(); }   // チュートリアル：ドリル5問のセットを終えた
+    questStat('drill'); save();   // Ver. 1.49：住人クエストの体験型（ドリルのセットを終えた数）
     const r = ds.results, okN = r.filter(x => x.correct).length, sec = r.reduce((a, x) => a + x.sec, 0);
     fxHanamaru(okN === ds.set.length ? '全問正解！' : ds.set.length + '問クリア！');   // 5問を終えたら花丸
     const sh = r.reduce((a, x) => a + x.shards, 0), tk = r.filter(x => x.ticket).length;
@@ -7923,6 +8045,11 @@
     if (!state.gacha.items[sd]) return '';
     return CODE.encodeGift({ seed: sd, giftId: CODE.randomId(8), from: state.trade.uid });
   }
+  // 変種の植え付けストックを1つ渡す（ギフトと住人クエストで共通）：未解放ならストック+1、解放済みならカケラ+10。戻り値 'stock' | 'shards'
+  function grantSeedStock(sd) {
+    if (state.gacha.items[sd]) { state.drill.shards += 10; return 'shards'; }
+    state.trade.stock[sd] = Math.min(999, (state.trade.stock[sd] || 0) + 1); return 'stock';
+  }
   // ギフトの受け取り：未解放なら植え付けストック+1、解放済みならカケラ+10。同じギフトIDは1回だけ
   function receiveGift(text) {
     const r = CODE.decodeGift(text);
@@ -7933,8 +8060,8 @@
     T.received = T.received.concat(r.giftId).slice(-GIFT_KEEP);
     const name = ITEMS['v_' + r.seed].name;
     let msg;
-    if (state.gacha.items[r.seed]) { state.drill.shards += 10; msg = name + 'はもう解放済みなので、かわりにカケラ+10を受け取りました'; }
-    else { T.stock[r.seed] = (T.stock[r.seed] || 0) + 1; msg = name + 'の植え付けストックを1つ受け取りました（残り ' + T.stock[r.seed] + '）'; }
+    if (grantSeedStock(r.seed) === 'shards') msg = name + 'はもう解放済みなので、かわりにカケラ+10を受け取りました';
+    else msg = name + 'の植え付けストックを1つ受け取りました（残り ' + T.stock[r.seed] + '）';
     save(); hudSig = ''; buildPalette();
     return { ok: true, msg, seed: r.seed };
   }
@@ -7949,11 +8076,11 @@
     for (const id of CODE.DECOR) if (d.decor[id]) { v.gacha.items[id] = d.decor[id]; v.gacha.dex[id] = 1; }
     if (d.decor.dc14) v.decor.treeAt = t - TREE_DAYS[d.tree] * 864e5;
     for (const k of BUILDING_KEYS) if (BUILDINGS[k].unlockLv <= d.lv) v.buildings[k] = { startedAt: t - 2e6, builtAt: t - 1e6, job: null };   // その町Lvの施設は完成した姿
-    v.orders = []; v.nextOrder = null;
+    v.orders = []; v.nextOrder = null; delete v.quests;   // Ver. 1.49：見学の仮の町には住人クエストを作らない
     return v;
   }
   function enterVisit(d) {
-    for (const id of ['tradePanel', 'popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'decorStorePanel', 'buildPanel']) $(id).style.display = 'none';
+    for (const id of ['tradePanel', 'popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'decorStorePanel', 'buildPanel', 'questPanel', 'qlogPanel']) $(id).style.display = 'none';
     setRoadMode(false); setMoveMode(false);
     ds = null; selected = null; selectedV = null; mode = null;
     visit = { real: state, data: d, cam: Object.assign({}, cam) };
@@ -8939,6 +9066,7 @@
   // 草地のマスをタップ（なぞる）で道を敷く（1マス ROAD_COST）。自分で敷いた道は、タップで取り除ける（返金なし）。
   // 敷けるのは、開いている区画・町の中の草地だけ。畑・施設・家・川・広場・既存の道・木・飾り・柵・牧場・これから畑や道ができる予定地の上には敷けない。
   let roadMode = false, roadBtnOff = false, roadStroke = null;
+  let questHudW = '';   // Ver. 1.49：おねがい帳の幅（上の帯の行の計算用）
   let pend = null; const barLog = [], plantGlow = new Map();   // Ver. 1.46：なぞり設置の仮置き（保存しない）／帯の文言の記録（検品用）／植えた直後の苗木のハイライト（id → 終わる時刻）
   let buildBtnOff = false;
   let editBarOpen = false, editBtnOff = false;   // 拡張26：編集バー（道・柵・引越しの入口）                  // roadStroke：なぞり中の動き { kind:'build'|'remove'|'retype', n, said:Set }
@@ -9212,7 +9340,7 @@
     if (on) setEditBar(false);
     document.body.classList.toggle('fencemode', on); $('fenceBar').style.display = on ? 'flex' : 'none'; $('fenceHud').setAttribute('aria-pressed', String(on));
     if (on) {
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'museumPanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'questPanel', 'qlogPanel', 'museumPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
       barSay('fence', '草地をなぞって柵を仮置き → 指を離したら「置く」で確定（1マス木材×1）。自分の柵をなぞると片付けます（無料・すぐ）');
     } else toast('柵モードを終わりました', 1800);
@@ -9276,7 +9404,7 @@
     if (on) setEditBar(false);
     document.body.classList.toggle('bridgemode', on); $('bridgeBar').style.display = on ? 'flex' : 'none'; $('bridgeHud').setAttribute('aria-pressed', String(on));
     if (on) {
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'museumPanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'questPanel', 'qlogPanel', 'museumPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
       renderBridgeMats(); bridgeTip();
       barSay('bridge', '川のマスをタップ（なぞる）で橋を架けます（' + BRIDGE_MATS[bridgeMat].name + '・1マス ' + BRIDGE_MATS[bridgeMat].itemName + '×1）');
@@ -9322,7 +9450,7 @@
       setRoadMode(false); setFenceMode(false); setBridgeMode(false); setMoveMode(false);
       pendDrop(); plantMode = { sp }; plStroke = null;
       $('plantBar').style.display = 'flex';
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'museumPanel', 'buildPanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'questPanel', 'qlogPanel', 'museumPanel', 'buildPanel']) { $(id).style.display = 'none'; }
       plantBarUpdate();
       barSay('plant', '草地をなぞって' + TREE_SP[sp].name + 'を仮置き → 指を離したら「植える」で確定（お金はその時に払います）');
       return true;
@@ -9518,7 +9646,7 @@
     if (on) setEditBar(false);
     document.body.classList.toggle('movemode', on); $('moveBar').style.display = on ? 'flex' : 'none'; $('moveHud').setAttribute('aria-pressed', String(on));
     if (on) {
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'museumPanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'questPanel', 'qlogPanel', 'museumPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
       barSay('move', '動かしたい加工施設・家・木・飾り・畑・柵をタップしてください');
     } else toast(wasBuild === 'fac' ? '建設をやめました（お金は減っていません）' : wasBuild === 'plot' ? '畑づくりをやめました（お金は減っていません）' : '引越しモードを終わりました', 1800);
@@ -9852,6 +9980,222 @@
       body.appendChild(row);
     }
   }
+  // ---------- 住人クエスト（Ver. 1.49）：割り当て・判定・完了・台詞パネル・おねがい帳 ----------
+  function townHouses() { return statics.filter(o => o.house && (o.minLv || 1) <= townLevel()).sort((a, b) => (a.minLv || 1) - (b.minLv || 1)); }   // 並びは家のLv→最初の町→区画の順（statics の順を保つ安定ソート）
+  function residentHouse(rid) { const r = state.quests && state.quests.res[rid]; return r ? statics.find(o => o.house && o.id === r.hid && (o.minLv || 1) <= townLevel()) || null : null; }
+  function residentAt(hid) { const Q = state.quests; if (!Q) return null; for (const rid of Q.order) if (Q.res[rid].hid === hid) return rid; return null; }
+  function questOn() { return !!(state.quests && !visit && state.tutorial && state.tutorial.done); }
+  function syncResidents() {                          // 今ある家のうち、割り当てのない家に次の住人を入れる（越してきた順）
+    const Q = state.quests; if (visit || !Q) return false;
+    const have = new Set(Q.order.map(rid => Q.res[rid].hid)); let changed = false;
+    for (const o of townHouses()) {
+      if (have.has(o.id)) continue;
+      const rid = QUEST_CAST.find(r => !Q.res[r]); if (!rid) break;
+      Q.res[rid] = { hid: o.id, ep: 0, act: 0, base: {}, day: '' }; Q.order.push(rid); have.add(o.id); changed = true;
+    }
+    if (changed) save();
+    return changed;
+  }
+  function questStat(key, n = 1) {                    // 体験型のカウンタを増やす（key：fish／drill／harvest:作物／craft:品目）
+    const Q = state.quests; if (!Q || visit) return;
+    const [k, sub] = key.split(':');
+    if (sub) { if (Q.stats[k]) Q.stats[k][sub] = (Q.stats[k][sub] || 0) + n; } else if (k in Q.stats) Q.stats[k] += n;
+  }
+  function statVal(key) { const Q = state.quests; if (!Q) return 0; const [k, sub] = key.split(':'); return sub ? ((Q.stats[k] || {})[sub] || 0) : (Q.stats[k] || 0); }
+  function curEp(rid) { const r = state.quests && state.quests.res[rid], D = QUEST_DATA[rid]; return r && D && r.ep < 3 ? D.eps[r.ep] : null; }
+  function questActiveN() { return state.quests ? state.quests.order.filter(rid => state.quests.res[rid].act).length : 0; }
+  function questReqOk(req) {
+    if (!req) return true;
+    const lv = townLevel();
+    if (req.item && !itemAvailable(req.item, lv, state.buildings, state.gacha)) return false;
+    if (req.museum && !buildingBuilt(state.buildings, 'museum')) return false;
+    if (req.fish && lv < FISH_UNLOCK_LV) return false;
+    if (req.res && !residentHouse(req.res)) return false;
+    return true;
+  }
+  function questGate(rid) {                           // 「！」を出すか（設計書 §2-3 の1〜5）
+    if (!questOn()) return false;
+    const r = state.quests.res[rid], q = curEp(rid); if (!q || r.act) return false;
+    const o = residentHouse(rid); if (!o) return false;
+    if (r.ep > 0 && !(questDay() > r.day)) return false;               // 前の話を終えた翌日以降
+    if (townLevel() < (o.minLv || 1) + r.ep) return false;             // 2話目は家のLv＋1、3話目は家のLv＋2
+    return questReqOk(q.req);
+  }
+  function questNeedText(q) {                         // 進み具合の一言（おねがい帳と台詞パネル）
+    if (q.type === 'deliver') return Object.entries(q.need).map(([k, n]) => ITEMS[k].name + ' ' + Math.min(n, state.storage[k] || 0) + '/' + n).join('・');
+    if (q.type === 'stat') return null;
+    if (q.type === 'show') { const b = MUSEUM_BUNDLES.find(x => x.id === q.museum); return b.name + 'の寄贈 ' + Math.min(q.n, b.items.filter(museumDonated).length) + '/' + q.n; }
+    if (q.type === 'letter') return QUEST_DATA[q.to].name + 'の家をタップして手紙をとどける';
+    if (q.type === 'riddle') return '倉庫の品から答えをえらぶ';
+    return null;
+  }
+  function questReady(rid) {                          // 引き受け中の話の条件がそろったか（手紙は相手の家で完了するので false）
+    if (!questOn()) return false;
+    const r = state.quests.res[rid], q = curEp(rid); if (!q || !r.act) return false;
+    if (q.type === 'deliver') return Object.entries(q.need).every(([k, n]) => (state.storage[k] || 0) >= n);
+    if (q.type === 'riddle') return true;                                // 話しかければ答えられる
+    if (q.type === 'stat') return statVal(q.stat) - (r.base[q.stat] || 0) >= q.n;
+    if (q.type === 'show') { const b = MUSEUM_BUNDLES.find(x => x.id === q.museum); return b.items.filter(museumDonated).length >= q.n; }
+    return false;
+  }
+  function letterFor(rid) { return state.quests ? state.quests.order.find(s => { const q = curEp(s); return state.quests.res[s].act && q && q.type === 'letter' && q.to === rid; }) || null : null; }
+  function questMark(rid) {                           // 家の上の記号：new（！）／wait（…）／ready（♪）／letter（✉：手紙の届け先）
+    if (!questOn() || !residentHouse(rid)) return null;
+    if (letterFor(rid)) return 'letter';
+    const r = state.quests.res[rid]; if (!curEp(rid)) return null;
+    if (r.act) return questReady(rid) ? 'ready' : 'wait';
+    return questGate(rid) ? 'new' : null;
+  }
+  function questAccept(rid) {                         // 引き受ける。戻り値 'ok' | 'full' | 'no'
+    if (!questGate(rid)) return 'no';
+    if (questActiveN() >= QUEST_ACTIVE_MAX) return 'full';
+    const r = state.quests.res[rid], q = curEp(rid);
+    r.act = 1; r.base = q.type === 'stat' ? { [q.stat]: statVal(q.stat) } : {};
+    save(); hudSig = ''; return 'ok';
+  }
+  function questQuit(rid) {                           // やめる（罰なし。控えた数は消え、「！」に戻る）
+    const r = state.quests && state.quests.res[rid]; if (!r || !r.act) return false;
+    r.act = 0; r.base = {}; save(); hudSig = ''; return true;
+  }
+  function questRewardOf(rid, epi) { return Object.assign({}, QUEST_REWARD[epi], epi === 1 ? QUEST_DATA[rid].ep2 : epi === 2 ? QUEST_DATA[rid].ep3 : {}); }
+  function seedPickList() { return VARIANT_KEYS.filter(sd => !state.gacha.items[sd] && !variantStock(sd)); }
+  function completeEp(rid, opt = {}) {                // 話を終える。ep を先に進める → 報酬 → gainExp（最後）→ save 1回（設計書 §5-3）
+    if (!questOn()) return null;
+    const r = state.quests.res[rid], q = curEp(rid); if (!r || !q || !r.act) return null;
+    if (q.type === 'letter') { if (opt.letterAt !== q.to) return null; }
+    else if (!questReady(rid)) return null;
+    if (q.type === 'riddle' && !(opt.answer === q.answer && (state.storage[q.answer] || 0) > 0)) return null;
+    const epi = r.ep, rw = questRewardOf(rid, epi);
+    if (rw.seed === 'pick' && seedPickList().length && !seedPickList().includes(opt.pick)) return null;
+    if (q.type === 'deliver') for (const [k, n] of Object.entries(q.need)) state.storage[k] -= n;
+    r.ep += 1; r.act = 0; r.base = {}; r.day = questDay();
+    const got = [];
+    if (rw.shards) { state.drill.shards += rw.shards; got.push('カケラ+' + rw.shards); }
+    if (rw.decor) { state.qdecor[rw.decor] = Math.min(99, (state.qdecor[rw.decor] || 0) + 1); got.push('飾り「' + QD_NAMES[rw.decor] + '」'); }
+    if (rw.recipe && !state.qrecipe.includes(rw.recipe)) { state.qrecipe.push(rw.recipe); got.push('レシピ'); }
+    if (rw.seed) {
+      const sd = rw.seed === 'pick' ? opt.pick : rw.seed;
+      if (sd && VARIANTS[sd]) { let st = 0, sh = 0; for (let i = 0; i < (rw.n || 1); i++) { if (grantSeedStock(sd) === 'stock') st++; else sh += 10; }
+        if (st) got.push(ITEMS['v_' + sd].name + 'の植え付けストック×' + st); if (sh) got.push('カケラ+' + sh + '（' + ITEMS['v_' + sd].name + 'は解放済み）'); }
+      else { state.drill.shards += 10; got.push('カケラ+10'); }
+    }
+    got.unshift('町経験値+' + rw.exp);
+    gainExp(rw.exp);
+    save();
+    return { rid, ep: epi + 1, exp: rw.exp, got };
+  }
+
+  // 家の上の記号（5×5 の点で描く）
+  const QMARK_GLYPH = { new: ['..#..', '..#..', '..#..', '.....', '..#..'], wait: ['.....', '.....', '#.#.#', '.....', '.....'],
+                        ready: ['..##.', '..#.#', '..#..', '###..', '##...'], letter: ['#####', '##.##', '#.#.#', '#...#', '#####'] };
+  const QMARK_COL = { new: '#e2453c', wait: '#8e7a5b', ready: '#3f8a4a', letter: '#35609c' };
+  function drawQuestMarks(c, ts) {
+    if (!questOn()) return;
+    for (const rid of state.quests.order) {
+      const m = questMark(rid); if (!m) continue;
+      const o = residentHouse(rid); if (!o || !visStatics.includes(o)) continue;
+      const bob = Math.round(Math.sin(ts * 3 + o.fx) * 1.2), bx = Math.round(o.fx) - 5, by = Math.round(o.fy - o.h) - 12 + bob;
+      px(c, bx, by, '#5a3a22', 11, 10); px(c, bx + 1, by + 1, '#fff6e0', 9, 8);
+      px(c, bx + 4, by + 10, '#5a3a22', 3, 1); px(c, bx + 5, by + 11, '#5a3a22', 1, 1);
+      QMARK_GLYPH[m].forEach((row, y) => { for (let x = 0; x < 5; x++) if (row[x] === '#') px(c, bx + 3 + x, by + 2 + y, QMARK_COL[m]); });
+    }
+  }
+
+  // 台詞パネル（家をタップしたとき）
+  let qPanelRid = null, qPanelHid = null, qPanelMsg = null;
+  function qFace(rid) { const D = QUEST_DATA[rid]; return D && SPR[D.face] ? '<img class="qface" src="' + iconURL(D.face) + '" alt="">' : ''; }
+  function qSay(rid, lines, sub) {
+    return '<div class="qrow">' + qFace(rid) + '<div class="qtalk"><b>' + QUEST_DATA[rid].name + '</b>' + (sub ? '<small>' + sub + '</small>' : '') +
+      lines.map(l => '<p>' + l + '</p>').join('') + '</div></div>';
+  }
+  function openResident(hid) {                        // 家のタップ：住人の話（話のない家・見学・チュートリアル中は従来の家のパネル）
+    const rid = residentAt(hid);
+    if (!questOn() || !rid || !QUEST_DATA[rid]) return false;
+    qPanelRid = rid; qPanelHid = hid; qPanelMsg = null;
+    const sender = letterFor(rid);
+    if (sender) {                                     // 手紙の届け先：相手の台詞で、差出人の話を終える
+      const res = completeEp(sender, { letterAt: rid });
+      if (res) { qPanelMsg = { letter: sender, res }; questDoneFx(res); }
+    } else {
+      const r = state.quests.res[rid], q = curEp(rid);
+      if (q && r.act && questReady(rid) && q.type !== 'deliver' && q.type !== 'riddle' && !(r.ep === 2 && QUEST_DATA[rid].ep3.seed === 'pick' && seedPickList().length)) {
+        const res = completeEp(rid); if (res) { qPanelMsg = { done: true, res }; questDoneFx(res); }   // 「♪」の家をタップすると終わる（お届け・なぞなぞはボタンで）
+      }
+    }
+    renderResident(); $('questPanel').style.display = 'flex'; return true;
+  }
+  function questDoneFx(res) {
+    const D = QUEST_DATA[res.rid];
+    logEvent(D.name + 'の話「' + D.eps[res.ep - 1].title + '」（' + res.ep + '/3）：' + res.got.join('・'));
+    sfx('fest'); toast(res.got.join('・'), 3200); hudSig = ''; buildPalette();
+  }
+  function renderResident() {
+    const rid = qPanelRid, D = QUEST_DATA[rid], r = state.quests.res[rid], q = curEp(rid), body = $('questBody'), M = qPanelMsg;
+    $('questTitle').textContent = D.name + 'の家';
+    let h = '';
+    const btns = [];
+    if (M && M.letter) {
+      const S = QUEST_DATA[M.letter];
+      h += '<p class="tnote">' + S.name + 'の手紙をとどけました。</p>' + qSay(rid, S.eps[M.res.ep - 1].done) + '<p class="qgot">' + M.res.got.join('・') + '</p>';
+    } else if (M && M.done) {
+      h += qSay(rid, D.eps[M.res.ep - 1].done, D.eps[M.res.ep - 1].title + '（' + M.res.ep + '/3）') + '<p class="qgot">' + M.res.got.join('・') + '</p>';
+    } else if (M && M.wrong) {
+      h += qSay(rid, q.wrong || ['うーん、ちがうみたい。でも、ありがとう']);
+    } else if (M && M.full) {
+      h += '<p class="tnote">おねがい帳がいっぱいです（同時に' + QUEST_ACTIVE_MAX + '件まで）。</p>';
+    }
+    if (!M || M.wrong || M.full) {
+      if (q && r.act) {
+        const nt = questNeedText(q);
+        if (!(M && M.wrong)) h += qSay(rid, q.wait, q.title + '（' + (r.ep + 1) + '/3）');
+        if (nt) h += '<p class="tnote">' + nt + '</p>';
+        if (q.type === 'deliver' && questReady(rid)) btns.push(['わたす', 'qGive', () => { const res = completeEp(rid); if (res) { qPanelMsg = { done: true, res }; questDoneFx(res); renderResident(); } }]);
+        if (q.type === 'riddle') {
+          const own = Object.keys(state.storage).filter(k => state.storage[k] > 0 && ITEMS[k] && !ITEMS[k].premium);
+          h += '<div class="qpick">' + (own.length ? own.map(k => '<button class="tool pix" data-qans="' + k + '">' + iconImg(k) + '<span>' + ITEMS[k].name + '</span></button>').join('') : '<span class="tnote">倉庫に品がありません</span>') + '</div>';
+        }
+        if (r.ep === 2 && D.ep3.seed === 'pick' && questReady(rid) && seedPickList().length)
+          h += '<p class="tnote">ほしい変種の種をえらんでね</p><div class="qpick">' + seedPickList().map(sd => '<button class="tool pix" data-qseed="' + sd + '">' + iconImg('v_' + sd) + '<span>' + ITEMS['v_' + sd].name + '</span></button>').join('') + '</div>';
+        btns.push(['やめる', 'qQuit', () => { questQuit(rid); qPanelMsg = null; renderResident(); }]);
+      } else if (q && questGate(rid)) {
+        h += qSay(rid, q.offer, q.title + '（' + (r.ep + 1) + '/3）');
+        btns.push(['ひきうける', 'qAccept', () => { const a = questAccept(rid); qPanelMsg = a === 'full' ? { full: true } : null; renderResident(); }]);
+        btns.push(['またこんど', 'qLater', () => { $('questPanel').style.display = 'none'; }]);
+      } else if (!M || !M.full) {
+        h += '<div class="qrow">' + qFace(rid) + '<div class="qtalk"><b>' + D.name + '</b><p class="tnote">' + (r.ep >= 3 ? '（いつも町を見守ってくれている）' : '（いまは、とくにお願いはないみたい）') + '</p></div></div>';
+      }
+    }
+    body.innerHTML = h + '<div class="mact" id="qBtns"></div>';
+    for (const [label, id, fn] of btns) $('qBtns').appendChild(Object.assign(mkBtn(label, false, fn), { id }));
+    const hb = mkBtn('家のこと（引越し）', false, () => { $('questPanel').style.display = 'none'; const o = statics.find(x => x.house && x.id === qPanelHid); if (o) openObjPanel({ t: 'house', id: o.id, o }); });
+    hb.id = 'qHouse'; $('qBtns').appendChild(hb);
+    body.querySelectorAll('[data-qans]').forEach(b => b.onclick = () => {
+      const res = completeEp(rid, { answer: b.dataset.qans });
+      if (res) { qPanelMsg = { done: true, res }; questDoneFx(res); } else qPanelMsg = { wrong: true };
+      renderResident();
+    });
+    body.querySelectorAll('[data-qseed]').forEach(b => b.onclick = () => { const res = completeEp(rid, { pick: b.dataset.qseed }); if (res) { qPanelMsg = { done: true, res }; questDoneFx(res); } renderResident(); });
+  }
+  $('questClose').onclick = () => { $('questPanel').style.display = 'none'; };
+
+  // おねがい帳（引き受け中の話・もらった飾り）
+  function renderQlog() {
+    const Q = state.quests, body = $('qlogBody'); let h = '';
+    const act = Q.order.filter(rid => Q.res[rid].act);
+    h += '<p class="tnote">引き受け中 ' + act.length + '/' + QUEST_ACTIVE_MAX + '件。期限はありません。</p>';
+    for (const rid of act) {
+      const q = curEp(rid), nt = questNeedText(q), rd = questReady(rid);
+      h += '<div class="qlog">' + qFace(rid) + '<div><b>' + QUEST_DATA[rid].name + '「' + q.title + '」</b>' + (rd ? '<span class="qok">♪ 話しかけよう</span>' : '') +
+        '<p>' + q.wait[q.wait.length - 1] + '</p>' + (nt ? '<small>' + nt + '</small>' : '') + '</div><button class="tool pix" data-qquit="' + rid + '">やめる</button></div>';
+    }
+    const dec = Object.keys(state.qdecor).filter(k => state.qdecor[k] > 0);
+    if (dec.length) h += '<h4>もらった飾り</h4><p>' + dec.map(k => QD_NAMES[k] + ' ×' + state.qdecor[k]).join('・') + '</p>';
+    body.innerHTML = h;
+    body.querySelectorAll('[data-qquit]').forEach(b => b.onclick = () => { questQuit(b.dataset.qquit); renderQlog(); });
+  }
+  $('questHud').onclick = () => { if (!questOn()) return; renderQlog(); $('qlogPanel').style.display = 'flex'; };
+  $('qlogClose').onclick = () => { $('qlogPanel').style.display = 'none'; };
+
   function hitObj(sx, sy) {                               // 拡張15：通常時のタップ判定（家・木・飾りだけ。施設は専用パネルがある）
     const w = toWorld(sx, sy); let best = null;
     for (const o of visStatics) {
@@ -10287,7 +10631,7 @@
       const tapped = e.type === 'pointerup' && gesture === 'pan' && pan && pan.tap && pan.moved < 8 ? pan.tap : null;
       gesture = null; mode = null; touched = new Set(); canvas.classList.remove('grabbing');
       if (tapped === 'mv') barSay('move', '引越しできるのは加工施設・家・木・飾り・畑・柵だけです（時計塔・広場などは動かせません）', 'warn');
-      else if (tapped === 'board') openOrders(); else if (tapped === 'bell') ringBell(); else if (tapped === 'tower') openDrill(); else if (tapped === 'mine') openMine(); else if (tapped === 'mtn') openMtn(); else if (tapped === 'cave') toast('洞窟の奥は暗くて、まだ先へは進めない', 2600); else if (tapped === 'fish') openFish(); else if (tapped === 'museum') openMuseum(); else if (tapped && tapped.startsWith('fac:')) openFac(tapped.slice(4)); else if (tapped === 'obj' && objTapSel) openObjPanel(objTapSel);
+      else if (tapped === 'board') openOrders(); else if (tapped === 'bell') ringBell(); else if (tapped === 'tower') openDrill(); else if (tapped === 'mine') openMine(); else if (tapped === 'mtn') openMtn(); else if (tapped === 'cave') toast('洞窟の奥は暗くて、まだ先へは進めない', 2600); else if (tapped === 'fish') openFish(); else if (tapped === 'museum') openMuseum(); else if (tapped && tapped.startsWith('fac:')) openFac(tapped.slice(4)); else if (tapped === 'obj' && objTapSel) { if (!(objTapSel.t === 'house' && openResident(objTapSel.id))) openObjPanel(objTapSel); }
     }
     else if (gesture === 'pinch' && ptrs.size === 1) { const [q] = ptrs.values(); startPan(q.x, q.y); }
   };
@@ -10396,6 +10740,18 @@
       pos: () => ({ house: JSON.parse(JSON.stringify(state.housePos || {})), tree: JSON.parse(JSON.stringify(state.treePos || {})) }),
       log: () => moveLog.slice(), clearLog: () => { moveLog.length = 0; }, tileScreen: (tx, ty) => scr(tx * T + T / 2, ty * T + T / 2), facScreen: k => scr(FAC[k].x, FAC[k].y - 14), objScreen: id => { const o = statics.find(q => q.id === id); return scr(o.fx, o.fy - (o.h >> 1)); }, movable: k => movable(k),
       info: () => ({ mode: moveMode, sel: moveSel && { t: moveSel.t, id: moveSel.id }, bar: $('moveBar').style.display, tip: $('moveBarTip').textContent, cancelShown: $('moveCancel').style.display !== 'none', btn: { pressed: $('moveHud').getAttribute('aria-pressed'), disabled: $('moveHud').disabled }, palette: getComputedStyle($('palette')).pointerEvents }) },
+    quests: {   // Ver. 1.49：住人クエスト（読み取り・テスト用の日付送り・家のタップ）
+      state: () => JSON.parse(JSON.stringify({ quests: state.quests || null, qdecor: state.qdecor, qrecipe: state.qrecipe, stock: state.trade.stock })),
+      houses: () => townHouses().map(o => ({ hid: o.id, lv: o.minLv || 1, rid: residentAt(o.id), tx: Math.round(o.fx / T) - 1, ty: Math.round((o.fy + 1) / T) - 1 })),
+      on: () => questOn(), mark: rid => questMark(rid), gate: rid => questGate(rid), ready: rid => questReady(rid), active: () => questActiveN(),
+      accept: rid => questAccept(rid), quit: rid => questQuit(rid), complete: (rid, opt) => completeEp(rid, opt),
+      tapHouse: hid => { const ok = openResident(hid); return { ok, shown: $('questPanel').style.display, text: $('questBody').innerText }; },
+      houseScreen: hid => { const o = statics.find(q => q.house && q.id === hid); return o ? scr(o.fx, o.fy - (o.h >> 1)) : null; },
+      advanceDay: (n = 1) => { qDayOff += n * 864e5; hudSig = ''; return questDay(); }, day: () => questDay(),
+      stat: k => statVal(k), bump: (k, n) => { questStat(k, n); save(); return statVal(k); },
+      tower: () => ({ reach: towerReach(state), counts: towerCounts(state), stages: TOWER_STAGES }), sync: () => syncResidents(),
+      testCopy: (rid, from) => { if (QUEST_DATA[rid] || !QUEST_CAST.includes(rid)) return false; QUEST_DATA[rid] = Object.assign(JSON.parse(JSON.stringify(QUEST_DATA[from])), { name: 'テスト' + rid }); return true; },   // 検品専用：このページの間だけ話のデータを写す（保存しない）
+    },
     forest: { sp: () => TREE_SP, stage: id => { const tr = (state.trees || []).find(t => t.id === id); return tr ? ptreeStage(tr) : -1; }, trees: () => JSON.parse(JSON.stringify(state.trees || [])), cutTrees: () => (state.cutTrees || []).slice(), sapStock: () => Object.assign({}, state.sapStock), plant: (sp, tx, ty) => { plantMode = { sp }; plStroke = null; const r = plantAct(tx, ty); plStroke = null; return r === 'pending' && pendCommit() ? 'planted' : 'refused'; }, act: (tx, ty) => { const r = plantAct(tx, ty); return r === 'pending' && pendCommit() ? 'planted' : 'refused'; },   /* Ver. 1.46：検品用のすぐ植える近道（仮置き→確定を1マスで行う） */ marks: () => (state.trees || []).map(t => ({ id: t.id, stage: ptreeStage(t), mound: ptreeStage(t) < 2, glow: (plantGlow.get(t.id) || 0) > performance.now() })), setPlant: sp => setPlantMode(sp), endPlant: () => setPlantMode(null), plantMode: () => plantMode, cut: sel => cutTree(sel), natureTrees: () => visStatics.filter(o => o.tree && !o.planted).map(o => ({ id: o.id, kind: o.kind, tree: true, fx: o.fx, fy: o.fy, tx: Math.floor(o.fx / T), ty: Math.floor((o.fy - 2) / T) })), treeStatics: () => visStatics.filter(o => o.tree).map(o => ({ id: o.id, kind: o.kind, planted: o.planted || null, fx: o.fx, fy: o.fy })) },
     bridge: { mode: () => bridgeMode, set: on => setBridgeMode(on), act: (tx, ty) => bridgeAct(tx, ty), resetStroke: () => { bStroke = null; }, mat: () => bridgeMat, setMat: k => { bridgeMat = k; if (bridgeMode) { renderBridgeMats(); bridgeTip(); } }, list: () => JSON.parse(JSON.stringify(state.bridges)), log: () => bridgeLog.slice(), locked: (x, y) => tileLocked(x, y), connected: (x, y) => { const s = connectedSet(); return s ? s.has(tkey(x, y)) : true; }, info: () => ({ mode: bridgeMode, bar: $('bridgeBar').style.display, btn: { pressed: $('bridgeHud').getAttribute('aria-pressed'), disabled: $('bridgeHud').disabled } }) },
     fmode: { mode: () => fenceMode, set: on => setFenceMode(on), act: (tx, ty) => { const r = fenceModeAct(tx, ty); if (r === 'pending') pendCommit(); return r; }, resetStroke: () => { fStroke = null; }, kind: () => fStroke && fStroke.kind, info: () => ({ mode: fenceMode, bar: $('fenceBar').style.display, btn: { pressed: $('fenceHud').getAttribute('aria-pressed'), disabled: $('fenceHud').disabled } }) },

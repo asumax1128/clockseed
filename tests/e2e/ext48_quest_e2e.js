@@ -44,7 +44,7 @@ const { chromium } = require('playwright');
   // ===== ① 版 =====
   {
     const pg = await boot('1');
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.49', '① タイトルは Ver. 1.49');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.50', '① タイトルは Ver. 1.50');
     const s = await save(pg);
     ok(s.saveVersion === 26 && s.quests && Array.isArray(s.quests.order) && s.quests.tower === 0 && s.quests.ceremony === 0 && s.quests.stats.fish === 0 && s.quests.stats.drill === 0, '① セーブ v26・quests の形', s.saveVersion);
     ok(JSON.stringify(s.qdecor) === '{}' && Array.isArray(s.qrecipe) && s.qrecipe.length === 0, '① qdecor・qrecipe は空');
@@ -184,8 +184,8 @@ const { chromium } = require('playwright');
 
   // ===== ⑧ 同時に3件まで =====
   {
-    const pg = await boot('1', town(25100, s => { s.storage.flour = 9; }));
-    for (const rid of ['R02', 'R03', 'R04']) await Q(pg, 'testCopy', rid, 'R01');
+    const pg = await boot('1', town(25100, s => { s.storage.flour = 9; s.buildings.ranch = built(); s.buildings.sawmill = built(); }));   // Ver. 1.50：R03 は牛乳（牧場）・R04 は木材（製材所）を使う
+    // Ver. 1.50：R02〜R04 にも本番の話が入ったので、R01 の話を写す必要はない（本番の1話目で引き受ける）
     ok((await Q(pg, 'accept', 'R01')) === 'ok' && (await Q(pg, 'accept', 'R02')) === 'ok' && (await Q(pg, 'accept', 'R03')) === 'ok', '⑧ 3件まで引き受けられる');
     ok((await Q(pg, 'accept', 'R04')) === 'full' && (await Q(pg, 'active')) === 3, '⑧ 4件目は引き受けられない');
     const h4 = (await Q(pg, 'houses')).find(h => h.rid === 'R04').hid;
@@ -248,7 +248,7 @@ const { chromium } = require('playwright');
     const st = (await Q(pg, 'state')).quests;
     ok(st.order[0] === 'R01' && st.order[1] === 'R02' && !st.res.R99, '⑪ 重複・知らない住人IDは捨てる', st.order.slice(0, 3).join(','));
     ok(st.res.R01.ep === 3 && st.res.R01.act === 0 && st.res.R01.day === '', '⑪ ep は 0..3、3話を終えた人は引き受け中にならない、日付は形式を確かめる');
-    ok(st.res.R02.act === 0, '⑪ 話のデータがない住人は引き受け中にならない');
+    ok(st.res.R02.act === 1 && st.res.R02.ep === 1, '⑪ 話のデータがある住人の引き受け中はそのまま（Ver. 1.50：24人全員に話が入ったので「データのない住人」は作れない）', st.res.R02.act);
     ok(st.stats.fish === 0 && st.stats.drill === 0 && st.stats.harvest.wheat === 3 && !('zzz' in st.stats.harvest), '⑪ カウンタは0以上の整数・知らない品目は捨てる');
     ok(st.tower === 1 && st.ceremony === 0, '⑪ tower は3本柱で届く段階（Lv6・1束・1人＝段階1）より大きくしない・式典は段階5の前に立たない', st.tower, st.ceremony);
     const tw = await Q(pg, 'tower');

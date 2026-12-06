@@ -29,7 +29,7 @@ const { chromium } = require('playwright');
   const getSave = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
 
   let [ctx, pg] = await boot();
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.49', '① タイトルは Ver. 1.44');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.50', '① タイトルは Ver. 1.44');
   await tapVer5(pg);
   ok(await H(pg, 'devUnlocked'), '② 合言葉で解錠される');
   await startGame(pg);

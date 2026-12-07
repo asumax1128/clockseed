@@ -44,7 +44,7 @@ const { chromium } = require('playwright');
   // ===== ① 版 =====
   {
     const pg = await boot('1');
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.50', '① タイトルは Ver. 1.50');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.51', '① タイトルは Ver. 1.51');
     const s = await save(pg);
     ok(s.saveVersion === 26 && s.quests && Array.isArray(s.quests.order) && s.quests.tower === 0 && s.quests.ceremony === 0 && s.quests.stats.fish === 0 && s.quests.stats.drill === 0, '① セーブ v26・quests の形', s.saveVersion);
     ok(JSON.stringify(s.qdecor) === '{}' && Array.isArray(s.qrecipe) && s.qrecipe.length === 0, '① qdecor・qrecipe は空');
@@ -252,7 +252,7 @@ const { chromium } = require('playwright');
     ok(st.stats.fish === 0 && st.stats.drill === 0 && st.stats.harvest.wheat === 3 && !('zzz' in st.stats.harvest), '⑪ カウンタは0以上の整数・知らない品目は捨てる');
     ok(st.tower === 1 && st.ceremony === 0, '⑪ tower は3本柱で届く段階（Lv6・1束・1人＝段階1）より大きくしない・式典は段階5の前に立たない', st.tower, st.ceremony);
     const tw = await Q(pg, 'tower');
-    ok(tw.reach === 1 && tw.stages.length === 5 && tw.stages.map(x => x.lv).join() === '6,9,12,15,18' && tw.stages.map(x => x.bundles).join() === '1,2,3,5,6' && tw.stages.map(x => x.residents).join() === '1,3,7,14,all', '⑪ TOWER_STAGES の表（設計書 §1-2）と段階1の判定', tw.reach);
+    ok(tw.reach === 1 && tw.stages.length === 5 && tw.stages.map(x => x.lv).join() === '6,9,12,14,15' && tw.stages.map(x => x.bundles).join() === '1,2,3,5,6' && tw.stages.map(x => x.residents).join() === '1,3,7,14,all', '⑪ TOWER_STAGES の表（設計書 §1-2。Ver. 1.51 で段階4・5 の町Lv を 14・15 に）と段階1の判定', tw.reach);
     await pg.context().close();
   }
 

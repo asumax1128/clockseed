@@ -29,7 +29,7 @@ const { chromium } = require('playwright');
   await pg.goto(url); await pg.waitForTimeout(600);
 
   // ===== ① データ =====
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.50', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.51', '① タイトルは Ver. 1.41');
   const C = await H('constants');
   ok(C.BUILDINGS.apiary && C.BUILDINGS.apiary.unlockLv === 9 && C.BUILDINGS.apiary.cost === 4000, '① 養蜂場は町Lv9・4000G', JSON.stringify(C.BUILDINGS.apiary));
   ok(C.BUILDINGS.orchard && C.BUILDINGS.orchard.unlockLv === 10 && C.BUILDINGS.orchard.cost === 5000, '① 果樹園は町Lv10・5000G', JSON.stringify(C.BUILDINGS.orchard));

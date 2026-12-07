@@ -282,7 +282,14 @@
   .spbtns .tp-entry{background:#e0f5ea}.spbtns .tp-entry b{font-size:13px;line-height:1.25}
   .spbtns .fxf-entry{background:#e8e4ff}
   #tradeHud{padding:6px 10px;font-size:13px}#tradeHud.locked{opacity:.6;font-size:11px}
-  #roadHud,#moveHud,#fenceHud,#bridgeHud,#editHud,#buildHud,#questHud{padding:6px 10px;font-size:13px}
+  #roadHud,#moveHud,#fenceHud,#bridgeHud,#editHud,#buildHud,#questHud,#towerHud{padding:6px 10px;font-size:13px}
+  #towerHud{position:relative}#towerHud>span{display:flex;align-items:center;gap:3px}#towerHudImg{height:18px;width:auto;image-rendering:pixelated}   /* Ver. 1.51：時計塔の復活（小さな塔＋段階） */
+  #towerHudBadge{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:#e8452c;color:#fff;font-size:11px;font-weight:bold;text-align:center;pointer-events:none}
+  .twhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:2px 0 6px}.twhead b{font-size:16px}
+  #twCanvas{display:block;margin:4px auto 8px;image-rendering:pixelated;width:120px;height:auto}#twCanvas.flash{animation:twflash 1.2s ease-out}@keyframes twflash{0%{filter:brightness(2.2) drop-shadow(0 0 12px #ffe680)}100%{filter:none}}
+  .twbar{display:flex;align-items:center;gap:8px;margin:4px 0}.twbar span{flex:0 0 6.5em;font-weight:bold}.twbar i{flex:1 1 auto;height:12px;border:2px solid #5a3a22;border-radius:4px;background:#f3e6c8;position:relative;overflow:hidden}.twbar i u{position:absolute;inset:0 auto 0 0;background:#e0aa40}.twbar em{flex:0 0 auto;font-style:normal;min-width:5.5em;text-align:right}
+  .twnext{margin:8px 0 4px;padding:6px 8px;border:2px dashed #b9a37f;border-radius:6px}.twnext .short{color:#b8321a;font-weight:bold}.twnext .okk{color:#3f8a4a;font-weight:bold}
+  #twRepair{display:block;margin:8px auto 2px;min-width:12em}#twRepair:disabled{opacity:.45;cursor:default}
   .qrow{display:flex;gap:10px;align-items:flex-start;margin:6px 0}.qface{width:64px;height:64px;image-rendering:pixelated;flex:0 0 auto;border:2px solid #5a3a22;background:#fff6e0;border-radius:4px}
   .qtalk{background:#fff6e0;border:2px solid #5a3a22;border-radius:6px;padding:6px 10px;flex:1 1 auto}.qtalk b{display:block}.qtalk small{display:block;opacity:.7;font-size:11px}.qtalk p{margin:4px 0}
   .qgot{font-weight:bold;color:#3f6a2a}.qpick{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.qpick button{display:flex;align-items:center;gap:4px}
@@ -448,7 +455,7 @@
     #dexHud{order:6;flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:13px}
     #gachaHud{order:7;flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:13px}
     #tradeHud{order:8;flex:0 1 auto;min-width:0;min-height:40px;padding:2px 8px;font-size:12px;white-space:normal;line-height:1.15;text-align:center}#tradeHud.locked{font-size:10px}
-    #roadHud,#moveHud,#fenceHud,#bridgeHud,#editHud,#buildHud,#questHud{flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:12px}
+    #roadHud,#moveHud,#fenceHud,#bridgeHud,#editHud,#buildHud,#questHud,#towerHud{flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:12px}
     #tradeHud .tlk{display:block;font-size:9px;opacity:.85}
     #drillHud img,#dexHud img,#gachaHud img{width:16px;height:16px}#drillHud span,#dexHud span,#gachaHud span{gap:2px}
     #logLine{order:8;flex:1 1 100%;max-width:none;min-width:0;min-height:40px;font-size:13px;padding:2px 10px}
@@ -498,7 +505,7 @@
   @media (max-height:520px) and (min-width:601px){
     #topBrk{display:block;order:5;flex:1 1 100%;height:0}
     #town{order:1}#gold{order:2}#warehouse{order:3;flex:1 1 0}#sndBtns{order:4}
-    #drillHud{order:6;flex:0 0 auto}#dexHud{order:7}#gachaHud{order:8}#tradeHud{order:9}#editHud{order:9}#buildHud{order:9}#questHud{order:9}#logLine{order:10;flex:1 1 0}
+    #drillHud{order:6;flex:0 0 auto}#dexHud{order:7}#gachaHud{order:8}#tradeHud{order:9}#editHud{order:9}#buildHud{order:9}#questHud{order:9}#towerHud{order:9}#logLine{order:10;flex:1 1 0}
     #palette .tool small{display:none}#palette .tool{min-height:42px;padding:2px 10px 2px 6px}
     #tutBar{padding:3px 8px 3px 10px;font-size:13px}
     #zoomBtns{flex-direction:row}
@@ -506,7 +513,7 @@
   }
   /* PC横画面：チュートリアルの案内を大きく表示（2026-12-03 福山の指摘。スマホでは気にならないので広い画面だけ） */
   @media (min-width:601px) and (min-height:521px){   /* Ver. 1.49：おねがい帳は上の帯の行に収める（住人の有無で世界の位置・大きさが変わらない） */
-    #questHud{padding:1px 10px}
+    #questHud,#towerHud{padding:1px 10px}
     #subHud.qOn #logLine{flex-basis:calc(220px - var(--qw,126px));min-width:0}
   }
   @media (min-width:1200px) and (min-height:700px){
@@ -683,6 +690,7 @@
     <button id="editHud" class="pix" aria-pressed="false" title="町の編集（道づくり・柵・引越し）"><span>編集</span></button>
     <button id="buildHud" class="pix" title="施設の建設（建てられる施設の一覧から場所を選んで建てる）"><span>建設</span></button>
     <button id="questHud" class="pix" style="display:none" title="おねがい帳（住人から引き受けた話）"><span>おねがい帳 <span id="questHudNum">0/3</span></span></button>
+    <button id="towerHud" class="pix" style="display:none" title="時計塔の復活（修復の進み具合）"><span><img id="towerHudImg" alt=""><span id="towerHudNum">0/5</span></span><b id="towerHudBadge" style="display:none">！</b></button>
     <button id="logLine" class="pix" title="最近の出来事（タップで履歴）"><span class="lgi">▸</span><span id="logText">出来事がここに流れます</span></button>
     <span id="sndBtns"><button id="bgmBtn" class="pix sndbtn" aria-pressed="true" title="BGM（音楽）のオン・オフ">♪ BGM</button><button id="seBtn" class="pix sndbtn" aria-pressed="true" title="効果音のオン・オフ">♬ <span class="sfull">効果音</span><span class="sshort">SE</span></button></span>
   </div>
@@ -744,6 +752,10 @@
 <div id="qlogPanel" class="overlay"><div class="box pix">
   <div class="panelhd"><b>おねがい帳</b><button id="qlogClose" aria-label="閉じる">×</button></div>
   <div id="qlogBody"></div>
+</div></div>
+<div id="towerPanel" class="overlay"><div class="box pix">
+  <div class="panelhd"><b>時計塔の復活</b><button id="towerClose" aria-label="閉じる">×</button></div>
+  <div id="towerBody"></div>
 </div></div>
 <div id="objPanel" class="overlay"><div class="box pix">
   <div class="panelhd"><b id="objTitle">家</b><button id="objClose" aria-label="閉じる">×</button></div>
@@ -835,7 +847,7 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.50</div>
+  <div class="tver">Ver. 1.51</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -3037,13 +3049,13 @@
   const QUEST_STAT_KEYS = ['fish', 'drill'];            // 体験型のカウンタ（増えるだけ）。ほかに harvest:作物・craft:品目
   const QD_NAMES = { qd01: 'ハルじいの古い懐中時計', qd02: '町の絵のイーゼル', qd03: '大工の作業台', qd04: '古い地球儀',   // クエスト限定の飾り（ガチャの飾りとは別。魅力には数えない）
                     qd05: 'パラソルのテーブル', qd06: '手回しオルガン', qd07: '赤い郵便ポスト', qd08: '時計塔の顔出し看板' };   // Ver. 1.50：8種（2話目の報酬。町に置ける）
-  // 塔の5段階（判定だけ。修復の実行とパネルは P4）。residents：'all'＝いま町にいる住人の全員
+  // 塔の5段階。residents：'all'＝いま町にいる住人の全員。Ver. 1.51：段階4 を Lv15→14、段階5 を Lv18→15 に（2026-12-07 決定）。修復は進み具合パネルから（段階5 と式典は P5）
   const TOWER_STAGES = [
     { name: '文字盤', lv: 6, bundles: 1, residents: 1 },
     { name: '振り子', lv: 9, bundles: 2, residents: 3 },
     { name: '歯車', lv: 12, bundles: 3, residents: 7 },
-    { name: '針', lv: 15, bundles: 5, residents: 14 },
-    { name: '鐘', lv: 18, bundles: 6, residents: 'all' },
+    { name: '針', lv: 14, bundles: 5, residents: 14 },
+    { name: '鐘', lv: 15, bundles: 6, residents: 'all' },
   ];
   // 話の型：deliver（お届け）／riddle（なぞなぞ品）／show（見せて）／stat（町で体験）／letter（手紙のリレー）
   // req：「！」を出す前提（item＝注文に出せる品、museum＝博物館が建っている、fish＝釣りが開いている、res＝相手の住人が町にいる）
@@ -5114,6 +5126,7 @@
     rows.push(body('a'.repeat(18), 'BBBB'), body('B'.repeat(18), 'nnnn'));
     rows.push(brick(), brick(), brick());
     // 小窓2つ
+    const winTop = rows.length;   // Ver. 1.51：段階3 の歯車を窓の中に描く
     const WIN = ['.mmm.', 'mvivm', 'mvvvm', 'mivvm', 'mvvvm', 'mmmmm', 'BaaaB'];
     for (const wr of WIN) rows.push(overlay(overlay(brick(), wr, 4 + 2), wr, 4 + 11));
     rows.push(brick(), brick(), brick());
@@ -5127,7 +5140,7 @@
     rows.push('m' + 'a'.repeat(21) + 'B'.repeat(7) + 'm');
     rows.push('m' + 'b'.repeat(21) + 'n'.repeat(7) + 'm');
     rows.push('m'.repeat(TW));
-    return { rows, faceCx: 4 + 1 + 7, faceCy: faceTop + 7 };
+    return { rows, faceCx: 4 + 1 + 7, faceCy: faceTop + 7, winTop, winX: [4 + 2, 4 + 11] };
   })();
   SPR_SRC.tower = TOWER.rows;
 
@@ -6663,7 +6676,7 @@
   {
     const s = SPR.tower, x = LAYOUT.tower.x - (s.width >> 1), y = LAYOUT.tower.y - s.height;
     statics.push({ y: LAYOUT.tower.y, shadow: [LAYOUT.tower.x + 3, LAYOUT.tower.y - 1, 19, 5],
-      draw: c => { c.drawImage(s, x, y); drawTowerGears(c, x + TOWER.faceCx, y + TOWER.faceCy); drawClockHands(c, x + TOWER.faceCx, y + TOWER.faceCy); } });
+      draw: c => { const k = towerStage(); c.drawImage(s, x, y); drawTowerStage(c, x, y, k); drawTowerGears(c, x + TOWER.faceCx, y + TOWER.faceCy); if (k >= 4) drawClockHands(c, x + TOWER.faceCx, y + TOWER.faceCy, true); drawTowerFx(c, x, y); } });   // Ver. 1.51：修復の段階で見た目が変わる（針は段階4から・止まったまま）
   }
   // 鉱山（Ver. 1.47：最初から岩山の麓。丘の鉱山・引っ越しは廃止）。主役は小さな坑口＋櫓小屋＋線路（人の営み）。整備で見た目が育つ：
   // 整備前＝試掘の小屋と小さな坑口／第1段＝櫓小屋と短い線路／第2段＝線路の延長・資材・トロッコ／第3段＝洞窟の口（1マス級、梁と柱の枠）
@@ -7003,11 +7016,50 @@
     for (let k = 0; k < 6; k++) { const an = rot * .4 + k * 1.05, rr = 13 + 4 * Math.sin(p * 9 + k); if (Math.sin(p * 24 + k * 2) > 0) { c.fillStyle = '#fff6c8'; const X = Math.round(cx + Math.cos(an) * rr), Y = Math.round(cy + Math.sin(an) * rr); c.fillRect(X - 1, Y, 3, 1); c.fillRect(X, Y - 1, 1, 3); } }
     c.globalAlpha = 1;
   }
-  function drawClockHands(c, cx, cy) {
-    const d = new Date(), sp = spinP(), e = sp < 0 ? 0 : spinEase(sp);
+  // Ver. 1.51：時計塔の修復の段階（state.quests.tower）。段階0：文字盤が汚れて数字が読めない・針なし／1：汚れが落ちて目盛りが読める／2：振り子が戻る（揺れない）／3：窓から歯車が見える／4：長針と短針が戻る（止まったまま）
+  const towerStage = () => (state.quests && !visit ? state.quests.tower || 0 : 0);
+  let towerFx = null;                                   // 修復の瞬間の光（{ t0 }）
+  function drawTowerStage(c, x, y, k) {                 // x, y：塔の絵の左上（世界の座標でも、パネルの絵でも同じ）
+    const cx = x + TOWER.faceCx, cy = y + TOWER.faceCy;
+    if (k < 1) {                                        // 汚れ：決まった模様のしみ（毎フレーム同じ）
+      const r = hash2(7, 3, 51);
+      for (let n = 0; n < 26; n++) { const dx = Math.floor(r() * 13) - 6, dy = Math.floor(r() * 13) - 6; if (dx * dx + dy * dy > 30) continue;
+        c.fillStyle = ['#a8936a', '#8f7a52', '#b9a57c'][n % 3]; c.fillRect(cx + dx, cy + dy, n % 4 ? 1 : 2, 1); }
+      c.fillStyle = '#7a6440'; c.fillRect(cx - 5, cy + 3, 3, 1); c.fillRect(cx + 2, cy - 4, 2, 1);
+    } else {                                            // 目盛り：12か所（12・3・6・9 は2ドット）
+      for (let h = 0; h < 12; h++) { const a = h * Math.PI / 6, px0 = cx + Math.round(5 * Math.sin(a)), py0 = cy - Math.round(5 * Math.cos(a));
+        c.fillStyle = h % 3 ? PAL.F : PAL.m; c.fillRect(px0, py0, 1, 1);
+        if (!(h % 3)) c.fillRect(cx + Math.round(4 * Math.sin(a)), cy - Math.round(4 * Math.cos(a)), 1, 1); }   // 12・3・6・9 は内側にもう1ドット
+    }
+    if (k >= 2) {                                       // 振り子：文字盤の下の縦長の窓に、止まった振り子
+      const sx = cx - 2, sy = cy + 9, sh = 13;
+      c.fillStyle = PAL.m; c.fillRect(sx - 1, sy - 1, 7, sh + 2);
+      c.fillStyle = '#2a1c12'; c.fillRect(sx, sy, 5, sh);
+      c.fillStyle = '#c8962e'; c.fillRect(cx, sy, 1, sh - 4);
+      c.fillStyle = '#e8c050'; c.fillRect(cx - 1, sy + sh - 4, 3, 3); c.fillStyle = '#fff2b0'; c.fillRect(cx - 1, sy + sh - 4, 1, 1);
+    }
+    if (k >= 3) {                                       // 歯車：左右の小窓の中に、かみ合った歯車
+      for (const wx of TOWER.winX) { const gx = x + wx + 2, gy = y + TOWER.winTop + 2;
+        c.fillStyle = '#6a4216'; c.fillRect(gx - 1, gy - 1, 3, 3);
+        c.fillStyle = '#e0aa40'; c.fillRect(gx - 1, gy, 3, 1); c.fillRect(gx, gy - 1, 1, 3);
+        c.fillStyle = '#f0c860'; c.fillRect(gx - 1, gy - 1, 1, 1); c.fillRect(gx + 1, gy + 1, 1, 1);
+        c.fillStyle = '#2a1c12'; c.fillRect(gx, gy, 1, 1);
+        c.fillStyle = '#c88a2a'; c.fillRect(gx - 1, gy + 2, 2, 1); c.fillRect(gx + 1, gy + 3, 1, 1); }
+    }
+  }
+  function drawTowerFx(c, x, y) {                       // 修復の瞬間：塔が光る（2.4秒）
+    if (!towerFx) return; const el = performance.now() / 1000 - towerFx.t0; if (el > 2.4) { towerFx = null; return; }
+    const a = Math.min(1, el * 4) * Math.max(0, 1 - el / 2.4), cx = x + (SPR.tower.width >> 1), cy = y + TOWER.faceCy + 10, R = 30 + el * 14;
+    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a;
+    const g = c.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, 'rgba(255,236,150,.95)'); g.addColorStop(1, 'rgba(255,220,120,0)');
+    c.fillStyle = g; c.fillRect(cx - R, cy - R, R * 2, R * 2);
+    for (let n = 0; n < 8; n++) { const an = n / 8 * Math.PI * 2 + el, rr = 10 + el * 22; c.fillStyle = '#fff6c8'; c.fillRect(Math.round(cx + Math.cos(an) * rr), Math.round(cy + Math.sin(an) * rr * .8), 2, 2); }
+    c.restore();
+  }
+  function drawClockHands(c, cx, cy, frozen) {      // Ver. 1.51：frozen＝止まった時刻（10:10）のまま。時短の歯車の演出のあいだだけ回る
+    const d = frozen ? new Date(2000, 0, 1, 10, 10, 0) : new Date(), sp = spinP(), e = sp < 0 ? 0 : spinEase(sp);
     const m = d.getMinutes() + d.getSeconds() / 60 + e * 60 * (towerSpin ? towerSpin.turns : 0), h = (d.getHours() % 12) + (d.getMinutes() + d.getSeconds() / 60) / 60 + e * 12;
-    c.fillStyle = PAL.F;
-    for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; c.fillRect(cx + Math.round(5 * Math.sin(a)), cy - Math.round(5 * Math.cos(a)), 1, 1); }
+    if (!frozen) { c.fillStyle = PAL.F; for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; c.fillRect(cx + Math.round(5 * Math.sin(a)), cy - Math.round(5 * Math.cos(a)), 1, 1); } }   // 塔では文字盤の目盛りは drawTowerStage が描く
     const end = (a, L) => [cx + Math.round(L * Math.sin(a)), cy - Math.round(L * Math.cos(a))];
     c.fillStyle = PAL.m;
     pixLine(c, cx, cy, ...end(m / 60 * 2 * Math.PI, 6));
@@ -7688,9 +7740,12 @@
     drawMoveTags();
     drawDistrictTag();
     { const on = questOn() && state.quests.order.some(rid => QUEST_DATA[rid]), qh = $('questHud');   // Ver. 1.49：おねがい帳（話のある住人が町にいるときだけ）
-      if (on !== (qh.style.display !== 'none')) { qh.style.display = on ? '' : 'none'; $('subHud').classList.toggle('qOn', on); }
+      const th = $('towerHud');
+      if (on !== (qh.style.display !== 'none')) { qh.style.display = on ? '' : 'none'; th.style.display = on ? '' : 'none'; $('subHud').classList.toggle('qOn', on); }
       if (on) { const t = questActiveN() + '/' + QUEST_ACTIVE_MAX; if ($('questHudNum').textContent !== t) $('questHudNum').textContent = t;
-        const qw = qh.offsetWidth + 14 + 'px'; if (questHudW !== qw) { questHudW = qw; $('subHud').style.setProperty('--qw', qw); } } }   // 帯の折り返しを Ver. 1.48 と同じにする（ボタンの幅＋すき間を出来事欄から差し引く）
+        const tt = towerStage() + '/' + TOWER_STAGES.length; if ($('towerHudNum').textContent !== tt) $('towerHudNum').textContent = tt;   // Ver. 1.51：時計塔のボタン（段階と「！」）
+        const bd = towerCanRepair(); if (bd !== ($('towerHudBadge').style.display !== 'none')) $('towerHudBadge').style.display = bd ? '' : 'none';
+        const qw = qh.offsetWidth + 14 + th.offsetWidth + 6 + 'px'; if (questHudW !== qw) { questHudW = qw; $('subHud').style.setProperty('--qw', qw); } } }   // Ver. 1.51：時計塔のボタンの幅＋すき間も出来事欄から差し引く（「！」は絵の上に重ねるので幅は変わらない）   // 帯の折り返しを Ver. 1.48 と同じにする（ボタンの幅＋すき間を出来事欄から差し引く）
     { const off = !!visit || tutActive(); if (off !== roadBtnOff) { roadBtnOff = off; $('roadHud').disabled = off; } if (off && roadMode) setRoadMode(false); if (off !== moveBtnOff) { moveBtnOff = off; $('moveHud').disabled = off; } if ((!!visit || (tutActive() && !plotBuildTut)) && moveMode) setMoveMode(false); if (off !== fenceBtnOff) { fenceBtnOff = off; $('fenceHud').disabled = off; } if (off && fenceMode) setFenceMode(false); if (off !== bridgeBtnOff) { bridgeBtnOff = off; $('bridgeHud').disabled = off; } if (off && bridgeMode) setBridgeMode(false); if ((!!visit || tutActive()) && plantMode) setPlantMode(null); if (off !== editBtnOff) { editBtnOff = off; $('editHud').disabled = off; } if (off && editBarOpen) setEditBar(false); const offB = !!visit || (tutActive() && !tutPlotBuildGuide()); if (offB !== buildBtnOff) { buildBtnOff = offB; $('buildHud').disabled = offB; } if (offB && $('buildPanel').style.display === 'flex') $('buildPanel').style.display = 'none'; }   // 拡張41：チュートリアルの畑づくり案内の間は、建設ボタンとパネルを開ける   // 見学中・チュートリアル中は道づくり・引越し・柵モードできない
 
     watchEvents(t);                                    // 出来事のログ（お手伝いの自動受け取りより先に見る）
@@ -8514,7 +8569,7 @@
     return v;
   }
   function enterVisit(d) {
-    for (const id of ['tradePanel', 'popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'decorStorePanel', 'buildPanel', 'questPanel', 'qlogPanel']) $(id).style.display = 'none';
+    for (const id of ['tradePanel', 'popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'decorStorePanel', 'buildPanel', 'questPanel', 'qlogPanel', 'towerPanel']) $(id).style.display = 'none';
     setRoadMode(false); setMoveMode(false);
     ds = null; selected = null; selectedV = null; mode = null;
     visit = { real: state, data: d, cam: Object.assign({}, cam) };
@@ -9774,7 +9829,7 @@
     if (on) setEditBar(false);
     document.body.classList.toggle('fencemode', on); $('fenceBar').style.display = on ? 'flex' : 'none'; $('fenceHud').setAttribute('aria-pressed', String(on));
     if (on) {
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'questPanel', 'qlogPanel', 'museumPanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
       barSay('fence', '草地をなぞって柵を仮置き → 指を離したら「置く」で確定（1マス木材×1）。自分の柵をなぞると片付けます（無料・すぐ）');
     } else toast('柵モードを終わりました', 1800);
@@ -9838,7 +9893,7 @@
     if (on) setEditBar(false);
     document.body.classList.toggle('bridgemode', on); $('bridgeBar').style.display = on ? 'flex' : 'none'; $('bridgeHud').setAttribute('aria-pressed', String(on));
     if (on) {
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'questPanel', 'qlogPanel', 'museumPanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
       renderBridgeMats(); bridgeTip();
       barSay('bridge', '川のマスをタップ（なぞる）で橋を架けます（' + BRIDGE_MATS[bridgeMat].name + '・1マス ' + BRIDGE_MATS[bridgeMat].itemName + '×1）');
@@ -9884,7 +9939,7 @@
       setRoadMode(false); setFenceMode(false); setBridgeMode(false); setMoveMode(false);
       pendDrop(); plantMode = { sp }; plStroke = null;
       $('plantBar').style.display = 'flex';
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'questPanel', 'qlogPanel', 'museumPanel', 'buildPanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel', 'buildPanel']) { $(id).style.display = 'none'; }
       plantBarUpdate();
       barSay('plant', '草地をなぞって' + TREE_SP[sp].name + 'を仮置き → 指を離したら「植える」で確定（お金はその時に払います）');
       return true;
@@ -10080,7 +10135,7 @@
     if (on) setEditBar(false);
     document.body.classList.toggle('movemode', on); $('moveBar').style.display = on ? 'flex' : 'none'; $('moveHud').setAttribute('aria-pressed', String(on));
     if (on) {
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'questPanel', 'qlogPanel', 'museumPanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
       barSay('move', '動かしたい加工施設・家・木・飾り・畑・柵をタップしてください');
     } else toast(wasBuild === 'fac' ? '建設をやめました（お金は減っていません）' : wasBuild === 'plot' ? '畑づくりをやめました（お金は減っていません）' : '引越しモードを終わりました', 1800);
@@ -10645,6 +10700,56 @@
     body.querySelectorAll('[data-qquit]').forEach(b => b.onclick = () => { questQuit(b.dataset.qquit); renderQlog(); });
   }
   $('questHud').onclick = () => { if (!questOn()) return; renderQlog(); $('qlogPanel').style.display = 'flex'; };
+  // ---------- Ver. 1.51：時計塔の復活（進み具合パネル・修復） ----------
+  function towerCanRepair() {                         // 次の段階が、修復できるか（段階5 と式典は P5）
+    const Q = state.quests; if (!questOn() || !Q) return false;
+    const k = Q.tower || 0; return k < TOWER_STAGES.length - 1 && towerStageMet(state, k + 1);
+  }
+  function towerPanelData() {                         // パネルの表示値（数は towerCounts・towerStageMet から。二重に持たない）
+    const Q = state.quests || freshQuests(), c = towerCounts(state), k = Q.tower || 0, G = TOWER_STAGES[TOWER_STAGES.length - 1], N = TOWER_STAGES[k] || null;
+    const needRes = S => (S.residents === 'all' ? c.total : S.residents);
+    const short = N ? { lv: Math.max(0, N.lv - c.lv), bundles: Math.max(0, N.bundles - c.bundles), residents: Math.max(0, needRes(N) - c.done) } : null;
+    if (N && N.residents === 'all' && c.total === 0) short.residents = Math.max(1, short.residents);
+    return { stage: k, max: TOWER_STAGES.length, name: k ? TOWER_STAGES[k - 1].name : '',
+      bars: [{ key: 'lv', label: '町の発展', cur: c.lv, goal: G.lv }, { key: 'bundles', label: '博物館', cur: c.bundles, goal: G.bundles }, { key: 'residents', label: '住人の幸せ', cur: c.done, goal: c.total }],
+      next: N ? { k: k + 1, name: N.name, lv: N.lv, bundles: N.bundles, residents: needRes(N), all: N.residents === 'all', short, met: towerStageMet(state, k + 1) } : null,
+      canRepair: towerCanRepair(), ceremonyNext: k === TOWER_STAGES.length - 1, reach: towerReach(state) };
+  }
+  function towerPic(k, scale = 2) {                   // 段階 k の塔の絵（パネル用・検品用）
+    const sp = SPR.tower, cv = document.createElement('canvas'); cv.width = sp.width * scale; cv.height = sp.height * scale;
+    const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.scale(scale, scale); c.drawImage(sp, 0, 0); drawTowerStage(c, 0, 0, k);
+    if (k >= 4) drawClockHands(c, TOWER.faceCx, TOWER.faceCy, true);
+    return cv;
+  }
+  function renderTowerPanel(flash) {
+    const D = towerPanelData(), pct = (a, b) => (b > 0 ? Math.max(0, Math.min(100, Math.round(a / b * 100))) : 0);
+    let h = '<div class="twhead"><b>' + (D.stage ? '段階 ' + D.stage + '/' + D.max + '「' + D.name + '」' : 'まだ修復していません（段階 0/' + D.max + '）') + '</b>'
+      + (D.stage >= D.max - 1 ? '<span>あとは鐘だけ</span>' : '') + '</div><div id="twPicWrap"></div>';
+    for (const b of D.bars) h += '<div class="twbar"><span>' + b.label + '</span><i><u style="width:' + pct(b.cur, b.goal) + '%"></u></i><em>'
+      + (b.key === 'lv' ? 'Lv' + b.cur + ' / ' + b.goal : b.key === 'bundles' ? b.cur + ' / ' + b.goal + ' 束' : b.cur + ' / ' + b.goal + ' 人') + '</em></div>';
+    if (D.next) {
+      const N = D.next, S = N.short, lack = [S.lv ? 'Lv' + S.lv : '', S.bundles ? S.bundles + '束' : '', S.residents ? S.residents + '人' : ''].filter(Boolean);
+      h += '<div class="twnext">つぎの段階「' + N.name + '」：Lv' + N.lv + '・' + N.bundles + '束・' + (N.all ? '住人の全員（' + N.residents + '人）' : N.residents + '人')
+        + (lack.length ? ' ── <span class="short">あと ' + lack.join('・') + '</span>' : ' ── <span class="okk">そろいました</span>') + '</div>';
+      h += D.ceremonyNext ? '<button id="twRepair" class="tool pix" disabled>つぎは式典（近日）</button>'
+        : '<button id="twRepair" class="tool pix"' + (D.canRepair ? '' : ' disabled') + '>「' + N.name + '」を修復する</button>';
+    }
+    $('towerBody').innerHTML = h;
+    const cv = towerPic(D.stage); cv.id = 'twCanvas'; if (flash) cv.classList.add('flash'); $('twPicWrap').appendChild(cv);
+    if ($('twRepair') && !D.ceremonyNext) $('twRepair').onclick = () => { towerRepair(); };
+  }
+  function towerRepair() {                            // ［修復する］：tower を1つ上げてすぐ保存（品物・ゴールドは使わない）
+    if (!towerCanRepair()) return false;
+    const Q = state.quests; Q.tower = (Q.tower || 0) + 1; save(); hudSig = '';
+    towerFx = { t0: performance.now() / 1000 }; sfx('levelup'); setTimeout(() => sfx('bell'), 650);
+    toast('時計塔の「' + TOWER_STAGES[Q.tower - 1].name + '」を修復しました（段階 ' + Q.tower + '/' + TOWER_STAGES.length + '）', 3200);
+    if ($('towerPanel').style.display !== 'none') renderTowerPanel(true);
+    return true;
+  }
+  try { $('towerHudImg').src = SPR.tower.toDataURL(); } catch (e) {}
+  $('towerHud').onclick = () => { if (!questOn()) return; renderTowerPanel(); $('towerPanel').style.display = 'flex'; };
+  $('towerClose').onclick = () => { $('towerPanel').style.display = 'none'; };
+  $('towerPanel').onclick = e => { if (e.target === $('towerPanel')) $('towerPanel').style.display = 'none'; };
   $('qlogClose').onclick = () => { $('qlogPanel').style.display = 'none'; };
 
   function hitObj(sx, sy) {                               // 拡張15：通常時のタップ判定（家・木・飾りだけ。施設は専用パネルがある）
@@ -11209,7 +11314,8 @@
       houseScreen: hid => { const o = statics.find(q => q.house && q.id === hid); return o ? scr(o.fx, o.fy - (o.h >> 1)) : null; },
       advanceDay: (n = 1) => { qDayOff += n * 864e5; hudSig = ''; return questDay(); }, day: () => questDay(),
       stat: k => statVal(k), bump: (k, n) => { questStat(k, n); save(); return statVal(k); },
-      tower: () => ({ reach: towerReach(state), counts: towerCounts(state), stages: TOWER_STAGES }), sync: () => syncResidents(),
+      tower: () => ({ reach: towerReach(state), counts: towerCounts(state), stages: TOWER_STAGES, tower: (state.quests || {}).tower || 0, panel: towerPanelData() }), sync: () => syncResidents(),
+      towerRepair: () => towerRepair(), towerPicURL: (k, sc = 4) => towerPic(k, sc).toDataURL(), towerPicSig: k => { const cv = towerPic(k, 1), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let h = 2166136261; for (let i = 0; i < d.length; i++) { h ^= d[i]; h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); },   // Ver. 1.51：検品用（段階の絵の指紋）
       data: () => Object.fromEntries(Object.entries(QUEST_DATA).map(([rid, D]) => [rid, { name: D.name, face: D.face, ep2: D.ep2, ep3: D.ep3,
         eps: D.eps.map(q => ({ title: q.title, type: q.type, items: questItemsOf(q), need: q.need, answer: q.answer, stat: q.stat, n: q.n, museum: q.museum, have: q.have, donated: q.donated, to: q.to,
           lines: [].concat(q.offer, q.wait, q.done, q.wrong || []) })) }])),   // Ver. 1.50：検品用（全員の話の型・使う品・報酬）

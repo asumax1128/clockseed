@@ -131,7 +131,7 @@ log('--- 敷けない場所 ---');
   ok((await R(pg,'ok')).every(k=>{const [x,y]=k.split(',').map(Number);return !road.main.includes(k)&&!(x>=1&&x<=5&&y>=5&&y<=8);}),'[敷ける場所] 敷けるとされたマスに、既存の道・広場は含まれない（'+(await R(pg,'ok')).length+' マス）');
   await pg.context().close();
   // 開いていない区画・開いた区画
-  const p9=await boot(base(4000,{gold:1000}));await p9.locator('#editHud').click();await p9.waitForTimeout(120);await p9.locator('#roadHud').click();await p9.waitForTimeout(200);
+  const p9=await boot(base(3410,{gold:1000}));await p9.locator('#editHud').click();await p9.waitForTimeout(120);await p9.locator('#roadHud').click();await p9.waitForTimeout(200);
   const x9=await H(p9,'ext3'),E=x9.open[0],N=x9.next;
   const eastGrass=await p9.evaluate(([E])=>{const ok=new Set(window.__clockseed.road.ok());for(let y=E.rect.y0;y<E.rect.y1;y++)for(let x=E.rect.x0;x<E.rect.x1;x++)if(ok.has(x+','+y))return [x,y];return null;},[E]);
   ok(!!eastGrass,'[新区画] 開いた東の区画の草地は敷ける（例：'+eastGrass+'）');
@@ -162,7 +162,7 @@ log('--- 取り除く ---');
   ok(s.roads.length===0&&s.gold===g0&&/取り除けません/.test(t),'[取り除けない] 最初からある道（石畳・畑の通路）は取り除けない：「'+t+'」');
   await pg.context().close();
   // 区画の道（Lv9）：Ver. 1.45 で区画の道は廃止。区画のデータに道が無いことを確かめる
-  const p9=await boot(base(4000,{gold:1000}));
+  const p9=await boot(base(3410,{gold:1000}));
   const E=(await H(p9,'ext3')).open[0];
   ok(!E.roads||E.roads.length===0,'[区画の道] Ver. 1.45：区画に自動の道は無い');await p9.context().close();
 }

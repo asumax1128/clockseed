@@ -173,7 +173,7 @@ log('--- v15 のセーブ ---');
     await pg.context().close();
   }
   // 読み込んだあと、さらに経験値が入ると、次のレベルへ
-  {const s2=base(9999);s2.saveVersion=15;s2.plots=Array(24).fill(null);const pg=await boot(s2);const a=await X(pg);await H(pg,'gainExp',need(12)-a.exp);await pg.waitForTimeout(500);const b2=await X(pg);
+  {const s2=base(need(11)+50);s2.saveVersion=15;s2.plots=Array(24).fill(null);const pg=await boot(s2);const a=await X(pg);await H(pg,'gainExp',need(12)-a.exp);await pg.waitForTimeout(500);const b2=await X(pg);
    ok(a.lv===11&&b2.lv===12&&b2.exp===need(12)&&b2.plots===plotsAt(12),'[上限超え] 読み込んだあと、続けて町経験値が入ると Lv11 → Lv12（畑 '+a.plots+' → '+b2.plots+'）');await pg.context().close();}
   // v16：新区画の畑の中身が残る（33番目＝西の区画の1番目の畑。拡張32の番号）
   const s=base(need(11));s.plots=Array(36).fill(null);s.plots[32]={crop:'carrot',plantedAt:T-1000,readyAt:T+200000};

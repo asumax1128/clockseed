@@ -39,7 +39,7 @@ const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])
     await ctx.close();
   }
   {
-    const { ctx, pg } = await boot(base(120));
+    const { ctx, pg } = await boot(base(180));
     const f = await R(pg, 'fences');
     ok(f.length === 40, '[生成・Lv3] 柵パーツは40個（東へ広がった輪）', f.length);
     ok(!(await R(pg, 'fenceAt', 20, 7)) && await R(pg, 'fenceAt', 20, 8), '[生成・Lv3] 東の門も開いている');

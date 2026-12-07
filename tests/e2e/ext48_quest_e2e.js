@@ -44,7 +44,7 @@ const { chromium } = require('playwright');
   // ===== ① 版 =====
   {
     const pg = await boot('1');
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.51', '① タイトルは Ver. 1.51');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.52', '① タイトルは Ver. 1.52');
     const s = await save(pg);
     ok(s.saveVersion === 26 && s.quests && Array.isArray(s.quests.order) && s.quests.tower === 0 && s.quests.ceremony === 0 && s.quests.stats.fish === 0 && s.quests.stats.drill === 0, '① セーブ v26・quests の形', s.saveVersion);
     ok(JSON.stringify(s.qdecor) === '{}' && Array.isArray(s.qrecipe) && s.qrecipe.length === 0, '① qdecor・qrecipe は空');
@@ -150,6 +150,7 @@ const { chromium } = require('playwright');
     await H(pg, 'camSet', fa.cx, fa.top - 14, 2); await pg.waitForTimeout(300);
     const fc = await H(pg, 'fishCenter'); await pg.mouse.click(fc.x, fc.y); await pg.waitForTimeout(350);
     await pg.locator('#fishGet_0').click(); await pg.waitForTimeout(200);
+    if (await pg.locator('#catchFx').count()) await pg.locator('#catchFx').click();   // Ver. 1.52：釣果の演出を閉じる
     await pg.locator('#fishClose').click().catch(() => {});
     ok((await Q(pg, 'stat', 'fish')) === f0 + 1 && (await Q(pg, 'mark', 'R11')) === 'ready', '⑥ 釣り上げるとカウンタ+1 で「♪」（魚の種類は問わない）', f0);
     e0 = await exp(pg);

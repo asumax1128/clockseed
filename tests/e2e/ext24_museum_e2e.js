@@ -34,7 +34,7 @@ const { chromium } = require('playwright');
   await setSave(s);
   await pg.goto(url); await pg.waitForTimeout(600);
 
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.51', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.52', '① タイトルは Ver. 1.41');
   const inf0 = await info();
   ok(inf0.total === 95 && inf0.cats.join() === '27,50,7,11', '① カタログは95品目（作物27・加工品50・素材7・魚11）', JSON.stringify(inf0.cats));
   ok(inf0.bundles.length === 6 && inf0.donated === 0 && !inf0.recipeOpen, '① バンドル6つ・登録0・フルコース未解放');

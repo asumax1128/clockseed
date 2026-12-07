@@ -2,7 +2,7 @@
 //  ① Ver. 1.41／魚10種・魚料理3品のデータ／魚も魚料理も注文に出ない
 //  ② 条件（季節・時間帯）の判定と、スポットごとの候補
 //  ③ 町Lv4では開かない／Lv5で開く
-//  ④ 竿を仕掛ける（30分・結果は仕掛けた時点で決まる）→引き上げて倉庫へ
+//  ④ 竿を仕掛ける（10分・結果は仕掛けた時点で決まる）→引き上げて倉庫へ
 //  ⑤ ヌシは倉庫に入らず記録される
 //  ⑥ キッチンで魚の塩焼きを作って受け取れる
 //  ⑦ 古いセーブ（fish 無し）でも初期状態で開ける
@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
 
   // ===== ① データと注文の除外 =====
   let [ctx, pg] = await boot(s => { s.townExp = 1100; s.buildings.kitchen = built(); });
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.51', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.52', '① タイトルは Ver. 1.41');
   const C = await H(pg, 'constants');
   ok(['shioyaki', 'kanroni', 'meuniere'].every(k => C.RECIPES[k] && C.RECIPES[k].building === 'kitchen'), '① 魚料理3品はキッチンのレシピ');
   ok(['dojou', 'oikawa', 'funa', 'wakasagi', 'koi', 'ayu', 'namazu', 'bass', 'nijimasu', 'unagi'].every(k => C.ITEMS[k] && C.ITEMS[k].price > 0), '① 魚10種が単価つきで登録されている');
@@ -63,7 +63,7 @@ const { chromium } = require('playwright');
   await pg.locator('#fishSet_1').click(); await pg.waitForTimeout(200);
   let s = await st(pg);
   const sp = s.fish.spots[1];
-  ok(sp && sp.at >= before + 29 * 60 * 1000 && sp.at <= Date.now() + 30 * 60 * 1000 && typeof sp.res === 'string', '④ 仕掛けると30分タイマーと結果が保存される');
+  ok(sp && sp.at >= before + 9 * 60 * 1000 && sp.at <= Date.now() + 10 * 60 * 1000 && typeof sp.res === 'string', '④ 仕掛けると10分タイマーと結果が保存される（Ver. 1.52：30分→10分）');
   ok((await pg.locator('#fishSet_1').count()) === 0, '④ 仕掛け中は二重に仕掛けられない');
   await pg.evaluate(() => { const sv = JSON.parse(localStorage.getItem('clockseed.save')); sv.fish.spots[1].at = Date.now() - 1000; sv.fish.spots[1].res = 'koi'; localStorage.setItem('clockseed.save', JSON.stringify(sv)); });
   await pg.goto(url); await pg.waitForTimeout(600);

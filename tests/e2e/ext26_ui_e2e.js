@@ -24,7 +24,7 @@ const { chromium } = require('playwright');
 
   // ===== PC =====
   let [ctx, pg] = await boot({ width: 1180, height: 820 }, 2800);   // Lv8
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.51', '① タイトルは Ver. 1.44');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.52', '① タイトルは Ver. 1.44');
   if (await pg.locator('#titleScreen').isVisible()) { await pg.evaluate(() => document.getElementById('titleContinue').click()); await pg.waitForTimeout(500); }
   // ② パレット1行
   const pal = await pg.evaluate(() => {

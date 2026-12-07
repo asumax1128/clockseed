@@ -118,6 +118,42 @@
   .tool.small{padding:5px 12px;font-size:15px}
 
   .overlay{position:fixed;inset:0;background:#2a1a1040;display:none;align-items:center;justify-content:center;z-index:10}
+  /* Ver. 1.52：時短→ドリルの案内 */
+  .sguide{border:2px solid #e9b949;background:#fff6d8;border-radius:6px;padding:6px 8px;margin:4px 0 6px;text-align:left}
+  .sguide b{display:block;color:#7a4b00}
+  .sguide small{display:block;color:var(--ink-soft)}
+  .sguide .sgq{display:flex;flex-wrap:wrap;gap:4px 10px;margin:3px 0;font-size:12px}
+  .sguide .sgq span{background:#fff;border-radius:4px;padding:0 5px}
+  .sguide .sgbtns{display:flex;gap:6px;margin-top:4px}
+  .dback{background:#fff6d8;border:1px solid #e9b949;border-radius:5px;padding:3px 8px;margin:4px 0;font-size:12px;color:#7a4b00}
+  .lvleft{display:block;font-style:normal;font-size:11px;font-weight:bold;color:#b25a00}
+  button.short small{color:#b25a00}
+  /* Ver. 1.52：釣果の演出 */
+  .catchfx{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#06141ccc;overflow:hidden;cursor:pointer;animation:cfxIn .18s ease-out;--cfx:#7fe6ff}
+  .catchfx.rare{--cfx:#ffd23f}
+  .cfx-rays{position:absolute;left:50%;top:46%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;opacity:.32;
+    background:repeating-conic-gradient(from 0deg,var(--cfx) 0 7deg,transparent 7deg 22deg);animation:cfxSpin 14s linear infinite;
+    -webkit-mask:radial-gradient(circle,#000 0,#0000 46%);mask:radial-gradient(circle,#000 0,#0000 46%)}
+  .cfx-splash{position:absolute;left:50%;top:42%;width:0;height:0}
+  .cfx-splash i{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:#bdf3ff;opacity:0;animation:cfxSplash .9s ease-out forwards}
+  .catchfx.rare .cfx-splash i{background:#ffe680}
+  .cfx-card{position:relative;text-align:center;color:#fff;padding:10px 18px;max-width:92vw}
+  .cfx-tag{display:inline-block;font-weight:bold;font-size:15px;letter-spacing:.2em;color:#3a2600;background:#ffd23f;border-radius:4px;padding:2px 10px;margin-bottom:6px;box-shadow:0 0 14px #ffd23f}
+  .cfx-fish{display:inline-block;padding:10px;border-radius:12px;filter:drop-shadow(0 0 14px var(--cfx));animation:cfxPop .45s cubic-bezier(.2,1.6,.4,1)}
+  .catchfx.rare .cfx-fish{border:4px solid #ffd23f;background:#ffd23f22;box-shadow:0 0 28px #ffd23f,inset 0 0 18px #ffd23f88}
+  .cfx-fish img{width:128px;height:128px;image-rendering:pixelated;display:block}
+  .cfx-name{font-size:34px;font-weight:bold;letter-spacing:.08em;margin-top:6px;text-shadow:0 0 12px var(--cfx),0 2px 0 #0008}
+  .cfx-sub{font-size:15px;opacity:.9}
+  .cfx-more{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px;font-size:13px}
+  .cfx-more span{display:inline-flex;align-items:center;gap:3px;background:#ffffff1c;border-radius:6px;padding:2px 6px}
+  .cfx-more img{width:24px;height:24px}
+  .cfx-hint{margin-top:8px;font-size:13px;color:#ffe9a8}
+  .cfx-tap{display:block;margin-top:10px;opacity:.6;font-size:11px}
+  @keyframes cfxIn{from{opacity:0}to{opacity:1}}
+  @keyframes cfxSpin{to{transform:rotate(360deg)}}
+  @keyframes cfxPop{from{transform:scale(.2) translateY(40px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes cfxSplash{0%{opacity:.95;transform:translate(0,30px) scale(.6)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.1)}}
+  @media (prefers-reduced-motion:reduce){.cfx-rays,.cfx-splash i,.cfx-fish{animation:none}}
   .overlay .box{padding:14px 22px;text-align:center;max-width:94vw;max-height:88vh;overflow:auto}
   .overlay .q{font-weight:bold;letter-spacing:.1em}
   #popup .row{display:flex;gap:16px;margin:14px 0 8px}
@@ -847,7 +883,7 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.51</div>
+  <div class="tver">Ver. 1.52</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -2478,7 +2514,9 @@
   const ORDER_MIN = 3, ORDER_MAX = 9;  // 生の作物の注文の個数の範囲
   // 町経験値の累計がこの値に達するとLv(添字+1)。拡張3：Lv9＝4,000・Lv10＝5,600・Lv11＝7,600・Lv12＝10,200、
   // Lv13 以降は「前のしきい値×1.35 を100単位で丸めた値」で限りなく続く（上限なし。townExpNeed(lv) で求める）
-  const TOWN_LV_EXP = [0, 30, 120, 300, 600, 1100, 1800, 2800, 4000, 5600, 7600, 10200];
+  // Ver. 1.52：クリア（時計塔の段階5）がおよそ2週間になるよう引き直した（Lv1〜18。Lv19 以降は Lv17→18 と同じ伸び率）
+  const TOWN_LV_EXP = [0, 40, 180, 520, 870, 1550, 2160, 2770, 3410, 4100, 4540, 4910, 5250, 5630, 6060, 7470, 7950, 11420];
+  const TOWN_LV_GROW = 11490 / 8720;   // Lv19 以降の伸び率（依頼の出発点の Lv17→18 と同じ）
 
   // デバッグ：?fast=N で育成・建設・加工の時間をN分の1に（開始時点の倍速で終了時刻を確定）
   // デバッグ（検品用）：?debug=1 のときだけ ?fast と window.__clockseed（正解の位置などを読む API）を有効にする
@@ -2734,9 +2772,11 @@
   const BUILDING_KEYS = Object.keys(BUILDINGS);
 
   // ドリルの報酬（正解1問ごと。設計 v0.3 の表）
-  const DRILL_REWARD = { A: { sec: 40, shards: 2 }, B: { sec: 80, shards: 3 }, C: { sec: 120, shards: 5 }, D: { sec: 160, shards: 7 }, E: { sec: 200, shards: 9 }, F: { sec: 240, shards: 11 } };
+  const DRILL_REWARD = { A: { sec: 90, shards: 4 }, B: { sec: 120, shards: 5 }, C: { sec: 150, shards: 6 }, D: { sec: 180, shards: 8 }, E: { sec: 210, shards: 10 }, F: { sec: 240, shards: 12 } };   // Ver. 1.52 で引き上げ
   // 特殊ドリル（因数分解・テンパズル・10さがし）：その日の5問目までは高効率、6問目以降は控えめ（解いた問題数で数える）
   const SPECIAL_REWARD = { hi: { sec: 180, shards: 5 }, lo: { sec: 60, shards: 2 }, perDay: 5 };
+  // Ver. 1.52：特殊ドリルのカケラは種類ごとの固定値（秒は上の hi/lo のまま）。FXF は15問クリアでさらに +25
+  const SPECIAL_SHARDS = { S4: 5, S5: 15 }, FXF_CLEAR_SHARDS = 25;
   const DRILL_STOCK_MAX = 10800;       // 時短ストックの上限（秒）＝180分。超えた分は切り捨て
   const DRILL_DAY_SOFTCAP = 120;       // その日の累計がこれを超えた分から、カケラは半分
   const DRILL_TICKET_STREAK = 10;      // 連続正解がこの数に達するごとに即完了チケット1枚
@@ -2747,7 +2787,7 @@
   const LV_EXP_CACHE = TOWN_LV_EXP.slice();
   function townExpNeed(lv) {                          // Lv に届く累計の町経験値（Lv1＝0）。Lv13 以降は前の値×1.35 を100単位で丸める
     if (lv < 1) return 0;
-    while (LV_EXP_CACHE.length < lv) LV_EXP_CACHE.push(Math.round(LV_EXP_CACHE[LV_EXP_CACHE.length - 1] * 1.35 / 100) * 100);
+    while (LV_EXP_CACHE.length < lv) LV_EXP_CACHE.push(Math.round(LV_EXP_CACHE[LV_EXP_CACHE.length - 1] * TOWN_LV_GROW / 10) * 10);
     return LV_EXP_CACHE[lv - 1];
   }
   const TOWN_LV_MAX = 25;                              // 拡張31：町Lvの上限は25（地理再編の決定）
@@ -2883,8 +2923,8 @@
   const digCap = f => [0, 15, 20, 25, 25][mineBand(f)];
   const MINE_TABLE = {
     1: [['stone', .30], ['copper_ore', .35], ['iron_ore', .10], ['empty', .25]],
-    2: [['stone', .20], ['copper_ore', .25], ['iron_ore', .35], ['silver_ore', .08], ['empty', .12]],
-    3: [['iron_ore', .25], ['silver_ore', .30], ['gold_ore', .15], ['gem', .06], ['stone', .10], ['empty', .14]],
+    2: [['stone', .16], ['copper_ore', .20], ['iron_ore', .28], ['silver_ore', .12], ['gold_ore', .08], ['gem', .06], ['empty', .10]],   // Ver. 1.52：金・宝石が6〜10階でも出る
+    3: [['iron_ore', .25], ['silver_ore', .30], ['gold_ore', .15], ['gem', .10], ['stone', .10], ['empty', .10]],                          // Ver. 1.52：宝石 6%→10%
     4: [['silver_ore', .25], ['gold_ore', .30], ['gem', .12], ['iron_ore', .15], ['stone', .08], ['empty', .10]],
   };
   const freshMine = () => ({ deepest: 1, cur: 1, day: '', digs: 0, floors: {} });
@@ -2919,7 +2959,7 @@
 
   // ---------- 釣り（拡張19） ----------
   // スポットは川の北岸に3つ。釣果は「仕掛けた時点」の季節・時間帯・天気で決まる。天気は日替わりシード（この先の清掃フェーズでも使う）
-  const FISH_UNLOCK_LV = 5, FISH_MS = 30 * 60 * 1000;
+  const FISH_UNLOCK_LV = 5, FISH_MS = 10 * 60 * 1000;   // Ver. 1.52：30分→10分
   const FISH_SPOTS = [{ name: '西の川辺' }, { name: '橋のそば' }, { name: '東の川辺' }];
   // 季節は週替わり（拡張20で福山が決定）：月曜0時に 冬→春→夏→秋 と巡る。全プレイヤー共通。2026-11-30（月）の週＝冬
   const SEASON_EPOCH = new Date(2026, 10, 30).getTime(), SEASON_CYCLE = ['冬', '春', '夏', '秋'];
@@ -2933,16 +2973,16 @@
   const weatherDisp = t => snowing(t) ? '雪' : weatherOf(t);
   // spots: そのスポットだけ（null=どこでも）／seasons・bands・weathers: その条件だけ（null=いつでも）／w: 重み
   const FISH_TABLE = {
-    dojou:    { spots: null, seasons: null, bands: null, weathers: null, w: 30 },
-    funa:     { spots: null, seasons: null, bands: null, weathers: null, w: 30 },
+    dojou:    { spots: null, seasons: null, bands: null, weathers: null, w: 27 },     // Ver. 1.52：30→27（川の幸をそろえやすく）
+    funa:     { spots: null, seasons: null, bands: null, weathers: null, w: 26.5 },   // Ver. 1.52：30→26.5
     oikawa:   { spots: null, seasons: null, bands: ['朝', '昼'], weathers: null, w: 22 },
     wakasagi: { spots: null, seasons: ['冬'], bands: null, weathers: null, w: 26 },
     koi:      { spots: null, seasons: null, bands: ['昼', '夕'], weathers: null, w: 20 },
-    ayu:      { spots: null, seasons: ['夏'], bands: ['朝', '昼'], weathers: null, w: 20 },
+    ayu:      { spots: null, seasons: ['夏'], bands: ['朝', '昼'], weathers: null, w: 73 },     // Ver. 1.52：20→73（1年通しで約1.9%→5.0%）
     namazu:   { spots: null, seasons: null, bands: ['夜'], weathers: null, w: 18 },
     bass:     { spots: [2], seasons: ['夏', '秋'], bands: null, weathers: null, w: 16 },
     nijimasu: { spots: [0], seasons: null, bands: null, weathers: ['くもり', '雨'], w: 16 },
-    unagi:    { spots: null, seasons: ['夏'], bands: ['夜'], weathers: null, w: 10 },
+    unagi:    { spots: null, seasons: ['夏'], bands: ['夜'], weathers: null, w: 49.5 },   // Ver. 1.52：10→49.5（約1.1%→4.0%）
     goldkoi:  { spots: null, seasons: null, bands: null, weathers: ['雨'], w: 2 },   // ヌシ：雨の日だけ・低確率
   };
   const FISH_NUSHI = { goldkoi: { name: '金のコイ', icon: 'ic_goldkoi' } };
@@ -2951,12 +2991,20 @@
     return Object.keys(FISH_TABLE).filter(k => { const f = FISH_TABLE[k];
       return (!f.spots || f.spots.includes(spot)) && (!f.seasons || f.seasons.includes(se)) && (!f.bands || f.bands.includes(ba)) && (!f.weathers || f.weathers.includes(we)); });
   };
-  const FISH_RARE_W = 16;   // この重み以下の魚を「レアな魚」として食事バフの対象にする（バス・ニジマス・ウナギ・金のコイ）
+  // 食事バフの対象の「レアな魚」（バス・ニジマス・ウナギ・金のコイ）。Ver. 1.52 でウナギの重みを上げたので、重みではなく名前で決める
+  const FISH_RARE = ['bass', 'nijimasu', 'unagi', 'goldkoi'];
   function fishRoll(spot, t, mult) {
-    const wOf = k => FISH_TABLE[k].w * (mult > 1 && FISH_TABLE[k].w <= FISH_RARE_W ? mult : 1);
+    const wOf = k => FISH_TABLE[k].w * (mult > 1 && FISH_RARE.includes(k) ? mult : 1);
     const cs = fishCandidates(spot, t); let sum = 0; for (const k of cs) sum += wOf(k);
     let x = Math.random() * sum; for (const k of cs) { if ((x -= wOf(k)) < 0) return k; } return cs[0];
   }
+  // Ver. 1.52：1年を通した釣れやすさ（%）。週替わりの季節・24時間・天気（晴れ50/くもり30/雨20）・3つの釣り場を均等に見る。釣果の演出のレア判定（6%未満）に使う
+  const FISH_SHARE = (() => { const out = {}, BANDS = h => h >= 5 && h < 10 ? '朝' : h >= 10 && h < 16 ? '昼' : h >= 16 && h < 19 ? '夕' : '夜'; let tot = 0;
+    for (const se of ['冬', '春', '夏', '秋']) for (let h = 0; h < 24; h++) for (const [we, pw] of [['晴れ', .5], ['くもり', .3], ['雨', .2]]) for (let sp = 0; sp < 3; sp++) {
+      const ba = BANDS(h), cs = Object.keys(FISH_TABLE).filter(k => { const f = FISH_TABLE[k]; return (!f.spots || f.spots.includes(sp)) && (!f.seasons || f.seasons.includes(se)) && (!f.bands || f.bands.includes(ba)) && (!f.weathers || f.weathers.includes(we)); });
+      const sum = cs.reduce((a, k) => a + FISH_TABLE[k].w, 0); for (const k of cs) out[k] = (out[k] || 0) + pw * FISH_TABLE[k].w / sum; tot += pw; }
+    for (const k of Object.keys(out)) out[k] = 100 * out[k] / tot; return out; })();
+  const FISH_RARE_PCT = 6;
   const freshFish = () => ({ spots: [null, null, null], nushi: {} });
   function setRod(st, i, t) {
     if (st.fish.spots[i]) return 'busy';
@@ -3690,7 +3738,7 @@
   }
   let visit = null;                                     // 見学モード：{ real：自分の state, data：コードの中身 }
   const ROAD_COST = 10, ROADS_MAX = 5000;       // 拡張4：自分で敷く道は1マス10G（返金なし）。保存するマスの上限
-  const ROAD_TYPES = [{ name: '土の道', cost: 10, unlockLv: 1 }, { name: '石の道', cost: 30, unlockLv: 6 }, { name: '道路', cost: 50, unlockLv: 8 }];   // 拡張16：道の種類（番号＝保存形式の3要素目）。効果は見た目のみ
+  const ROAD_TYPES = [{ name: '土の道', cost: 10, unlockLv: 1 }, { name: '石の道', cost: 30, unlockLv: 6 }, { name: '道路', cost: 50, unlockLv: 16 }];   // 拡張16：道の種類（番号＝保存形式の3要素目）。効果は見た目のみ
   const HAD_SAVE = (() => { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } })();   // タイトル画面の「つづきから／はじめから」
   let state = load();
   function save() {
@@ -3744,6 +3792,7 @@
     state.storage[key] += n;
     state.plots[i] = null;
     questStat('harvest:' + p.crop);   // Ver. 1.49：住人クエストの体験型（作物別の収穫回数）
+    bonusExp(EXP_HARVEST);            // Ver. 1.52：収穫1回ごとに +1
     save(); return { key, n, fx };
   }
   const stageOf = (p, t) => !p ? 0 : t >= p.readyAt ? 3 : progress(p, t) >= 0.5 ? 2 : 1;
@@ -3874,6 +3923,7 @@
       if (D.spDay !== day) { D.spDay = day; D.spCount = 0; }
       D.spCount += 1; res.spHigh = D.spCount <= SPECIAL_REWARD.perDay;
       R = res.spHigh ? SPECIAL_REWARD.hi : SPECIAL_REWARD.lo;
+      if (SPECIAL_SHARDS[typeId] != null) R = { sec: R.sec, shards: SPECIAL_SHARDS[typeId] };
     }
     if (correct) {
       st.ok += 1;
@@ -3887,11 +3937,20 @@
       res.shards = halves / 2;
       D.streak += 1;
       if (D.streak % DRILL_TICKET_STREAK === 0) { D.tickets += 1; res.ticket = true; }
+      bonusExp(EXP_DRILL);                                     // Ver. 1.52：正解1問ごとに町の経験値 +1
     } else {
       res.streakLost = D.streak > 0;
       D.streak = 0;
     }
     save(); return res;
+  }
+
+  // Ver. 1.52：FXF を15問クリアしたときのカケラ（途中でやめたら無し。その日120問を超えていれば他と同じく半分）
+  function drillClearShards(n) {
+    const D = state.drill, day = localDay(), halved = D.day === day && D.dayCount > DRILL_DAY_SOFTCAP;
+    const halves = halved ? n : n * 2, tot = D.shardHalf + halves;
+    D.shards += Math.floor(tot / 2); D.shardHalf = tot % 2;
+    save(); return halves / 2;
   }
 
   // ---------- ガチャ・消耗品 ----------
@@ -4069,6 +4128,12 @@
     const before = townLevel();
     state.townExp += n;
     if (townLevel() > before) onLevelUp(townLevel(), before);
+  }
+  // Ver. 1.52：注文以外の経験値（固定値。LV_EXP_MUL・魅力は掛けない）。チュートリアル中と見学中は入らない
+  const EXP_BUILD = 10, EXP_HARVEST = 1, EXP_DRILL = 1;
+  function bonusExp(n) {
+    if (visit || !state.tutorial || !state.tutorial.done || !(n > 0)) return;
+    gainExp(n);
   }
   // 報酬ゴールド＝単価×個数×1.3（端数切り上げ）。小数誤差を避けるため整数で ceil(x*13/10) を計算
   // 町の魅力：飾りを持っていれば種類ごとに1回だけ数える（所持状態から計算。セーブしない）
@@ -4418,6 +4483,8 @@
       const away = first ? list.filter(e => e.kind !== 'order' && e.at > (state.seenAt || 0)).sort((a, b) => a.at - b.at) : [];
       for (const e of list) evSeen.add(e.key);
       for (const e of away) logEvent(e.text, e.at, true);
+      const awayBuilt = away.filter(e => e.kind === 'build' || e.kind === 'evo').length;   // Ver. 1.52：留守中に完成した建設・進化も +10 ずつ
+      if (awayBuilt) { bonusExp(EXP_BUILD * awayBuilt); save(); }
       if (away.length) toast('留守のあいだに ' + away.length + '件 できあがりました（上の帯の出来事をタップで履歴）', 6000);
       return;
     }
@@ -4427,6 +4494,7 @@
       if (evSeen.has(e.key)) continue;
       evSeen.add(e.key); logEvent(e.text, e.kind === 'order' ? t : Math.min(t, e.at));
       if (e.kind === 'job' || e.kind === 'build' || e.kind === 'evo') { facPop[e.k] = performance.now() / 1000; sfx(e.kind === 'job' ? 'done' : 'build'); }
+      if (e.kind === 'build' || e.kind === 'evo') { bonusExp(EXP_BUILD); save(); }   // Ver. 1.52：施設の建設・進化の完成で +10（固定）
     }
     for (const k of [...evSeen]) if (k[0] === 'o' && !cur.has(k)) evSeen.delete(k);   // 納品できなくなった注文は、また出たら知らせる
   }
@@ -4456,8 +4524,8 @@
   const WORLD_SEED = 20261127;        // 自然物の配置シード（セーブには含めない）
   const ZOOM_MAX = 1.5;                                    // 下限は zoomMin()（町全体が中央の帯に収まる倍率）
   const LAYOUT = {
-    plaza: { x: 0, y: 4, w: 7, h: 6 },                 // 広場（タイル）。Lv8で祭り広場。拡張34で一回り大きく
-    festLv: 8,
+    plaza: { x: 0, y: 4, w: 7, h: 6 },                 // 広場（タイル）。Lv16（Ver. 1.52 で Lv8 から移動）で祭り広場。拡張34で一回り大きく
+    festLv: 16,
     path:  [{ x: 6, y: 7, w: 3, h: 1, lv: 1 }],       // 石畳の道（Ver. 1.47：北の丘への道 x=7, y=0〜6 は北の丘の廃止とともに削除）
     // Ver. 1.45：東の加工エリアの道（Lv3 で出現していた）は廃止。町の道は Lv1 の初期状態で固定し、レベルアップで道は増えない
     aisle: [{ x: 9, y: 7, w: 8, h: 1, lv: 1 }, { x: 9, y: 10, w: 8, h: 1, lv: 2 },     // 畑の中の土の通路
@@ -4817,7 +4885,7 @@
   const rockAt = (x, y) => TERRAIN.rock.has(x + ',' + y);                     // 岩山のマスか
   const hillAt = (x, y) => !!TERRAIN.hill && TERRAIN.hill.all.has(x + ',' + y);  // Ver. 1.47：丘（上面と縁）のマスか
   const mineSiteAt = (x, y) => TERRAIN.siteSet.has(x + ',' + y);               // Ver. 1.47：鉱山の麓の敷地（小屋の平地＋坑口の手前）
-  const MTN_LV = DIST_FIRST_LV + DIST_COUNT - 1;            // 鉱山の整備ができる町Lv（15。従来どおり）
+  const MTN_LV = 16;   // Ver. 1.52：鉱山の整備ができる町Lv（区画の最後 Lv15 から1つ後ろの 16 へ）
   let MINE_FOOT = { x: 0, y: 0 };                           // 麓の鉱山の小屋の足元（ドット座標。statics で決める）
   function mtnSignFoot() { const A = TERRAIN.mtn.apron; return { x: A[0] * T + 3, y: (A[1] + 1) * T + 2 }; }   // 整備の看板：坑口の手前の平地の角
 
@@ -6956,7 +7024,7 @@
     for (let dy = -1; dy <= 0; dy++) for (let dx = -1; dx <= 1; dx++) if (DOVR.has((tx + dx) + ',' + (ty + dy))) return true;
     return false;
   }
-  // 祭り広場（Lv8）：屋台2軒
+  // 祭り広場（Lv16（Ver. 1.52 で Lv8 から移動））：屋台2軒
   for (const [fx, fy, v] of [[40, 136, 0], [78, 102, 1]]) {
     const s = SPR['stall' + v];
     statics.push({ y: fy, fx, fy, minLv: LAYOUT.festLv, shadow: [fx, fy - 1, 12, 3], draw: c => c.drawImage(s, fx - (s.width >> 1), fy - s.height) });
@@ -7395,7 +7463,7 @@
     }
     c.restore();
   }
-  // 祭り広場（Lv8）：旗の連なりとちょうちん
+  // 祭り広場（Lv16（Ver. 1.52 で Lv8 から移動））：旗の連なりとちょうちん
   function drawFestival(ts) {
     const poles = [[2, 66], [110, 66], [110, 158], [2, 158]];   // 拡張34：広場の拡大に合わせた四隅
     for (const [x, y] of poles) { px(ctx, x, y - 26, '#6b4a2c', 2, 26); px(ctx, x - 1, y - 28, '#e9c055', 4, 3); }
@@ -8138,13 +8206,17 @@
     const root = $('drillBody'); root.innerHTML = '';
     const body = document.createElement('div'); body.className = 'dmenu'; root.appendChild(body);   // メニューだけの入れ物（スマホ縦では、説明文をこの中だけ隠す）
     body.innerHTML = statusHtml();
+    const backN = skipBackNeed();
+    if (skipBack) body.insertAdjacentHTML('beforeend', '<div class="dback" id="drillBackNote">' + (!backN ? '時短したかったものは、もうできています。閉じると町へ戻ります'
+      : backN.short > 0 ? '時短まで あと ' + fmtTime(backN.short * 1000) + 'ぶん。セットを終えるか閉じると、時短の画面にもどります' : 'ストックがたまりました！ 閉じると時短の画面にもどります') + '</div>');
     const grid = document.createElement('div'); grid.className = 'lvgrid';
     for (const L of LV_KEYS) {
       const lv = DRILL.LEVELS[L], R = DRILL_REWARD[L], ready = !!(lv.ready && R);
       const b = document.createElement('button');
       b.className = 'tool pix lvbtn' + (drillLevel === L ? ' sel' : '') + (ready ? '' : ' locked');
       b.disabled = !ready; b.dataset.lv = L;
-      b.innerHTML = '<b>' + L + '</b><span>' + (ready ? lv.label.replace('（', '<wbr>（') : '準備中') + '</span><small>' + (ready ? '1問 +' + R.sec + '秒<wbr>・カケラ' + R.shards : '&nbsp;') + '</small>';   // 6つ並ぶので、名前は「（」の前・報酬は「・」の前で折り返す
+      b.innerHTML = '<b>' + L + '</b><span>' + (ready ? lv.label.replace('（', '<wbr>（') : '準備中') + '</span><small>' + (ready ? '1問 +' + R.sec + '秒<wbr>・カケラ' + R.shards : '&nbsp;') + '</small>' +
+        (ready && backN && backN.short > 0 ? '<em class="lvleft">あと' + qLeft(backN.short, R.sec) + '問</em>' : '');   // Ver. 1.52：時短から来たとき   // 6つ並ぶので、名前は「（」の前・報酬は「・」の前で折り返す
       if (ready) b.onclick = () => { drillLevel = L; if (isCompact()) startDrillSet(); else renderDrillMenu(); };   // スマホ：A〜F をタップすると、そのまま5問セットを始める
       grid.appendChild(b);
     }
@@ -8181,7 +8253,7 @@
   function specialBox() {
     const box = document.createElement('div'); box.className = 'spbox'; box.id = 'specialBox';
     const left = Math.max(0, SPECIAL_REWARD.perDay - spToday()), H = SPECIAL_REWARD.hi, Lo = SPECIAL_REWARD.lo;
-    box.innerHTML = '<div class="sphead"><span>特殊ドリル</span><small>1問 +' + H.sec + '秒・カケラ' + H.shards + '（1日' + SPECIAL_REWARD.perDay + '問まで。今日あと' + left + '問）／それ以降は +' + Lo.sec + '秒・カケラ' + Lo.shards + '</small></div>';
+    box.innerHTML = '<div class="sphead"><span>特殊ドリル</span><small>1問 +' + H.sec + '秒（1日' + SPECIAL_REWARD.perDay + '問まで。今日あと' + left + '問）／それ以降は +' + Lo.sec + '秒。カケラは FACTOR×FACTOR 1問' + SPECIAL_SHARDS.S4 + '（15問クリアで +' + FXF_CLEAR_SHARDS + '）・テンパズル 1問' + SPECIAL_SHARDS.S5 + '</small></div>';
     const g = document.createElement('div'); g.className = 'spbtns';
     { const r = state.drill.stats[FXF_TYPE] || { ok: 0, n: 0 }, b = document.createElement('button');   // FACTOR×FACTOR ソロ・イージー（移植版）
       b.className = 'tool pix fxf-entry'; b.dataset.sp = 'FXF'; b.innerHTML = '<b>FACTOR×FACTOR<span class="sub"><br>ソロ・イージー（移植版）</span></b><small>正解 ' + r.ok + ' / ' + r.n + '</small>';
@@ -8189,6 +8261,8 @@
     { const r = state.drill.stats[TP_TYPE] || { ok: 0, n: 0 }, b = document.createElement('button');   // テンパズル（移植版）
       b.className = 'tool pix tp-entry'; b.dataset.sp = 'TP'; b.innerHTML = '<b>テンパズル<span class="sub"><br>（移植版）</span></b><small>正解 ' + r.ok + ' / ' + r.n + '</small>';
       b.onclick = () => openTp(); spLock(b, 'TP'); g.appendChild(b); }
+    const bn = skipBackNeed();   // Ver. 1.52：時短から来たときは、解放済みの特殊ドリルにも「あと○問」
+    if (bn && bn.short > 0) for (const r of drillRates().filter(x => x.key === 'FXF' || x.key === 'TP')) { const b = g.querySelector('[data-sp="' + r.key + '"]'); if (b) b.insertAdjacentHTML('beforeend', '<em class="lvleft">あと' + qLeft(bn.short, r.sec) + '問</em>'); }
     box.appendChild(g); return box;
   }
   function visualSvg(v) {             // 問題の図（時計・図形・長方形・三角形）
@@ -8347,9 +8421,13 @@
     acts.appendChild(Object.assign(mkBtn('時短を使う', false, () => openSkip()), { id: 'drillSkipBtn' }));
     acts.appendChild(Object.assign(mkBtn('メニューへ', false, renderDrillMenu), { id: 'drillMenuBtn' }));
     body.appendChild(acts);
+    if (skipBack) {   // Ver. 1.52：時短から来たときは、結果を見せてから自動で時短パネルへ戻る
+      body.insertAdjacentHTML('beforeend', '<div class="dback" id="drillBackNote">まもなく時短にもどります…</div>');
+      const cur = ds; setTimeout(() => { if (skipBack && ds === cur && drillOpen()) returnToSkip(); }, 1600);
+    }
   }
   function openDrill() { renderDrillMenu(); $('drillPanel').style.display = 'flex'; }
-  $('drillClose').onclick = () => { $('drillPanel').style.display = 'none'; ds = null; };
+  $('drillClose').onclick = () => { $('drillPanel').style.display = 'none'; ds = null; returnToSkip(); };   // Ver. 1.52：時短から来たら戻る
   $('drillHud').onclick = openDrill;
   // ---------- FACTOR×FACTOR ソロ・イージー（移植版）：ドリルメニューから開く全画面のモジュール ----------
   // 町の Canvas・セーブ構造には触らない。報酬だけ drillAnswer('S', 'S4', 正誤) で特殊ドリルと同じに払う（1問ごとにすぐ保存）
@@ -8375,8 +8453,8 @@
     fxf.stage = 'count'; fxf.count = 3; fxf.countAt = now(); fxf.earned = { sec: 0, shards: 0, ok: 0, n: 0, tickets: 0 }; fxf.g = null;
     renderFxf(); fxfLoop();
   }
-  const fxfRewardNote = () => { const left = Math.max(0, SPECIAL_REWARD.perDay - spToday());
-    return left ? '今日あと' + left + '問は 1問 +' + SPECIAL_REWARD.hi.sec + '秒・カケラ' + SPECIAL_REWARD.hi.shards : '今日の高効率は終了（1問 +' + SPECIAL_REWARD.lo.sec + '秒・カケラ' + SPECIAL_REWARD.lo.shards + '）'; };
+  const fxfRewardNote = () => { const left = Math.max(0, SPECIAL_REWARD.perDay - spToday()), sh = '・カケラ' + SPECIAL_SHARDS.S4 + '（15問クリアで +' + FXF_CLEAR_SHARDS + '）';
+    return left ? '今日あと' + left + '問は 1問 +' + SPECIAL_REWARD.hi.sec + '秒' + sh : '今日の高効率は終了（1問 +' + SPECIAL_REWARD.lo.sec + '秒' + sh + '）'; };
   function renderFxf() {
     const el = $('fxfBody'), C = FXF.CONFIG;
     if (fxf.stage === 'intro') {
@@ -8477,6 +8555,7 @@
     const ev = FXF.answer(fxf.g, d.id, tg, now());
     if (!ev) return;
     const r = fxfPay(ev.ok);
+    if (ev.type === 'clear') { const b = drillClearShards(FXF_CLEAR_SHARDS); fxf.earned.shards += b; fxf.earned.clear = b; toast('15問クリア！ カケラ +' + fmtShard(b)); }   // Ver. 1.52：クリアのボーナス
     fxfShow(ev, r); fxfHud();
     if (fxf.g.phase === 'over') setTimeout(() => { if (fxf && fxf.stage === 'play') fxfFinish(); }, FXF.CONFIG.resolveMs);
   }
@@ -8490,8 +8569,8 @@
   }
   $('fxfClose').onclick = closeFxf;
 
-  // ---------- 交換掲示板（町Lv8で解放）：町のコード TOKI-TOWN- と 変種のギフト TOKI-SEED- の文字列交換だけ ----------
-  const CODE = window.ClockseedCode, TRADE_LV = 8, TREE_DAYS = [0, 7, 15, 23, 30];
+  // ---------- 交換掲示板（町Lv16で解放。Ver. 1.52 で Lv8 から移動）：町のコード TOKI-TOWN- と 変種のギフト TOKI-SEED- の文字列交換だけ ----------
+  const CODE = window.ClockseedCode, TRADE_LV = 16, TREE_DAYS = [0, 7, 15, 23, 30];
   const tradeOpen = () => $('tradePanel').style.display === 'flex';
   let tradeUi = { townCode: '', giftSeed: null, giftCode: '', visitMsg: '', giftMsg: '', giftMsgKind: '' };
   const codeError = r => (r.error === 'kind' ? (r.kind === 'SEED' ? 'これはギフトコード（TOKI-SEED-）です。下の「ギフトを受け取る」に入力してください' : 'これは町のコード（TOKI-TOWN-）です。上の「町を見学する」に入力してください') : CODE.ERROR_TEXT[r.error] || 'コードを読めません');
@@ -8561,7 +8640,7 @@
   // ---------- 見学モード：既存の町の描画をそのまま使い、コードの町（仮の state）を表示する ----------
   function visitState(d) {
     const v = freshState(), t = now();
-    v.townExp = TOWN_LV_EXP[d.lv - 1];
+    v.townExp = townExpNeed(d.lv);
     for (const id of CODE.DECOR) if (d.decor[id]) { v.gacha.items[id] = d.decor[id]; v.gacha.dex[id] = 1; }
     if (d.decor.dc14) v.decor.treeAt = t - TREE_DAYS[d.tree] * 864e5;
     for (const k of BUILDING_KEYS) if (BUILDINGS[k].unlockLv <= d.lv) v.buildings[k] = { startedAt: t - 2e6, builtAt: t - 1e6, job: null };   // その町Lvの施設は完成した姿
@@ -8742,7 +8821,7 @@
     $('tpPanel').style.display = 'flex'; renderTp();
   }
   function closeTp() { tpz = null; $('tpPanel').style.display = 'none'; hudSig = ''; openDrill(); }
-  function closeTpTown() { tpz = null; $('tpPanel').style.display = 'none'; hudSig = ''; }   // 町へ直行（ドリルメニューは開かない）
+  function closeTpTown() { tpz = null; $('tpPanel').style.display = 'none'; hudSig = ''; returnToSkip(); }   // 町へ直行（ドリルメニューは開かない）
   function tpNew() {
     const e = TPZ.pick(null, Math.random, tpz.recent);
     tpz.recent = tpz.recent.concat(e.key).slice(-8);
@@ -8754,8 +8833,8 @@
     E.n++; if (ok) E.ok++; E.sec += r.sec; E.shards += r.shards; if (r.ticket) { E.tickets++; toast('10問連続正解！ 即完了チケットを1枚手に入れました'); }
     hudSig = ''; return r;
   }
-  const tpSpNote = () => { const left = Math.max(0, SPECIAL_REWARD.perDay - spToday());
-    return left ? '今日あと' + left + '問は 1問 +' + SPECIAL_REWARD.hi.sec + '秒・カケラ' + SPECIAL_REWARD.hi.shards : '今日の高効率は終了（1問 +' + SPECIAL_REWARD.lo.sec + '秒・カケラ' + SPECIAL_REWARD.lo.shards + '）'; };
+  const tpSpNote = () => { const left = Math.max(0, SPECIAL_REWARD.perDay - spToday()), sh = '・カケラ' + SPECIAL_SHARDS.S5;
+    return left ? '今日あと' + left + '問は 1問 +' + SPECIAL_REWARD.hi.sec + '秒' + sh : '今日の高効率は終了（1問 +' + SPECIAL_REWARD.lo.sec + '秒' + sh + '）'; };
   const tpCardHTML = v => (v.d === 1 ? fmtMath(TPZ.fracStr(v)) : '<span class="fr"><span>' + TPZ.fracStr({ n: v.n, d: 1 }) + '</span><span>' + v.d + '</span></span><small class="tp-approx">≈' + TPZ.approx(v) + '</small>');
   function renderTp() {
     const el = $('tpBody');
@@ -9195,6 +9274,67 @@
   const listSig = list => list.map(x => x.id).join() + '|' + state.drill.tickets + '|' + ownsHelper('hp11');
   const skipForFac = (tm, k) => tm.id === 'build:' + k || tm.id === 'evo:' + k || tm.id === 'job:' + k || tm.id.startsWith('job:' + k + ':');
   const skipListOf = list => skipFilter ? list.filter(tm => skipForFac(tm, skipFilter)) : list;
+  // ---------- Ver. 1.52：時短→ドリルの導線 ----------
+  // 選んだ量（−1分・−10分・最大まで＝完了まで）にストックが足りないとき、パネルの中に「ドリルで ○分ぶん かせげるよ」を出す。
+  // 「ドリルへ」で時計塔のドリルを開き、セットを終えたら（途中でやめても）元の時短パネルへ自動で戻る。その間に終わっていたら「もうできていました」
+  // チュートリアル中は出さない（今までどおりボタンを押せないだけ）
+  let skipBack = null;          // { panel: 'skip'|'grow'|'pb', id, cut, i, fac }（セーブしない）
+  let skipGuide = null;         // パネルの中に出している案内 { panel, id, cut }
+  const funnelOn = () => !tutActive() && !visit;
+  function drillRates() {       // ドリルの種類ごとの「1問あたりの秒」（A〜F と、解放済みの特殊ドリル。特殊は今日の高効率が残っていれば hi）
+    const out = LV_KEYS.filter(L => DRILL.LEVELS[L].ready && DRILL_REWARD[L]).map(L => ({ key: L, name: L, sec: DRILL_REWARD[L].sec }));
+    const sp = SPECIAL_REWARD.perDay - spToday() > 0 ? SPECIAL_REWARD.hi.sec : SPECIAL_REWARD.lo.sec;
+    if (townLevel() >= SP_UNLOCK.FXF) out.push({ key: 'FXF', name: 'FACTOR×FACTOR', sec: sp });
+    if (townLevel() >= SP_UNLOCK.TP) out.push({ key: 'TP', name: 'テンパズル', sec: sp });
+    return out;
+  }
+  function skipNeed(id, cut, t = now()) {    // 選んだ量に必要なストックと不足（秒）。タイマーがもう無ければ null
+    const tm = timers(t).find(x => x.id === id); if (!tm) return null;
+    const R = tm.ready - t, ms = cut === 'max' ? R : Math.min(cut, R), cost = skipCostSec(tm, ms, t);
+    return { tm, ms, cost, short: Math.max(0, cost - state.drill.stock) };
+  }
+  const qLeft = (short, sec) => Math.ceil(short / sec - 1e-9);
+  function skipGuideHtml(g) {
+    const n = skipNeed(g.id, g.cut); if (!n || n.short <= 0) return '';
+    const D = state.drill, big = n.cost > DRILL_STOCK_MAX || qLeft(n.short, DRILL_REWARD.F.sec) > 15;
+    const rows = drillRates().map(r => '<span>' + r.name + ' あと' + qLeft(n.short, r.sec) + '問</span>').join('');
+    return '<div class="sguide" id="skipGuide"><b>ドリルで ' + fmtTime(n.short * 1000) + 'ぶん かせげるよ</b>' +
+      '<small>' + (g.cut === 'max' ? '完了' : '−' + fmtTime(n.ms)) + 'まで ストック ' + fmtStock(n.cost) + '（いま ' + fmtStock(D.stock) + '）。足りない分は ドリル' + qLeft(n.short, DRILL_REWARD[drillLevel] ? DRILL_REWARD[drillLevel].sec : DRILL_REWARD.A.sec) + '問ぶん（' + (DRILL_REWARD[drillLevel] ? drillLevel : 'A') + '）</small>' +
+      '<div class="sgq">' + rows + '</div>' + (big ? '<small>稼げる分だけ進められます（ストックは最大' + fmtStock(DRILL_STOCK_MAX) + '）</small>' : '') +
+      '<div class="sgbtns"><button class="tool pix act" id="sgDrill">ドリルへ</button><button class="tool pix" id="sgClose">あとで</button></div></div>';
+  }
+  function showSkipGuide(panel, id, cut, extra) {   // extra：{ i, fac }
+    if (!funnelOn()) return false;
+    const n = skipNeed(id, cut); if (!n || n.short <= 0) return false;
+    skipGuide = Object.assign({ panel, id, cut }, extra || {});
+    placeSkipGuide();
+    return true;
+  }
+  function placeSkipGuide() {
+    const old = $('skipGuide'); if (old) old.remove();
+    const g = skipGuide; if (!g) return;
+    const host = g.panel === 'skip' ? $('skipList') : g.panel === 'grow' ? $('growBody') : $('pbBody'); if (!host) return;
+    const html = skipGuideHtml(g); if (!html) { skipGuide = null; return; }
+    host.insertAdjacentHTML('afterbegin', html);
+    $('sgDrill').onclick = () => goDrillFromSkip(g);
+    $('sgClose').onclick = () => { skipGuide = null; const el = $('skipGuide'); if (el) el.remove(); };
+  }
+  function goDrillFromSkip(g) {
+    skipBack = { panel: g.panel, id: g.id, cut: g.cut, i: g.i, fac: g.fac }; skipGuide = null;
+    for (const id of ['skipPanel', 'growPanel', 'plotBuildPanel']) $(id).style.display = 'none';
+    openDrill();
+  }
+  function skipBackNeed() { const b = skipBack; if (!b) return null; return skipNeed(b.id, b.cut); }
+  function returnToSkip() {       // ドリルのあと：元の時短パネルへ。終わっていたら「もうできていました」
+    const b = skipBack; if (!b) return false;
+    skipBack = null; ds = null;
+    for (const id of ['drillPanel', 'fxfPanel', 'tpPanel']) if ($(id)) $(id).style.display = 'none';
+    if (!timers().some(x => x.id === b.id)) { toast('もうできていました', 2600); return true; }
+    if (b.panel === 'grow') openGrow(b.i); else if (b.panel === 'pb') openPlotBuild(b.i); else openSkip(b.fac);
+    const n = skipNeed(b.id, b.cut);
+    if (n && n.short > 0) showSkipGuide(b.panel, b.id, b.cut, { i: b.i, fac: b.fac });
+    return true;
+  }
   // ---------- 育成中の畑をタップしたときの時短パネル（拡張8）：その畑だけを、その場で進める ----------
   let growPlot = -1;
   function openGrow(i) { growPlot = i; renderGrow(); $('growPanel').style.display = 'flex'; }
@@ -9211,12 +9351,18 @@
       if (r) { toast(it.name + '：' + what); spinTower(r.ms || 0, 'plot:' + i); }
       if (!state.plots[i] || isReady(state.plots[i], now())) $('growPanel').style.display = 'none'; else renderGrow();
     };
-    const skipBtn = (label, cut) => mkBtn(label, false, () => { const r = applySkip('plot:' + i, cut); done(r, r && ('−' + fmtTime(r.ms) + '（ストック ' + fmtStock(r.cost) + ' 消費）' + (r.done ? ' 完了！' : ''))); });
+    const skipBtn = (label, cut) => mkBtn(label, false, () => {
+      const n = cut === 'max' ? null : skipNeed('plot:' + i, cut);
+      if (n && n.short > 0) { showSkipGuide('grow', 'plot:' + i, cut, { i }); return; }   // Ver. 1.52：足りなければドリルの案内
+      const r = applySkip('plot:' + i, cut); done(r, r && ('−' + fmtTime(r.ms) + '（ストック ' + fmtStock(r.cost) + ' 消費）' + (r.done ? ' 完了！' : '')));
+      if (cut === 'max' && state.plots[i] && !isReady(state.plots[i], now())) showSkipGuide('grow', 'plot:' + i, 'max', { i });
+      else if (cut === 'max' && !r) showSkipGuide('grow', 'plot:' + i, 'max', { i }); });
     act.appendChild(skipBtn('−1分', 60000));
     act.appendChild(skipBtn('−10分', 600000));
     act.appendChild(Object.assign(skipBtn('最大まで', 'max'), { id: 'growMaxBtn' }));
     if (state.drill.tickets > 0) act.appendChild(mkBtn('チケットで即完了', false, () => { const r = useTicket('plot:' + i); done(r, 'チケットで即完了！'); }));
     add('ストックは、残りが25%を切ると2倍かかります（追い込み区間）', 'mline sub');
+    if (skipGuide && skipGuide.panel === 'grow' && skipGuide.i === i) placeSkipGuide();
   }
   function tickGrow() {
     if ($('growPanel').style.display !== 'flex') return;
@@ -9241,11 +9387,16 @@
         if (r) toast(plotName(i) + 'の畑の工事：−' + fmtTime(r.ms) + (r.done ? ' 完了！' : ''));
         if (plotBuiltAt(i)) $('plotBuildPanel').style.display = 'none'; else renderPlotBuild();
       };
-      const skipBtn = (label, cut) => mkBtn(label, false, () => { const r = applySkip('plotbuild:' + i, cut); done(r); });
+      const skipBtn = (label, cut) => mkBtn(label, false, () => {
+        const n = cut === 'max' ? null : skipNeed('plotbuild:' + i, cut);
+        if (n && n.short > 0) { showSkipGuide('pb', 'plotbuild:' + i, cut, { i }); return; }   // Ver. 1.52
+        const r = applySkip('plotbuild:' + i, cut); done(r);
+        if (cut === 'max' && !plotBuiltAt(i)) showSkipGuide('pb', 'plotbuild:' + i, 'max', { i }); });
       act.appendChild(skipBtn('−1分', 60000));
       act.appendChild(skipBtn('最大まで', 'max'));
       if (state.drill.tickets > 0) act.appendChild(mkBtn('チケットで即完了', false, () => { const r = useTicket('plotbuild:' + i); done(r); }));
       add('ストックは、残りが25%を切ると2倍かかります（追い込み区間）', 'mline sub');
+      if (skipGuide && skipGuide.panel === 'pb' && skipGuide.i === i) placeSkipGuide();
     } else {
       add('畑は「建設」メニューから、場所を選んで作ります');   // 拡張41：このパネルが開くのは工事中の畑だけ
     }
@@ -9281,21 +9432,25 @@
       const mk = (label, fn) => { const b = document.createElement('button'); b.className = 'tool pix'; b.innerHTML = label + '<small></small>'; b.onclick = fn; bx.appendChild(b); return b; };
       const done = (r, what) => {
         if (r) { toast(tm.label + '：' + what); spinTower(r.ms || 0, tm.id); }
+        if (!r && skipGuide) { placeSkipGuide(); return; }
         renderSkip();
         if (r && INTRO && tutActive() && state.tutorial.step === 3) setTimeout(() => { $('skipPanel').style.display = 'none'; }, 300);   // チュートリアルの時短：パネルを閉じて、時計塔の歯車と針が回るところを見せる
       };
       skipRows[tm.id] = {
         row,
-        b1: mk('−1分', () => { const r = applySkip(tm.id, 60000); done(r, r && ('−' + fmtTime(r.ms) + '（ストック ' + fmtStock(r.cost) + ' 消費）' + (r.done ? ' 完了！' : ''))); }),
-        b10: mk('−10分', () => { const r = applySkip(tm.id, 600000); done(r, r && ('−' + fmtTime(r.ms) + '（ストック ' + fmtStock(r.cost) + ' 消費）' + (r.done ? ' 完了！' : ''))); }),
-        bmax: mk('<span class="bmax">最大まで</span>', () => { const r = applySkip(tm.id, 'max'); done(r, r && ('−' + fmtTime(r.ms) + '（ストック ' + fmtStock(r.cost) + ' 消費）' + (r.done ? ' 完了！' : ''))); }),
+        b1: mk('−1分', () => { if (skipShort(tm.id, 60000)) return; const r = applySkip(tm.id, 60000); done(r, r && ('−' + fmtTime(r.ms) + '（ストック ' + fmtStock(r.cost) + ' 消費）' + (r.done ? ' 完了！' : ''))); }),
+        b10: mk('−10分', () => { if (skipShort(tm.id, 600000)) return; const r = applySkip(tm.id, 600000); done(r, r && ('−' + fmtTime(r.ms) + '（ストック ' + fmtStock(r.cost) + ' 消費）' + (r.done ? ' 完了！' : ''))); }),
+        bmax: mk('<span class="bmax">最大まで</span>', () => { const r = applySkip(tm.id, 'max'); if (!r) showSkipGuide('skip', tm.id, 'max', { fac: skipFilter }); done(r, r && ('−' + fmtTime(r.ms) + '（ストック ' + fmtStock(r.cost) + ' 消費）' + (r.done ? ' 完了！' : '')));
+          if (r && !r.done) { showSkipGuide('skip', tm.id, 'max', { fac: skipFilter }); placeSkipGuide(); } }),
         btk: mk('チケット', () => { const r = useTicket(tm.id); done(r, 'チケットで即完了！'); }),
       };
       if (ownsHelper('hp11')) { skipRows[tm.id].bkp = mk('時の番人の即完了（1日1回）', () => { const r = useKeeper(tm.id); done(r, '時の番人が即完了してくれました！'); }); skipRows[tm.id].bkp.classList.add('keeper'); }
       row.appendChild(bx); box.appendChild(row);
     }
+    if (skipGuide && skipGuide.panel === 'skip') placeSkipGuide();
     tickSkip(true);
   }
+  const skipShort = (id, cut) => { const n = skipNeed(id, cut); return !!(n && n.short > 0 && showSkipGuide('skip', id, cut, { fac: skipFilter })); };
   function tickSkip(force) {          // 表示だけを更新（状態は時刻との差分で計算）
     if (!skipOpen()) return;
     const t = now(), list = skipListOf(timers(t));
@@ -9315,10 +9470,10 @@
       r.row.querySelector('.smax').textContent = mx >= 1000
         ? '最大 −' + fmtTime(full ? R : mx) + (full ? '（即完了）' : '') + '：ストック ' + fmtStock(mxCost) + ' 消費'
         : 'ストックが足りません';
-      const setB = (b, cut) => { const c = skipCostSec(tm, cut, t); b.disabled = c > D.stock; b.lastChild.textContent = 'ストック' + fmtStock(c); };
+      const setB = (b, cut) => { const c = skipCostSec(tm, cut, t); b.disabled = c > D.stock && !funnelOn(); b.classList.toggle('short', c > D.stock); b.lastChild.textContent = 'ストック' + fmtStock(c); };   // Ver. 1.52：足りなくても押せる（ドリルの案内が出る）
       setB(r.b1, Math.min(60000, R)); setB(r.b10, Math.min(600000, R));
       r.b10.style.display = R > 60000 ? '' : 'none';
-      r.bmax.disabled = mx < 1000; r.bmax.lastChild.textContent = mx >= 1000 ? 'ストック' + fmtStock(mxCost) : '';
+      r.bmax.disabled = mx < 1000 && !funnelOn(); r.bmax.lastChild.textContent = mx >= 1000 ? 'ストック' + fmtStock(mxCost) : '';
       r.btk.disabled = D.tickets < 1; r.btk.lastChild.textContent = '即完了';
       if (r.bkp) { r.bkp.disabled = !keeperReady(); r.bkp.lastChild.textContent = keeperReady() ? '無料' : '今日は使用済み'; }
     }
@@ -9327,10 +9482,10 @@
 
   for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'buildPanel']) {
     const el = $(id);
-    el.addEventListener('pointerdown', e => { if (e.target === el) { el.style.display = 'none'; if (id === 'popup') popupPlot = -1; if (id === 'drillPanel') ds = null; } });
+    el.addEventListener('pointerdown', e => { if (e.target === el) { el.style.display = 'none'; if (id === 'popup') popupPlot = -1; if (id === 'drillPanel') { ds = null; returnToSkip(); } } });
   }
 
-  const REGION_TEXT = { 3: '東の加工エリア', 5: '南の川', 8: '祭り広場' };   // Ver. 1.47：北の丘（Lv4）は廃止
+  const REGION_TEXT = { 3: '東の加工エリア', 5: '南の川', 16: '祭り広場' };   // Ver. 1.47：北の丘（Lv4）は廃止。Ver. 1.52：祭り広場は Lv8→16
   function levelUpText(lv) {
     const names = a => a.join('・');
     const crops = CROP_KEYS.filter(k => CROPS[k].unlockLv === lv).map(k => CROPS[k].name);
@@ -9348,7 +9503,7 @@
     return '町Lv' + lv + '！ ' + parts.join('／');
   }
   // その町Lvで新しく解放されたもの（段階9：レベルアップのパネルの一覧。tests/e2e/stage9 が全レベル分をデータと照合する）
-  const FEST_LV = LAYOUT.festLv;                    // 拡張31：町Lvの上限は25。Lv8（祭り）は節目の演出としてそのまま
+  const FEST_LV = LAYOUT.festLv;                    // 拡張31：町Lvの上限は25。Lv16（祭り）は節目の演出としてそのまま
   function levelUnlocks(lv) {
     const out = [], add = (kind, key, name, ic, desc) => out.push({ kind, key, name, icon: ic || null, desc: desc || null });
     const growText = ms => { const m = Math.round(ms / 60000); return m < 60 ? m + '分' : (m / 60) + '時間'; };   // 拡張36：詳しい紹介
@@ -9360,7 +9515,7 @@
     if (plots) add('畑', 'plots', '上限 +' + plots + '区画（全部で' + plotsForLevel(lv) + '区画まで作れます）', 'ic_sprout', lv === 2 ? '畑は「建設」メニューから作ります。空いている草地なら、どこにでも作れます' : null);   // 拡張28／拡張41：Lv2で自由配置を案内
     Object.keys(SP_UNLOCK).filter(k => SP_UNLOCK[k] === lv).forEach(k => add('特殊ドリル', k, k === 'FXF' ? 'FACTOR×FACTOR' : 'テンパズル', null, '時計塔のドリルから遊べます')) ;
     if (TRADE_LV === lv) add('交換掲示板', 'trade', '町のコード・変種のギフトを交換できる', null, '上の「交換掲示板」ボタンから開けます');
-    if (FISH_UNLOCK_LV === lv) add('釣り', 'fishing', '釣り', null, '川辺の看板をタップ。竿を仕掛けて30分で引き上げられます');   // 拡張22：段階9の一覧に無かった仕組み＋やり方
+    if (FISH_UNLOCK_LV === lv) add('釣り', 'fishing', '釣り', null, '川辺の看板をタップ。竿を仕掛けて10分で引き上げられます');   // 拡張22：段階9の一覧に無かった仕組み＋やり方
     if (MINE_UNLOCK_LV === lv) add('採掘', 'mining', '採掘', null, '岩山の麓の鉱山をタップ。岩盤を掘ると鉱石が手に入ります');
     if (lv === 2) add('林業', 'forestry', '植樹と伐採', null, '「建設」から苗木を植えられます。町の木や育てた木は、タップして伐採すると丸太が手に入ります');   // 拡張43
     if (lv === RIVER.lv) add('橋', 'bridge', '橋づくり', null, '「編集」の「橋」から、川に橋を架けられます。橋を架けると、川の向こうの土地も使えるようになります');   // 拡張43
@@ -9374,10 +9529,10 @@
     if (houses) add('町', 'houses', '家が' + houses + '軒ふえました');
     return out;
   }
-  // ---------- 節目の祝祭（段階9）：紙吹雪と花びら・町Lv8は花火も。演出だけ（セーブしない） ----------
+  // ---------- 節目の祝祭（段階9）：紙吹雪と花びら・町Lv16は花火も。演出だけ（セーブしない） ----------
   let fest = null;
   const FEST_COL = ['#ff5a7a', '#ffd23f', '#3eb6ff', '#6cd05a', '#ff8a3d', '#b57bff', '#ffffff'], PETAL_COL = ['#f8a0b8', '#ffc4d4'];
-  function startFestival(kind) {                       // kind：'level' | 'max'（町Lv8）| 'tut'（チュートリアル完了の小さな祝福）。画面の座標で描く（ズームに依らない大きさ）
+  function startFestival(kind) {                       // kind：'level' | 'max'（町Lv16）| 'tut'（チュートリアル完了の小さな祝福）。画面の座標で描く（ズームに依らない大きさ）
     const big = kind === 'max', n = big ? 180 : kind === 'tut' ? 45 : 90, conf = [], R = Math.random;
     for (let k = 0; k < n; k++) conf.push({ x: R() * VW, y: -10 - R() * VH * .35, vx: (R() - .5) * 30, vy: VH * (.16 + R() * .14), sz: 6 + R() * 5,
       ph: R() * 6.28, spin: 4 + R() * 6, col: k % 3 ? FEST_COL[k % 6] : PETAL_COL[k % 2], paper: k % 3 !== 0, delay: R() * (big ? 3 : 1.2) });
@@ -9388,7 +9543,7 @@
     if (!fest) return;
     const el = ts - fest.t0; if (el > fest.dur) { fest = null; return; }
     const fade = Math.min(1, (fest.dur - el) / 1.2);
-    for (const f of fest.fw) {                         // 花火（町Lv8）：光の粒が丸く広がって、少し落ちながら消える
+    for (const f of fest.fw) {                         // 花火（町Lv16）：光の粒が丸く広がって、少し落ちながら消える
       const u = el - f.at; if (u < -.5 || u > 1.6) continue;
       if (u < 0) { const yy = f.y + (VH + 10 - f.y) * (-u / .5); c.globalAlpha = fade; c.fillStyle = '#fff6e0'; c.fillRect(f.x - 2, yy, 4, 12); continue; }   // 打ち上げ
       const e = 1 - Math.pow(1 - Math.min(1, u / .7), 3), r = f.r * e, drop = u * u * 22, al = (u < 1 ? 1 : Math.max(0, 1 - (u - 1) / .6)) * fade;
@@ -9448,13 +9603,13 @@
     hudSig = '';
     buildPalette(); buildPopupRow();
     rebuildWorld(); camTarget = framing();
-    const big = from < FEST_LV && lv >= FEST_LV;   // Lv8 をまたいだときだけ祭り（鐘・花火）
+    const big = from < FEST_LV && lv >= FEST_LV;   // Lv16 をまたいだときだけ祭り（鐘・花火）
     if (big) sfx('fest'); else { sfx('levelup'); setTimeout(() => sfx('bell'), 650); }   // いつものレベルアップの音 → 鐘の音
     logEvent('町がLv' + lv + 'になった');
     state.lvNote = { lv, from }; save();   // 拡張36：図鑑から見直せるように記録
     gather = { t0: performance.now() / 1000, why: 'level' }; if (decorShown('dc08')) bell = { t0: gather.t0 };   // 町の人が広場に集まる（金の鐘があれば揺れる）
     startFestival(big ? 'max' : 'level');
-    if (INTRO) { clearTimeout(lvTimer); lvTimer = setTimeout(() => showLvPanel(lv, from), big ? 2600 : 1100); }   // Lv8 は花火を見せてから
+    if (INTRO) { clearTimeout(lvTimer); lvTimer = setTimeout(() => showLvPanel(lv, from), big ? 2600 : 1100); }   // Lv16 は花火を見せてから
     else toast(levelUpText(lv), 7000);
   };
 
@@ -10315,7 +10470,7 @@
       const nm = document.createElement('span'); nm.className = 'fname'; nm.textContent = sp.name; row.appendChild(nm);
       const s = F.spots[i];
       if (!s) {
-        const b = mkBtn('竿を仕掛ける（30分）', false, () => { if (setRod(state, i, now()) === 'ok') { fishMsg = ''; save(); renderFish(); } });
+        const b = mkBtn('竿を仕掛ける（10分）', false, () => { if (setRod(state, i, now()) === 'ok') { fishMsg = ''; save(); renderFish(); } });
         b.id = 'fishSet_' + i; row.appendChild(b);
         const hint = document.createElement('span'); hint.className = 'tnote';
         hint.textContent = 'いま釣れそう：' + fishCandidates(i, t).map(k => FISH_NUSHI[k] ? FISH_NUSHI[k].name + '（ヌシ）' : ITEMS[k].name).join('・');
@@ -10323,22 +10478,53 @@
       } else if (t < s.at) {
         const w = document.createElement('span'); w.textContent = '仕掛け中… あと ' + fmtTime(s.at - t); row.appendChild(w);
       } else {
-        const b = mkBtn('引き上げる', false, () => {
-          const r = collectFish(state, i, now());
-          if (r.startsWith('nushi:')) { const k = r.slice(6); fishMsg = 'やった！ ヌシ「' + FISH_NUSHI[k].name + '」を釣り上げました！（記録しました）'; sfx('fest'); }
-          else if (r.startsWith('fish:')) { fishMsg = ITEMS[r.slice(5)].name + ' が釣れました（倉庫に入りました）'; sfx('coin'); }
-          save(); renderFish();
-        });
+        const b = mkBtn('引き上げる', false, () => fishCollect([i]));
         b.id = 'fishGet_' + i; row.appendChild(b);
         const w = document.createElement('span'); w.textContent = '何か掛かっています！'; row.appendChild(w);
       }
       body.appendChild(row);
     });
+    const ready = F.spots.map((s, i) => s && t >= s.at ? i : -1).filter(i => i >= 0);
+    if (ready.length >= 2) { const b = mkBtn('ぜんぶ引き上げる（' + ready.length + '本）', false, () => fishCollect(ready)); b.id = 'fishGetAll'; body.appendChild(b); }   // Ver. 1.52
     const nu = document.createElement('div'); nu.className = 'tnote';
     nu.textContent = 'ヌシの記録：' + Object.keys(FISH_NUSHI).map(k => { const n = F.nushi[k];
       return n ? FISH_NUSHI[k].name + '（' + n.count + '回・初めては ' + n.first + '）' : FISH_NUSHI[k].name + '（まだ釣れていない。雨の日に川のどこかで…）'; }).join('／');
     body.appendChild(nu);
   }
+  // 引き上げ（1本でもまとめてでも）。Ver. 1.52：釣果の演出を出す
+  function fishCollect(idx) {
+    const got = [];
+    for (const i of idx) { const r = collectFish(state, i, now()); if (r.startsWith('nushi:')) got.push({ k: r.slice(6), nushi: true }); else if (r.startsWith('fish:')) got.push({ k: r.slice(5), nushi: false }); }
+    if (!got.length) { renderFish(); return; }
+    const nm = g => g.nushi ? FISH_NUSHI[g.k].name : ITEMS[g.k].name;
+    fishMsg = got.map(g => g.nushi ? 'やった！ ヌシ「' + nm(g) + '」を釣り上げました！（記録しました）' : nm(g) + ' が釣れました（倉庫に入りました）').join('<br>');
+    save(); renderFish();
+    if (!catchFx(got)) sfx(got.some(g => g.nushi) ? 'fest' : 'coin');
+  }
+  // ---------- 釣果の演出（Ver. 1.52） ----------
+  // 暗幕＋回る光＋しぶきの上に、いちばん珍しい魚を大きく（ほかは下に小さく）。6%未満はレア（金の枠と光・ファンファーレ）。タップですぐ閉じる
+  // チュートリアル中・見学中は出さない（出さなかったら false）
+  function catchFx(got) {
+    if (visit || tutActive()) return false;
+    const share = g => FISH_SHARE[g.k] != null ? FISH_SHARE[g.k] : 0;
+    const list = got.slice().sort((a, b) => share(a) - share(b)), top = list[0], rare = share(top) < FISH_RARE_PCT;
+    const nm = g => g.nushi ? FISH_NUSHI[g.k].name : ITEMS[g.k].name, ic = g => g.nushi ? FISH_NUSHI[g.k].icon : ITEMS[g.k].icon;
+    const rv = MUSEUM_BUNDLES.find(b => b.id === 'river'), rvLeft = rv && !(state.museum && state.museum.bundles[rv.id]) && townLevel() >= MUSEUM_UNLOCK_LV
+      ? rv.items.filter(k => !museumDonated(k) && !(state.storage[k] > 0)).length : -1;
+    closeCatchFx();
+    const el = document.createElement('div'); el.id = 'catchFx'; el.className = 'catchfx' + (rare ? ' rare' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '釣果');
+    let spl = ''; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, d = 90 + (i % 3) * 30; spl += '<i style="--dx:' + Math.round(Math.cos(a) * d) + 'px;--dy:' + Math.round(Math.sin(a) * d * 0.7 - 30) + 'px;animation-delay:' + (i % 4) * 0.05 + 's"></i>'; }
+    el.innerHTML = '<div class="cfx-rays"></div><div class="cfx-splash">' + spl + '</div><div class="cfx-card">' +
+      (rare ? '<div class="cfx-tag">レア！</div>' : '') + '<div class="cfx-fish"><img class="px" src="' + iconURL(ic(top)) + '" alt=""></div>' +
+      '<div class="cfx-name" id="catchName">' + nm(top) + '</div><div class="cfx-sub">' + (top.nushi ? 'ヌシを釣り上げた！' : 'が釣れた！') + '</div>' +
+      (list.length > 1 ? '<div class="cfx-more">' + list.slice(1).map(g => '<span>' + icon(ic(g)) + nm(g) + '</span>').join('') + '</div>' : '') +
+      (rvLeft > 0 ? '<div class="cfx-hint">博物館「川の幸」まで あと' + rvLeft + '種</div>' : '') + '<small class="cfx-tap">タップで閉じる</small></div>';
+    el.addEventListener('pointerdown', e => { e.preventDefault(); closeCatchFx(); });
+    document.body.appendChild(el);
+    sfx(rare ? 'sr' : 'pop');
+    return true;
+  }
+  function closeCatchFx() { const el = $('catchFx'); if (el) el.remove(); }
   let fishSig = '';
   function tickFish() {
     if (!fishOpenFlag) return;
@@ -11334,7 +11520,19 @@
             const its = questItemsOf(q), mus = q.type === 'show' && (q.museum || q.donated), fish = (q.type === 'show' && q.museum === 'river') || (q.type === 'stat' && q.stat === 'fish');
             if (its.every(k => itemAvailable(k, L, bsAt(L), gs0)) && (!mus || L >= MUSEUM_UNLOCK_LV) && (!fish || L >= FISH_UNLOCK_LV)) return L; } return 99; }), seed: Dd.ep3.seed }; }
         const fish = {}; for (let i = 0; i < nFish; i++) { const t = Date.UTC(2026, 0, 1) + Math.floor(Math.random() * 365 * 864e5); const k = fishRoll(Math.floor(Math.random() * 3), t, 1); fish[k] = (fish[k] || 0) + 1; }
-        return { lvRate, epOpen, mine: { table: MINE_TABLE, size: Array.from({ length: 30 }, (_, f) => mineSize(f + 1)), cap: Array.from({ length: 30 }, (_, f) => digCap(f + 1)) }, fish, unlock: { fish: FISH_UNLOCK_LV, mine: MINE_UNLOCK_LV, museum: MUSEUM_UNLOCK_LV } };
+        // Ver. 1.52：注文1件あたりの収穫回数（材料をたどった作物の個数÷1区画の収穫数。注文の個数は orderQty の真ん中）
+        const rawOf = (k, out, m) => { if (CROPS[k]) { out[k] = (out[k] || 0) + m; return; } const it = ITEMS[k], R = it && it.recipe && RECIPES[it.recipe]; if (!R) return;
+          for (const [ik, n] of Object.entries(R.inputs)) rawOf(ik, out, m * n / (R.product.qty || 1)); };
+        const harvPer = k => { const o = {}; rawOf(k, o, 1); return Object.entries(o).reduce((a, [c, n]) => a + n / CROPS[c].yield, 0); };
+        lvRate.forEach(r => { const open = ITEM_KEYS.filter(k => itemAvailable(k, r.lv, bsAt(r.lv), gs0));
+          r.harv = open.reduce((a, k) => a + harvPer(k) * (ITEMS[k].orderQty[0] + ITEMS[k].orderQty[1]) / 2, 0) / Math.max(1, open.length); });
+        // Ver. 1.52：季節（週替わり）ごとの釣りの抽選。時刻は起きている 7〜23時のどこか（季節の待ちを見る用）
+        const fishSeason = {}; if (nFish) SEASON_CYCLE.forEach((se, si) => { const o = fishSeason[se] = {}; for (let i = 0; i < nFish / 4; i++) {
+          const d0 = SEASON_EPOCH + (si + 4 * Math.floor(Math.random() * 12)) * 7 * 864e5 + Math.floor(Math.random() * 7) * 864e5, dt = new Date(d0); dt.setHours(7 + Math.floor(Math.random() * 16), Math.floor(Math.random() * 60));
+          const k = fishRoll(Math.floor(Math.random() * 3), dt.getTime(), 1); o[k] = (o[k] || 0) + 1; } });
+        const unlocks = Array.from({ length: 25 }, (_, i) => { const u = levelUnlocks(i + 1).filter(x => x.kind !== 'レシピ'); return { lv: i + 1, n: u.filter(x => x.kind !== '町').length + (u.some(x => x.kind === '町') ? 1 : 0), kinds: u.map(x => x.kind + ':' + x.name) }; });
+        const builds = BUILDING_KEYS.map(k => BUILDINGS[k].unlockLv);
+        return { lvRate, epOpen, unlocks, builds, fishSeason, expFix: { build: EXP_BUILD, harvest: EXP_HARVEST, drill: EXP_DRILL }, mine: { table: MINE_TABLE, size: Array.from({ length: 30 }, (_, f) => mineSize(f + 1)), cap: Array.from({ length: 30 }, (_, f) => digCap(f + 1)) }, fish, unlock: { fish: FISH_UNLOCK_LV, mine: MINE_UNLOCK_LV, museum: MUSEUM_UNLOCK_LV } };
       },
       testCopy: (rid, from) => { if (QUEST_DATA[rid] || !QUEST_CAST.includes(rid)) return false; QUEST_DATA[rid] = Object.assign(JSON.parse(JSON.stringify(QUEST_DATA[from])), { name: 'テスト' + rid }); return true; },   // 検品専用：このページの間だけ話のデータを写す（保存しない）
     },
@@ -11370,7 +11568,7 @@
         level: townLevel(), plots: activePlots(), shards: state.drill.shards, pity: Object.assign({}, state.gacha.pity), total: state.gacha.total, gold: state.gold }; },
     constants: () => JSON.parse(JSON.stringify({ CROPS, RECIPES, BUILDINGS, VARIANTS, VARIANT_KEYS, TOWN_LV_EXP, PLOTS_BY_LV, DRILL_REWARD, SPECIAL_REWARD, DRILL_STOCK_MAX, DRILL_DAY_SOFTCAP, SKIP_RUSH, ORDER_COUNT,
       ITEMS: Object.fromEntries(ITEM_KEYS.filter(k => !ITEMS[k].seed).map(k => [k, { price: ITEMS[k].price, orderExp: ITEMS[k].orderExp, orderQty: ITEMS[k].orderQty, recipe: ITEMS[k].recipe || null, unlockLv: ITEMS[k].unlockLv }])),
-      GACHA_COST: GA.COST, ADJ_RATE })),
+      GACHA_COST: GA.COST, ADJ_RATE, FISH_MS, FISH_TABLE, FISH_SHARE, FISH_RARE_PCT, MINE_TABLE, SPECIAL_SHARDS, FXF_CLEAR_SHARDS, EXP_BUILD, EXP_HARVEST, EXP_DRILL, TRADE_LV, MTN_LV, FEST_LV: LAYOUT.festLv, ROAD_LV: ROAD_TYPES.map(r => r.unlockLv) })),   // Ver. 1.52 の値も
     trade: () => ({ visiting: !!visit, visit: visit ? visit.data : null, level: townLevel(), uid: state.trade.uid, stock: Object.assign({}, state.trade.stock), received: state.trade.received.slice(),
       decor: Object.fromEntries(CODE.DECOR.map(id => [id, state.gacha.items[id] || 0])), treeStage: treeStage(), charm: charmPoints(), myCode: myTownCode(),
       buildings: BUILDING_KEYS.filter(k => state.buildings[k]), plots: activePlots(), houses: visStatics.filter(o => o.house).length }),
@@ -11379,6 +11577,7 @@
     fxfTileCenter: id => { const el = document.querySelector('#fxfGrid [data-tile-id="' + id + '"]'); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; },
     drillSetInfo: () => (ds ? { kind: ds.kind || 'set', level: ds.level, i: ds.i, set: ds.set.map(p => ({ type: p.type, level: p.level, role: p.role })) } : null),
     timers: () => timers().map(x => ({ id: x.id, remaining: x.ready - now(), dur: origDur(x) })),
+    forceReady: id => { const t = now(), tm = timers(t).find(x => x.id === id); if (!tm) return false; shiftTimer(tm, tm.ready - t); save(); return true; },   // Ver. 1.52：検品用（そのタイマーを今すぐ終わらせる）
     viewport: () => { const b = curBounds(); return { w: VW, h: VH, top: CY0, bottom: CY0 + VH, topBand: $('topBand').getBoundingClientRect().height, botBand: $('botBand').getBoundingClientRect().height, mapX0: b.x0, mapY0: b.y0, mapW: b.x1, mapH: b.y1, zoomMin: zoomMin() }; },
     camera: () => ({ x: cam.x, y: cam.y, zoom: cam.zoom }),
     decorInfo: () => ({ shown: Object.fromEntries(Object.keys(DECOR_SPOTS).concat('dc08').map(id => [id, decorShown(id)])), charm: charmPoints(), bonus: charmBonus(),

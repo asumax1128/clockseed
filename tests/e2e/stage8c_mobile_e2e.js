@@ -174,6 +174,7 @@ for(const [w,h,name,key] of SIZES){
   for(const t of ['種','飾り','お手伝い','消耗品']){const tb=pg.locator('.dextabs button',{hasText:t});if(await tb.count()){await tb.first().tap({timeout:3000});await pg.waitForTimeout(150);await panelFit(pg,'#dexPanel .box','図鑑「'+t+'」',tag);}}
   await tapSel(pg,'#dexClose');if(await vis(pg,'#gachaPanel'))await tapSel(pg,'#gachaClose');
   // 3-7 ズーム＋／−
+  {const tq=await H(pg,'towerPos');await focusWorld(pg,tq.x,tq.y,1.0);}   // Ver. 1.52：Lv8 では交換掲示板が「町Lv16で解放」の2行になり、上の帯の高さが変わると構図が初期化される。ズームの確認は倍率1から
   const z0=(await H(pg,'zoomInfo')).zoom;await tapSel(pg,'#zoomIn');const z1=(await H(pg,'zoomInfo')).zoom;await tapSel(pg,'#zoomOut');await tapSel(pg,'#zoomOut');const z2=(await H(pg,'zoomInfo')).zoom;
   ok(z1>z0*1.2&&z2<z1/1.2,'['+tag+'] ズーム：＋で拡大（'+z0.toFixed(2)+'→'+z1.toFixed(2)+'）、−で縮小（→'+z2.toFixed(2)+'）');
   for(let k=0;k<8&&!await pg.locator('#zoomOut').isDisabled();k++)await tapSel(pg,'#zoomOut');

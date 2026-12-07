@@ -4484,7 +4484,7 @@
       for (const e of list) evSeen.add(e.key);
       for (const e of away) logEvent(e.text, e.at, true);
       const awayBuilt = state.seenAt > 0 ? away.filter(e => e.kind === 'build' || e.kind === 'evo').length : 0;   // Ver. 1.52：留守中に完成した建設・進化も +10 ずつ（前回の時刻が分からない古いセーブでは、建ってある施設を全部数えてしまうので入れない）
-      if (awayBuilt) { bonusExp(EXP_BUILD * awayBuilt); save(); }
+      if (awayBuilt) { bonusExp(EXP_BUILD * awayBuilt); state.seenAt = Math.max(state.seenAt || 0, ...away.map(e => e.at)); save(); }   // 数えた分は「見た」ことにする（すぐ読み直しても二重に入らない）
       if (away.length) toast('留守のあいだに ' + away.length + '件 できあがりました（上の帯の出来事をタップで履歴）', 6000);
       return;
     }
@@ -4494,7 +4494,7 @@
       if (evSeen.has(e.key)) continue;
       evSeen.add(e.key); logEvent(e.text, e.kind === 'order' ? t : Math.min(t, e.at));
       if (e.kind === 'job' || e.kind === 'build' || e.kind === 'evo') { facPop[e.k] = performance.now() / 1000; sfx(e.kind === 'job' ? 'done' : 'build'); }
-      if (e.kind === 'build' || e.kind === 'evo') { bonusExp(EXP_BUILD); save(); }   // Ver. 1.52：施設の建設・進化の完成で +10（固定）
+      if (e.kind === 'build' || e.kind === 'evo') { bonusExp(EXP_BUILD); state.seenAt = Math.max(state.seenAt || 0, e.at); save(); }   // Ver. 1.52：施設の建設・進化の完成で +10（固定）。seenAt も進めて、読み直しで「留守中」として二重に数えない
     }
     for (const k of [...evSeen]) if (k[0] === 'o' && !cur.has(k)) evSeen.delete(k);   // 納品できなくなった注文は、また出たら知らせる
   }

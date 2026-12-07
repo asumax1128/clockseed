@@ -472,7 +472,7 @@
     font-weight:bold;letter-spacing:.06em;pointer-events:none}
 
   /* ===== 段階8c：狭い画面（スマホ）。タブレット（幅601px以上かつ高さ521px以上）では何も変わらない ===== */
-  #topBrk,.sshort{display:none}
+  #topBrk,#topBrk2,.sshort{display:none}
   @media (max-width:600px),(max-height:520px){
     .band{overflow:hidden;padding:2px 6px}
     #topBand{padding-top:3px;padding-bottom:2px;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;align-content:flex-start}
@@ -567,6 +567,8 @@
     #zoomBtns{flex-direction:column}
   }
   @media (max-width:600px) and (max-height:520px){#topBrk{display:none}}
+  /* Ver. 1.52：スマホ縦は交換掲示板を出来事の行に固定する。ドリルの数字の桁や「町Lv16で解放」の表示で、交換掲示板がドリルの行に入ったり出たりして上の帯の高さ（＝町の帯の位置）が変わらないように */
+  @media (max-width:600px) and (min-height:521px){#topBrk2{display:block;order:8;flex:1 1 100%;height:0}#logLine{flex:1 1 0}}
 
   /* ===== 段階8d：スマホは縦画面。スマホ（8c と同じ条件）を横向きにしたら、ゲームの上に案内を出して操作できなくする ===== */
   #rotateNotice{display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;background:#241509f4;color:#fff6e0;touch-action:none;user-select:none;-webkit-user-select:none;padding:12px}
@@ -722,7 +724,7 @@
       <span><img class="px" data-icon="ic_shard" alt="ガチャ"><span class="dxl">ガチャ</span></span>
     </button>
     <button id="devHud" class="pix" style="display:none" title="テストモード（実機テスト用）"><span>テスト</span></button>
-    <button id="tradeHud" class="pix" title="交換掲示板（町のコード・変種のギフト）"><span id="tradeHudText">交換掲示板</span></button>
+    <span id="topBrk2" aria-hidden="true"></span><button id="tradeHud" class="pix" title="交換掲示板（町のコード・変種のギフト）"><span id="tradeHudText">交換掲示板</span></button>
     <button id="editHud" class="pix" aria-pressed="false" title="町の編集（道づくり・柵・引越し）"><span>編集</span></button>
     <button id="buildHud" class="pix" title="施設の建設（建てられる施設の一覧から場所を選んで建てる）"><span>建設</span></button>
     <button id="questHud" class="pix" style="display:none" title="おねがい帳（住人から引き受けた話）"><span>おねがい帳 <span id="questHudNum">0/3</span></span></button>
@@ -2517,6 +2519,15 @@
   // Ver. 1.52：クリア（時計塔の段階5）がおよそ2週間になるよう引き直した（Lv1〜18。Lv19 以降は Lv17→18 と同じ伸び率）
   const TOWN_LV_EXP = [0, 40, 180, 520, 870, 1550, 2160, 2770, 3410, 4100, 4540, 4910, 5250, 5630, 6060, 7470, 7950, 11420];
   const TOWN_LV_GROW = 11490 / 8720;   // Lv19 以降の伸び率（依頼の出発点の Lv17→18 と同じ）
+  // Ver. 1.52：解放Lvを Lv16 へ移したもの。1.51 までの町で旧条件（旧しきい値の町Lv）に届いていたものは、そのまま使える（unl152.keep）
+  const UNL152_OLD_LV = { trade: 8, road: 8, fest: 8, mtn: 15 }, UNL152_KEYS = Object.keys(UNL152_OLD_LV);
+  const OLD_LV_EXP = [0, 30, 120, 300, 600, 1100, 1800, 2800, 4000, 5600, 7600, 10200];   // 1.51 までの閾値（Lv13 以降は ×1.35 を100単位で丸め）
+  function oldTownLevelOf(exp) { const t = OLD_LV_EXP.slice(); while (t.length < 25) t.push(Math.round(t[t.length - 1] * 1.35 / 100) * 100); let lv = 1; while (lv < 25 && exp >= t[lv]) lv++; return lv; }
+  const keep152 = k => { try { return !visit && !!(state.unl152 && state.unl152.keep && state.unl152.keep[k]); } catch (e) { return false; } };
+  const tradeUnlocked = () => townLevel() >= TRADE_LV || keep152('trade');
+  const roadTypeOpen = ri => townLevel() >= ROAD_TYPES[ri].unlockLv || (ri === 2 && keep152('road'));
+  const festShown = lv => lv >= LAYOUT.festLv || keep152('fest');
+  const mtnOpenLv = lv => lv >= MTN_LV || keep152('mtn');
 
   // デバッグ：?fast=N で育成・建設・加工の時間をN分の1に（開始時点の倍速で終了時刻を確定）
   // デバッグ（検品用）：?debug=1 のときだけ ?fast と window.__clockseed（正解の位置などを読む API）を有効にする
@@ -2978,11 +2989,11 @@
     oikawa:   { spots: null, seasons: null, bands: ['朝', '昼'], weathers: null, w: 22 },
     wakasagi: { spots: null, seasons: ['冬'], bands: null, weathers: null, w: 26 },
     koi:      { spots: null, seasons: null, bands: ['昼', '夕'], weathers: null, w: 20 },
-    ayu:      { spots: null, seasons: ['夏'], bands: ['朝', '昼'], weathers: null, w: 73 },     // Ver. 1.52：20→73（1年通しで約1.9%→5.0%）
+    ayu:      { spots: null, seasons: ['春', '夏'], bands: ['朝', '昼'], weathers: null, w: 25.3 },   // Ver. 1.52：春＋夏に。重み 20→25.3（1年通しで約1.9%→5.0%）
     namazu:   { spots: null, seasons: null, bands: ['夜'], weathers: null, w: 18 },
     bass:     { spots: [2], seasons: ['夏', '秋'], bands: null, weathers: null, w: 16 },
     nijimasu: { spots: [0], seasons: null, bands: null, weathers: ['くもり', '雨'], w: 16 },
-    unagi:    { spots: null, seasons: ['夏'], bands: ['夜'], weathers: null, w: 49.5 },   // Ver. 1.52：10→49.5（約1.1%→4.0%）
+    unagi:    { spots: null, seasons: ['夏', '秋'], bands: ['夜'], weathers: null, w: 18.8 },   // Ver. 1.52：夏＋秋に。重み 10→18.8（約1.1%→4.0%）
     goldkoi:  { spots: null, seasons: null, bands: null, weathers: ['雨'], w: 2 },   // ヌシ：雨の日だけ・低確率
   };
   const FISH_NUSHI = { goldkoi: { name: '金のコイ', icon: 'ic_goldkoi' } };
@@ -3504,6 +3515,7 @@
                  museum: freshMuseum(),
                  dev: { season: null, band: null, weather: null },
                  quests: freshQuests(), qdecor: {}, qrecipe: [],   // Ver. 1.49：住人クエスト・クエスト限定の飾り・家庭のレシピ
+                 unl152: { done: true, keep: {} },   // Ver. 1.52：解放Lvの移動の移行判定（新しい町は判定済み・据え置きなし）
                  tutorial: freshTutorial(), settings: { bgm: true, se: true }, seenAt: Date.now() };
     st.plotBuilt = Array(MAX_PLOTS).fill(false); for (let i = 0; i < 6; i++) st.plotBuilt[i] = true;   // 拡張28：新しい町は最初の6区画だけ作ってある
     for (const k of ITEM_KEYS) st.storage[k] = 0;
@@ -3712,6 +3724,10 @@
         if (d.museum.bundles && typeof d.museum.bundles === 'object') for (const b of MUSEUM_BUNDLES) if (d.museum.bundles[b.id]) s.museum.bundles[b.id] = true;
       }
       museumGateState = s.museum;
+      // Ver. 1.52：解放Lvの移動（交換掲示板・道路・祭り広場の拡張 旧Lv8→16、鉱山の整備 旧Lv15→16）の据え置き。
+      // 判定済みの記録（unl152.done）がないセーブは、ここで1回だけ「旧しきい値での町Lv」を見て、旧条件で解放済みだったものを keep に記録する
+      if (d.unl152 && d.unl152.done) { for (const k of UNL152_KEYS) if (d.unl152.keep && d.unl152.keep[k] === true) s.unl152.keep[k] = true; }
+      else { const oldLv = oldTownLevelOf(s.townExp); for (const k of UNL152_KEYS) if (oldLv >= UNL152_OLD_LV[k]) s.unl152.keep[k] = true; }
       // 住人クエスト（Ver. 1.49・version 26〜）。古いセーブは空で作り、読み込み後の syncResidents で今いる家の住人を割り当てる
       s.quests = sanitizeQuests(d.quests, s);
       if (d.qdecor && typeof d.qdecor === 'object') for (const k of Object.keys(QD_NAMES)) { const n = nat(d.qdecor[k]); if (n) s.qdecor[k] = Math.min(99, n); }
@@ -3808,12 +3824,16 @@
   }
   function settlePlotBuilds(t) {
     if (!state.plotWip) return;
-    let done = false;
+    let done = 0, last = 0;
     for (const id of Object.keys(state.plotWip)) {
       const w = state.plotWip[id];
-      if (w && t >= w.readyAt) { state.plotBuilt[+id] = true; delete state.plotWip[id]; done = true; }
+      if (w && t >= w.readyAt) { state.plotBuilt[+id] = true; delete state.plotWip[id]; done++; last = Math.max(last, w.readyAt); }
     }
-    if (done) { roadsDirty = true; save(); }   // 地面（畑タイル）を組み直す
+    if (done) {   // 地面（畑タイル）を組み直す
+      // Ver. 1.52：畑の完成で 1区画 +2（固定・倍率なし）。工事データは完成で消えてすぐ保存するので、留守中に完成した分もここで1回だけ数える。seenAt も進める
+      if (!visit && state.tutorial && state.tutorial.done) { bonusExp(EXP_PLOT * done); state.seenAt = Math.max(state.seenAt || 0, last); }
+      roadsDirty = true; save();
+    }
   }
 
   // ---------- 施設：建設と加工（どちらも終了時刻ベース） ----------
@@ -4130,7 +4150,7 @@
     if (townLevel() > before) onLevelUp(townLevel(), before);
   }
   // Ver. 1.52：注文以外の経験値（固定値。LV_EXP_MUL・魅力は掛けない）。チュートリアル中と見学中は入らない
-  const EXP_BUILD = 10, EXP_HARVEST = 1, EXP_DRILL = 1;
+  const EXP_BUILD = 10, EXP_HARVEST = 1, EXP_DRILL = 1, EXP_PLOT = 2;   // EXP_PLOT：畑1区画の完成（Ver. 1.52 直し回）
   function bonusExp(n) {
     if (visit || !state.tutorial || !state.tutorial.done || !(n > 0)) return;
     gainExp(n);
@@ -6283,7 +6303,7 @@
   function layoutGround(lv) {
     ground.a = new Array(ground.w * ground.h).fill(TILE.GRASS);
     // Ver. 1.47：地形（川・岩山・丘）ははじめからある。北の丘の全幅帯・石段・丘への道は廃止
-    fillT(LAYOUT.plaza, lv >= LAYOUT.festLv ? TILE.FEST : TILE.PLAZA);
+    fillT(LAYOUT.plaza, festShown(lv) ? TILE.FEST : TILE.PLAZA);
     LAYOUT.path.forEach(r => { if (r.lv <= lv) fillT(r, TILE.STONE); });
     LAYOUT.aisle.forEach(r => { if (r.lv <= lv) fillT(r, TILE.DIRT); });
     for (let y = WORLD.y0; y < WORLD.y1; y++) for (let x = WORLD.x0; x < WORLD.x1; x++) if (TERRAIN.isRiver(x, y)) setTile(x, y, TILE.WATER);   // 川（本拠地の分）
@@ -6805,7 +6825,7 @@
         const s2 = w ? (SPR.minehut_win || hs) : hs; c.drawImage(s2, Math.round(HF.x - (s2.width >> 1)), HF.y - s2.height + 1);
       } }); }
     { const SG = mtnSignFoot();                                                            // 整備の看板（町Lv15から）
-      statics.push({ y: SG.y, minLv: MTN_LV, shadow: [SG.x, SG.y - 1, 5, 1.5], draw: c => {
+      statics.push({ y: SG.y, minLv: MTN_LV, keepK: 'mtn', shadow: [SG.x, SG.y - 1, 5, 1.5], draw: c => {
         const x0 = SG.x - 6, y0 = SG.y - 15;
         px(c, SG.x - 1, y0 + 8, '#5a3a22', 2, 7); px(c, x0, y0, '#5a3a22', 12, 9); px(c, x0 + 1, y0 + 1, '#e8d2a4', 10, 7);
         px(c, x0 + 3, y0 + 5, '#7a6e5c', 6, 2); px(c, x0 + 4, y0 + 4, '#7a6e5c', 4, 1); px(c, x0 + 5, y0 + 3, '#7a6e5c', 2, 1); px(c, x0 + 5, y0 + 3, '#ffffff', 1, 1);   // 山の絵
@@ -7027,7 +7047,7 @@
   // 祭り広場（Lv16（Ver. 1.52 で Lv8 から移動））：屋台2軒
   for (const [fx, fy, v] of [[40, 136, 0], [78, 102, 1]]) {
     const s = SPR['stall' + v];
-    statics.push({ y: fy, fx, fy, minLv: LAYOUT.festLv, shadow: [fx, fy - 1, 12, 3], draw: c => c.drawImage(s, fx - (s.width >> 1), fy - s.height) });
+    statics.push({ y: fy, fx, fy, minLv: LAYOUT.festLv, keepK: 'fest', shadow: [fx, fy - 1, 12, 3], draw: c => c.drawImage(s, fx - (s.width >> 1), fy - s.height) });
   }
 
   // 区画の株の配置（3×3＝9株）
@@ -7624,7 +7644,7 @@
     GROUND = bakeGround(lv);
     fenceObjs = buildFencePieces();   // 拡張7：畑の柵はパーツの集合から（牧場の柵は従来どおり輪のまま別に描く）
     const natOpen = o => inOpenArea(Math.floor(o.fx / T), Math.floor((o.fy - 2) / T), lv);   // Ver. 1.47：自然の木・草むらが開いた土地にあるか
-    visStatics = statics.filter(o => (o.minLv || 1) <= lv && (o.fx === undefined || (o.fx >= B.x0 - 4 && o.fx <= B.x1 + 4 && o.fy >= B.y0 + 8 && o.fy <= B.y1 + 4)) && !(o.nat && (decorBlocks(o) || !natOpen(o))) && !onDistrictGround(o, lv));
+    visStatics = statics.filter(o => ((o.minLv || 1) <= lv || (o.keepK && keep152(o.keepK))) && (o.fx === undefined || (o.fx >= B.x0 - 4 && o.fx <= B.x1 + 4 && o.fy >= B.y0 + 8 && o.fy <= B.y1 + 4)) && !(o.nat && (decorBlocks(o) || !natOpen(o))) && !onDistrictGround(o, lv));
     farStatics = statics.filter(o => o.nat && !natOpen(o) && !decorBlocks(o) && !onDistrictGround(o, lv) && inMap(Math.floor(o.fx / T), Math.floor((o.fy - 2) / T)));   // 開いていない土地の自然の木（見えるだけ。触れない）
     builtLevel = lv; builtSeason = seasonOf(now());
     if (!visit) syncResidents();   // Ver. 1.49：新しく出た家に住人を割り当てる（町Lvが変わるたび・読み込み時）
@@ -7718,7 +7738,7 @@
       px(ctx, bx + 3, by + 11, '#5a3a22', 3, 1); px(ctx, bx + 4, by + 12, '#5a3a22', 1, 1);
     }
     drawFacilityMarkers(ts, t);
-    if (builtLevel >= LAYOUT.festLv) drawFestival(ts);
+    if (festShown(builtLevel)) drawFestival(ts);
     if (builtLevel >= RIVER.lv) for (let k = 0; k < 14; k++) {          // 川のきらめき
       const RB = BOUNDS(builtLevel);   // 拡張34：区画の幅まで／拡張42・43：川の位置は seed で決まる（縦の川は列から x を出す）
       let x, y;
@@ -7879,7 +7899,7 @@
     $('warehouse').classList.toggle('compact', compact);
     $('dexHudNum').textContent = GA.dexCount(state.gacha) + '/' + GA.ITEMS.length;
     const mbt = mealBuffText(), ble = $('buffLine'); ble.textContent = mbt ? '食事バフ：' + mbt : ''; ble.style.display = mbt ? '' : 'none';
-    const tOpen = townLevel() >= TRADE_LV; $('tradeHud').disabled = !tOpen; $('tradeHud').classList.toggle('locked', !tOpen);
+    const tOpen = tradeUnlocked(); $('tradeHud').disabled = !tOpen; $('tradeHud').classList.toggle('locked', !tOpen);
     $('tradeHudText').innerHTML = tOpen ? '交換掲示板' : '交換掲示板<span class="tlk">（町Lv' + TRADE_LV + 'で解放）</span>';
     $('dhStock').textContent = fmtStock(D.stock); $('dhShards').textContent = D.shards; $('dhTickets').textContent = D.tickets;
   }
@@ -8633,7 +8653,7 @@
     save(); hudSig = ''; buildPalette();
     return { ok: true, msg, seed: r.seed };
   }
-  function openTrade() { if (townLevel() < TRADE_LV || visit) return; renderTrade(); $('tradePanel').style.display = 'flex'; }
+  function openTrade() { if (!tradeUnlocked() || visit) return; renderTrade(); $('tradePanel').style.display = 'flex'; }
   $('tradeHud').onclick = openTrade;
   $('tradeClose').onclick = () => { $('tradePanel').style.display = 'none'; };
 
@@ -9281,6 +9301,7 @@
   let skipBack = null;          // { panel: 'skip'|'grow'|'pb', id, cut, i, fac }（セーブしない）
   let skipGuide = null;         // パネルの中に出している案内 { panel, id, cut }
   const funnelOn = () => !tutActive() && !visit;
+  const funnelFor = id => funnelOn() && id !== 'mtn';   // 直し回：鉱山の整備の時短はドリルへの案内の対象外（時短そのものは今までどおり）
   function drillRates() {       // ドリルの種類ごとの「1問あたりの秒」（A〜F と、解放済みの特殊ドリル。特殊は今日の高効率が残っていれば hi）
     const out = LV_KEYS.filter(L => DRILL.LEVELS[L].ready && DRILL_REWARD[L]).map(L => ({ key: L, name: L, sec: DRILL_REWARD[L].sec }));
     const sp = SPECIAL_REWARD.perDay - spToday() > 0 ? SPECIAL_REWARD.hi.sec : SPECIAL_REWARD.lo.sec;
@@ -9304,7 +9325,7 @@
       '<div class="sgbtns"><button class="tool pix act" id="sgDrill">ドリルへ</button><button class="tool pix" id="sgClose">あとで</button></div></div>';
   }
   function showSkipGuide(panel, id, cut, extra) {   // extra：{ i, fac }
-    if (!funnelOn()) return false;
+    if (!funnelFor(id)) return false;
     const n = skipNeed(id, cut); if (!n || n.short <= 0) return false;
     skipGuide = Object.assign({ panel, id, cut }, extra || {});
     placeSkipGuide();
@@ -9470,10 +9491,10 @@
       r.row.querySelector('.smax').textContent = mx >= 1000
         ? '最大 −' + fmtTime(full ? R : mx) + (full ? '（即完了）' : '') + '：ストック ' + fmtStock(mxCost) + ' 消費'
         : 'ストックが足りません';
-      const setB = (b, cut) => { const c = skipCostSec(tm, cut, t); b.disabled = c > D.stock && !funnelOn(); b.classList.toggle('short', c > D.stock); b.lastChild.textContent = 'ストック' + fmtStock(c); };   // Ver. 1.52：足りなくても押せる（ドリルの案内が出る）
+      const setB = (b, cut) => { const c = skipCostSec(tm, cut, t); b.disabled = c > D.stock && !funnelFor(tm.id); b.classList.toggle('short', c > D.stock && funnelFor(tm.id)); b.lastChild.textContent = 'ストック' + fmtStock(c); };   // Ver. 1.52：足りなくても押せる（ドリルの案内が出る）
       setB(r.b1, Math.min(60000, R)); setB(r.b10, Math.min(600000, R));
       r.b10.style.display = R > 60000 ? '' : 'none';
-      r.bmax.disabled = mx < 1000 && !funnelOn(); r.bmax.lastChild.textContent = mx >= 1000 ? 'ストック' + fmtStock(mxCost) : '';
+      r.bmax.disabled = mx < 1000 && !funnelFor(tm.id); r.bmax.lastChild.textContent = mx >= 1000 ? 'ストック' + fmtStock(mxCost) : '';
       r.btk.disabled = D.tickets < 1; r.btk.lastChild.textContent = '即完了';
       if (r.bkp) { r.bkp.disabled = !keeperReady(); r.bkp.lastChild.textContent = keeperReady() ? '無料' : '今日は使用済み'; }
     }
@@ -9568,9 +9589,15 @@
   }
   // ---------- 節目のパネル（段階9）：タップで閉じる ----------
   let lvTimer = 0, lastLvPanel = null, lvFanfareUntil = 0, lvShowSeq = 0;   // 拡張36：演出中は閉じられない
+  // Ver. 1.52：1.51 までに旧条件で解放済み（unl152.keep）のものは、Lv16 のパネルで「新しく」とは出さない
+  const keptUnlock = (L, key) => L === 16 && ((key === 'trade' && keep152('trade')) || (key === 'road2' && keep152('road')) || (key === 'mountain' && keep152('mtn')) || (key === 'region' && keep152('fest')));
+  function lvPanelRows(lv, from) {
+    const big = from < FEST_LV && lv >= FEST_LV && !keep152('fest'), rows = [];
+    for (let L = from + 1; L <= lv; L++) for (const u of levelUnlocks(L)) if (!keptUnlock(L, u.key)) rows.push(Object.assign({ lv: L }, u));
+    return { big, rows };
+  }
   function showLvPanel(lv, from, review) {
-    const big = from < FEST_LV && lv >= FEST_LV, rows = [];
-    for (let L = from + 1; L <= lv; L++) for (const u of levelUnlocks(L)) rows.push(Object.assign({ lv: L }, u));
+    const { big, rows } = lvPanelRows(lv, from);
     $('lvTitle').textContent = '町がLv' + lv + 'になった！';
     $('lvSub').textContent = big ? '町じゅうがお祭りに！ 祭り広場がひらきました' : rows.length ? '新しくできるようになったこと' : '町がにぎやかになりました';
     $('lvList').classList.toggle('many', rows.length > 10);
@@ -9603,7 +9630,7 @@
     hudSig = '';
     buildPalette(); buildPopupRow();
     rebuildWorld(); camTarget = framing();
-    const big = from < FEST_LV && lv >= FEST_LV;   // Lv16 をまたいだときだけ祭り（鐘・花火）
+    const big = from < FEST_LV && lv >= FEST_LV && !keep152('fest');   // Lv16 をまたいだときだけ祭り（鐘・花火）。1.51 までに旧 Lv8 で祭りを済ませた町は通常の演出
     if (big) sfx('fest'); else { sfx('levelup'); setTimeout(() => sfx('bell'), 650); }   // いつものレベルアップの音 → 鐘の音
     logEvent('町がLv' + lv + 'になった');
     state.lvNote = { lv, from }; save();   // 拡張36：図鑑から見直せるように記録
@@ -9720,7 +9747,7 @@
     ROAD_TYPES.forEach((rt, i) => {
       const b = document.createElement('button');
       b.className = 'tool pix rtype'; b.dataset.rt = i;
-      const locked = townLevel() < rt.unlockLv;
+      const locked = !roadTypeOpen(i);
       b.textContent = rt.name + ' ' + rt.cost + 'G' + (locked ? ' Lv' + rt.unlockLv + '〜' : '');
       b.disabled = locked; b.setAttribute('aria-pressed', String(i === roadType));
       b.onclick = () => { if (pend && roadType !== i) pendDrop('道の種類を変えたので、仮置きを取り消しました'); roadType = i; renderRoadTypes(); roadTip(); };
@@ -9840,7 +9867,7 @@
       if (mineSiteAt(tx, ty)) return ['鉱山の小屋があります', 'where:鉱山の小屋があります'];   // Ver. 1.47：麓の鉱山の敷地（土）は道ではない
       if (tt === TILE.STONE || tt === TILE.DIRT || tt === TILE.ASPHALT) return ['最初からある道・区画の道は取り除けません', 'fixed'];
       const why = roadWhy(tx, ty); if (why) return [why, 'where:' + why];
-      if (townLevel() < sel.unlockLv) return [sel.name + 'は町のレベル' + sel.unlockLv + 'で解放されます', 'locked'];
+      if (!roadTypeOpen(ROAD_TYPES.indexOf(sel))) return [sel.name + 'は町のレベル' + sel.unlockLv + 'で解放されます', 'locked'];
       if ((n + 1) * sel.cost > state.gold) return ['ゴールドが足りません（' + sel.name + 'は1マス' + sel.cost + 'G・いま ' + state.gold + 'G）', 'gold'];
       if (state.roads.length + n + 1 > ROADS_MAX) return ['これ以上は敷けません（道は最大 ' + ROADS_MAX + ' マス）', 'max'];
       return '';
@@ -10342,7 +10369,7 @@
   }
   function mtnStart() {                                      // 次の段の整備を始める（費用を払う）。戻り値：true／理由の文字列
     if (visit) return '見学中は整備できません';
-    if (townLevel() < MTN_LV) return '鉱山の整備は町Lv' + MTN_LV + 'からです';
+    if (!mtnOpenLv(townLevel())) return '鉱山の整備は町Lv' + MTN_LV + 'からです';
     const Q = state.mtn, st = mtnStage(); if (st >= 3) return '整備はすべて終わりました'; if (mtnBusy()) return '整備中です';
     const S = MTN_STEPS[st]; if (state.gold < S.cost) return 'ゴールドが足りません（' + S.cost.toLocaleString() + 'G）';
     const t = now(); state.gold -= S.cost; Q.startedAt = t; Q.until = t + S.ms / FAST; Q.skipMs = 0; hudSig = '';
@@ -10366,13 +10393,13 @@
   }
   function openMtn() {
     if (visit) return;
-    if (townLevel() < MTN_LV) { toast('鉱山の整備は町Lv' + MTN_LV + 'からです', 2600); return; }
+    if (!mtnOpenLv(townLevel())) { toast('鉱山の整備は町Lv' + MTN_LV + 'からです', 2600); return; }
     settleMtn(now()); renderMtn(); $('mtnPanel').style.display = 'flex';
   }
   $('mtnClose').onclick = () => { $('mtnPanel').style.display = 'none'; };
-  function hitMtnSign(sx, sy) { if (visit || builtLevel < MTN_LV) return false; const w = toWorld(sx, sy), S = mtnSignFoot(); return w.x >= S.x - 8 && w.x < S.x + 8 && w.y >= S.y - 17 && w.y < S.y + 2; }
+  function hitMtnSign(sx, sy) { if (visit || !mtnOpenLv(builtLevel)) return false; const w = toWorld(sx, sy), S = mtnSignFoot(); return w.x >= S.x - 8 && w.x < S.x + 8 && w.y >= S.y - 17 && w.y < S.y + 2; }
   function hitMtnTile(sx, sy) {                              // 岩山のマス（洞窟の口は 'cave'、それ以外の岩山は 'rock'）
-    if (visit || builtLevel < MTN_LV) return null;
+    if (visit || !mtnOpenLv(builtLevel)) return null;
     const w = toWorld(sx, sy), tx = Math.floor(w.x / T), ty = Math.floor(w.y / T);
     if (!rockAt(tx, ty)) return null;
     const C = TERRAIN.mtn.cave; return mtnStage() >= 3 && tx === C[0] && ty === C[1] ? 'cave' : 'rock';
@@ -11532,7 +11559,7 @@
           const k = fishRoll(Math.floor(Math.random() * 3), dt.getTime(), 1); o[k] = (o[k] || 0) + 1; } });
         const unlocks = Array.from({ length: 25 }, (_, i) => { const u = levelUnlocks(i + 1).filter(x => x.kind !== 'レシピ'); return { lv: i + 1, n: u.filter(x => x.kind !== '町').length + (u.some(x => x.kind === '町') ? 1 : 0), kinds: u.map(x => x.kind + ':' + x.name) }; });
         const builds = BUILDING_KEYS.map(k => BUILDINGS[k].unlockLv);
-        return { lvRate, epOpen, unlocks, builds, fishSeason, expFix: { build: EXP_BUILD, harvest: EXP_HARVEST, drill: EXP_DRILL }, mine: { table: MINE_TABLE, size: Array.from({ length: 30 }, (_, f) => mineSize(f + 1)), cap: Array.from({ length: 30 }, (_, f) => digCap(f + 1)) }, fish, unlock: { fish: FISH_UNLOCK_LV, mine: MINE_UNLOCK_LV, museum: MUSEUM_UNLOCK_LV } };
+        return { lvRate, epOpen, unlocks, builds, fishSeason, expFix: { build: EXP_BUILD, harvest: EXP_HARVEST, drill: EXP_DRILL, plot: EXP_PLOT }, plotsAt: Array.from({ length: 26 }, (_, L) => L ? plotsForLevel(L) : 0), mine: { table: MINE_TABLE, size: Array.from({ length: 30 }, (_, f) => mineSize(f + 1)), cap: Array.from({ length: 30 }, (_, f) => digCap(f + 1)) }, fish, unlock: { fish: FISH_UNLOCK_LV, mine: MINE_UNLOCK_LV, museum: MUSEUM_UNLOCK_LV } };
       },
       testCopy: (rid, from) => { if (QUEST_DATA[rid] || !QUEST_CAST.includes(rid)) return false; QUEST_DATA[rid] = Object.assign(JSON.parse(JSON.stringify(QUEST_DATA[from])), { name: 'テスト' + rid }); return true; },   // 検品専用：このページの間だけ話のデータを写す（保存しない）
     },
@@ -11545,6 +11572,7 @@
     road: { mode: () => roadMode, set: on => setRoadMode(on), why: (tx, ty) => roadWhy(tx, ty), ok: () => [...roadOkSet()], own: () => [...OWNR], log: () => roadLog.slice(), clearLog: () => { roadLog.length = 0; },
       tileScreen: (tx, ty) => scr(tx * T + T / 2, ty * T + T / 2), cost: ROAD_COST, roads: () => JSON.parse(JSON.stringify(state.roads)), type: () => roadType, setType: i => { roadType = i; if (roadMode) { renderRoadTypes(); roadTip(); } }, types: () => ROAD_TYPES.map(r => ({ name: r.name, cost: r.cost, unlockLv: r.unlockLv })), tile: (tx, ty) => tileAt(tx, ty), dirty: () => roadsDirty, info: () => ({ mode: roadMode, bar: $('roadBar').style.display, btn: { pressed: $('roadHud').getAttribute('aria-pressed'), disabled: $('roadHud').disabled }, palette: getComputedStyle($('palette')).pointerEvents }) },
     expNeed: lv => townExpNeed(lv),
+    unl152: () => JSON.parse(JSON.stringify(state.unl152 || null)), oldLevelOf: exp => oldTownLevelOf(exp), roadTypeOpen: i => roadTypeOpen(i), lvPanelRows: (lv, from) => { const r = lvPanelRows(lv, from); return { big: r.big, keys: r.rows.map(u => u.key) }; }, tradeUnlocked: () => tradeUnlocked(), mtnOpen: () => mtnOpenLv(townLevel()), openSkipList: f => openSkip(f),   // 直し回：据え置き・整備の時短の検品用
     levelOf: exp => townLevelOf(exp),
     camSet: (x, y, zoom) => { camTarget = null; if (zoom !== undefined) cam.zoom = zoom; cam.x = x; cam.y = y; clampCam(); return { x: cam.x, y: cam.y, zoom: cam.zoom }; },
     terrain: () => ({ forestCenters: FOREST_CENTERS.map(c => c.slice()), seed: TERRAIN.seed, terrainV: TERRAIN.v, saveTerrainV: state.terrainV, edge: TERRAIN.mtn.edge, rerolls: TERRAIN.rerolls, houseCut: TERRAIN.houseCut.slice(),
@@ -11554,7 +11582,7 @@
         hill: g.hill ? { x0: g.hill.x0, y0: g.hill.y0, w: g.hill.w, h: g.hill.h, top: [...g.hill.top], edge: [...g.hill.edge] } : null, housePos: g.housePos, houseCut: g.houseCut, forestF: g.forestF }; },
     fixedInfo: () => ({ plaza: LAYOUT.plaza, plots: PLOT_TILES, fac: FACILITY_HOME, tower: LAYOUT.tower, board: LAYOUT.board, map: MAP, home: HOME, b2: BOUNDS0(2),
       houses: LAYOUT.houses.map((h, i) => ({ hid: 'h' + i, lv: h.lv })).concat(DIST_DEFS.flatMap((D, d) => D.houses.map((h, j) => ({ hid: 'd' + d + '-' + j, d })))), dists: DIST_DEFS.map(D => D.rect) }),
-    mapInfo: () => ({ level: townLevel(), bounds: curBounds(), plots: activePlots(), houses: visStatics.filter(o => o.house).length, festival: builtLevel >= LAYOUT.festLv, river: builtLevel >= RIVER.lv, hill: !!TERRAIN.hill,
+    mapInfo: () => ({ level: townLevel(), bounds: curBounds(), plots: activePlots(), houses: visStatics.filter(o => o.house).length, festival: festShown(builtLevel), river: builtLevel >= RIVER.lv, hill: !!TERRAIN.hill,
       riverPlots: Array.from({ length: activePlots() }, (_, i) => i).filter(i => plotNearRiver(i, townLevel())), facilities: BUILDING_KEYS.filter(k => facUnlocked(k)), crops: paletteCrops().filter(k => CROPS[k].unlockLv <= townLevel()) }),
     facPos: k => ({ x: FAC[k].x, y: FAC[k].y, top: FAC[k].top }),
     plotRectW: i => plotRect(i),
@@ -11568,7 +11596,7 @@
         level: townLevel(), plots: activePlots(), shards: state.drill.shards, pity: Object.assign({}, state.gacha.pity), total: state.gacha.total, gold: state.gold }; },
     constants: () => JSON.parse(JSON.stringify({ CROPS, RECIPES, BUILDINGS, VARIANTS, VARIANT_KEYS, TOWN_LV_EXP, PLOTS_BY_LV, DRILL_REWARD, SPECIAL_REWARD, DRILL_STOCK_MAX, DRILL_DAY_SOFTCAP, SKIP_RUSH, ORDER_COUNT,
       ITEMS: Object.fromEntries(ITEM_KEYS.filter(k => !ITEMS[k].seed).map(k => [k, { price: ITEMS[k].price, orderExp: ITEMS[k].orderExp, orderQty: ITEMS[k].orderQty, recipe: ITEMS[k].recipe || null, unlockLv: ITEMS[k].unlockLv }])),
-      GACHA_COST: GA.COST, ADJ_RATE, FISH_MS, FISH_TABLE, FISH_SHARE, FISH_RARE_PCT, MINE_TABLE, SPECIAL_SHARDS, FXF_CLEAR_SHARDS, EXP_BUILD, EXP_HARVEST, EXP_DRILL, TRADE_LV, MTN_LV, FEST_LV: LAYOUT.festLv, ROAD_LV: ROAD_TYPES.map(r => r.unlockLv) })),   // Ver. 1.52 の値も
+      GACHA_COST: GA.COST, ADJ_RATE, FISH_MS, FISH_TABLE, FISH_SHARE, FISH_RARE_PCT, MINE_TABLE, SPECIAL_SHARDS, FXF_CLEAR_SHARDS, EXP_BUILD, EXP_HARVEST, EXP_DRILL, EXP_PLOT, TRADE_LV, MTN_LV, FEST_LV: LAYOUT.festLv, ROAD_LV: ROAD_TYPES.map(r => r.unlockLv) })),   // Ver. 1.52 の値も
     trade: () => ({ visiting: !!visit, visit: visit ? visit.data : null, level: townLevel(), uid: state.trade.uid, stock: Object.assign({}, state.trade.stock), received: state.trade.received.slice(),
       decor: Object.fromEntries(CODE.DECOR.map(id => [id, state.gacha.items[id] || 0])), treeStage: treeStage(), charm: charmPoints(), myCode: myTownCode(),
       buildings: BUILDING_KEYS.filter(k => state.buildings[k]), plots: activePlots(), houses: visStatics.filter(o => o.house).length }),

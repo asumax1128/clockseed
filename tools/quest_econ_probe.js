@@ -44,7 +44,8 @@ function run(E, o, rng) {
   const rate = l => { const r = E.lvRate[l - 1]; return ordersPerDay * r.avg * r.mul * (corr ? (l >= 18 ? 1.31 : l >= 15 ? 1.21 : 1) : 1) +
     (extra ? ordersPerDay * r.harv * E.expFix.harvest + drillsPerDay * E.expFix.drill : 0); };
   const buildQ = [];   // [日, 経験値]：建設・進化の完成
-  const onLv = (l, at) => { if (!extra) return; for (const u of E.builds) if (u === l) { buildQ.push([at, E.expFix.build], [at + 1, E.expFix.build], [at + 3, E.expFix.build]); } };
+  const onLv = (l, at) => { if (!extra) return; for (const u of E.builds) if (u === l) { buildQ.push([at, E.expFix.build], [at + 1, E.expFix.build], [at + 3, E.expFix.build]); }
+    const np = (E.plotsAt[l] || 0) - (E.plotsAt[l - 1] || 0); if (l >= 2 && np > 0 && E.expFix.plot) buildQ.push([at + 0.5, E.expFix.plot * np]); };   // 直し回：畑の完成 1区画 +2（増えた区画は半日で作る想定）
   const R = Object.entries(E.epOpen).map(([rid, v]) => ({ rid, h: v.house, open: v.eps, seed: v.seed, ep: 0, last: -9 }));
   let x = 0, t = 0, day = -1; const dt = 0.02, lvDay = { 1: 0 }, doneAt = {}, seeds = ['sd01'], seedDay = { sd01: 0 };
   // 釣り・採掘は、その日に届いた町Lvで1日ぶんずつ進める

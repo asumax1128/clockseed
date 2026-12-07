@@ -7,6 +7,12 @@
 //  ⑥ ストックが足りない畑の時短 → ドリルの案内（あと○問）→ ドリルを終えると時短の画面に自動で戻る／その間に終わっていたら「もうできていました」
 //  ⑦ 建設の完成 +10・進化の完成 +10・収穫 +1（倍率なし）
 //  ⑧ 採掘の表：各帯の合計が1。JS エラー 0
+// 直し回（Ver. 1.52 直し回プロンプト §5）
+//  ⑨ アユは春＋夏、ウナギは夏＋秋に釣れる（率表は 5.0%／4.0% のまま・季節の判定）
+//  ⑩ 旧セーブ（移行未判定）の Lv10 の町は交換掲示板・道路・祭り広場がそのまま使える／新しい町の Lv10 では使えない／Lv16 のパネルで二重に出ない
+//  ⑪ 畑の完成で +2（倍率なし）・二重に入らない・留守中の完成も1回
+//  ⑫ 鉱山の整備の時短ではドリルの案内が出ない（時短そのものは使える）
+//  ⑬ スマホ縦：ドリルの数字の桁や「町Lv16で解放」で上の帯の高さが変わらない
 const { chromium } = require('playwright');
 const fs = require('fs');
 (async () => {
@@ -210,6 +216,108 @@ const fs = require('fs');
     const c = await H(pg, 'plotCenter', 0); await pg.mouse.click(c.x, c.y); await pg.waitForTimeout(400);
     ok((await exp(pg)) === e0, '⑦ チュートリアル中の収穫では経験値は入らない（台本の Lv2 を崩さない）', (await exp(pg)) - e0);
     await pg.context().close();
+  }
+
+  // ===== ⑨ 季節の魚 =====
+  {
+    const pg = await boot(null);
+    const K = await H(pg, 'constants');
+    ok(JSON.stringify(K.FISH_TABLE.ayu.seasons) === '["春","夏"]' && JSON.stringify(K.FISH_TABLE.unagi.seasons) === '["夏","秋"]', '⑨ 表：アユは春・夏、ウナギは夏・秋', JSON.stringify(K.FISH_TABLE.ayu.seasons), JSON.stringify(K.FISH_TABLE.unagi.seasons));
+    ok(Math.abs(K.FISH_SHARE.ayu - 5.0) < 0.05 && Math.abs(K.FISH_SHARE.unagi - 4.0) < 0.05, '⑨ 1年通しの率はアユ 5.0%・ウナギ 4.0% のまま', K.FISH_SHARE.ayu.toFixed(2), K.FISH_SHARE.unagi.toFixed(2));
+    const tot = Object.values(K.FISH_SHARE).reduce((a, x) => a + x, 0); ok(Math.abs(tot - 100) < 0.1, '⑨ 率表の合計 100%', tot.toFixed(2));
+    // 季節ごとの判定：週替わりの季節の各週から、朝（7時）と夜（23時）の時刻を探して候補を見る
+    const res = await pg.evaluate(() => { const C = window.__clockseed, out = {}, day = 86400000; const t0 = Date.now();
+      for (let d = 0; d < 35; d++) for (const h of [7, 23]) { const x = new Date(t0 + d * day); x.setHours(h, 0, 0, 0); const t = x.getTime(), c = C.fishCond(t), cs = C.fishCand(1, t), k = c.season + c.band;
+        if (!out[k]) out[k] = { ayu: cs.includes('ayu'), unagi: cs.includes('unagi') }; } return out; });
+    const sea = ['春', '夏', '秋', '冬'];
+    ok(sea.every(se => !res[se + '朝'] || res[se + '朝'].ayu === (se === '春' || se === '夏')), '⑨ アユは春と夏の朝に釣れる（秋・冬は出ない）', JSON.stringify(Object.fromEntries(Object.entries(res).map(([k, v]) => [k, v.ayu]))));
+    ok(sea.every(se => !res[se + '夜'] || res[se + '夜'].unagi === (se === '夏' || se === '秋')), '⑨ ウナギは夏と秋の夜に釣れる（春・冬は出ない）', JSON.stringify(Object.fromEntries(Object.entries(res).map(([k, v]) => [k, v.unagi]))));
+    ok(sea.every(se => res[se + '朝'] && res[se + '夜']), '⑨ 4つの季節をすべて確かめた', Object.keys(res).join(','));
+    await pg.context().close();
+  }
+  // ===== ⑩ 既存の町の据え置き =====
+  {
+    const pg = await boot(town(10, s => { delete s.unl152; }));   // 1.51 までのセーブ（移行の記録がない）
+    const u = await H(pg, 'unl152'), s1 = await save(pg);
+    ok(u && u.done && u.keep.trade && u.keep.road && u.keep.fest && !u.keep.mtn, '⑩ 旧セーブの Lv10（旧しきい値では Lv' + await H(pg, 'oldLevelOf', s1.townExp) + '）：交換掲示板・道路・祭り広場を「解放済み」と記録', JSON.stringify(u));
+    ok(s1.unl152 && s1.unl152.done, '⑩ 判定の記録はセーブに残る（1回だけ）', JSON.stringify(s1.unl152));
+    ok(await H(pg, 'tradeUnlocked') && !(await pg.locator('#tradeHud').isDisabled()), '⑩ 交換掲示板がそのまま使える');
+    ok(await H(pg, 'roadTypeOpen', 2), '⑩ 道路（舗装）がそのまま選べる');
+    ok((await H(pg, 'mapInfo')).festival, '⑩ 祭り広場の拡張はそのまま');
+    await reload(pg);
+    ok(JSON.stringify(await H(pg, 'unl152')) === JSON.stringify(u) && await H(pg, 'tradeUnlocked'), '⑩ 読み直しても同じ（判定し直さない）');
+    // Lv16 に届いても、据え置きのものを「新しく」とは出さない・祭りの大演出も済み扱い
+    const lp = await H(pg, 'lvPanelRows', 16, 15), rows = lp.keys;
+    ok(!rows.includes('trade') && !rows.includes('road2') && !rows.includes('region') && rows.includes('mountain') && !lp.big, '⑩ Lv16 のレベルアップのパネルに据え置きの項目は出ない（鉱山の整備だけ新しい・祭りの大演出は済み扱い）', rows.join(','), lp.big);
+    await pg.context().close();
+    const pn = await boot(town(10));   // この版で作った町
+    const un = await H(pn, 'unl152');
+    ok(un && un.done && !Object.keys(un.keep).length, '⑩ 新しい町は作った時点で判定済み（据え置きなし）', JSON.stringify(un));
+    const ln = await H(pn, 'lvPanelRows', 16, 15);
+    ok(['trade', 'road2', 'region', 'mountain'].every(k => ln.keys.includes(k)) && ln.big, '⑩ 新しい町の Lv16 のパネルには4つとも出る（祭りの大演出あり）', ln.keys.join(','));
+    ok(!(await H(pn, 'tradeUnlocked')) && await pn.locator('#tradeHud').isDisabled() && !(await H(pn, 'roadTypeOpen', 2)) && !(await H(pn, 'mapInfo')).festival, '⑩ 新しい町の Lv10 では交換掲示板・道路・祭り広場は使えない');
+    await pn.context().close();
+    const po = await boot(town(5, s => { delete s.unl152; }));   // 旧条件にも届いていない旧セーブ
+    const uo = await H(po, 'unl152');
+    ok(uo && uo.done && !Object.keys(uo.keep).length && !(await H(po, 'tradeUnlocked')), '⑩ 旧条件にも届いていない旧セーブ（Lv5）は Lv16 から', JSON.stringify(uo));
+    await po.context().close();
+  }
+  // ===== ⑪ 畑の完成 +2 =====
+  {
+    const T0 = Date.now();
+    const pg = await boot(town(6, s => { s.seenAt = T0; s.plotBuilt[6] = false; s.plotBuilt[7] = false; s.plotWip = { 6: { startedAt: T0 - 60000, readyAt: T0 + 9000 } }; }));
+    const e0 = await exp(pg), now0 = await pg.evaluate(() => Date.now());
+    ok(now0 < T0 + 9000, '⑪ （準備）完成前に読み込めた', T0 + 9000 - now0);
+    await pg.waitForFunction(t => Date.now() > t + 600, T0 + 9000, { timeout: 20000 }); await pg.waitForTimeout(400);
+    const s1 = await save(pg);
+    ok(s1.townExp - e0 === 2 && s1.plotBuilt[6], '⑪ 畑1区画の完成で +2（倍率なし）', s1.townExp - e0);
+    await reload(pg);
+    ok((await exp(pg)) - e0 === 2, '⑪ 読み直しても二重に入らない', (await exp(pg)) - e0);
+    await pg.context().close();
+    const pa = await boot(town(6, s => { s.seenAt = T0 - 600000; s.plotBuilt[6] = false; s.plotBuilt[7] = false; s.plotWip = { 6: { startedAt: T0 - 900000, readyAt: T0 - 300000 }, 7: { startedAt: T0 - 900000, readyAt: T0 - 200000 } }; }));
+    const need6 = await H(pa, 'expNeed', 6), ea = await exp(pa);
+    ok(ea === need6 + 5 + 4, '⑪ 留守中に完成した畑2区画も +4（1回だけ）', ea - need6 - 5);
+    await reload(pa);
+    ok((await exp(pa)) === ea, '⑪ 読み直しても増えない', (await exp(pa)) - ea);
+    await pa.context().close();
+    const pt = await boot(s => { s.plotBuilt[5] = false; s.plotWip = { 5: { startedAt: Date.now() - 900000, readyAt: Date.now() - 1000 } }; });   // チュートリアル中
+    ok((await exp(pt)) === 0 && (await save(pt)).plotBuilt[5], '⑪ チュートリアル中の畑の完成では入らない', await exp(pt));
+    await pt.context().close();
+  }
+  // ===== ⑫ 整備の時短ではドリルの案内が出ない =====
+  {
+    const T0 = Date.now();
+    const pg = await boot(town(16, s => { s.drill.stock = 0; s.mtn = { stage: 0, startedAt: T0 - 60000, until: T0 + 3600e3, skipMs: 0 }; s.plotBuilt[6] = false; s.plotWip = { 6: { startedAt: T0 - 60000, readyAt: T0 + 3600e3 } }; }));
+    ok(await H(pg, 'mtnOpen') && (await H(pg, 'timers')).some(x => x.id === 'mtn'), '⑫ （準備）整備中の町（Lv16）');
+    await H(pg, 'openSkipList'); await pg.waitForTimeout(300);
+    const row = pg.locator('#skipList .srow', { hasText: '鉱山の整備' });
+    ok(await row.count() === 1, '⑫ 時短の一覧に整備の行がある（時短そのものは使える）');
+    const st = await row.evaluate(r => [...r.querySelectorAll('button')].filter(b => b.offsetParent).map(b => b.disabled));
+    ok(st.length && st.every(d => d), '⑫ ストックが足りないときの整備の行は、今までどおり押せない（ドリルへは誘わない）', JSON.stringify(st));
+    await row.evaluate(r => r.querySelectorAll('button').forEach(b => { b.disabled = false; b.click(); }));
+    await pg.waitForTimeout(300);
+    ok(!(await pg.locator('#skipGuide').isVisible().catch(() => false)), '⑫ 押しても（無理に押しても）ドリルの案内は出ない');
+    const prow = pg.locator('#skipList .srow').filter({ hasNotText: '鉱山の整備' }).first();
+    const pst = await prow.evaluate(r => [...r.querySelectorAll('button')].filter(b => b.offsetParent).map(b => b.disabled));
+    ok(pst.some(d => !d), '⑫ ほかの行（畑の工事）は足りなくても押せる（ドリルの案内の対象）', JSON.stringify(pst));
+    await pg.context().close();
+    const p2 = await boot(town(16, s => { s.drill.stock = 600; s.mtn = { stage: 0, startedAt: T0 - 60000, until: T0 + 3600e3, skipMs: 0 }; }));
+    await H(p2, 'openSkipList'); await p2.waitForTimeout(300);
+    const r2 = p2.locator('#skipList .srow', { hasText: '鉱山の整備' }), u0 = (await H(p2, 'timers')).find(x => x.id === 'mtn').remaining;
+    await r2.locator('button', { hasText: '最大まで' }).click(); await p2.waitForTimeout(300);
+    const u1 = (await H(p2, 'timers')).find(x => x.id === 'mtn').remaining;
+    ok(u0 - u1 > 500000 && !(await p2.locator('#skipGuide').isVisible().catch(() => false)), '⑫ ストックがあれば整備も時短できる（−' + Math.round((u0 - u1) / 1000) + '秒）');
+    await p2.context().close();
+  }
+  // ===== ⑬ スマホ縦：上の帯の高さ =====
+  {
+    const hs = [];
+    for (const [w, h] of [[390, 844], [360, 740]]) for (const [lv, sh, sk] of [[8, 0, 0], [8, 99999, 360000], [16, 0, 0], [16, 99999, 360000]]) {
+      const pg = await boot(town(lv, s => { s.drill.shards = sh; s.drill.stock = sk; }), { width: w, height: h });
+      hs.push(w + ':Lv' + lv + ':' + sh + '=' + Math.round((await H(pg, 'viewport')).topBand)); await pg.context().close(); }
+    const by = k => [...new Set(hs.filter(x => x.startsWith(k + ':')).map(x => x.split('=')[1]))];
+    ok(['390:Lv8', '390:Lv16', '360:Lv8', '360:Lv16'].every(k => by(k).length === 1), '⑬ スマホ縦：同じ町で数字の桁が増えても上の帯の高さは変わらない（Lv8 は「町Lv16で解放」の表示つき）', hs.join(' '));
+    ok(by('390:Lv8')[0] === by('390:Lv16')[0], '⑬ 390幅：Lv8（交換掲示板ロック）と Lv16 で上の帯の高さが同じ', by('390:Lv8')[0], by('390:Lv16')[0]);
   }
 
   ok(errs.length === 0, 'JS エラー 0 件', errs.slice(0, 3).join(' / '));

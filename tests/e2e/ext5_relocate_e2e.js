@@ -36,7 +36,7 @@ function base(exp,o={}){const s=clone(FRESH),T=Date.now();s.tutorial.done=o.tut?
   for(const k of BKEYS)s.buildings[k]={startedAt:T-9e6,builtAt:T-8e6,jobs:[],lv:1};
   for(const [k,v] of Object.entries(o.blds||{}))Object.assign(s.buildings[k],v);
   for(const f of ['roads','facPos','housePos','treePos'])if(o[f])s[f]=o[f];return s;}
-const LV8=2800,LV9=4000,LV11=7600;
+const LV8=2800,LV9=4000,LV11=4540;
 const toast=pg=>pg.evaluate(()=>{const l=window.__clockseed.pend.log(),t=document.getElementById('toast');return (l.length?l[l.length-1].m:'')+'｜'+(t.style.display!=='none'?t.textContent:'');});   // Ver. 1.46：モードの文言は帯へ
 const lastLog=async pg=>{const l=await R(pg,'log');return l[l.length-1];};
 // 見える位置へカメラを向けてからタップ

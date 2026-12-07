@@ -26,7 +26,7 @@ let pg0=await boot(390,844,null);const FRESH=await st(pg0);const CONST=await H(p
 const KITCHEN_RECIPE=Object.keys(CONST.RECIPES).find(r=>CONST.RECIPES[r].building==='kitchen');
 const T0=()=>Date.now();
 // 町Lv8・全施設・たっぷりの倉庫・育成中と収穫待ちの畑・納品できる注文（チュートリアルは終了）
-function rich(over={}){const s=clone(FRESH),T=T0();s.tutorial.done=true;s.tutorial.step=10;s.townExp=7470;s.gold=12345;
+function rich(over={}){const s=clone(FRESH),T=T0();s.tutorial.done=true;s.tutorial.step=10;s.townExp=2770;s.gold=12345;
   const NEWER=['sweetpotato','rice','melon','yakiimo','onigiri','melcake','egg','chicken','oyakodon','karaage','soup','omelette'];   // 拡張2・30・33：main にない新品目
   for(const k of Object.keys(s.storage))s.storage[k]=(k.startsWith('pr_')||NEWER.includes(k))?0:15;   // 拡張1・2：特上品（pr_…）・新品目は持っていない町（main と比べるため）
   for(const k of BK)s.buildings[k]={startedAt:T-9e6,builtAt:T-8e6,job:null,lv:1};
@@ -185,7 +185,7 @@ for(const [w,h,name,key] of SIZES){
   await pg.screenshot({path:O+'87_mobile_'+key+'_log_history.png'});await tapSel(pg,'#logClose');ok(!await vis(pg,'#logPanel'),'['+tag+'] 履歴を×で閉じられる');
   // 3-9 そのほかのパネル：倉庫・交換掲示板・時短・植える選択・スキップ確認
   await tapSel(pg,'#warehouse');await panelFit(pg,'#warehousePanel .box','倉庫（売却）',tag);await tapSel(pg,'#warehouseClose');
-  await tapSel(pg,'#tradeHud');await panelFit(pg,'#tradePanel .box','交換掲示板',tag);await tapSel(pg,'#tradeClose');
+  {const pT=await boot(w,h,rich({townExp:7470}),2);await tapSel(pT,'#tradeHud');await panelFit(pT,'#tradePanel .box','交換掲示板',tag);await tapSel(pT,'#tradeClose');await pT.context().close();}   // Ver. 1.52：交換掲示板は Lv16 から
   await tapSel(pg,'#drillHud');await tapSel(pg,'#drillSkipBtn');await pg.waitForTimeout(200);if(await vis(pg,'#skipPanel')){await panelFit(pg,'#skipPanel .box','時短を使う',tag);await tapSel(pg,'#skipClose');}await pg.evaluate(()=>{document.getElementById('drillPanel').style.display='none';});
   await pg.evaluate(()=>{document.getElementById('palette').querySelectorAll('.tool.sel').forEach(e=>e.classList.remove('sel'));});
   await pg.context().close();

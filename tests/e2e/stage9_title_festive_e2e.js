@@ -28,7 +28,8 @@ const st=pg=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')))
 const clone=x=>JSON.parse(JSON.stringify(x));
 const BK=['mill','kitchen','bakery','ranch','dairy','jam','restaurant','cake'];
 let FRESH;{const pg=await boot(1180,820,null,{url:URL+'&intro=0'});FRESH=await st(pg);await pg.context().close();}
-const LV=[0,40,180,520,870,1550,2160,2770];
+const LV=[0,40,180,520,870,1550,2160,2770,3410,4100,4540,4910,5250,5630,6060,7470];   // Ver. 1.52 の閾値（祭りは Lv16）
+const FESTLV=16;
 function save(lv,{exp,tut=true}={}){const s=clone(FRESH),T=Date.now();if(tut){s.tutorial.done=true;s.tutorial.step=10;}s.townExp=exp!==undefined?exp:LV[lv-1];s.seenAt=T;
   for(const k of BK)s.buildings[k]=lv>=3?{startedAt:T-9e6,builtAt:T-8e6,job:null,lv:1}:null;return s;}
 // 画面に出ている文字・題名・説明の属性に旧題が無いか
@@ -117,41 +118,42 @@ function expectRows(lv){const r=[];
   for(const [k,l] of Object.entries(DATA.sp))if(l===lv)r.push('特殊ドリル:'+(k==='FXF'?'FACTOR×FACTOR':'テンパズル')+'時計塔のドリルから遊べます');   // 拡張22：やり方の説明が名前と同じspanに入る
   if(DATA.trade===lv)r.push('交換掲示板:町のコード・変種のギフトを交換できる上の「交換掲示板」ボタンから開けます');
   if(lv===2)r.push('林業:植樹と伐採「建設」から苗木を植えられます。町の木や育てた木は、タップして伐採すると丸太が手に入ります');   // 拡張43
-  if(lv===5)r.push('釣り:釣り川辺の看板をタップ。竿を仕掛けて30分で引き上げられます');
+  if(lv===5)r.push('釣り:釣り川辺の看板をタップ。竿を仕掛けて10分で引き上げられます');
   if(lv===5)r.push('橋:橋づくり「編集」の「橋」から、川に橋を架けられます。橋を架けると、川の向こうの土地も使えるようになります');   // 拡張43
   if(lv===6)r.push('採掘:採掘岩山の麓の鉱山をタップ。岩盤を掘ると鉱石が手に入ります');
   if(lv===6)r.push('橋:石の橋「橋」で石の橋が選べます。木の橋を選んでタップすると、石の橋に架け替えられます');   // 拡張43
   if(lv===6)r.push('博物館:博物館「建設」から建てられます。作った物や採った物を寄贈して、町の図鑑を埋められます');   // 拡張24／拡張42：施設化
   if(lv===6)r.push('道:石の道「道づくり」で選べます');
-  if(lv===8)r.push('道:道路「道づくり」で選べます');
+  if(lv===16)r.push('道:道路「道づくり」で選べます');   // Ver. 1.52：Lv8→16
   if(DATA.region[lv])r.push('町:'+DATA.region[lv]+'が広がりました');
   const hs=DATA.houses.filter(x=>x===lv).length;if(hs)r.push('町:家が'+hs+'軒ふえました');
   return r;}
 const big={};
-for(let lv=2;lv<=8;lv++){
+for(const lv of [2,3,4,5,6,7,8,FESTLV]){
   const pg=await boot(1180,820,save(lv-1,{exp:LV[lv-1]-5}));await tapTitle(pg);await H(pg,'walkClear');
   await pg.evaluate(()=>window.__clockseed.sound().log.length);const n0=(await H(pg,'sound')).log.length;
   // 納品で町経験値を得る（実際の注文の納品と同じ gainExp の経路）
   const sv0=JSON.stringify(await st(pg));
   await H(pg,'gainExp',5);await pg.waitForTimeout(400);
   const a=await S9(pg);
-  if(lv===8){await pg.waitForTimeout(900);ok(!(await S9(pg)).lvOpen,'[Lv8] パネルの前に、まず花火と紙吹雪を見せる');await pg.screenshot({path:O+'112_levelup_lv8_fireworks_tablet.png'});}
+  if(lv===FESTLV){await pg.waitForTimeout(900);ok(!(await S9(pg)).lvOpen,'[Lv'+FESTLV+'] パネルの前に、まず花火と紙吹雪を見せる');await pg.screenshot({path:O+'112_levelup_lv8_fireworks_tablet.png'});}
   await pg.waitForFunction(()=>window.__clockseed.stage9().lvOpen,null,{timeout:5000}).catch(()=>{});await pg.waitForTimeout(500);
   const s9=await S9(pg);const open=s9.lvOpen;
   const rows=await pg.$$eval('#lvList li',L=>L.map(li=>li.querySelector('.ck').textContent+':'+li.lastChild.textContent));
-  const want=expectRows(lv),title=await pg.locator('#lvTitle').innerText();
+  const want=lv===FESTLV?null:expectRows(lv),title=await pg.locator('#lvTitle').innerText();
   const snd=(await H(pg,'sound')).log.slice(n0).map(x=>x.name);
   const logs=(await H(pg,'log')).map(e=>e.text);
   const walk=(await H(pg,'walkLog')).filter(e=>/^folk/.test(e.id));
   ok(open&&title==='町がLv'+lv+'になった！','[Lv'+lv+'] 「'+title+'」のパネル');
-  ok(JSON.stringify(rows)===JSON.stringify(want),'[Lv'+lv+'] 一覧がこのレベルで解放されたものと一致（'+rows.length+'件）',rows.join('｜'),want.length!==rows.length?'期待 '+want.join('｜'):'');
-  ok(lv===8?snd.includes('fest'):(snd.includes('bell')&&snd.includes('levelup')),'[Lv'+lv+'] 鐘の音（'+snd.join(',')+'）');
-  ok(a.fest&&a.fest.kind===(lv===8?'max':'level')&&a.fest.n>0,'[Lv'+lv+'] 紙吹雪・花びら（'+(a.fest&&a.fest.n)+'枚'+(a.fest&&a.fest.fw?'・花火'+a.fest.fw+'発':'')+'）');
+  if(want)ok(JSON.stringify(rows)===JSON.stringify(want),'[Lv'+lv+'] 一覧がこのレベルで解放されたものと一致（'+rows.length+'件）',rows.join('｜'),want.length!==rows.length?'期待 '+want.join('｜'):'');
+  else ok(rows.some(x=>/^交換掲示板:/.test(x))&&rows.some(x=>/^道:道路/.test(x))&&rows.some(x=>/^鉱山:/.test(x))&&rows.some(x=>/祭り広場/.test(x)),'[Lv'+lv+'] 一覧に交換掲示板・道路・鉱山の整備・祭り広場（Ver. 1.52：Lv16 へ移動）',rows.join('｜'));
+  ok(lv===FESTLV?snd.includes('fest'):(snd.includes('bell')&&snd.includes('levelup')),'[Lv'+lv+'] 鐘の音（'+snd.join(',')+'）');
+  ok(a.fest&&a.fest.kind===(lv===FESTLV?'max':'level')&&a.fest.n>0,'[Lv'+lv+'] 紙吹雪・花びら（'+(a.fest&&a.fest.n)+'枚'+(a.fest&&a.fest.fw?'・花火'+a.fest.fw+'発':'')+'）');
   ok(a.gather&&a.gather.why==='level'&&new Set(walk.map(e=>e.id)).size===4,'[Lv'+lv+'] 町の人が広場に集まる（4人が歩いた記録 '+walk.length+'点）');
   ok(logs.includes('町がLv'+lv+'になった'),'[Lv'+lv+'] ログにも残る（「町がLv'+lv+'になった」）');
   const box=await pg.locator('#lvPanel .box').boundingBox();
   big[lv]={n:a.fest.n,fw:a.fest.fw,dur:a.fest.dur,cls:await pg.evaluate(()=>document.getElementById('lvPanel').classList.contains('big')),w:box.width,fs:await pg.$eval('#lvTitle',e=>parseFloat(getComputedStyle(e).fontSize))};
-  if(lv===2||lv===8)await pg.screenshot({path:O+'111_levelup_panel_lv'+lv+'_tablet.png'});
+  if(lv===2||lv===FESTLV)await pg.screenshot({path:O+'111_levelup_panel_lv'+lv+'_tablet.png'});
   await pg.waitForFunction(()=>window.__clockseed.stage9().lvFanfareMs<=0,null,{timeout:8000}).catch(()=>{});
   await pg.locator('#lvPanel').click({position:{x:10,y:10}});await pg.waitForTimeout(150);
   ok(!(await S9(pg)).lvOpen,'[Lv'+lv+'] パネルはタップで閉じる（演出が終わったあと）');
@@ -160,9 +162,9 @@ for(let lv=2;lv<=8;lv++){
     ok(!!note&&note.lv===lv&&note.from===lv-1,'[Lv'+lv+'] 見直し記録 lvNote が残る', JSON.stringify(note)); }
   await pg.context().close();
 }
-const others=[2,3,4,5,6,7].map(l=>big[l]);
-ok(big[8].cls&&others.every(o=>!o.cls)&&others.every(o=>big[8].n>o.n&&big[8].dur>o.dur&&o.fw===0)&&big[8].fw>0&&others.every(o=>big[8].fs>o.fs),
-  '[Lv8] 一番大きな形：花火 '+big[8].fw+'発・紙吹雪 '+big[8].n+'枚（ほかは '+others[0].n+'枚・花火なし）・長さ '+big[8].dur+'秒・大きな題字（'+big[8].fs+'px／ほか '+others[0].fs+'px）・特別の枠');
+const others=[2,3,4,5,6,7,8].map(l=>big[l]),BG=big[FESTLV];
+ok(BG.cls&&others.every(o=>!o.cls)&&others.every(o=>BG.n>o.n&&BG.dur>o.dur&&o.fw===0)&&BG.fw>0&&others.every(o=>BG.fs>o.fs),
+  '[Lv'+FESTLV+'] 一番大きな形：花火 '+BG.fw+'発・紙吹雪 '+BG.n+'枚（ほかは '+others[0].n+'枚・花火なし）・長さ '+BG.dur+'秒・大きな題字（'+BG.fs+'px／ほか '+others[0].fs+'px）・特別の枠（Ver. 1.52：祭りは Lv8→16）');
 { // 2つ上がったとき：両方のレベルの分を出す
   const pg=await boot(1180,820,save(1));await tapTitle(pg);await H(pg,'gainExp',LV[2]);await pg.waitForTimeout(1400);
   const rows=await pg.$$eval('#lvList li',L=>L.map(li=>li.querySelector('.ck').textContent+':'+li.lastChild.textContent));
@@ -171,10 +173,10 @@ ok(big[8].cls&&others.every(o=>!o.cls)&&others.every(o=>big[8].n>o.n&&big[8].dur
   await pg.context().close();
 }
 { // スマホ縦のパネル
-  const pg=await boot(390,844,save(7,{exp:LV[7]-5}),{dsf:2,touch:true});const c=await pg.locator('#titleScreen').boundingBox();await pg.touchscreen.tap(c.x+30,c.y+200);await pg.waitForTimeout(200);
+  const pg=await boot(390,844,save(15,{exp:LV[15]-5}),{dsf:2,touch:true});   // Ver. 1.52：いちばん大きなパネル（祭り）は Lv16const c=await pg.locator('#titleScreen').boundingBox();await pg.touchscreen.tap(c.x+30,c.y+200);await pg.waitForTimeout(200);
   await H(pg,'gainExp',5);await pg.waitForTimeout(3300);
   const r=await pg.evaluate(()=>{const b=document.querySelector('#lvPanel .box').getBoundingClientRect();return {l:b.left,r:b.right,t:b.top,bt:b.bottom,W:innerWidth,H:innerHeight};});
-  ok(r.l>=0&&r.r<=r.W&&r.t>=0&&r.bt<=r.H,'[スマホ縦] Lv8 のパネルが画面に収まる',JSON.stringify(r));
+  ok(r.l>=0&&r.r<=r.W&&r.t>=0&&r.bt<=r.H,'[スマホ縦] Lv16（祭り）のパネルが画面に収まる',JSON.stringify(r));
   await pg.screenshot({path:O+'111_levelup_panel_lv8_phone.png'});
   await pg.context().close();
 }

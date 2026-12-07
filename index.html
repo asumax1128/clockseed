@@ -4483,7 +4483,7 @@
       const away = first ? list.filter(e => e.kind !== 'order' && e.at > (state.seenAt || 0)).sort((a, b) => a.at - b.at) : [];
       for (const e of list) evSeen.add(e.key);
       for (const e of away) logEvent(e.text, e.at, true);
-      const awayBuilt = away.filter(e => e.kind === 'build' || e.kind === 'evo').length;   // Ver. 1.52：留守中に完成した建設・進化も +10 ずつ
+      const awayBuilt = state.seenAt > 0 ? away.filter(e => e.kind === 'build' || e.kind === 'evo').length : 0;   // Ver. 1.52：留守中に完成した建設・進化も +10 ずつ（前回の時刻が分からない古いセーブでは、建ってある施設を全部数えてしまうので入れない）
       if (awayBuilt) { bonusExp(EXP_BUILD * awayBuilt); save(); }
       if (away.length) toast('留守のあいだに ' + away.length + '件 できあがりました（上の帯の出来事をタップで履歴）', 6000);
       return;

@@ -152,7 +152,7 @@ const { chromium } = require('playwright');
   }
 
   // ===== 4. 鉱山 =====
-  const LV = n => s => { s.townExp = [0, 30, 120, 300, 600, 1100, 1800, 2800, 4000, 5600, 7600, 10200][n - 1] ?? 0; s.gold = 500000; };
+  const LV = n => s => { s.townExp = [0, 40, 180, 520, 870, 1550, 2160, 2770, 3410, 4100, 4540, 4910][n - 1] ?? 0; s.gold = 500000; };
   {
     // Lv5：まだ掘れない
     const p5 = await boot(11, LV(5)); let m = await M(p5); const F5 = m.foot; await look(p5, F5.x, F5.y - 20);

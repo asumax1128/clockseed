@@ -77,7 +77,7 @@ const { chromium } = require('playwright');
     await pg2.evaluate(n => { const s = JSON.parse(localStorage.getItem('clockseed.save')); s.lvNote = n; localStorage.setItem('clockseed.save', JSON.stringify(s)); }, note);
     await pg2.reload(); await pg2.waitForTimeout(700);
     await pg2.locator('#titleScreen').click({ position: { x: 30, y: 200 } }); await pg2.waitForTimeout(200);
-    await pg2.locator('#dexHud').click(); await pg2.waitForTimeout(300);
+    await pg2.locator('#dexHud').click(); await pg2.locator('#dexLvReview').waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});   // 直し回：重いときに 300ms では間に合わないことがある
     ok(await pg2.locator('#dexLvReview').isVisible(), '④ 図鑑に「直近のレベルアップを見直す」ボタンが出る');
     await pg2.locator('#dexLvReview').click(); await pg2.waitForTimeout(300);
     const s9 = await H(pg2, 'stage9');

@@ -198,7 +198,7 @@ log('--- 置けない場所 ---');
 // ===== ⑤ 加工中の施設 =====
 log('--- 加工中の施設 ---');
 {
-  const T=Date.now(),job={recipe:'flour',startedAt:T-1000,readyAt:T+5500};
+  const T=Date.now(),job={recipe:'flour',startedAt:T-1000,readyAt:T+15000};   // 直し回：読み込みが遅いと、パネルを開く前にジョブが終わることがあったので余裕を広げる
   const pg=await boot(base(LV8,{storage:{wheat:9},blds:{mill:{jobs:[clone(job)]}}}));await enter(pg);
   const home=await R(pg,'tile','mill'),dest=await pick(pg,'fac','mill',(x,y)=>dist([x,y],[home.tx,home.ty])>=7&&y>=6&&y<=16);
   await liftFac(pg,'mill');await tapTile(pg,dest[0],dest[1]);
@@ -207,7 +207,7 @@ log('--- 加工中の施設 ---');
   await pg.locator('#moveExit').click();await pg.waitForTimeout(200);
   await H(pg,'camSet',(dest[0]+1)*16,(dest[1]+1)*16,1.6);await pg.waitForTimeout(200);let fc=await H(pg,'facCenter','mill');await pg.mouse.click(fc.x,fc.y);await pg.waitForTimeout(300);
   ok(await pg.isVisible('#facPanel')&&(await pg.locator('.jrow').count())===1&&/^あと \d+:\d\d$/.test(await pg.locator('.jtime').first().innerText()),'[ジョブ] 新しい場所で開いたパネルに、動いているジョブが1行（残り時間つき）');
-  await pg.waitForTimeout(5600);
+  await pg.waitForFunction(t=>Date.now()>t+600,T+15000,{timeout:30000});await pg.waitForTimeout(300);
   ok(await pg.locator('#facCollect_0').isVisible(),'[完了] 動かしたあとも、ジョブは時間どおりに完了する（「受け取る」が出る）');
   const f0=(await st(pg)).storage.flour;await pg.locator('#facCollect_0').click();await pg.waitForTimeout(200);s=await st(pg);
   ok(s.storage.flour===f0+1&&s.buildings.mill.jobs.length===0,'[完了] 受け取れる（小麦粉 '+f0+' → '+s.storage.flour+'・ジョブは空に）');

@@ -77,7 +77,7 @@ const { chromium } = require('playwright');
 
   // ===== ④ 見学モード =====
   {
-    const pg = await boot('1', town(6060));
+    const pg = await boot('1', town(7470));
     ok((await Q(pg, 'mark', 'R01')) === 'new' && await pg.locator('#questHud').isVisible(), '④ 自分の町では R01 に「！」・おねがい帳のボタンが出る');
     await pg.locator('#tradeHud').click(); await pg.waitForTimeout(150);
     await pg.locator('#townIssue').click(); await pg.waitForTimeout(100);

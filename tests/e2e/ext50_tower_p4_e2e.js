@@ -186,7 +186,7 @@ const fs = require('fs');
     await pg.context().close();
   }
   {
-    const pg = await boot('1', town(12, 3));
+    const pg = await boot('1', town(16, 3));   // Ver. 1.52：交換掲示板（見学）は Lv16 から
     await doneN(pg, 7);
     ok(await pg.locator('#towerHud').isVisible(), '⑧ 自分の町では時計塔のボタンが出る');
     await openPanel(pg); await pg.locator('#towerClose').click();

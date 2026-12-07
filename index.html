@@ -835,7 +835,7 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.49</div>
+  <div class="tver">Ver. 1.50</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -2628,6 +2628,16 @@
                 product: { key: 'soup', name: '野菜スープ', icon: 'ic_soup', qty: 1, price: 180, orderExp: 22, orderQty: [1, 3] } },
     omelette: { building: 'kitchen', unlockLv: 5, inputs: { egg: 1, milk: 1 }, ms: 10 * 60 * 1000,
                 product: { key: 'omelette', name: 'オムレツ', icon: 'ic_omelette', qty: 1, price: 200, orderExp: 24, orderQty: [1, 3] } },
+    // 家庭のレシピ（Ver. 1.50：住人クエストの2話目の報酬。home＝教えてくれる住人）。もらったら既存の施設で作れて売れる。
+    // 注文には出ない（itemAvailable が false）・博物館のカタログにも入らない（museumCats が除く）・レベルアップの案内にも出ない
+    cornpotage:  { building: 'kitchen', home: 'R03', inputs: { corn: 2, milk: 1 }, ms: 8 * 60 * 1000,
+                product: { key: 'cornpotage', name: 'コーンポタージュ', icon: 'ic_cornpotage', qty: 1, price: 140, orderExp: 22, orderQty: [1, 3] } },
+    kpudding:    { building: 'cake', home: 'R07', inputs: { pumpkin: 1, egg: 2, milk: 1 }, ms: 15 * 60 * 1000,
+                product: { key: 'kpudding', name: 'かぼちゃプリン', icon: 'ic_kpudding', qty: 1, price: 360, orderExp: 40, orderQty: [1, 3] } },
+    momodaifuku: { building: 'kitchen', home: 'R12', inputs: { rice: 2, peach: 1 }, ms: 30 * 60 * 1000,
+                product: { key: 'momodaifuku', name: 'もも大福', icon: 'ic_momodaifuku', qty: 1, price: 520, orderExp: 42, orderQty: [1, 3] } },
+    ringohoney:  { building: 'bakery', home: 'R18', inputs: { flour: 1, apple: 1, honey: 1 }, ms: 10 * 60 * 1000,
+                product: { key: 'ringohoney', name: 'りんごはちみつパン', icon: 'ic_ringohoney', qty: 1, price: 280, orderExp: 36, orderQty: [1, 3] } },
   };
   // 倉庫に入るもの全て（作物＋加工品）
   const ITEMS = {};
@@ -2751,6 +2761,7 @@
     if (it.seed) return !!(gs && gs.items && gs.items[it.seed]) && it.unlockLv <= lv;
     if (!it.recipe) return it.unlockLv <= lv;
     const r = RECIPES[it.recipe];
+    if (r.home) return false;                             // 家庭のレシピ（Ver. 1.50）は注文に出さない
     if (r.museum && !museumRecipeOpen()) return false;   // 博物館の限定レシピ（拡張24）
     return buildingBuilt(bs, r.building) && (r.unlockLv || 1) <= lv && Object.keys(r.inputs).every(i => itemAvailable(i, lv, bs, gs));
   }
@@ -2965,7 +2976,7 @@
   function museumCats() {                             // 図鑑の棚：作物24（通常8＋変種16）・加工品（全レシピ）・素材6・魚11（魚10＋ヌシ）
     return [
       { id: 'crop', name: '作物', items: CROP_KEYS.concat(VARIANT_KEYS.map(sd => 'v_' + sd)) },
-      { id: 'craft', name: '加工品', items: Object.keys(RECIPES).map(rk => RECIPES[rk].product.key) },
+      { id: 'craft', name: '加工品', items: Object.keys(RECIPES).filter(rk => !RECIPES[rk].home).map(rk => RECIPES[rk].product.key) },   // 家庭のレシピは入れない（95点を変えない）
       { id: 'material', name: '素材', items: Object.keys(MATERIALS) },
       { id: 'fish', name: '魚', items: Object.keys(FISH_ITEMS).concat(['goldkoi']) },
     ];
@@ -3024,7 +3035,8 @@
   const QUEST_ACTIVE_MAX = 3;                           // 同時に引き受けられる話
   const QUEST_REWARD = [{ exp: 10, shards: 10 }, { exp: 15 }, { exp: 25 }];   // 町経験値は固定値（倍率なし）。2話目・3話目の品は住人ごと
   const QUEST_STAT_KEYS = ['fish', 'drill'];            // 体験型のカウンタ（増えるだけ）。ほかに harvest:作物・craft:品目
-  const QD_NAMES = { qd01: 'ハルじいの古い懐中時計' };   // クエスト限定の飾り（ガチャの飾りとは別。魅力には数えない）
+  const QD_NAMES = { qd01: 'ハルじいの古い懐中時計', qd02: '町の絵のイーゼル', qd03: '大工の作業台', qd04: '古い地球儀',   // クエスト限定の飾り（ガチャの飾りとは別。魅力には数えない）
+                    qd05: 'パラソルのテーブル', qd06: '手回しオルガン', qd07: '赤い郵便ポスト', qd08: '時計塔の顔出し看板' };   // Ver. 1.50：8種（2話目の報酬。町に置ける）
   // 塔の5段階（判定だけ。修復の実行とパネルは P4）。residents：'all'＝いま町にいる住人の全員
   const TOWER_STAGES = [
     { name: '文字盤', lv: 6, bundles: 1, residents: 1 },
@@ -3051,6 +3063,137 @@
         wait: ['時計塔で、きょうのドリルを1セットやってきておくれ。中の歯車の音を、もういちど聞きたいんじゃ'],
         done: ['……聞こえた。まだ、歯車は生きとる', 'あの塔はな、町のみんながひとつずつ部品をもちよって建てたんじゃ。洞窟の奥に、その日の絵がのこっとると聞いたことがある'] },
     ] },
+    // ---- Ver. 1.50（P3）：R02〜R10（最初の町の家）。型は5種、要件は家のLv＋話数の時点で作れる品だけ（questItemsOf が itemAvailable で確かめる）
+    R02: { name: 'ミナ', face: 'face_R02', ep2: { decor: 'qd02' }, ep3: { seed: 'sd11', n: 2 }, eps: [
+      { title: 'はじめまして', type: 'deliver', need: { tomato: 2 },
+        offer: ['こんにちは、ミナだよ。町の絵をかいてるの', '赤い絵の具をつくりたいな。トマトを2つ、もらえる？'],
+        wait: ['トマトは、畑でそだつよ。赤くてまるいの'],
+        done: ['ありがとう！ これで、町の屋根がぬれるね'] },
+      { title: 'なかよし', type: 'riddle', answer: 'corn',
+        offer: ['なぞなぞだよ。みどりの服に、きいろいつぶつぶ。ひげもはえてる、なーんだ？'],
+        wait: ['なぞなぞだよ。みどりの服に、きいろいつぶつぶ。ひげもはえてる、なーんだ？'],
+        wrong: ['うーん、ちがうみたい。ひげがあるんだよ'],
+        done: ['あたり！ とうもろこし。つぶつぶを点々でかくの、たのしいんだ'] },
+      { title: 'ありがとう', type: 'show', have: { strawberry: 5 },
+        offer: ['町でいちばんきれいな赤をかきたいの。いちごを5つ、倉庫にあつめて見せて', '見せるだけだよ。もらわないからね'],
+        wait: ['いちごが5つそろったら、見せてね'],
+        done: ['この赤！ ハルじいが言ってた。時計塔の文字盤は、むかし赤と金だったんだって', '洞窟の奥にも、塔の絵があるんでしょ？ いつか、色をくらべてみたいな'] },
+    ] },
+    R03: { name: 'トマおばさん', face: 'face_R03', ep2: { recipe: 'cornpotage' }, ep3: { seed: 'sd03', n: 2 }, eps: [
+      { title: 'はじめまして', type: 'deliver', need: { milk: 3 },
+        offer: ['あら、町長さん。トマよ。町の台所をまかされてるの', 'スープに牛乳がいるのよ。牛乳を3本、とどけてくれる？'],
+        wait: ['牛乳は、牧場でとれるわ'],
+        done: ['たすかったわ。これで、あったかいスープができる'] },
+      { title: 'なかよし', type: 'stat', stat: 'craft:soup', n: 1,
+        offer: ['味見をさせてちょうだい。キッチンで、野菜スープを1つつくってみて'],
+        wait: ['野菜スープは、にんじん・トマト・じゃがいもでつくれるわ'],
+        done: ['うん、やさしい味。ごほうびに、うちのコーンポタージュのつくり方をおしえるわね'] },
+      { title: 'ありがとう', type: 'deliver', need: { egg: 4 },
+        offer: ['みんなにオムレツをふるまいたいの。卵を4つ、おねがいできる？'],
+        wait: ['卵は、養鶏場でとれるわ'],
+        done: ['ありがとう。時計塔が鳴ると、お昼ごはんの合図だったのよ', 'みんな広場にあつまって食べたの。また、あの鐘で集まりたいわね'] },
+    ] },
+    R04: { name: 'ゲン', face: 'face_R04', ep2: { decor: 'qd03' }, ep3: { seed: 'sd13', n: 2 }, eps: [
+      { title: 'はじめまして', type: 'deliver', need: { wood: 3 },
+        offer: ['おう、ゲンだ。大工をやってる', '家のなおしに木材がいるんだ。木材を3つ、たのめるか？'],
+        wait: ['木材は、製材所で丸太からつくれるぞ'],
+        done: ['いい木だ。この町の木は、まっすぐでいい'] },
+      { title: 'なかよし', type: 'riddle', answer: 'woodchair',
+        offer: ['なぞなぞだ。足が4本あるのに、ちっとも歩かねえ。すわると、らくちん。なーんだ？'],
+        wait: ['なぞなぞだ。足が4本あるのに、ちっとも歩かねえ。すわると、らくちん。なーんだ？'],
+        wrong: ['はっは、ちがうちがう。すわるもんだよ'],
+        done: ['そう、木の椅子だ。ミナにも1つ、つくってやったんだぜ'] },
+      { title: 'ありがとう', type: 'stat', stat: 'craft:woodbench', n: 1,
+        offer: ['広場にベンチをふやしたい。製材所で、木のベンチを1つつくってみてくれ'],
+        wait: ['木のベンチは、木材3つでつくれるぞ'],
+        done: ['いいベンチだ。時計塔の床板は、おれのじいさんが張ったんだ。いまも一枚もきしまねえ', '洞窟の奥の絵には、板をかつぐ大工もかいてあるらしいぜ'] },
+    ] },
+    R05: { name: 'ユキノ', face: 'face_R05', ep2: { decor: 'qd04' }, ep3: { seed: 'sd04', n: 2 }, eps: [
+      { title: 'はじめまして', type: 'letter', to: 'R01',
+        offer: ['はじめまして、ユキノです。本を読むのが好き', 'ハルじいに借りた本を、かえしてきてもらえますか？'],
+        wait: ['ハルじいの家に、本をとどけてください'],
+        done: ['おお、ユキノの本か。しおりが、ちゃんと最後まで進んどる'] },   // done は相手（ハルじい）の台詞
+      { title: 'なかよし', type: 'show', museum: 'field', n: 5,
+        offer: ['博物館の「畑の恵み」が、5しゅるい全部そろったら見に行きたいな'],
+        wait: ['畑の作物を、博物館に寄贈してね'],
+        done: ['ほんとうに全部そろってる。図鑑みたい！'] },
+      { title: 'ありがとう', type: 'stat', stat: 'drill', n: 1,
+        offer: ['古い本に、時計塔は町の学び舎だったって書いてあったの', 'きょうのドリルを1セット、やってきてくれる？'],
+        wait: ['時計塔で、きょうのドリルを1セット'],
+        done: ['ありがとう。本によると、時計塔のねじは、町じゅうの人が一日ずつ当番でまいたんだって'] },
+    ] },
+    R06: { name: 'ポポ', face: 'face_R06', ep2: { decor: 'qd05' }, ep3: { seed: 'sd06', n: 2 }, eps: [
+      { title: 'はじめまして', type: 'deliver', need: { sjam: 2 },
+        offer: ['ポポだよ！ あまいものが大好き', 'いちごジャムを2つ、もってきてくれる？ パンにぬるんだ'],
+        wait: ['いちごジャムは、ジャム工房でつくれるよ'],
+        done: ['わーい！ いちごのにおいがする！'] },
+      { title: 'なかよし', type: 'riddle', answer: 'strawberry',
+        offer: ['なぞなぞ！ 赤くて、つぶつぶが外についてる。ジャムにするとおいしい。なーんだ？'],
+        wait: ['なぞなぞ！ 赤くて、つぶつぶが外についてる。ジャムにするとおいしい。なーんだ？'],
+        wrong: ['ぶぶー。つぶつぶが外だよ'],
+        done: ['いちご！ やっぱりね。ぼく、いちごが世界でいちばん好き'] },
+      { title: 'ありがとう', type: 'stat', stat: 'craft:gcake', n: 1,
+        offer: ['ケーキ屋さんで、ぶどうケーキを1つつくって。見てるだけでしあわせなんだ'],
+        wait: ['ぶどうケーキは、ケーキ屋さんでつくれるよ'],
+        done: ['ありがとう！ 時計塔の3時の鐘が鳴ると、おやつの時間だったんだって', 'ぼく、その鐘が聞きたいな'] },
+    ] },
+    R07: { name: 'カボさん', face: 'face_R07', ep2: { recipe: 'kpudding' }, ep3: { seed: 'sd07', n: 2 }, eps: [
+      { title: 'はじめまして', type: 'stat', stat: 'harvest:pumpkin', n: 2,
+        offer: ['カボだ。かぼちゃをつくって四十年', 'あんたの畑のかぼちゃも見たい。2回、しゅうかくしてみておくれ'],
+        wait: ['かぼちゃを、畑で2回しゅうかくしておくれ'],
+        done: ['うん、いいかぼちゃだ。土がいいんだな'] },
+      { title: 'なかよし', type: 'deliver', need: { ppie: 1 },
+        offer: ['孫にかぼちゃパイを食べさせたい。1つ、もってきてくれんか'],
+        wait: ['かぼちゃパイは、レストランでつくれるよ'],
+        done: ['ありがとう。お礼に、うちのばあさんのかぼちゃプリンのつくり方をおしえよう'] },
+      { title: 'ありがとう', type: 'show', have: { pumpkin: 4 },
+        offer: ['ことしのかぼちゃを、4つならべて見せておくれ', '見るだけじゃよ。もらいはせん'],
+        wait: ['かぼちゃが4つそろったら、見せておくれ'],
+        done: ['りっぱだ。わしの畑のかぼちゃは、時計塔の影がのびる方へむかって育つんだよ'] },
+    ] },
+    R08: { name: 'ルリ', face: 'face_R08', ep2: { decor: 'qd06' }, ep3: { seed: 'sd16', n: 2 }, eps: [
+      { title: 'はじめまして', type: 'stat', stat: 'fish', n: 2,
+        offer: ['ルリです。歌をつくっています', '川の音を聞きながら作曲したいの。魚を2ひき、釣ってきてくれる？'],
+        wait: ['川辺の看板から、釣りができるわ'],
+        done: ['ありがとう。水の音で、いいメロディがうかんだわ'] },
+      { title: 'なかよし', type: 'letter', to: 'R02',
+        offer: ['新しい歌の楽譜を、ミナにとどけてくれる？ 表紙の絵をたのみたいの'],
+        wait: ['ミナの家に、楽譜をとどけてね'],
+        done: ['ルリさんの楽譜だ！ 表紙に、音符の花をかいてあげる'] },   // done は相手（ミナ）の台詞
+      { title: 'ありがとう', type: 'deliver', need: { honey: 2 },
+        offer: ['はちみつは、のどにいいの。はちみつを2つ、もらえるかしら'],
+        wait: ['はちみつは、養蜂場でとれるわ'],
+        done: ['ありがとう。時計塔の鐘の音は「ラ」なんだって', 'わたしの歌は、みんなその音から始まるの'] },
+    ] },
+    R09: { name: 'サンタロウ', face: 'face_R09', ep2: { decor: 'qd07' }, ep3: { seed: 'sd14', n: 2 }, eps: [
+      { title: 'はじめまして', type: 'letter', to: 'R03',
+        offer: ['郵便屋のサンタロウです！ 町に来たばかりで、道がまだ……', 'トマおばさんに、この小包をとどけてもらえますか？'],
+        wait: ['トマおばさんの家に、小包をとどけてください'],
+        done: ['まあ、サンタロウさんから。遠くの町のスパイスね、ありがとう'] },   // done は相手（トマおばさん）の台詞
+      { title: 'なかよし', type: 'riddle', answer: 'melon',
+        offer: ['配達のとちゅうで考えたなぞなぞです。あみめもようの服をきた、あまくて大きな夏の実は？'],
+        wait: ['配達のとちゅうで考えたなぞなぞです。あみめもようの服をきた、あまくて大きな夏の実は？'],
+        wrong: ['おしい！ あみめもようですよ'],
+        done: ['正解、メロンです！ 一度、まるごと食べてみたいなあ'] },
+      { title: 'ありがとう', type: 'deliver', need: { apple: 3 },
+        offer: ['配達のとちゅうで食べる、りんごを3つおねがいできますか'],
+        wait: ['りんごは、果樹園でとれます'],
+        done: ['ありがとう！ むかしは、時計塔の時刻にあわせて郵便が出発したんです', 'また鐘の音で、出発したいなあ'] },
+    ] },
+    R10: { name: 'フミ', face: 'face_R10', ep2: { decor: 'qd08' }, ep3: { seed: 'sd12', n: 2 }, eps: [
+      { title: 'はじめまして', type: 'show', have: { melon: 1 },
+        offer: ['フミといいます。写真をとっています', 'メロンの写真をとりたいの。1つ、倉庫にあるところを見せて'],
+        wait: ['メロンが手に入ったら、見せてね'],
+        done: ['ぱしゃっ。うん、いい写真がとれた'] },
+      { title: 'なかよし', type: 'stat', stat: 'harvest:corn', n: 2,
+        offer: ['とうもろこし畑のしゅうかくを、写真にのこしたいの。2回、しゅうかくしてみて'],
+        wait: ['とうもろこしを、畑で2回しゅうかくしてね'],
+        done: ['いい顔でしゅうかくしてたよ。あとで写真をあげるね'] },
+      { title: 'ありがとう', type: 'show', museum: 'craft', n: 5,
+        offer: ['博物館の「加工の匠」が5つそろったら、記念写真をとりたいな'],
+        wait: ['加工品を、博物館に寄贈してね'],
+        done: ['古い写真があるの。時計塔の前で、町じゅうの人がならんでる', '洞窟の奥にも、おなじ景色の絵があるんだって。写真より、ずっと古い絵'] },
+    ] },
     R11: { name: 'ソラ', face: 'face_R11', ep2: { decor: 'qd01' }, ep3: { seed: 'sd15', n: 2 }, eps: [
       { title: 'はじめまして', type: 'stat', stat: 'fish', n: 1, req: { fish: true },
         offer: ['こんにちは！ ここ、川があるんだね。フナを1ぴき、釣るところを見てみたいな'],
@@ -3064,6 +3207,195 @@
         offer: ['博物館で、川の魚を3しゅるい見てみたい！'],
         wait: ['博物館で、川の魚を3しゅるい見てみたい！'],
         done: ['ハルじいが言ってた。時計塔が鳴ると、川の魚がはねるんだって。ぼく、それが見たいんだ'] },
+    ] },
+    // ---- Ver. 1.50（P3）：R12〜R15（新しい区画の家）
+    R12: { name: 'モモばあ', face: 'face_R12', ep2: { recipe: 'momodaifuku' }, ep3: { seed: 'sd05', n: 2 }, eps: [
+      { title: 'はじめまして', type: 'deliver', need: { peach: 3 },
+        offer: ['モモですよ。むかし、お菓子屋をやっていたの', 'もものお菓子をつくりたいの。ももを3つ、もらえるかしら'],
+        wait: ['ももは、果樹園でとれるわ'],
+        done: ['まあ、いいかおり。手がおぼえているわ'] },
+      { title: 'なかよし', type: 'riddle', answer: 'honey',
+        offer: ['なぞなぞよ。とろーりあまくて、金色。はちがせっせとあつめるもの、なあに？'],
+        wait: ['なぞなぞよ。とろーりあまくて、金色。はちがせっせとあつめるもの、なあに？'],
+        wrong: ['うふふ、ちがうわ。はちさんがあつめるのよ'],
+        done: ['はちみつ、正解。ごほうびに、もも大福のつくり方をおしえましょう'] },
+      { title: 'ありがとう', type: 'stat', stat: 'craft:applepie', n: 1,
+        offer: ['アップルパイを1つ、ケーキ屋さんでつくってみて。焼きかげんを見たいの'],
+        wait: ['アップルパイは、ケーキ屋さんでつくれるわ'],
+        done: ['じょうずね。時計塔ができた日、わたしの母が町じゅうにお菓子をくばったのよ'] },
+    ] },
+    R13: { name: 'テツ', face: 'face_R13', ep2: { decor: 'qd02' }, ep3: { seed: 'sd08', n: 2 }, eps: [
+      { title: 'はじめまして', type: 'deliver', need: { karaage: 2 },
+        offer: ['テツっす。鉱山からもどってきたところで……', '腹ぺこで。からあげを2つ、たのめますか'],
+        wait: ['からあげは、レストランでつくれるっす'],
+        done: ['うまい！ 生きかえったっす'] },
+      { title: 'なかよし', type: 'letter', to: 'R04',
+        offer: ['ゲンさんに、新しいつるはしの柄をたのみたいんす。手紙をとどけてもらえますか'],
+        wait: ['ゲンさんの家に、手紙をとどけてください'],
+        done: ['テツからか。柄なら、かたい木でつくってやるよ'] },   // done は相手（ゲン）の台詞
+      { title: 'ありがとう', type: 'stat', stat: 'drill', n: 1,
+        offer: ['時計塔の歯車、まだ動くか気になるんす。ドリルを1セット、やってみてくれますか'],
+        wait: ['時計塔で、きょうのドリルを1セット'],
+        done: ['鉱山の親方が言ってた。時計塔の歯車の鉄は、この町の山からほったんだって', '洞窟の奥の絵には、鉄をはこぶ人がかいてあるらしいっす'] },
+    ] },
+    R14: { name: 'ニジ', face: 'face_R14', ep2: { decor: 'qd03' }, ep3: { seed: 'sd09', n: 2 }, eps: [
+      { title: 'はじめまして', type: 'show', have: { tomato: 1, corn: 1, grape: 1 },
+        offer: ['旅の画家、ニジだよ。この町の色をあつめてる', '赤・黄・むらさき。トマトととうもろこしとぶどうを、1つずつ見せて'],
+        wait: ['トマト・とうもろこし・ぶどうを1つずつ'],
+        done: ['いい色だ。パレットがにぎやかになった'] },
+      { title: 'なかよし', type: 'letter', to: 'R02',
+        offer: ['ミナっていう絵の好きな子がいるんだって？ 色のまぜかたを書いた手紙を、とどけてほしい'],
+        wait: ['ミナの家に、手紙をとどけて'],
+        done: ['旅の画家さんから？ 色のまぜかたが書いてある！'] },   // done は相手（ミナ）の台詞
+      { title: 'ありがとう', type: 'deliver', need: { charcoal: 2 },
+        offer: ['下絵をかくのに、炭を2つもらえるかな'],
+        wait: ['炭は、かまどでつくれるよ'],
+        done: ['旅の先々で聞いたよ。この町の時計塔は、遠くの峠からも見えたって', '洞窟の奥の絵、ぼくも見たいな。町の人みんなで塔を建てる絵なんだろう？'] },
+    ] },
+    R15: { name: 'ホシミ', face: 'face_R15', ep2: { decor: 'qd04' }, ep3: { seed: 'sd10', n: 2 }, eps: [
+      { title: 'はじめまして', type: 'stat', stat: 'drill', n: 1,
+        offer: ['ホシミです。夜は星を見ています', '星の計算は、ドリルで練習するの。きょうのドリルを1セット、いっしょにやろう'],
+        wait: ['時計塔で、きょうのドリルを1セット'],
+        done: ['よくできました。星までの道も、計算でわかるんだよ'] },
+      { title: 'なかよし', type: 'riddle', answer: 'onigiri',
+        offer: ['なぞなぞ。お月見の夜に食べたい、白くて三角のもの。なあに？'],
+        wait: ['なぞなぞ。お月見の夜に食べたい、白くて三角のもの。なあに？'],
+        wrong: ['ちがうなあ。白くて三角だよ'],
+        done: ['おにぎり、正解。お月見は、おにぎりとお団子だよね'] },
+      { title: 'ありがとう', type: 'stat', stat: 'fish', n: 3,
+        offer: ['夜の川には、星がうつるの。魚を3びき、釣ってみて'],
+        wait: ['川辺の看板から、釣りができるよ'],
+        done: ['ありがとう。時計塔の針は、むかし北の星にあわせて合わせたんだって'] },
+    ] },
+    // ---- Ver. 1.50（P3）：R16〜R24（区画に越してくる新しい家族。3話目は「えらべる種」。家の欠けで来ないことがあるので、だれもこの人たちを必須にしない）
+    R16: { name: 'ナギ', face: 'face_R16', ep2: { decor: 'qd05' }, ep3: { seed: 'pick', n: 1 }, eps: [
+      { title: 'はじめまして', type: 'deliver', need: { flour: 4 },
+        offer: ['はじめまして、ナギです。パン屋の見習いで、家族で越してきました', '練習用の小麦粉を、4つもらえますか？'],
+        wait: ['小麦粉は、製粉所でつくれます'],
+        done: ['ありがとうございます！ さっそくこねてみます'] },
+      { title: 'なかよし', type: 'riddle', answer: 'jambread',
+        offer: ['なぞなぞです。ふわふわのパンの中に、赤くてあまいものがかくれてる。なーんだ？'],
+        wait: ['なぞなぞです。ふわふわのパンの中に、赤くてあまいものがかくれてる。なーんだ？'],
+        wrong: ['おしいです。中に、いちごのあまいのが……'],
+        done: ['ジャムパン、正解です！ ぼくのいちばん好きなパンです'] },
+      { title: 'ありがとう', type: 'stat', stat: 'craft:honeybread', n: 1,
+        offer: ['パン屋さんで、はちみつパンを1つ焼いてみてください。焼き色を見たいんです'],
+        wait: ['はちみつパンは、パン屋でつくれます'],
+        done: ['いい焼き色！ むかしのパン屋は、時計塔の朝6時の鐘で、かまどに火を入れたそうです'] },
+    ] },
+    R17: { name: 'マキ', face: 'face_R17', ep2: { decor: 'qd06' }, ep3: { seed: 'pick', n: 1 }, eps: [
+      { title: 'はじめまして', type: 'stat', stat: 'craft:milk', n: 2,
+        offer: ['マキです！ 牧場の手伝いが好きなの', '牧場で、牛乳を2回うけとってみて。牛さん、げんきかな'],
+        wait: ['牧場で、牛乳を2回うけとってね'],
+        done: ['牛さん、げんきそう！ よかった'] },
+      { title: 'なかよし', type: 'letter', to: 'R03',
+        offer: ['トマおばさんに、チーズのつくり方をききたいの。手紙をとどけてくれる？'],
+        wait: ['トマおばさんの家に、手紙をとどけてね'],
+        done: ['マキちゃんから。チーズはね、あせらずゆっくり、がこつなのよ'] },   // done は相手（トマおばさん）の台詞
+      { title: 'ありがとう', type: 'deliver', need: { butter: 3 },
+        offer: ['バターを3つ、おねがい。おばあちゃんにクッキーを焼くの'],
+        wait: ['バターは、乳製品工房でつくれるよ'],
+        done: ['ありがとう。おばあちゃんは、時計塔の鐘で牛を牧草地へ出したんだって'] },
+    ] },
+    R18: { name: 'ダイチ', face: 'face_R18', ep2: { recipe: 'ringohoney' }, ep3: { seed: 'pick', n: 1 }, eps: [
+      { title: 'はじめまして', type: 'deliver', need: { rice: 4 },
+        offer: ['ダイチです。家族で越してきました。料理が好きでね', 'みんなでごはんを炊きたいんだ。米を4つ、たのめるかな'],
+        wait: ['米は、畑でそだてられるよ'],
+        done: ['ありがとう。こっちの米は、つやがいいなあ'] },
+      { title: 'なかよし', type: 'stat', stat: 'craft:oyakodon', n: 1,
+        offer: ['レストランで、親子丼を1つつくってみて。うちの子の好物なんだ'],
+        wait: ['親子丼は、レストランでつくれるよ'],
+        done: ['いいにおいだ。お礼に、うちの家庭の味、りんごはちみつパンのつくり方をどうぞ'] },
+      { title: 'ありがとう', type: 'show', have: { honey: 3, apple: 3 },
+        offer: ['はちみつとりんごを、3つずつ見せてくれるかい。新しい料理を考えたいんだ'],
+        wait: ['はちみつ3つ・りんご3つがそろったら、見せてね'],
+        done: ['子どものころ、時計塔の下で迷子になってね', '鐘の音をたよりに、家に帰れたんだ'] },
+    ] },
+    R19: { name: 'チセ', face: 'face_R19', ep2: { decor: 'qd07' }, ep3: { seed: 'pick', n: 1 }, eps: [
+      { title: 'はじめまして', type: 'stat', stat: 'drill', n: 1,
+        offer: ['チセ。発明家だよ。歯車を見るのが好き', 'ドリルを1セットやって、時計塔の歯車を動かしてみて'],
+        wait: ['時計塔で、きょうのドリルを1セット'],
+        done: ['いま、カチッて音がした！ 発明ノートにかいておこう'] },
+      { title: 'なかよし', type: 'riddle', answer: 'woodsign',
+        offer: ['なぞなぞ。しゃべらないのに、道をおしえてくれる木の板。なーんだ？'],
+        wait: ['なぞなぞ。しゃべらないのに、道をおしえてくれる木の板。なーんだ？'],
+        wrong: ['ちがうよー。道に立ってる、木の……'],
+        done: ['木の看板！ 歯車で回る看板、つくれるかな'] },
+      { title: 'ありがとう', type: 'letter', to: 'R01',
+        offer: ['歯車のスケッチをかいたんだ。ハルじいに見てもらいたい。とどけてくれる？'],
+        wait: ['ハルじいの家に、スケッチをとどけてね'],
+        done: ['ほう、チセの歯車の図か。……そうじゃ、塔の二番目の歯車は、こうかみ合っとった'] },   // done は相手（ハルじい）の台詞
+    ] },
+    R20: { name: 'イサナ', face: 'face_R20', ep2: { decor: 'qd08' }, ep3: { seed: 'pick', n: 1 }, eps: [
+      { title: 'はじめまして', type: 'stat', stat: 'fish', n: 3,
+        offer: ['イサナだ。漁師をしとる。家族で越してきた', 'この川の魚を見てみたい。3びき、釣ってみてくれ'],
+        wait: ['川辺の看板から、釣りができるぞ'],
+        done: ['いい川だ。魚がよく肥えとる'] },
+      { title: 'なかよし', type: 'show', museum: 'river', n: 4,
+        offer: ['博物館で、川の魚を4しゅるい見たい。どんな魚がおるか、知っておきたいんじゃ'],
+        wait: ['釣った魚を、博物館に寄贈してくれ'],
+        done: ['よし、よくわかった。この川は、いい川じゃ'] },
+      { title: 'ありがとう', type: 'deliver', need: { onigiri: 2 },
+        offer: ['漁に出る前に食べる、おにぎりを2つたのめるか'],
+        wait: ['おにぎりは、キッチンでつくれるぞ'],
+        done: ['ありがとう。沖からでも、時計塔は見えたもんじゃ', 'あれが、帰り道の目じるしだった'] },
+    ] },
+    R21: { name: 'ツムギ', face: 'face_R21', ep2: { decor: 'qd05' }, ep3: { seed: 'pick', n: 1 }, eps: [
+      { title: 'はじめまして', type: 'deliver', need: { woodchair: 1 },
+        offer: ['ツムギです。服をぬう店を開きたくて、越してきました', 'お店に、木の椅子を1つおきたいの'],
+        wait: ['木の椅子は、製材所でつくれます'],
+        done: ['すてき。お客さんにすわってもらえるわ'] },
+      { title: 'なかよし', type: 'letter', to: 'R12',
+        offer: ['モモばあに、エプロンをぬったの。とどけてくれる？'],
+        wait: ['モモばあの家に、エプロンをとどけてね'],
+        done: ['まあ、ツムギちゃんから。もも色のエプロン、ありがとうね'] },   // done は相手（モモばあ）の台詞
+      { title: 'ありがとう', type: 'stat', stat: 'harvest:wheat', n: 3,
+        offer: ['麦わらで、帽子をあみたいの。小麦を3回、しゅうかくしてみて'],
+        wait: ['小麦を、畑で3回しゅうかくしてね'],
+        done: ['ありがとう。時計塔のてっぺんの旗は、むかしこの町の布でつくったんですって'] },
+    ] },
+    R22: { name: 'ソウタ', face: 'face_R22', ep2: { decor: 'qd06' }, ep3: { seed: 'pick', n: 1 }, eps: [
+      { title: 'はじめまして', type: 'stat', stat: 'drill', n: 1,
+        offer: ['ソウタ！ かけっこなら負けないよ', 'ドリルでも勝負だ！ きょうのドリルを1セット、やってきて'],
+        wait: ['時計塔で、きょうのドリルを1セット'],
+        done: ['やるなあ！ こんどは、かけっこで勝負だ'] },
+      { title: 'なかよし', type: 'riddle', answer: 'egg',
+        offer: ['なぞなぞ！ まるくて白い。わると、黄色いおひさまが出てくる。なーんだ？'],
+        wait: ['なぞなぞ！ まるくて白い。わると、黄色いおひさまが出てくる。なーんだ？'],
+        wrong: ['ちがうよー。にわとりさんの……'],
+        done: ['卵！ ぼく、目玉焼きが大好き'] },
+      { title: 'ありがとう', type: 'deliver', need: { honeycake: 1 },
+        offer: ['おかあさんの誕生日なんだ。はちみつケーキを1つ、おねがい！'],
+        wait: ['はちみつケーキは、ケーキ屋さんでつくれるよ'],
+        done: ['ありがとう！ おとうさんが子どものころ、時計塔までかけっこしたんだって', 'ぼくも、鐘が鳴ったらかけっこする！'] },
+    ] },
+    R23: { name: 'ミドリ', face: 'face_R23', ep2: { decor: 'qd07' }, ep3: { seed: 'pick', n: 1 }, eps: [
+      { title: 'はじめまして', type: 'stat', stat: 'harvest:melon', n: 1,
+        offer: ['ミドリです。植物のことを調べています', 'メロンが育つところを見たいの。1回、しゅうかくしてみて'],
+        wait: ['メロンを、畑で1回しゅうかくしてね'],
+        done: ['りっぱなメロン。この町の土は、ほんとうにいいわ'] },
+      { title: 'なかよし', type: 'show', have: { sweetpotato: 2, rice: 2, melon: 1 },
+        offer: ['この町の作物を記録したいの。さつまいも2つ・米2つ・メロン1つを見せて'],
+        wait: ['さつまいも2・米2・メロン1がそろったら、見せてね'],
+        done: ['ありがとう。ノートがいっぱいになったわ'] },
+      { title: 'ありがとう', type: 'deliver', need: { mjam: 2 },
+        offer: ['ももジャムを2つ、もらえる？ 花の種をまく日のごちそうにするの'],
+        wait: ['ももジャムは、ジャム工房でつくれるわ'],
+        done: ['時計塔のまわりには、むかし花時計があったらしいの', '洞窟の奥の絵にも、花の輪がかいてあるんですって'] },
+    ] },
+    R24: { name: 'ゴロウ', face: 'face_R24', ep2: { decor: 'qd08' }, ep3: { seed: 'pick', n: 1 }, eps: [
+      { title: 'はじめまして', type: 'show', donated: 20,
+        offer: ['ゴロウじゃ。むかし、この町の町長をしとった', '博物館に、町の宝が20こ以上ならんだら、見に行きたいのう'],
+        wait: ['博物館に、品物を寄贈しておくれ'],
+        done: ['ほう、りっぱな博物館じゃ。わしのころには、なかったのう'] },
+      { title: 'なかよし', type: 'letter', to: 'R01',
+        offer: ['古い友だちのハルに、手紙をとどけておくれ'],
+        wait: ['ハルじいの家に、手紙をとどけておくれ'],
+        done: ['ゴロウか！ 町長をやめても、字はかわらんのう'] },   // done は相手（ハルじい）の台詞
+      { title: 'ありがとう', type: 'deliver', need: { cakeset: 1 },
+        offer: ['町のお祝いに、特産ケーキセットを1つ、用意してくれんか'],
+        wait: ['特産ケーキセットは、ケーキ屋さんでつくれるよ'],
+        done: ['わしが町長のとき、最後に止まったのが時計塔じゃった', 'あんたなら、また動かせる。たのんだぞ'] },
     ] },
   };
   let qDayOff = 0;                                      // テスト用の日付送り（__clockseed.quests.advanceDay だけが動かす。保存しない）
@@ -3323,7 +3655,7 @@
       // 住人クエスト（Ver. 1.49・version 26〜）。古いセーブは空で作り、読み込み後の syncResidents で今いる家の住人を割り当てる
       s.quests = sanitizeQuests(d.quests, s);
       if (d.qdecor && typeof d.qdecor === 'object') for (const k of Object.keys(QD_NAMES)) { const n = nat(d.qdecor[k]); if (n) s.qdecor[k] = Math.min(99, n); }
-      if (Array.isArray(d.qrecipe)) s.qrecipe = d.qrecipe.filter(k => typeof k === 'string' && k.length < 40).slice(0, 20);
+      if (Array.isArray(d.qrecipe)) s.qrecipe = [...new Set(d.qrecipe.filter(k => typeof k === 'string' && RECIPES[k] && RECIPES[k].home))];   // Ver. 1.50：家庭のレシピのキーだけ
       // 消耗品の予約・お手伝いの記録（version 7 以前には無い → 初期値）
       if (d.buffs) for (const k of Object.keys(s.buffs)) s.buffs[k] = nat(d.buffs[k]);
       const dh = d.helpers || {}, isDay = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
@@ -3494,7 +3826,7 @@
   }
   function startJob(key, rk) {                       // 加工は進化Lvと同じ数まで同時に。材料は開始時に消費。時間はジョブごとに計算（進化・隣接）
     const r = RECIPES[rk], b = state.buildings[key];
-    if (!r || r.building !== key || bState(key) !== 'built' || !slotsFree(key) || evolving(key) || (r.unlockLv || 1) > townLevel() || !canCraft(rk)) return false;
+    if (!r || r.building !== key || bState(key) !== 'built' || !slotsFree(key) || evolving(key) || (r.unlockLv || 1) > townLevel() || !homeKnown(rk) || !canCraft(rk)) return false;
     const t = now(); let ms = jobMs(key, rk, t); if (state.buffs.proc > 0) { ms = Math.ceil(ms * 0.75); state.buffs.proc -= 1; }   // 食事バフ（オムレツ）：開始する加工の時間 −25%
     const plans = Object.entries(r.inputs).map(([k, n]) => planFor(k, n));
     const prem = !NO_PREMIUM.has(r.product.key) && plans.some(pl => pl.some(([ik]) => ik.startsWith('v_') || ik.startsWith('pr_')));   // 変種か特上品が1つでも材料に使われたら、出来上がりは特上（ジョブ開始時に決める）
@@ -5473,6 +5805,103 @@
   SPR_SRC.face_R11 = [   // ソラ：青い帽子・茶色の髪・ほっぺ・しまの服
     '................', '.....AAAAAA.....', '....AAAAAAAA....', '...AAAAAAAAAA...', '..DDDDDDDDDDDD..', '...UqqqqqqqqU...', '...Uq0qqqq0qU...', '...qq0qqqq0qq...',
     '...qlqqqqqqlq...', '....qqqrrqqq....', '.....qqqqqq.....', '......qqqq......', '...iiiiiiiiii...', '..iiiiAAiiiiii..', '..iiiiiiiiiiii..', '..AAAAAAAAAAAA..'];
+  // Ver. 1.50：住人の顔絵 R02〜R24（R01・R11 と同じ 16×16。台詞パネルで4倍に拡大して出す）
+  SPR_SRC.face_R02 = [   // ミナ：赤いベレー帽・茶色の長い髪・絵の具のついた黄色い服
+    '........I.......', '....IIIIIIII....', '...IIIIIIIIII...', '...uuuuuuuuuu...', '..uuuuuuuuuuuu..', '..uUqqqqqqqqUu..', '..uUq0qqqq0qUu..', '..uqq0qqqq0qqu..',
+    '..uqlqqqqqqlqu..', '..uuqqqrrqqquu..', '..uu.qqqqqq.uu..', '..u...qqqq...u..', '...yyyyyyyyyy...', '..yyyy#yyyyAyy..', '..yyyyyyy8yyyy..', '..yyyyyyyyyyyy..'];
+  SPR_SRC.face_R03 = [   // トマおばさん：おだんごの髪・赤い三角巾・白いエプロン
+    '......SSSS......', '.....SSSSSS.....', '....########....', '...##########...', '...SSSSSSSSSS...', '...SqqqqqqqqS...', '...Sq0qqqq0qS...', '...qq0qqqq0qq...',
+    '...qlqqqqqqlq...', '....qqrrrrqq....', '.....qqqqqq.....', '......qqqq......', '...cccffffccc...', '..cccffffffccc..', '..ccfffQffffcc..', '..ccffffffffcc..'];
+  SPR_SRC.face_R04 = [   // ゲン：白い鉢巻き・ぶしょうひげ・青い作業着にサスペンダー
+    '................', '.....vvvvvv.....', '....vvvvvvvv....', '...ffffffffffff.', '...vvvvvvvvvv.f.', '...vqqqqqqqqv...', '...vq0qqqq0qv...', '...qq0qqqq0qq...',
+    '...qqqqqqqqqq...', '....qnqrrqnq....', '.....nnnnnn.....', '......qqqq......', '...DDuDDDDuDD...', '..DDDuDDDDuDDD..', '..DDDuDDDDuDDD..', '..DDDuDDDDuDDD..'];
+  SPR_SRC.face_R05 = [   // ユキノ：黒い長い髪・まるいめがね・むらさきのセーター
+    '................', '.....vvvvvv.....', '....vvvvvvvv....', '...vvvvvvvvvv...', '..vvvvvvvvvvvv..', '..vvqqqqqqqqvv..', '..vqnnnqqnnnqv..', '..vqn0nnnn0nqv..',
+    '..vqnnnqqnnnqv..', '..vvqqqrrqqqvv..', '..vv.qqqqqq.vv..', '..vv..qqqq..vv..', '..v6666666666v..', '..666666666666..', '..666LLL666666..', '..666666666666..'];
+  SPR_SRC.face_R06 = [   // ポポ：くるくるのオレンジの髪・まるい顔・ピンクの服
+    '................', '.....c.cc.c.....', '....cccccccc....', '...cCccccccCc...', '..cqqqqqqqqqqc..', '..qqqqqqqqqqqq..', '..qqq0qqqq0qqq..', '..qqq0qqqq0qqq..',
+    '..qllqqqqqqllq..', '..qqqqqrrqqqqq..', '...qqqqrrqqqq...', '....qqqqqqqq....', '...1111111111...', '..111111111111..', '..111L1111L111..', '..111111111111..'];
+  SPR_SRC.face_R07 = [   // カボさん：麦わら帽子・白い口ひげ・緑のオーバーオール
+    '................', '.....yyyyyy.....', '....yyyyyyyy....', '....YYYYYYYY....', 'yyyyyyyyyyyyyyyy', '...qqqqqqqqqq...', '...qq0qqqq0qq...', '...qqqqqqqqqq...',
+    '...qlqqqqqqlq...', '...qLLLLLLLLq...', '....qqqrrqqq....', '......qqqq......', '...ceecccceec...', '..ceeeeeeeeeec..', '..ceee8eeeeeec..', '..ceeeeeeeeeec..'];
+  SPR_SRC.face_R08 = [   // ルリ：青い長い髪・星の髪どめ・紺のドレス
+    '................', '.....AAAAAA.....', '....AAAAAAAA8...', '...AAAAAAAAA88..', '..AAAAAAAAAAAA..', '..AAqqqqqqqqAA..', '..AAq0qqqq0qAA..', '..Aqq0qqqq0qqA..',
+    '..AqlqqqqqqlqA..', '..AAqqqrrqqqAA..', '..AA.qqqqqq.AA..', '..AA..qqqq..AA..', '..A7777777777A..', '..777777777777..', '..777778877777..', '..777777777777..'];
+  SPR_SRC.face_R09 = [   // サンタロウ：赤い郵便帽・茶色の髪・かばんのたすき
+    '................', '................', '.....IIIIII.....', '....IIII8III....', '...IIIIIIIIII...', '...xxxxxxxxxx...', '...uq0qqqq0qu...', '...qq0qqqq0qq...',
+    '...qlqqqqqqlq...', '....qqqrrqqq....', '.....qqqqqq.....', '......qqqq......', '...IIIuIIIIII...', '..IIIIIuIIIIII..', '..IIIIIIuIIIII..', '..IIIIIIIuIIII..'];
+  SPR_SRC.face_R10 = [   // フミ：おかっぱの髪・首からさげた写真機
+    '................', '.....SSSSSS.....', '....SSSSSSSS....', '...SSSSSSSSSS...', '..SSSSSSSSSSSS..', '..SSqqqqqqqqSS..', '..SSq0qqqq0qSS..', '..SSq0qqqq0qSS..',
+    '..SSlqqqqqqlSS..', '..SSSqqrrqqSSS..', '.....qqqqqq.....', '......qqqq......', '...nnvnnnnvnn...', '..nnnvvvvvvnnn..', '..nnnvviivvnnn..', '..nnnvvvvvvnnn..'];
+  SPR_SRC.face_R12 = [   // モモばあ：白いおだんごの髪・にこにこの目・もも色の着物
+    '......LLLL......', '.....L~LL~L.....', '.....LLLLLL.....', '....~LLLLLL~....', '...LLLLLLLLLL...', '...LqqqqqqqqL...', '...LqnnqqnnqL...', '...qqqqqqqqqq...',
+    '...qlqqqqqqlq...', '....qqqrrqqq....', '.....qqqqqq.....', '......qqqq......', '...QQQfqqfQQQ...', '..QQQQQffQQQQQ..', '..QQQQZQQZQQQQ..', '..QQQQQQQQQQQQ..'];
+  SPR_SRC.face_R13 = [   // テツ：ランプつきの黄色いヘルメット・ほっぺのすす・茶色のシャツ
+    '................', '......w88w......', '.....YYYYYY.....', '....YYYYYYYY....', '...YYYYYYYYYY...', '..YYYYYYYYYYYY..', '...Tq0qqqq0qT...', '...qq0qqqq0qq...',
+    '...qnqqqqqqlq...', '....qqqrrqqq....', '.....qqqqqq.....', '......qqqq......', '...uuuuuuuuuu...', '..uuuuUuuUuuuu..', '..uuuuuuuuuuuu..', '..uuuuuuuuuuuu..'];
+  SPR_SRC.face_R14 = [   // ニジ：むらさきのベレー帽・にじ色のマフラー
+    '................', '.......6........', '....66666666....', '...6666666666...', '...SSSSSSSSSS...', '...SqqqqqqqqS...', '...Sq0qqqq0qS...', '...qq0qqqq0qq...',
+    '...qlqqqqqqlq...', '....qqqrrqqq....', '.....qqqqqq.....', '...##%%88eeAA...', '..##%%88eeAA66..', '..nnnnnnnnnnnn..', '..nnnnnnnnnnnn..', '..nnnnnnnnnnnn..'];
+  SPR_SRC.face_R15 = [   // ホシミ：星のもようの紺のフード
+    '......7777......', '....77777777....', '...7778777777...', '..777777777877..', '..77vvvvvvvv77..', '..7vqqqqqqqqv7..', '..7vq0qqqq0qv7..', '..77q0qqqq0q77..',
+    '..77qlqqqqlq77..', '..777qqrrqq777..', '..7777qqqq7777..', '..777777777777..', '..778777777877..', '..777777777777..', '..777787777777..', '..777777777777..'];
+  SPR_SRC.face_R16 = [   // ナギ：白いコック帽・パン屋のエプロン
+    '.....LLLLLL.....', '....LLLLLLLL....', '....LLLLLLLL....', '.....LLLLLL.....', '...uuuuuuuuuu...', '...uqqqqqqqqu...', '...uq0qqqq0qu...', '...qq0qqqq0qq...',
+    '...qlqqqqqqlq...', '....qqqrrqqq....', '.....qqqqqq.....', '......qqqq......', '...bbbffffbbb...', '..bbbffffffbbb..', '..bbbffffffbbb..', '..bbbffffffbbb..'];
+  SPR_SRC.face_R17 = [   // マキ：ピンクのバンダナ・オレンジのおさげ・オーバーオール
+    '................', '.....QQQQQQ.....', '....QQQQQQQQ....', '...QQQQQQQQQQ...', '...cccccccccc...', '..ccqqqqqqqqcc..', '..cqq0qqqq0qqc..', '..cqq0qqqq0qqc..',
+    '..cqlqqqqqqlqc..', '..cc.qqrrqq.cc..', '..C...qqqq...C..', '..C....qq....C..', '...ffAAAAAAff...', '..fffAAAAAAfff..', '..fffAA88AAfff..', '..fffAAAAAAfff..'];
+  SPR_SRC.face_R18 = [   // ダイチ：みじかい黒い髪・あごひげ・緑のシャツ
+    '................', '................', '.....TTTTTT.....', '....TTTTTTTT....', '...TTTTTTTTTT...', '...TqqqqqqqqT...', '...Tq0qqqq0qT...', '...qq0qqqq0qq...',
+    '...qlqqqqqqlq...', '...TqqqrrqqqT...', '....TTTTTTTT....', '.....TTTTTT.....', '...pppppppppp...', '..pppppppppppp..', '..ppppPppPpppp..', '..pppppppppppp..'];
+  SPR_SRC.face_R19 = [   // チセ：ひたいのゴーグル・はねた髪・オレンジの服
+    '................', '....C.CCCC.C....', '....CCCCCCCC....', '...CCCCCCCCCC...', '...nnnnnnnnnn...', '...niinnnniin...', '...Cq0qqqq0qC...', '...qq0qqqq0qq...',
+    '...qlqqqqqqlq...', '....qqqrrqqq....', '.....qqqqqq.....', '......qqqq......', '...%%%%%%%%%%...', '..%%%%%%%%%%%%..', '..%%%%&%%&%%%%..', '..%%%%%%%%%%%%..'];
+  SPR_SRC.face_R20 = [   // イサナ：紺のニット帽・灰色のひげ・黄色い雨がっぱ
+    '................', '......DDDD......', '....DDDDDDDD....', '...DDDDDDDDDD...', '...AAAAAAAAAA...', '...~qqqqqqqq~...', '...~q0qqqq0q~...', '...qq0qqqq0qq...',
+    '...qqqqqqqqqq...', '...~~qqrrqq~~...', '....~~~~~~~~....', '.....~~~~~~.....', '...yyyyyyyyyy...', '..yyyyyYyyyyyy..', '..yyyyyYyyyyyy..', '..yyyyyYyyyyyy..'];
+  SPR_SRC.face_R21 = [   // ツムギ：横にゆわえた髪・ラベンダー色の服・首のメジャー
+    '................', '.....ZZZZZZ.....', '....ZZZZZZZZ....', '...ZZZZZZZZZZZZ.', '...ZZZZZZZZZZ.ZZ', '...ZqqqqqqqqZ.Z.', '...Zq0qqqq0qZ.Z.', '...qq0qqqq0qq...',
+    '...qlqqqqqqlq...', '....qqqrrqqq....', '.....qqqqqq.....', '......qqqq......', '...4y444444y4...', '..444y4444y444..', '..4444yyyy4444..', '..444444444444..'];
+  SPR_SRC.face_R22 = [   // ソウタ：つんつんの髪・はなのばんそうこう・しまのシャツ
+    '................', '....T.T.T.T.....', '....TTTTTTTT....', '...TTTTTTTTTT...', '...TTTTTTTTTT...', '...TqqqqqqqqT...', '...Tq0qqqq0qT...', '...qq0qqqq0qq...',
+    '...qlqqffqqlq...', '....qqrrrrqq....', '.....qqqqqq.....', '......qqqq......', '...AAAAAAAAAA...', '..LLLLLLLLLLLL..', '..AAAAAAAAAAAA..', '..AAAAA88AAAAA..'];
+  SPR_SRC.face_R23 = [   // ミドリ：緑の長い髪・花の髪かざり・緑の服
+    '................', '.....gggggg.....', '....gggggggg13..', '...gggggggggg1..', '..gggggggggggg..', '..ggqqqqqqqqgg..', '..ggq0qqqq0qgg..', '..gqq0qqqq0qqg..',
+    '..gqlqqqqqqlqg..', '..ggqqqrrqqqgg..', '..gg.qqqqqq.gg..', '..gg..qqqq..gg..', '..gGGGGGGGGGGg..', '..GGGGGGGGGGGG..', '..GGGGGjjGGGGG..', '..GGGGGGGGGGGG..'];
+  SPR_SRC.face_R24 = [   // ゴロウ：はげた頭に白い横の髪・まるめがね・大きな口ひげ・赤いネクタイ
+    '................', '................', '.....qqqqqq.....', '....qqqqqqqq....', '...LqqqqqqqqL...', '...LqqqqqqqqL...', '...LnnnqqnnnL...', '...qn0nqqn0nq...',
+    '...qnnnqqnnnq...', '...qLLLLLLLLq...', '....qLLrrLLq....', '......qqqq......', '...vvvf##fvvv...', '..vvvvf##fvvvv..', '..vvvvv##vvvvv..', '..vvvvv##vvvvv..'];
+  // Ver. 1.50：クエスト限定の飾り qd01〜qd08（ガチャの飾り dc01〜dc14 とは別の絵）
+  SPR_SRC.d_qd01 = [   // ハルじいの古い懐中時計（台の上の大きな懐中時計）
+    '.....88.....', '....8998....', '...899998...', '..8LLLLLL8..', '.8LLL0LLLL8.', '.8LLL0LLLL8.', '.8LLL000LL8.', '.8LLLLLLLL8.',
+    '..8LLLLLL8..', '...899998...', '.....SS.....', '.....SS.....', '...SSSSSS...', '..SSSSSSSS..'];
+  SPR_SRC.d_qd02 = [   // 町の絵のイーゼル（かきかけの町の絵）
+    '.....s......', '.ssssssssss.', '.sAAAAAAA1s.', '.sAAAA8AAAs.', '.sAALLAAAAs.', '.sGG##GGGGs.', '.sggggGGggs.', '.ssssssssss.',
+    '..s..s...s..', '..s..s...s..', '.s...s....s.', '.s...s....s.', 's....s.....s'];
+  SPR_SRC.d_qd03 = [   // 大工の作業台（金づちとのこぎり）
+    '..............', '..00..........', '..00.....~~~~.', '..d.....~~~~..', '..d....~~~~...', 'dddddddddddddd', 'ssssssssssssss', '.s..........s.',
+    '.s..bbbb....s.', '.s..bbbb....s.', '.ss........ss.'];
+  SPR_SRC.d_qd04 = [   // 古い地球儀
+    '....AAA....', '..AAeeAAA..', '.AeeeeAAAn.', '.AAeeAAeAn.', '.AAAAAeeAn.', '..AAAAAAn..', '....AAAn...', '.....9.....',
+    '.....9.....', '...99999...', '..9999999..'];
+  SPR_SRC.d_qd05 = [   // パラソルのテーブル
+    '......II......', '....IILLII....', '..IILLIILLII..', '.IILLIILLIILL.', 'IIIIIIIIIIIIII', '......n.......', '......n.......', '......n.......',
+    '..ffffffffff..', '..aaaaaaaaaa..', '....n....n....', '....n....n....', '...nn....nn...'];
+  SPR_SRC.d_qd06 = [   // 手回しオルガン（車輪つき）
+    '..UUUUUUUU..', '..UuuuuuuU..', '..Uu8uu8uU..', '..UuuuuuuU..', '..UUUUUUUUnn', '..U8U8U8UU.n', '..UUUUUUUU..', '.vv......vv.',
+    'v00v....v00v', '.vv......vv.'];
+  SPR_SRC.d_qd07 = [   // 赤い郵便ポスト
+    '..IIIIII..', '.IIIIIIII.', '.IIIIIIII.', '.I000000I.', '.IIIIIIII.', '.IIffffII.', '.IIIIIIII.', '.IIIIIIII.',
+    '.IIIIIIII.', '..IIIIII..', '...xxxx...', '...xxxx...', '.xxxxxxxx.'];
+  SPR_SRC.d_qd08 = [   // 時計塔の顔出し看板（塔の絵の上に、顔を出すまるい穴）
+    '..ssssssssss..', '..sAAAAAAAAs..', '..sAAA..AAAs..', '..sAA....AAs..', '..sAA....AAs..', '..sAAA..AAAs..', '..sAAaaaaAAs..', '..sAAaLLaAAs..',
+    '..sAAaL0aAAs..', '..sAAaaaaAAs..', '..sGGaaaaGGs..', '..ssssssssss..', '...s......s...', '..ss......ss..']
+  // Ver. 1.50：家庭のレシピの品（12×12）
+  SPR_SRC.ic_cornpotage = ['............', '....L..L....', '.....L..L...', '............', '.LLLLLLLLLL.', 'L33y333y333L', '.L33333333L.', '.LbLLLLLLbL.', '..LLLLLLLL..', '...bbbbbb...', '............', '............'];
+  SPR_SRC.ic_kpudding = ['............', '....xxxx....', '...xxxxxx...', '...zzzzzz...', '..zzzzzzzz..', '..zzzzzzzz..', '.zzzzzzzzzz.', '.cccccccccc.', 'LLLLLLLLLLLL', '.bbbbbbbbbb.', '............', '............'];
+  SPR_SRC.ic_momodaifuku = ['............', '.....11.....', '....1QQ1....', '...LLLLLL...', '..LLLLLLLL..', '.LLLLLLLLLL.', '.LLLL1LLLLL.', '.LLLLLLLLLL.', '..aLLLLLLa..', '...aaaaaa...', '............', '............'];
+  SPR_SRC.ic_ringohoney = ['............', '...WWWWWW...', '..WWWzzWWW..', '.WWWzzzzWWW.', '.WWIIzzIIWW.', '.WVVVVVVVVW.', '.WWWWWWWWWW.', '..VVVVVVVV..', '............', '............', '............', '............'];
   const SPR = {};
   for (const k in SPR_SRC) SPR[k] = buildSprite(SPR_SRC[k]);
   // 変種：葉（緑）は残し、実・穂の色だけを置き換える。rainbow は横位置で色相を回す。star は星空の粒
@@ -6948,6 +7377,9 @@
     : id === 'dc05' ? SPR[lampOn(t) ? 'd_dc05_on' : 'd_dc05'] : SPR['d_' + id];
   // 飾りの置き場（拡張5）：state.decorLay[id]＝町に置いてある飾り（1個ずつ）。{ s：はじめの場所の番号 } か、動かした・倉庫から置いた { tx, ty }（左はしの足もとのマス）。
   // 持っている数 − 置いてある数 ＝ 飾りの倉庫（未配置）。decorLay が無い（version 17 以前・見学）ときは、今までどおり所持数に応じて最大3か所に置いた姿から始める。金の鐘（dc08）は時計塔のものなので対象外
+  const QD_IDS = Object.keys(QD_NAMES);                   // Ver. 1.50：クエスト限定の飾り（決まった場所はない。飾りの倉庫から好きなマスに置く。魅力には数えない）
+  const DECOR_IDS = Object.keys(DECOR_SPOTS).concat(QD_IDS);
+  const decorOwn = id => (QD_NAMES[id] ? (state.qdecor && state.qdecor[id]) || 0 : state.gacha.items[id] || 0);   // 持っている数（qd は state.qdecor、ほかはガチャの所持数）
   const decorLegacy = st => { const lay = {}; for (const id of Object.keys(DECOR_SPOTS)) { const c = st.gacha.items[id] || 0, n = Math.min(DECOR_MULTI[id] ? 3 : 1, c, DECOR_SPOTS[id].length); if (n > 0) lay[id] = Array.from({ length: n }, (_, k) => ({ s: k })); } return lay; };
   let decorGen = 0, decorLayRef = null, liftedDecor = null;
   const layChecked = new WeakSet();
@@ -6956,12 +7388,12 @@
     if (!l) return (state.decorLay = decorLegacy(state));
     if (!layChecked.has(l)) {                                // 読み込んだ保存の中身を確かめる：飾りの種類が正しく、初めの場所の番号か整数のマスの座標があるものだけ（種類ごとに最大50個）
       for (const id of Object.keys(l)) {
-        if (!DECOR_SPOTS[id] || !Array.isArray(l[id])) { delete l[id]; continue; }
+        if (!(DECOR_SPOTS[id] || QD_NAMES[id]) || !Array.isArray(l[id])) { delete l[id]; continue; }
         const out = [], used = new Set();
         for (const q of l[id]) {
           if (out.length >= 50 || !q || typeof q !== 'object') continue;
           if (Number.isInteger(q.tx) && Number.isInteger(q.ty) && Math.abs(q.tx) <= 2000 && Math.abs(q.ty) <= 2000) out.push({ tx: q.tx, ty: q.ty });
-          else if (Number.isInteger(q.s) && q.s >= 0 && q.s < DECOR_SPOTS[id].length && !used.has(q.s)) { used.add(q.s); out.push({ s: q.s }); }
+          else if (DECOR_SPOTS[id] && Number.isInteger(q.s) && q.s >= 0 && q.s < DECOR_SPOTS[id].length && !used.has(q.s)) { used.add(q.s); out.push({ s: q.s }); }
         }
         l[id] = out;
       }
@@ -6970,16 +7402,16 @@
     return l;
   }
   const decorPlaced = id => (layOf()[id] || []).length;
-  const decorStored = id => Math.max(0, (state.gacha.items[id] || 0) - decorPlaced(id));
-  const decorShown = id => (DECOR_SPOTS[id] ? decorPlaced(id) : Math.min(1, state.gacha.items[id] || 0));   // 置いてある数（金の鐘は時計塔に1つ）
+  const decorStored = id => Math.max(0, decorOwn(id) - decorPlaced(id));
+  const decorShown = id => (DECOR_SPOTS[id] || QD_NAMES[id] ? decorPlaced(id) : Math.min(1, state.gacha.items[id] || 0));   // 置いてある数（金の鐘は時計塔に1つ）
   const decorMaxSpr = id => (id === 'dc14' ? SPR.d_dc14_4 : id === 'dc06' ? SPR.d_dc06_spring : id === 'dc13' ? SPR.d_dc13_spring : SPR['d_' + id]);
   const decorBaseN = id => Math.max(1, Math.ceil(decorMaxSpr(id).width / T));           // 足もとの横のマス数
   const decorXY = (id, q) => (q.tx !== undefined ? [q.tx * T + decorBaseN(id) * T / 2, q.ty * T + 14] : DECOR_SPOTS[id][q.s]);
-  function decorList() { const out = [], lay = layOf(); for (const id of Object.keys(DECOR_SPOTS)) (lay[id] || []).forEach((q, k) => { const [x, y] = decorXY(id, q); out.push({ id, k, x, y, key: id + '#' + k }); }); return out; }
+  function decorList() { const out = [], lay = layOf(); for (const id of DECOR_IDS) (lay[id] || []).forEach((q, k) => { const [x, y] = decorXY(id, q); out.push({ id, k, x, y, key: id + '#' + k }); }); return out; }
   function reconcileDecor() {                               // ガチャで初めて手に入れた飾りは今までどおり自動で置く。2個目以降（被り）は置かずに飾りの倉庫へ（所持数だけ増える）
     const lay = layOf(); let ch = state.decorLay !== decorLayRef;
-    for (const id of Object.keys(DECOR_SPOTS)) { const c = state.gacha.items[id] || 0;
-      if (lay[id] === undefined) { if (c >= 1) { lay[id] = [{ s: 0 }]; ch = true; } } else if (lay[id].length > c) { lay[id] = lay[id].slice(0, c); ch = true; } }
+    for (const id of DECOR_IDS) { const c = decorOwn(id);
+      if (lay[id] === undefined) { if (c >= 1 && DECOR_SPOTS[id]) { lay[id] = [{ s: 0 }]; ch = true; } } else if (lay[id].length > c) { lay[id] = lay[id].slice(0, c); ch = true; } }   // qd は自動では置かない（飾りの倉庫へ）
     if (ch) { decorLayRef = state.decorLay; decorGen++; if (!visit) save(); }
   }
   // 金の鐘：鳴らすと揺れて、町の人が広場に集まる（演出のみ）
@@ -7505,7 +7937,8 @@
   const fmtTime = ms => { const sec = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); };
   const fmtDur = ms => { const sec = Math.round(ms / 1000), m = Math.floor(sec / 60), x = sec % 60; return m + '分' + (x ? x + '秒' : ''); };
   const fmtDurL = ms => { const sec = Math.round(ms / 1000); if (sec < 3600) return fmtDur(ms); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return h + '時間' + (m ? m + '分' : '') + (x ? x + '秒' : ''); };   // 1時間以上は「4時間」「3時間24分」
-  const facRecipes = k => Object.keys(RECIPES).filter(rk => RECIPES[rk].building === k);
+  const homeKnown = rk => !RECIPES[rk].home || !!(state.qrecipe && state.qrecipe.includes(rk));   // 家庭のレシピは、教わったあとだけ施設に出る（Ver. 1.50）
+  const facRecipes = k => Object.keys(RECIPES).filter(rk => RECIPES[rk].building === k && homeKnown(rk));
   let curFac = 'mill', facRenderedSig = '';
   function facSig(k) {
     const st = bState(k), b = state.buildings[k], t = now();
@@ -7580,6 +8013,7 @@
         const row = document.createElement('div'); row.className = 'mrow';
         row.innerHTML = '<div class="recipe">' + ins + ' → ' + iconImg(willPrem ? 'pr_' + pr.key : pr.key) + '<span>' + (willPrem ? '<b class="ptag">特上</b>' : '') + pr.name + ' ×' + pr.qty +
           '<small>加工 ' + fmtDurL(r.ms) + (L > 1 || adj ? '→' + fmtDurL(jobMs(k, rk) * FAST) + '（' + [L > 1 ? '進化Lv' + L + ' ×' + (EVO_PCT[L] / 100).toFixed(2) : '', adj ? '隣接 −10%' : ''].filter(Boolean).join('・') + '）' : '') + ' ／ 単価 ' + outPrice + 'G' + (willPrem ? '（特上 ×1.5）' : '') + ' ／ 経験値 ' + pr.orderExp + '</small>' +
+          (r.home && QUEST_DATA[r.home] ? '<small class="pnote">' + QUEST_DATA[r.home].name + 'の家庭のレシピ（注文には出ません）</small>' : '') +
           (willPrem ? '<small class="pnote">変種か特上品を使うので、できる品は特上（住人が喜ぶ）</small>' : '') + '</span></div>';
         if (r.museum && !museumRecipeOpen()) { row.appendChild(mkBtn('博物館のバンドルで解放', true)); body.appendChild(row); continue; }
         if (lockedR) { row.appendChild(mkBtn('町Lv' + r.unlockLv + 'で解放', true)); body.appendChild(row); continue; }
@@ -8649,7 +9083,7 @@
     body.innerHTML = '<div class="dexhead"><span class="dexrate">収集率 ' + have + '/' + total + '（' + Math.floor(100 * have / total) + '%）</span>' +
       '<span class="dexbar"><i style="width:' + (100 * have / total).toFixed(1) + '%"></i></span><span>肥料 ' + ownedCount(GA.FERT_ID) + '個</span></div>' +
       '<div class="dexbuff" id="dexBuffs">予約中：肥料 ' + state.buffs.fert + '・肥料・改 ' + state.buffs.fertPlus + '・ダブル収穫 ' + state.buffs.double + '・注文ブースト ' + state.buffs.boost + '</div>';
-    { const stored = Object.keys(DECOR_SPOTS).reduce((a, id) => a + decorStored(id), 0), sb = document.createElement('button'); sb.className = 'tool pix decorStoreOpen'; sb.id = 'dexDecorStore'; sb.style.margin = '4px 0 6px';   // 拡張5：図鑑から飾りの倉庫を開く
+    { const stored = DECOR_IDS.reduce((a, id) => a + decorStored(id), 0), sb = document.createElement('button'); sb.className = 'tool pix decorStoreOpen'; sb.id = 'dexDecorStore'; sb.style.margin = '4px 0 6px';   // 拡張5：図鑑から飾りの倉庫を開く
       sb.textContent = '飾りの倉庫（未配置 ' + stored + '個）'; sb.onclick = openDecorStore; body.appendChild(sb); }
     if (state.lvNote) { const lb = document.createElement('button'); lb.className = 'tool pix'; lb.id = 'dexLvReview'; lb.style.margin = '4px 0 6px';   // 拡張36：直近のレベルアップを見直す
       lb.textContent = '直近のレベルアップを見直す（町Lv' + state.lvNote.lv + '）'; lb.onclick = () => { $('dexPanel').style.display = 'none'; showLvPanel(state.lvNote.lv, state.lvNote.from, true); }; body.appendChild(lb); }
@@ -8863,9 +9297,9 @@
   function levelUnlocks(lv) {
     const out = [], add = (kind, key, name, ic, desc) => out.push({ kind, key, name, icon: ic || null, desc: desc || null });
     const growText = ms => { const m = Math.round(ms / 60000); return m < 60 ? m + '分' : (m / 60) + '時間'; };   // 拡張36：詳しい紹介
-    const cropUses = k => { const ns = []; for (const rk of Object.keys(RECIPES)) if (RECIPES[rk].inputs[k] && !ns.includes(RECIPES[rk].product.name)) ns.push(RECIPES[rk].product.name); return ns.slice(0, 3); };
+    const cropUses = k => { const ns = []; for (const rk of Object.keys(RECIPES)) if (RECIPES[rk].inputs[k] && !RECIPES[rk].home && !ns.includes(RECIPES[rk].product.name)) ns.push(RECIPES[rk].product.name); return ns.slice(0, 3); };
     CROP_KEYS.filter(k => CROPS[k].unlockLv === lv).forEach(k => { const C = CROPS[k], us = cropUses(k); add('作物', k, C.name, C.icon, growText(C.growMs) + 'で育ち、1区画で' + C.yield + '個とれます（1個' + C.price + 'G）' + (us.length ? '。加工では' + us.join('・') + 'の材料になります' : '')); });
-    BUILDING_KEYS.filter(k => k !== 'museum' && BUILDINGS[k].unlockLv === lv).forEach(k => { const ns = []; for (const rk of Object.keys(RECIPES)) if (RECIPES[rk].building === k && !RECIPES[rk].museum && (RECIPES[rk].unlockLv || lv) <= lv && !ns.includes(RECIPES[rk].product.name)) ns.push(RECIPES[rk].product.name); add('施設', k, BUILDINGS[k].name, null, (ns.length ? ns.slice(0, 4).join('・') + 'が作れます。' : '') + '進化すると加工が速くなり、同時に作れる数が増えます'); });
+    BUILDING_KEYS.filter(k => k !== 'museum' && BUILDINGS[k].unlockLv === lv).forEach(k => { const ns = []; for (const rk of Object.keys(RECIPES)) if (RECIPES[rk].building === k && !RECIPES[rk].museum && !RECIPES[rk].home && (RECIPES[rk].unlockLv || lv) <= lv && !ns.includes(RECIPES[rk].product.name)) ns.push(RECIPES[rk].product.name); add('施設', k, BUILDINGS[k].name, null, (ns.length ? ns.slice(0, 4).join('・') + 'が作れます。' : '') + '進化すると加工が速くなり、同時に作れる数が増えます'); });
     Object.keys(RECIPES).filter(k => RECIPES[k].unlockLv === lv && !RECIPES[k].museum).forEach(k => { const R = RECIPES[k], ins = Object.entries(R.inputs); add('レシピ', k, R.product.name, R.product.icon, (ins.length ? '材料は' + ins.map(([ik, n]) => ITEMS[ik].name + '×' + n).join('＋') : '材料はいりません') + '。1個' + R.product.price + 'Gで、町の注文にも出ます'); });
     const plots = plotsForLevel(lv) - plotsForLevel(lv - 1);
     if (plots) add('畑', 'plots', '上限 +' + plots + '区画（全部で' + plotsForLevel(lv) + '区画まで作れます）', 'ic_sprout', lv === 2 ? '畑は「建設」メニューから作ります。空いている草地なら、どこにでも作れます' : null);   // 拡張28／拡張41：Lv2で自由配置を案内
@@ -9512,7 +9946,7 @@
   const pastureAt = (tx, ty) => { const dx = (tx - FACILITY_HOME.ranch.tx) * T, dy = (ty - FACILITY_HOME.ranch.ty) * T, P = PASTURE_HOME; return { x: P.x0 + dx, y: P.y0 + dy, w: P.x1 - P.x0, h: P.y1 - P.y0 }; };
   const selKey = s => (s.t === 'decor' ? 'decor:' + s.id + '#' + s.k : s.t + ':' + s.id);
   const SEL_NAME = { house: '家', tree: '木' };
-  const decorName = id => GA.byId[id] ? GA.byId[id].name : id === 'trophy' ? '博物館のトロフィー' : id;   // トロフィーはガチャ外の飾り（拡張24）
+  const decorName = id => GA.byId[id] ? GA.byId[id].name : id === 'trophy' ? '博物館のトロフィー' : QD_NAMES[id] || id;   // トロフィーはガチャ外の飾り（拡張24）
   const selName = s => (s.t === 'fac' ? BUILDINGS[s.id].name : s.t === 'decor' ? decorName(s.id) : s.t === 'plot' ? plotName(s.id) + 'の畑' : s.t === 'fence' ? '柵' : SEL_NAME[s.t]);
   const selCost = s => (s.t === 'fac' ? facMoveCost(s.id) : s.t === 'house' ? MOVE_COST_HOUSE : s.t === 'decor' ? (s.k >= 0 ? MOVE_COST_DECOR : 0) : s.t === 'plot' ? MOVE_COST_PLOT : s.t === 'fence' ? FENCE_COST : MOVE_COST_TREE);   // 飾りは動かすなら1個10G・倉庫から置くのは無料／畑・柵は10G
   const decorInst = (id, k) => (layOf()[id] || [])[k];                                   // 無ければ undefined（しまった・動かしたあとの古い指定）
@@ -10004,13 +10438,22 @@
   function statVal(key) { const Q = state.quests; if (!Q) return 0; const [k, sub] = key.split(':'); return sub ? ((Q.stats[k] || {})[sub] || 0) : (Q.stats[k] || 0); }
   function curEp(rid) { const r = state.quests && state.quests.res[rid], D = QUEST_DATA[rid]; return r && D && r.ep < 3 ? D.eps[r.ep] : null; }
   function questActiveN() { return state.quests ? state.quests.order.filter(rid => state.quests.res[rid].act).length : 0; }
-  function questReqOk(req) {
-    if (!req) return true;
-    const lv = townLevel();
-    if (req.item && !itemAvailable(req.item, lv, state.buildings, state.gacha)) return false;
-    if (req.museum && !buildingBuilt(state.buildings, 'museum')) return false;
-    if (req.fish && lv < FISH_UNLOCK_LV) return false;
-    if (req.res && !residentHouse(req.res)) return false;
+  function questItemsOf(q) {                          // Ver. 1.50：話が使う品（お届け・なぞなぞの答え・見せる品・作る／とる品）。どれも注文に出せる品であることを「！」の前提にする
+    const st = q.type === 'stat' ? q.stat.split(':') : [];
+    return [].concat(q.type === 'deliver' ? Object.keys(q.need) : [], q.type === 'riddle' ? [q.answer] : [], q.type === 'show' && q.have ? Object.keys(q.have) : [],
+      st[1] ? [st[1]] : [], q.req && q.req.item ? [q.req.item] : []);
+  }
+  function questReqOk(req, q) {                       // 話ごとの前提（設計書 §2-3 の5）。q を渡すと、型から決まる前提も足して確かめる
+    const lv = townLevel(), R = Object.assign({}, req || {});
+    if (q) {
+      if (q.type === 'show' && (q.museum || q.donated)) R.museum = true;
+      if ((q.type === 'show' && q.museum === 'river') || (q.type === 'stat' && q.stat === 'fish')) R.fish = true;
+      if (q.type === 'letter') R.res = q.to;
+    }
+    for (const k of q ? questItemsOf(q) : R.item ? [R.item] : []) if (!itemAvailable(k, lv, state.buildings, state.gacha)) return false;
+    if (R.museum && !buildingBuilt(state.buildings, 'museum')) return false;
+    if (R.fish && lv < FISH_UNLOCK_LV) return false;
+    if (R.res && !residentHouse(R.res)) return false;
     return true;
   }
   function questGate(rid) {                           // 「！」を出すか（設計書 §2-3 の1〜5）
@@ -10019,11 +10462,13 @@
     const o = residentHouse(rid); if (!o) return false;
     if (r.ep > 0 && !(questDay() > r.day)) return false;               // 前の話を終えた翌日以降
     if (townLevel() < (o.minLv || 1) + r.ep) return false;             // 2話目は家のLv＋1、3話目は家のLv＋2
-    return questReqOk(q.req);
+    return questReqOk(q.req, q);
   }
   function questNeedText(q) {                         // 進み具合の一言（おねがい帳と台詞パネル）
     if (q.type === 'deliver') return Object.entries(q.need).map(([k, n]) => ITEMS[k].name + ' ' + Math.min(n, state.storage[k] || 0) + '/' + n).join('・');
-    if (q.type === 'stat') return null;
+    if (q.type === 'stat') { const r = state.quests.res[state.quests.order.find(rid => curEp(rid) === q)] || { base: {} }; return '進み具合 ' + Math.min(q.n, Math.max(0, statVal(q.stat) - (r.base[q.stat] || 0))) + '/' + q.n; }
+    if (q.type === 'show' && q.have) return Object.entries(q.have).map(([k, n]) => ITEMS[k].name + ' ' + Math.min(n, state.storage[k] || 0) + '/' + n).join('・') + '（見せるだけ。減りません）';
+    if (q.type === 'show' && q.donated) return '博物館の寄贈 ' + Math.min(q.donated, museumCount()) + '/' + q.donated;
     if (q.type === 'show') { const b = MUSEUM_BUNDLES.find(x => x.id === q.museum); return b.name + 'の寄贈 ' + Math.min(q.n, b.items.filter(museumDonated).length) + '/' + q.n; }
     if (q.type === 'letter') return QUEST_DATA[q.to].name + 'の家をタップして手紙をとどける';
     if (q.type === 'riddle') return '倉庫の品から答えをえらぶ';
@@ -10035,6 +10480,8 @@
     if (q.type === 'deliver') return Object.entries(q.need).every(([k, n]) => (state.storage[k] || 0) >= n);
     if (q.type === 'riddle') return true;                                // 話しかければ答えられる
     if (q.type === 'stat') return statVal(q.stat) - (r.base[q.stat] || 0) >= q.n;
+    if (q.type === 'show' && q.have) return Object.entries(q.have).every(([k, n]) => (state.storage[k] || 0) >= n);   // 見せるだけ（減らさない）
+    if (q.type === 'show' && q.donated) return museumCount() >= q.donated;
     if (q.type === 'show') { const b = MUSEUM_BUNDLES.find(x => x.id === q.museum); return b.items.filter(museumDonated).length >= q.n; }
     return false;
   }
@@ -10071,8 +10518,8 @@
     r.ep += 1; r.act = 0; r.base = {}; r.day = questDay();
     const got = [];
     if (rw.shards) { state.drill.shards += rw.shards; got.push('カケラ+' + rw.shards); }
-    if (rw.decor) { state.qdecor[rw.decor] = Math.min(99, (state.qdecor[rw.decor] || 0) + 1); got.push('飾り「' + QD_NAMES[rw.decor] + '」'); }
-    if (rw.recipe && !state.qrecipe.includes(rw.recipe)) { state.qrecipe.push(rw.recipe); got.push('レシピ'); }
+    if (rw.decor) { state.qdecor[rw.decor] = Math.min(99, (state.qdecor[rw.decor] || 0) + 1); got.push('飾り「' + QD_NAMES[rw.decor] + '」（飾りの倉庫から置けます）'); }
+    if (rw.recipe && !state.qrecipe.includes(rw.recipe)) { state.qrecipe.push(rw.recipe); const R = RECIPES[rw.recipe]; got.push('家庭のレシピ「' + R.product.name + '」（' + BUILDINGS[R.building].name + 'で作れます）'); }
     if (rw.seed) {
       const sd = rw.seed === 'pick' ? opt.pick : rw.seed;
       if (sd && VARIANTS[sd]) { let st = 0, sh = 0; for (let i = 0; i < (rw.n || 1); i++) { if (grantSeedStock(sd) === 'stock') st++; else sh += 10; }
@@ -10189,8 +10636,12 @@
         '<p>' + q.wait[q.wait.length - 1] + '</p>' + (nt ? '<small>' + nt + '</small>' : '') + '</div><button class="tool pix" data-qquit="' + rid + '">やめる</button></div>';
     }
     const dec = Object.keys(state.qdecor).filter(k => state.qdecor[k] > 0);
-    if (dec.length) h += '<h4>もらった飾り</h4><p>' + dec.map(k => QD_NAMES[k] + ' ×' + state.qdecor[k]).join('・') + '</p>';
+    if (dec.length) h += '<h4>もらった飾り</h4><p>' + dec.map(k => QD_NAMES[k] + ' ×' + state.qdecor[k]).join('・') + '</p><p><button class="tool pix" id="qlogDecor">飾りの倉庫をひらく（町に置く）</button></p>';
+    if (state.qrecipe.length) h += '<h4>教わった家庭のレシピ</h4><p>' + state.qrecipe.map(k => RECIPES[k].product.name + '（' + QUEST_DATA[RECIPES[k].home].name + '・' + BUILDINGS[RECIPES[k].building].name + '）').join('・') + '</p>';
+    const done = Q.order.filter(rid => Q.res[rid].ep >= 3).length;
+    h += '<p class="tnote">3話目まで終えた住人 ' + done + '/' + Q.order.length + '人</p>';
     body.innerHTML = h;
+    if ($('qlogDecor')) $('qlogDecor').onclick = () => { $('qlogPanel').style.display = 'none'; openDecorStore(); };
     body.querySelectorAll('[data-qquit]').forEach(b => b.onclick = () => { questQuit(b.dataset.qquit); renderQlog(); });
   }
   $('questHud').onclick = () => { if (!questOn()) return; renderQlog(); $('qlogPanel').style.display = 'flex'; };
@@ -10368,7 +10819,7 @@
   function renderDecorStore() {
     const list = $('decorStoreList'); list.innerHTML = '';
     const rows = GA.ITEMS.filter(it => it.cat === 'decor' && DECOR_SPOTS[it.id] && decorStored(it.id) > 0);
-    if (!rows.length && !(decorStored('trophy') > 0)) { list.innerHTML = '<div class="dempty">未配置の飾りはありません</div>'; return; }
+    if (!rows.length && !(decorStored('trophy') > 0) && !QD_IDS.some(id => decorStored(id) > 0)) { list.innerHTML = '<div class="dempty">未配置の飾りはありません</div>'; return; }
     for (const it of rows) {
       const n = decorStored(it.id), row = document.createElement('div'); row.className = 'drow'; row.dataset.id = it.id;
       let src = ''; try { src = decorMaxSpr(it.id).toDataURL(); } catch (e) {}
@@ -10383,6 +10834,15 @@
       row.innerHTML = (src ? '<img alt="" src="' + src + '">' : '') + '<span class="dn">博物館のトロフィー<small>置いてある ' + decorPlaced('trophy') + '個</small></span><span class="dcnt">×' + n + '</span>';
       const b = document.createElement('button'); b.className = 'tool pix act small'; b.textContent = '置く'; b.id = 'decorPlace_trophy';
       b.onclick = () => { $('decorStorePanel').style.display = 'none'; if (setMoveMode(true) || moveMode) moveSelect({ t: 'decor', id: 'trophy', k: -1 }); };
+      row.appendChild(b); list.appendChild(row);
+    }
+    for (const id of QD_IDS) {   // Ver. 1.50：住人からもらった飾り（ガチャ外。魅力には数えない）
+      const n = decorStored(id); if (!(n > 0)) continue;
+      const row = document.createElement('div'); row.className = 'drow'; row.dataset.id = id;
+      let src = ''; try { src = decorMaxSpr(id).toDataURL(); } catch (e) {}
+      row.innerHTML = (src ? '<img alt="" src="' + src + '">' : '') + '<span class="dn">' + QD_NAMES[id] + '<small>住人からのおくりもの・置いてある ' + decorPlaced(id) + '個</small></span><span class="dcnt">×' + n + '</span>';
+      const b = document.createElement('button'); b.className = 'tool pix act small'; b.textContent = '置く'; b.id = 'decorPlace_' + id;
+      b.onclick = () => { $('decorStorePanel').style.display = 'none'; if (setMoveMode(true) || moveMode) moveSelect({ t: 'decor', id, k: -1 }); };
       row.appendChild(b); list.appendChild(row);
     }
   }
@@ -10750,6 +11210,26 @@
       advanceDay: (n = 1) => { qDayOff += n * 864e5; hudSig = ''; return questDay(); }, day: () => questDay(),
       stat: k => statVal(k), bump: (k, n) => { questStat(k, n); save(); return statVal(k); },
       tower: () => ({ reach: towerReach(state), counts: towerCounts(state), stages: TOWER_STAGES }), sync: () => syncResidents(),
+      data: () => Object.fromEntries(Object.entries(QUEST_DATA).map(([rid, D]) => [rid, { name: D.name, face: D.face, ep2: D.ep2, ep3: D.ep3,
+        eps: D.eps.map(q => ({ title: q.title, type: q.type, items: questItemsOf(q), need: q.need, answer: q.answer, stat: q.stat, n: q.n, museum: q.museum, have: q.have, donated: q.donated, to: q.to,
+          lines: [].concat(q.offer, q.wait, q.done, q.wrong || []) })) }])),   // Ver. 1.50：検品用（全員の話の型・使う品・報酬）
+      setEp: (rid, ep) => { const r = state.quests && state.quests.res[rid]; if (!r) return false; r.ep = ep; r.act = 0; r.base = {}; r.day = ''; hudSig = ''; return true; },   // 検品専用：話の進み具合を直接置く（保存しない）
+      reqOk: rid => { const q = curEp(rid); return q ? questReqOk(q.req, q) : null; },
+      qd: () => ({ ids: QD_IDS, names: QD_NAMES, own: Object.fromEntries(QD_IDS.map(id => [id, decorOwn(id)])), placed: Object.fromEntries(QD_IDS.map(id => [id, decorPlaced(id)])), stored: Object.fromEntries(QD_IDS.map(id => [id, decorStored(id)])) }),
+      home: () => Object.keys(RECIPES).filter(k => RECIPES[k].home).map(k => ({ k, home: RECIPES[k].home, building: RECIPES[k].building, inputs: RECIPES[k].inputs, price: RECIPES[k].product.price,
+        known: homeKnown(k), inFac: facRecipes(RECIPES[k].building).includes(k), avail: itemAvailable(k, townLevel(), state.buildings, state.gacha), inCatalog: museumCats().some(c => c.items.includes(k)) })),
+      econ: (nFish = 0) => {                            // Ver. 1.50：経済の実測用（ゲームの表と関数をそのまま使う。施設は解放Lvで建てた町を仮定）
+        const bsAt = L => Object.fromEntries(BUILDING_KEYS.filter(k => BUILDINGS[k].unlockLv <= L).map(k => [k, { builtAt: 1, jobs: [], lv: 1 }])), gs0 = { items: {} };
+        const lvRate = Array.from({ length: 24 }, (_, i) => { const L = i + 1, open = ITEM_KEYS.filter(k => itemAvailable(k, L, bsAt(L), gs0));
+          return { lv: L, n: open.length, avg: open.reduce((a, k) => a + ITEMS[k].orderExp, 0) / Math.max(1, open.length), mul: LV_EXP_MUL(L), need: townExpNeed(L) }; });
+        const epOpen = {};
+        for (const o of townHouses()) { const rid = residentAt(o.id), Dd = QUEST_DATA[rid]; if (!Dd) continue;
+          epOpen[rid] = { house: o.minLv || 1, eps: Dd.eps.map((q, e) => { for (let L = (o.minLv || 1) + e; L <= 30; L++) {
+            const its = questItemsOf(q), mus = q.type === 'show' && (q.museum || q.donated), fish = (q.type === 'show' && q.museum === 'river') || (q.type === 'stat' && q.stat === 'fish');
+            if (its.every(k => itemAvailable(k, L, bsAt(L), gs0)) && (!mus || L >= MUSEUM_UNLOCK_LV) && (!fish || L >= FISH_UNLOCK_LV)) return L; } return 99; }), seed: Dd.ep3.seed }; }
+        const fish = {}; for (let i = 0; i < nFish; i++) { const t = Date.UTC(2026, 0, 1) + Math.floor(Math.random() * 365 * 864e5); const k = fishRoll(Math.floor(Math.random() * 3), t, 1); fish[k] = (fish[k] || 0) + 1; }
+        return { lvRate, epOpen, mine: { table: MINE_TABLE, size: Array.from({ length: 30 }, (_, f) => mineSize(f + 1)), cap: Array.from({ length: 30 }, (_, f) => digCap(f + 1)) }, fish, unlock: { fish: FISH_UNLOCK_LV, mine: MINE_UNLOCK_LV, museum: MUSEUM_UNLOCK_LV } };
+      },
       testCopy: (rid, from) => { if (QUEST_DATA[rid] || !QUEST_CAST.includes(rid)) return false; QUEST_DATA[rid] = Object.assign(JSON.parse(JSON.stringify(QUEST_DATA[from])), { name: 'テスト' + rid }); return true; },   // 検品専用：このページの間だけ話のデータを写す（保存しない）
     },
     forest: { sp: () => TREE_SP, stage: id => { const tr = (state.trees || []).find(t => t.id === id); return tr ? ptreeStage(tr) : -1; }, trees: () => JSON.parse(JSON.stringify(state.trees || [])), cutTrees: () => (state.cutTrees || []).slice(), sapStock: () => Object.assign({}, state.sapStock), plant: (sp, tx, ty) => { plantMode = { sp }; plStroke = null; const r = plantAct(tx, ty); plStroke = null; return r === 'pending' && pendCommit() ? 'planted' : 'refused'; }, act: (tx, ty) => { const r = plantAct(tx, ty); return r === 'pending' && pendCommit() ? 'planted' : 'refused'; },   /* Ver. 1.46：検品用のすぐ植える近道（仮置き→確定を1マスで行う） */ marks: () => (state.trees || []).map(t => ({ id: t.id, stage: ptreeStage(t), mound: ptreeStage(t) < 2, glow: (plantGlow.get(t.id) || 0) > performance.now() })), setPlant: sp => setPlantMode(sp), endPlant: () => setPlantMode(null), plantMode: () => plantMode, cut: sel => cutTree(sel), natureTrees: () => visStatics.filter(o => o.tree && !o.planted).map(o => ({ id: o.id, kind: o.kind, tree: true, fx: o.fx, fy: o.fy, tx: Math.floor(o.fx / T), ty: Math.floor((o.fy - 2) / T) })), treeStatics: () => visStatics.filter(o => o.tree).map(o => ({ id: o.id, kind: o.kind, planted: o.planted || null, fx: o.fx, fy: o.fy })) },
@@ -10799,6 +11279,7 @@
       treeDays: treeDays(), treeStage: treeStage(), season: seasonEn(), lampOn: lampOn(), bell: !!bell, bellPos: scr(bellPos().x, bellPos().y + 4),
       spots: DECOR_SPOTS, treesHidden: statics.filter(o => o.nat && decorBlocks(o)).length }),
     spriteSizes: () => Object.fromEntries(Object.entries(SPR).map(([k, v]) => [k, [v.width, v.height]])),
+    spriteURL: k => (SPR[k] ? iconURL(k) : null),   // Ver. 1.50：検品用（顔絵・飾り・品の絵）
   };
 
   resize();
@@ -10865,7 +11346,7 @@
       tutDone: { sub: $('tdSub').textContent, goal: $('tdGoal').textContent }, hvLog: hvLog.slice(), ptLog: ptLog.slice(), stroke: stroke && Object.assign({}, stroke) }),
     levelUnlocks: lv => levelUnlocks(lv),
     unlockData: () => ({ crops: CROP_KEYS.map(k => [k, CROPS[k].name, CROPS[k].unlockLv, CROPS[k].growMs, CROPS[k].yield, CROPS[k].price]), buildings: BUILDING_KEYS.map(k => [k, BUILDINGS[k].name, BUILDINGS[k].unlockLv]),
-      recipes: Object.keys(RECIPES).map(k => [k, RECIPES[k].product.name, RECIPES[k].unlockLv || null, RECIPES[k].building, RECIPES[k].inputs, RECIPES[k].product.price, !!RECIPES[k].museum]), itemNames: Object.fromEntries(Object.entries(ITEMS).map(([k, v]) => [k, v.name])), plots: [1, 2, 3, 4, 5, 6, 7, 8].map(plotsForLevel), sp: Object.assign({}, SP_UNLOCK), trade: TRADE_LV,
+      recipes: Object.keys(RECIPES).filter(k => !RECIPES[k].home).map(k => [k, RECIPES[k].product.name, RECIPES[k].unlockLv || null, RECIPES[k].building, RECIPES[k].inputs, RECIPES[k].product.price, !!RECIPES[k].museum]), itemNames: Object.fromEntries(Object.entries(ITEMS).map(([k, v]) => [k, v.name])), plots: [1, 2, 3, 4, 5, 6, 7, 8].map(plotsForLevel), sp: Object.assign({}, SP_UNLOCK), trade: TRADE_LV,
       region: Object.assign({}, REGION_TEXT), houses: LAYOUT.houses.map(h => h.lv), lvExp: TOWN_LV_EXP.slice() }),
     gainExp: n => gainExp(n),
   });

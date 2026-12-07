@@ -27,10 +27,10 @@ const { chromium } = require('playwright');
   await pg.goto(url); await pg.waitForTimeout(600);
 
   // ===== ① データ =====
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.49', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.50', '① タイトルは Ver. 1.41');
   const C = await H('constants');
   ok(C.BUILDINGS.coop && C.BUILDINGS.coop.unlockLv === 5 && C.BUILDINGS.coop.cost === 600, '① 養鶏場は町Lv5・600G', JSON.stringify(C.BUILDINGS.coop));
-  ok(Object.keys(C.RECIPES).length === 50, '① レシピは50品（拡張43で+5）', Object.keys(C.RECIPES).length);
+  ok(Object.keys(C.RECIPES).filter(k => !C.RECIPES[k].home).length === 50, '① レシピは50品（拡張43で+5・Ver. 1.50 の家庭のレシピは数えない）', Object.keys(C.RECIPES).length);
   ok(C.RECIPES.egg.building === 'coop' && C.RECIPES.egg.ms === 600000 && C.RECIPES.egg.product.qty === 3 && C.RECIPES.egg.product.price === 30, '① 卵：養鶏場・10分・×3・30G');
   ok(C.RECIPES.chicken.building === 'coop' && C.RECIPES.chicken.ms === 2700000 && C.RECIPES.chicken.product.qty === 2 && C.RECIPES.chicken.product.price === 110, '① 鶏肉：養鶏場・45分・×2・110G');
   ok(C.RECIPES.oyakodon.building === 'restaurant' && JSON.stringify(C.RECIPES.oyakodon.inputs) === JSON.stringify({ chicken: 1, egg: 1, rice: 1 }), '① 親子丼：レストラン・鶏肉+卵+米');

@@ -36,7 +36,7 @@ const gold13=sum=>Math.floor((sum*13+9)/10);   // 切り上げ：合計×1.3
 const own=(g,ids)=>{for(const id of ids){g.items[id]=1;g.dex[id]=1;}return g;};
 function base(blds,o={}){const s=clone(FRESH);s.tutorial.done=true;s.tutorial.step=10;s.townExp=LV[7];s.gold=1000;
   s.storage=Object.assign(clone(FRESH.storage),Object.fromEntries(Object.keys(FRESH.storage).map(k=>[k,0])),o.storage||{});
-  s.buildings=Object.assign(none(),blds||{});s.orders=o.orders||s.orders;if(o.gacha)s.gacha=o.gacha;if(o.museum)s.museum=o.museum;if(o.seenAt)s.seenAt=o.seenAt;return s;}
+  s.buildings=Object.assign(none(),blds||{});s.orders=o.orders||s.orders;if(o.gacha)s.gacha=o.gacha;if(o.museum)s.museum=o.museum;if(o.seenAt)s.seenAt=o.seenAt;if(o.qrecipe)s.qrecipe=o.qrecipe;return s;}
 const openFac=async(pg,k)=>{for(let i=0;i<6&&await pg.locator('#zoomOut').isEnabled();i++){await pg.locator('#zoomOut').click();await pg.waitForTimeout(80);}await pg.waitForTimeout(700);for(let n=0;n<4;n++){const c=await H(pg,'facCenter',k);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(300);if(await pg.isVisible('#facPanel'))break;}await pg.waitForTimeout(150);};
 // 完成して受け取る前のジョブを最初から入れた町で、受け取る（再読み込みに頼らない）。受け取ったあとの倉庫を返す
 async function collectDone(bk,rk,premium,stor={},museum){
@@ -131,7 +131,7 @@ ok(JSON.stringify(WHEAT_V)==='["sd01","sd09"]','[前提] 小麦の変種は '+WH
     for(const mode of ['premium','normal']){
       const stor={};for(const [ik,n] of Object.entries(R.inputs))Object.assign(stor,mode==='premium'?premiumForm(ik,n):{[ik]:n});
       const wantPrem=mode==='premium'&&Object.entries(R.inputs).some(([ik,n])=>isPremForm(premiumForm(ik,n)))&&R.product.key!=='milk';
-      const pg=await boot(base({[R.building]:built({lv:1})},{storage:stor,gacha:g,museum:R.museum?{donated:{},bundles:{variants:true}}:undefined}));await openFac(pg,R.building);   // 拡張24：博物館の限定レシピは、変種バンドルを受け取った町でないと作れない
+      const pg=await boot(base({[R.building]:built({lv:1})},{storage:stor,gacha:g,museum:R.museum?{donated:{},bundles:{variants:true}}:undefined,qrecipe:R.home?[rk]:undefined}));await openFac(pg,R.building);   // Ver. 1.50：家庭のレシピは教わった町で確かめる   // 拡張24：博物館の限定レシピは、変種バンドルを受け取った町でないと作れない
       await pg.locator('#facJob_'+rk).click({timeout:3000}).catch(()=>{});await pg.waitForTimeout(100);
       let s=await st(pg);const j=s.buildings[R.building].jobs[0];
       let good=!!j&&(!!j.premium===wantPrem);

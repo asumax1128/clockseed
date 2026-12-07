@@ -75,7 +75,7 @@ const pixelAt = (pg, wx, wy) => pg.evaluate(([wx, wy]) => {
   // ③④⑥：移設と広場（Lv8の町で見る）
   {
     const T = Date.now();
-    const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 2800; for (const k of ['mill', 'kitchen', 'bakery', 'ranch', 'dairy', 'coop', 'jam', 'restaurant', 'cake', 'furnace']) s.buildings[k] = { startedAt: T - 9e6, builtAt: T - 8e6, jobs: [], lv: 1 }; });
+    const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 2770; for (const k of ['mill', 'kitchen', 'bakery', 'ranch', 'dairy', 'coop', 'jam', 'restaurant', 'cake', 'furnace']) s.buildings[k] = { startedAt: T - 9e6, builtAt: T - 8e6, jobs: [], lv: 1 }; });
     // Ver. 1.47：北の丘は廃止。鉱山は岩山の麓（小屋の平地の上）、博物館は今まで通りの場所で画面に入る
     await H(pg, 'camSet', 360, -30, 1.5); await pg.waitForTimeout(300);
     const mc = await H(pg, 'museumCenter');
@@ -87,7 +87,7 @@ const pixelAt = (pg, wx, wy) => pg.evaluate(([wx, wy]) => {
     await pg.screenshot({ path: 'screenshots/ext34_hill.png' });
     await H(pg, 'camSet', 56, 112, 2); await pg.waitForTimeout(300);
     const p1 = await pixelAt(pg, 8, 72), p2 = await pixelAt(pg, 104, 152);
-    const isPlaza = c => c[0] > 170 && c[0] > c[2] + 25 && c[1] > 150;
+    const isPlaza = c => c[0] > 150 && c[0] > c[2] + 25 && c[1] > 140 && c[0] > c[1];   // Ver. 1.52：Lv8 は祭り広場ではなくふつうの広場（祭り広場は Lv16）。どちらの色でも広場とみなす
     ok(isPlaza(p1), '[広場] 北西の隅 (0,4) が広場の色', p1);
     ok(isPlaza(p2), '[広場] 南東の隅 (6,9) が広場の色', p2);
     await H(pg, 'camSet', 232, 322, 2); await pg.waitForTimeout(300);
@@ -97,7 +97,7 @@ const pixelAt = (pg, wx, wy) => pg.evaluate(([wx, wy]) => {
   }
   // ⑤：川の延長（Lv9で東の区画が開く／Lv8では延びない）
   {
-    const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 4000; });
+    const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 3410; });
     const ry = await pg.evaluate(() => window.__clockseed.terrain().riverRowAt(34));   // Ver1.44：畑の帯の外は行18〜24で蛇行する
     await H(pg, 'camSet', 34 * 16 + 8, ry * 16 + 8, 2); await pg.waitForTimeout(400);
     const w = await pixelAt(pg, 34 * 16 + 8, ry * 16 + 8);
@@ -109,7 +109,7 @@ const pixelAt = (pg, wx, wy) => pg.evaluate(([wx, wy]) => {
     await ctx.close();
   }
   {
-    const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 2800; });
+    const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 2770; });
     const ry = await pg.evaluate(() => window.__clockseed.terrain().riverRowAt(34));
     await H(pg, 'camSet', 34 * 16 + 8, ry * 16 + 8, 2); await pg.waitForTimeout(400);
     const w = await pixelAt(pg, 34 * 16 + 8, ry * 16 + 8);

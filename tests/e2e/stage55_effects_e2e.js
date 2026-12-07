@@ -17,7 +17,7 @@ const built=()=>({startedAt:T-2e6,builtAt:T-1e6,job:null});
 const blds=(keys,o={})=>Object.assign(Object.fromEntries(BKEYS.map(k=>[k,keys.includes(k)?built():null])),o);
 const drill=o=>Object.assign({stock:0,shards:0,shardHalf:0,tickets:0,streak:0,stats:{},day:'2026-11-27',dayCount:3},o);
 const gacha=(items={})=>({pity:{r:0,sr:0,ur:0},total:10,firstUsed:true,items,dex:Object.fromEntries(Object.keys(items).map(k=>[k,1]))});
-const base=(o={})=>Object.assign({saveVersion:8,plots:Array(24).fill(null),storage:storage(),gold:0,townExp:2800,orders:[{crop:'flour',qty:6},{crop:'flour',qty:6},{crop:'flour',qty:6}],buildings:blds([]),drill:drill({}),gacha:gacha({})},o);
+const base=(o={})=>Object.assign({saveVersion:8,plots:Array(24).fill(null),storage:storage(),gold:0,townExp:2770,orders:[{crop:'flour',qty:6},{crop:'flour',qty:6},{crop:'flour',qty:6}],buildings:blds([]),drill:drill({}),gacha:gacha({})},o);
 const P=(c,start,dur,v)=>Object.assign({crop:c,plantedAt:start,readyAt:start+dur},v?{v}:{});
 const norm=x=>Array.isArray(x)?x.map(norm):(x&&typeof x==='object')?Object.fromEntries(Object.keys(x).sort().map(k=>[k,norm(x[k])])):x;
 const same=(a,b)=>JSON.stringify(norm(a))===JSON.stringify(norm(b));
@@ -76,12 +76,12 @@ await pg.evaluate(()=>{const a=window.__clockseed.plotRectW(0),z=window.__clocks
   const x0=Math.min(...xs.map(r=>r.x)),x1=Math.max(...xs.map(r=>r.x+r.w)),y0=Math.min(...xs.map(r=>r.y)),y1=Math.max(...xs.map(r=>r.y+r.h));window.__clockseed.lookAt((x0+x1)/2,(y0+y1)/2-6,1.2);});
 await pg.waitForTimeout(250);await pg.screenshot({path:O+'08_variant_field.png'});
 // 注文に変種が出る（解放済みのみ・個数1〜4）・経験値
-await load(base({townExp:2800,gacha:gacha({sd01:1,sd10:1}),buildings:blds([])}));
+await load(base({townExp:2770,gacha:gacha({sd01:1,sd10:1}),buildings:blds([])}));
 const oc={};const qty={};for(let k=0;k<150;k++){await pg.evaluate(()=>{});}
 const dist=await pg.evaluate(()=>{const out={};for(let k=0;k<3000;k++){localStorage.removeItem('x');}return out;});
 s=await st();
 // 注文の分布は、注文を何度も引き直して確認（リロール券を大量に持たせる）
-await load(base({townExp:2800,gacha:gacha({sd01:1,sd10:1,cs03:400}),buildings:blds([])}));
+await load(base({townExp:2770,gacha:gacha({sd01:1,sd10:1,cs03:400}),buildings:blds([])}));
 await openBoard();
 for(let k=0;k<400;k++){const o=(await st()).orders[k%3];oc[o.crop]=(oc[o.crop]||0)+1;(qty[o.crop]=qty[o.crop]||new Set()).add(o.qty);await pg.locator('.orow:not(.peddler)').nth(k%3).locator('.rrbtn').click();}
 log('[variant orders] kinds seen',JSON.stringify(Object.keys(oc).sort()),'v_sd01 qty',JSON.stringify([...(qty.v_sd01||[])].sort()),'v_sd10 qty',JSON.stringify([...(qty.v_sd10||[])].sort()),'other variants',Object.keys(oc).filter(k=>k.startsWith('v_')&&!['v_sd01','v_sd10'].includes(k)).length);
@@ -162,7 +162,7 @@ await pg.clock.setFixedTime(new Date('2026-11-28T09:00:00').getTime());await pg.
 log('[keeper] next day enabled',await kb(1).isEnabled(),(await kb(1).innerText()).replace(/\s+/g,' '));await kb(1).click();s=await st();log('[keeper] used day2 keeperDay',s.helpers.keeperDay);
 await pg.locator('#skipClose').click();await pg.clock.setFixedTime(T);
 // 行商人
-await load(base({townExp:2800,gacha:gacha({hp06:1}),storage:storage({pumpkin:9,wheat:9,carrot:9,potato:9,tomato:9,corn:9,strawberry:9,grape:9})}));
+await load(base({townExp:2770,gacha:gacha({hp06:1}),storage:storage({pumpkin:9,wheat:9,carrot:9,potato:9,tomato:9,corn:9,strawberry:9,grape:9})}));
 await pg.evaluate(()=>{let k=0;const seq=[0.1,0.6,0.6];Math.random=()=>seq[Math.min(k++,seq.length-1)];});
 await openBoard();s=await st();
 const Pd=s.helpers.peddler;log('[peddler] appeared',!!Pd,JSON.stringify(Pd),'peddlerDay',s.helpers.peddlerDay,'row:',(await pg.locator('#peddlerRow').innerText()).replace(/\s+/g,' '),'toast:',await toastTxt());
@@ -173,12 +173,12 @@ log('[peddler deliver] gold +',z.gold-a.gold,'(expect',Math.ceil(PRICE[Pd.crop]*
 await pg.locator('#ordersClose').click();await pg.evaluate(()=>{Math.random=()=>0.01;});await openBoard();
 log('[peddler] reopen same day: rolled again?',!!(await st()).helpers.peddler,'(false)');await pg.locator('#ordersClose').click();
 // 40% の判定：外れ（0.5）なら出ない
-await load(base({townExp:2800,gacha:gacha({hp06:1})}));await pg.evaluate(()=>{Math.random=()=>0.5;});await openBoard();s=await st();log('[peddler miss r=0.5] peddler',s.helpers.peddler,'day',s.helpers.peddlerDay,'row',await pg.isVisible('#peddlerRow'));await pg.locator('#ordersClose').click();
+await load(base({townExp:2770,gacha:gacha({hp06:1})}));await pg.evaluate(()=>{Math.random=()=>0.5;});await openBoard();s=await st();log('[peddler miss r=0.5] peddler',s.helpers.peddler,'day',s.helpers.peddlerDay,'row',await pg.isVisible('#peddlerRow'));await pg.locator('#ordersClose').click();
 // 翌日へ持ち越さない
-await load(base({townExp:2800,gacha:gacha({hp06:1}),helpers:{keeperDay:'',peddlerDay:'2026-11-26',peddler:{crop:'grape',qty:4,day:'2026-11-26',id:'old'},crowSeen:[]}}));
+await load(base({townExp:2770,gacha:gacha({hp06:1}),helpers:{keeperDay:'',peddlerDay:'2026-11-26',peddler:{crop:'grape',qty:4,day:'2026-11-26',id:'old'},crowSeen:[]}}));
 await pg.evaluate(()=>{Math.random=()=>0.9;});await openBoard();log('[peddler] yesterday order shown',await pg.isVisible('#peddlerRow'),'(false)');await pg.locator('#ordersClose').click();
 // 確率の確認（関数を直接は呼べないので、日付を変えながら100日分）
-let hit=0;for(let d=0;d<300;d++){await pg.clock.setFixedTime(T+d*86400000);await load(base({townExp:2800,gacha:gacha({hp06:1})}));await openBoard();if((await st()).helpers.peddler)hit++;await pg.locator('#ordersClose').click();}
+let hit=0;for(let d=0;d<300;d++){await pg.clock.setFixedTime(T+d*86400000);await load(base({townExp:2770,gacha:gacha({hp06:1})}));await openBoard();if((await st()).helpers.peddler)hit++;await pg.locator('#ordersClose').click();}
 log('[peddler rate] 300 days →',hit,'(~120 = 40%)');await pg.clock.setFixedTime(T);
 // 郵便カラス
 await load(base({gacha:gacha({hp07:1}),storage:storage({wheat:2}),orders:[{crop:'wheat',qty:3},{crop:'flour',qty:6},{crop:'flour',qty:6}]}));

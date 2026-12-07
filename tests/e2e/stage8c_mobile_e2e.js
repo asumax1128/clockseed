@@ -26,7 +26,7 @@ let pg0=await boot(390,844,null);const FRESH=await st(pg0);const CONST=await H(p
 const KITCHEN_RECIPE=Object.keys(CONST.RECIPES).find(r=>CONST.RECIPES[r].building==='kitchen');
 const T0=()=>Date.now();
 // 町Lv8・全施設・たっぷりの倉庫・育成中と収穫待ちの畑・納品できる注文（チュートリアルは終了）
-function rich(over={}){const s=clone(FRESH),T=T0();s.tutorial.done=true;s.tutorial.step=10;s.townExp=2800;s.gold=12345;
+function rich(over={}){const s=clone(FRESH),T=T0();s.tutorial.done=true;s.tutorial.step=10;s.townExp=2770;s.gold=12345;
   const NEWER=['sweetpotato','rice','melon','yakiimo','onigiri','melcake','egg','chicken','oyakodon','karaage','soup','omelette'];   // 拡張2・30・33：main にない新品目
   for(const k of Object.keys(s.storage))s.storage[k]=(k.startsWith('pr_')||NEWER.includes(k))?0:15;   // 拡張1・2：特上品（pr_…）・新品目は持っていない町（main と比べるため）
   for(const k of BK)s.buildings[k]={startedAt:T-9e6,builtAt:T-8e6,job:null,lv:1};
@@ -194,7 +194,7 @@ for(const [w,h,name,key] of SIZES){
   pg=await boot(w,h,null);await tapSel(pg,'#tutSkip');ok(await vis(pg,'#skipConfirm'),'['+tag+'] スキップ確認が開く');await panelFit(pg,'#skipConfirm .box','チュートリアルのスキップ確認',tag);
   await pg.screenshot({path:O+'88_mobile_'+key+'_skip_confirm.png'});await tapSel(pg,'#skipNo');
   await pg.context().close();
-  {const sv=rich({townExp:600});sv.plots=Array(24).fill(null);pg=await boot(w,h,sv);
+  {const sv=rich({townExp:870});sv.plots=Array(24).fill(null);pg=await boot(w,h,sv);
    await pg.evaluate(()=>{for(const b of document.querySelectorAll('#palette .tool.sel'))b.classList.remove('sel');});
    const r5=await H(pg,'plotRectW',3);await focusWorld(pg,r5.x+r5.w/2,r5.y+r5.h/2,1.3);const p3=await H(pg,'plotCenter',3);await tapXY(pg,p3.x,p3.y);
    if(await vis(pg,'#popup')){await panelFit(pg,'#popup .box','植える作物のえらび方',tag);await pg.screenshot({path:O+'89_mobile_'+key+'_plant_popup.png'});await tapSel(pg,'#popupCancel');}
@@ -205,7 +205,7 @@ for(const [w,h,name,key] of SIZES){
      hit=document.elementFromPoint(e.left+e.width/2,e.top+e.height/2);return {inside:v.left>=0&&v.right<=iw&&top.bottom>=v.bottom-0.5,btn:e.left>=v.left&&e.right<=v.right+0.5&&e.height>=39.5,hit:hit&&(hit.id==='visitEnd'),sw:document.documentElement.scrollWidth<=iw,top:Math.round(top.height),w:Math.round(e.width),h:Math.round(e.height)};});
    ok(vb.inside&&vb.btn&&vb.hit&&vb.sw,'['+tag+'] 見学中の帯：画面に収まり、「見学を終わる」（'+vb.w+'×'+vb.h+'）が押せる・上の帯 '+vb.top+'px',JSON.stringify(vb));
    await pg.context().close();}
-  {const sv=rich({townExp:300});pg=await boot(w,h,sv);const tpp=await H(pg,'towerPos');await focusWorld(pg,tpp.x,tpp.y,1.0);const tt=await H(pg,'towerCenter');await tapXY(pg,tt.x,tt.y);
+  {const sv=rich({townExp:520});pg=await boot(w,h,sv);const tpp=await H(pg,'towerPos');await focusWorld(pg,tpp.x,tpp.y,1.0);const tt=await H(pg,'towerCenter');await tapXY(pg,tt.x,tt.y);
    if(await vis(pg,'#drillPanel')){for(const [sp,pn] of [['FXF','#fxfPanel'],['TP','#tpPanel']]){const btn=pg.locator('[data-sp="'+sp+'"]');if(await btn.isEnabled().catch(()=>false)){await btn.tap({timeout:3000});await pg.waitForTimeout(250);
        const f=await pg.evaluate(pn=>{const e=document.querySelector(pn),r=e.getBoundingClientRect(),x=e.querySelector('.fxf-x').getBoundingClientRect();return {vis:getComputedStyle(e).display!=='none',inside:r.left>=-0.5&&r.right<=innerWidth+0.5&&r.bottom<=innerHeight+0.5,x:[x.left>=0&&x.right<=innerWidth&&x.top>=0&&x.bottom<=innerHeight,Math.round(x.width),Math.round(x.height)],sw:document.documentElement.scrollWidth<=innerWidth};},pn);
        ok(f.vis&&f.inside&&f.x[0]&&f.sw,'['+tag+'] 特殊ドリル（'+sp+'）の全画面：画面に収まり、閉じるボタン（'+f.x[1]+'×'+f.x[2]+'）が押せる・ページは横にはみ出さない');
@@ -221,7 +221,7 @@ for(const [w,h,name,key] of SIZES){
  {const src=cp.execSync('git show origin/main:index.html',{cwd:'/home/user/clockseed',maxBuffer:64e6}).toString();
   fs.writeFileSync(renamed,src.replace('alt="">ときの種<span id="fastBadge">','alt=""><span id="titleText">みんなのときまきタウン</span><span id="fastBadge">').replace('</style>\n</head>','  #title #titleText{font-size:18px;letter-spacing:.06em}\n</style>\n</head>'));}
  const mainUrl='file://'+renamed+'?debug=1&intro=0';
- const sv=rich({townExp:600});sv.tutorial={done:true,step:10,sets:0,mark:0,flags:{d1:true,pull:true},tickets:0,granted:true};
+ const sv=rich({townExp:870});sv.tutorial={done:true,step:10,sets:0,mark:0,flags:{d1:true,pull:true},tickets:0,granted:true};
  for(const [w,h] of [[1180,820],[1024,768],[1366,1024],[768,1024]]){
    const snap=async u=>{const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:1});await ctx.addInitScript(s=>{if(!sessionStorage.getItem('__booted')){sessionStorage.setItem('__booted','1');localStorage.clear();localStorage.setItem('clockseed.save',s);}},JSON.stringify(Object.assign({},sv,{seenAt:Date.now()})));
      const pg=await ctx.newPage();await pg.goto(u);await pg.waitForTimeout(900);
@@ -240,7 +240,7 @@ for(const [w,h,name,key] of SIZES){
    ok(pxSame,'[タブレット '+w+'×'+h+'] 上の帯の見た目が main と1ピクセルも違わない（下の帯は拡張26でパレット1行化のため意図的に変更）');
  }
  // 参考：タブレット横の全体の画面
- const pgT=await boot(1180,820,rich({townExp:1100}),2);await pgT.evaluate(()=>{});await pgT.screenshot({path:O+'90_tablet_unchanged.png'});await pgT.context().close();
+ const pgT=await boot(1180,820,rich({townExp:1550}),2);await pgT.evaluate(()=>{});await pgT.screenshot({path:O+'90_tablet_unchanged.png'});await pgT.context().close();
 }
 
 ok(errs.length===0,'[JS エラー] 0件',errs.slice(0,3));

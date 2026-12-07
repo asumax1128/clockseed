@@ -23,7 +23,7 @@ const { chromium } = require('playwright');
 
   await pg.goto(url); await pg.waitForTimeout(400);
   const s0 = await save();
-  s0.tutorial.done = true; s0.tutorial.step = 10; s0.gold = 99999; s0.townExp = 5600; s0.storage.wood = 20;   // 町Lv10／拡張43：養蜂場・果樹園の建設に木材が要る
+  s0.tutorial.done = true; s0.tutorial.step = 10; s0.gold = 99999; s0.townExp = 4100; s0.storage.wood = 20;   // 町Lv10／拡張43：養蜂場・果樹園の建設に木材が要る
   for (const k of ['mill', 'kitchen', 'bakery', 'jam', 'cake']) s0.buildings[k] = { startedAt: 0, builtAt: 1, jobs: [], lv: 1 };
   await setSave(s0);
   await pg.goto(url); await pg.waitForTimeout(600);

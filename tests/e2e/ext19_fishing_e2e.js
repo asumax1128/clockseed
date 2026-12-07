@@ -31,7 +31,7 @@ const { chromium } = require('playwright');
   const openFac = async (pg, k) => { for (let i = 0; i < 6 && await pg.locator('#zoomOut').isEnabled(); i++) { await pg.locator('#zoomOut').click(); await pg.waitForTimeout(80); } await pg.waitForTimeout(500); const c = await H(pg, 'facCenter', k); await pg.mouse.click(c.x, c.y); await pg.waitForTimeout(300); };
 
   // ===== ① データと注文の除外 =====
-  let [ctx, pg] = await boot(s => { s.townExp = 1100; s.buildings.kitchen = built(); });
+  let [ctx, pg] = await boot(s => { s.townExp = 1550; s.buildings.kitchen = built(); });
   ok(await pg.locator('.tver').innerText() === 'Ver. 1.52', '① タイトルは Ver. 1.41');
   const C = await H(pg, 'constants');
   ok(['shioyaki', 'kanroni', 'meuniere'].every(k => C.RECIPES[k] && C.RECIPES[k].building === 'kitchen'), '① 魚料理3品はキッチンのレシピ');
@@ -50,11 +50,11 @@ const { chromium } = require('playwright');
   await ctx.close();
 
   // ===== ③ 解放レベル =====
-  [ctx, pg] = await boot(s => { s.townExp = 300; });   // 町Lv4（川なし）
+  [ctx, pg] = await boot(s => { s.townExp = 520; });   // 町Lv4（川なし）
   await openFish(pg);
   ok(await pg.locator('#fishPanel').isHidden(), '③ 町Lv4では釣りパネルは開かない');
   await ctx.close();
-  [ctx, pg] = await boot(s => { s.townExp = 600; });   // 町Lv5
+  [ctx, pg] = await boot(s => { s.townExp = 870; });   // 町Lv5
   await openFish(pg);
   ok(await pg.locator('#fishPanel').isVisible() && (await pg.locator('#fishBody').innerText()).includes('今日の天気'), '③ 町Lv5で釣りが開く（条件の表示つき）');
   ok((await pg.locator('#fishBody .frow').count()) === 3, '③ スポットは3つ');
@@ -76,7 +76,7 @@ const { chromium } = require('playwright');
   await ctx.close();
 
   // ===== ⑤ ヌシは記録制 =====
-  [ctx, pg] = await boot(s => { s.townExp = 600; s.fish = { spots: [{ at: T0 - 1000, res: 'goldkoi' }, null, null], nushi: {} }; });
+  [ctx, pg] = await boot(s => { s.townExp = 870; s.fish = { spots: [{ at: T0 - 1000, res: 'goldkoi' }, null, null], nushi: {} }; });
   await openFish(pg);
   await pg.locator('#fishGet_0').click(); await pg.waitForTimeout(200);
   s = await st(pg);
@@ -87,7 +87,7 @@ const { chromium } = require('playwright');
   await ctx.close();
 
   // ===== ⑥ キッチンで魚料理 =====
-  [ctx, pg] = await boot(s => { s.townExp = 1100; s.buildings.kitchen = built(); s.storage.ayu = 1; });
+  [ctx, pg] = await boot(s => { s.townExp = 1550; s.buildings.kitchen = built(); s.storage.ayu = 1; });
   await openFac(pg, 'kitchen');
   ok((await pg.locator('#facJob_shioyaki').count()) === 1, '⑥ キッチンに魚の塩焼きの開始ボタンがある');
   await pg.locator('#facJob_shioyaki').click(); await pg.waitForTimeout(200);
@@ -102,7 +102,7 @@ const { chromium } = require('playwright');
   await ctx.close();
 
   // ===== ⑦ 古いセーブ（fish 無し） =====
-  [ctx, pg] = await boot(s => { s.townExp = 600; delete s.fish; });
+  [ctx, pg] = await boot(s => { s.townExp = 870; delete s.fish; });
   await openFish(pg);
   const F2 = await H(pg, 'fish');
   ok(F2 && Array.isArray(F2.spots) && F2.spots.length === 3 && (await pg.locator('#fishBody .frow').count()) === 3, '⑦ fish の無いセーブでも初期状態で開ける');

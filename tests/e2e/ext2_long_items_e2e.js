@@ -21,7 +21,7 @@ async function boot(save,{file=FILE,vp={width:1180,height:820},dsf=1}={}){
 const H=(pg,f,...a)=>pg.evaluate(([f,a])=>window.__clockseed[f](...a),[f,a]);
 const st=pg=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')));
 const clone=x=>JSON.parse(JSON.stringify(x));
-const LV=[0,30,120,300,600,1100,1800,2800];
+const LV=[0,40,180,520,870,1550,2160,2770];
 const BKEYS=['mill','kitchen','bakery','ranch','dairy','jam','restaurant','cake'];
 let pg0=await boot(null);const FRESH=await st(pg0);const C=await H(pg0,'constants');await pg0.context().close();
 const T0=()=>Date.now();
@@ -63,8 +63,8 @@ ok(Object.keys(C.CROPS).length===11&&Object.keys(C.RECIPES).filter(k=>!C.RECIPES
   const sameCrops=Object.keys(CM.CROPS).every(k=>JSON.stringify(CM.CROPS[k])===JSON.stringify(C.CROPS[k]));
   const sameRec=Object.keys(CM.RECIPES).every(k=>JSON.stringify(CM.RECIPES[k])===JSON.stringify(C.RECIPES[k]));
   const bldS=o=>JSON.stringify(Object.fromEntries(Object.entries(o).filter(([kk])=>kk!=='wood')));   // 拡張43：施設の木材コスト（wood）は新規追加の項目なので、既存の数値の比較からは外す
-  const sameBld=Object.keys(CM.BUILDINGS).every(k=>bldS(CM.BUILDINGS[k])===bldS(C.BUILDINGS[k]))&&JSON.stringify(CM.TOWN_LV_EXP.slice(0,8))===JSON.stringify(C.TOWN_LV_EXP.slice(0,8))&&JSON.stringify(CM.PLOTS_BY_LV)===JSON.stringify(C.PLOTS_BY_LV);
-  ok(sameCrops&&sameRec&&sameBld,'[既存の数値] 既存の作物 8種・加工品 14種・施設・町Lv・畑の数は main と1つも変わらない');
+  const sameBld=Object.keys(CM.BUILDINGS).every(k=>bldS(CM.BUILDINGS[k])===bldS(C.BUILDINGS[k]))&&JSON.stringify(CM.PLOTS_BY_LV)===JSON.stringify(C.PLOTS_BY_LV);
+  ok(sameCrops&&sameRec&&sameBld,'[既存の数値] 既存の作物 8種・加工品 14種・施設・畑の数は main と1つも変わらない（町Lvの閾値は Ver. 1.52 で引き直したので比べない）');
 }
 { // 実際に植える → 育つ時間・収穫数
   for(const [k,sp] of Object.entries(SPEC_CROPS)){

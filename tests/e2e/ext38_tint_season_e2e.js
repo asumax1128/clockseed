@@ -26,7 +26,7 @@ async function bootAt(b, when, mutate) {
   return [ctx, pg];
 }
 const H = (pg, k, ...a) => pg.evaluate(([k, a]) => { const H = window.__clockseed; return k.split('.').reduce((o, p) => o[p], H)(...a); }, [k, a]);
-const town = s => { s.seed = 2; s.tutorial.done = true; s.tutorial.step = 10; s.seenAt = Date.now(); s.townExp = 1100; s.gold = 5000;
+const town = s => { s.seed = 2; s.tutorial.done = true; s.tutorial.step = 10; s.seenAt = Date.now(); s.townExp = 1550; s.gold = 5000;
   for (const k of ['mill', 'kitchen', 'bakery', 'ranch', 'dairy']) s.buildings[k] = { startedAt: 0, builtAt: 1, jobs: [], lv: 1 }; };
 const near = (a, b, tol) => Math.abs(a - b) <= tol;
 

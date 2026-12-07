@@ -28,7 +28,7 @@ const st=pg=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')))
 const clone=x=>JSON.parse(JSON.stringify(x));
 const BK=['mill','kitchen','bakery','ranch','dairy','jam','restaurant','cake'];
 let FRESH;{const pg=await boot(1180,820,null,{url:URL+'&intro=0'});FRESH=await st(pg);await pg.context().close();}
-const LV=[0,30,120,300,600,1100,1800,2800];
+const LV=[0,40,180,520,870,1550,2160,2770];
 function save(lv,{exp,tut=true}={}){const s=clone(FRESH),T=Date.now();if(tut){s.tutorial.done=true;s.tutorial.step=10;}s.townExp=exp!==undefined?exp:LV[lv-1];s.seenAt=T;
   for(const k of BK)s.buildings[k]=lv>=3?{startedAt:T-9e6,builtAt:T-8e6,job:null,lv:1}:null;return s;}
 // 画面に出ている文字・題名・説明の属性に旧題が無いか

@@ -24,7 +24,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 let pg0=await boot(1180,820,null);const FRESH=await st(pg0);const CONST=await H(pg0,'constants');await pg0.context().close();
 const REWARD=CONST.DRILL_REWARD,SP=CONST.SPECIAL_REWARD;
 const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());};
-function save(over={}){const s=clone(FRESH);s.tutorial.done=true;s.tutorial.step=10;s.townExp=2800;s.gold=5000;
+function save(over={}){const s=clone(FRESH);s.tutorial.done=true;s.tutorial.step=10;s.townExp=2770;s.gold=5000;
   Object.assign(s.drill,{stock:1000,shards:100,shardHalf:1,tickets:2,streak:9,day:today(),dayCount:3,spDay:'',spCount:0,stats:{}},over.drill||{});return s;}
 const snap=s=>({stock:s.drill.stock,shards:s.drill.shards,half:s.drill.shardHalf,tickets:s.drill.tickets,streak:s.drill.streak});
 const openMenu=async pg=>{const tp=await H(pg,'towerPos');await H(pg,'lookAt',tp.x,tp.y,1.2);const tc=await H(pg,'towerCenter');await pg.mouse.click(tc.x,tc.y);await pg.waitForTimeout(350);};

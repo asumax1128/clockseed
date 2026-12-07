@@ -20,7 +20,7 @@ const { chromium } = require('playwright');
   const job = (dt, done) => ({ recipe: 'flour', startedAt: T - 3600e3, readyAt: done ? T - 60e3 : T + dt });
   async function boot(mill) {
     const s = JSON.parse(JSON.stringify(FRESH));
-    s.tutorial.done = true; s.tutorial.step = 10; s.townExp = 2800; s.gold = 99999;
+    s.tutorial.done = true; s.tutorial.step = 10; s.townExp = 2770; s.gold = 99999;
     s.buildings.mill = mill;
     const ctx = await b.newContext({ viewport: { width: 1180, height: 820 } });
     await ctx.addInitScript((sv) => { localStorage.clear(); localStorage.setItem('clockseed.save', sv); }, JSON.stringify(s));

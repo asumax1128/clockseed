@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   const errs = [];
   const H = (pg, f, ...a) => pg.evaluate(([f, a]) => { const P = f.split('.'); let o = window.__clockseed; for (let i = 0; i < P.length - 1; i++) o = o[P[i]]; return o[P[P.length - 1]](...a); }, [f, a]);
   const clone = x => JSON.parse(JSON.stringify(x));
-  const LV = [0, 30, 120, 300, 600];
+  const LV = [0, 40, 180, 520, 870];
   async function boot(save) {
     const ctx = await b.newContext({ viewport: { width: 1180, height: 820 } });
     if (save !== undefined) await ctx.addInitScript(s => { if (!sessionStorage.getItem('__booted')) { sessionStorage.setItem('__booted', '1'); localStorage.clear(); if (s) localStorage.setItem('clockseed.save', s); } }, save ? JSON.stringify(save) : '');
@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
   {
     const pg = await boot(saveAt(1, true));
     await pg.locator('#titleScreen').click({ position: { x: 30, y: 200 } }); await pg.waitForTimeout(200);
-    await H(pg, 'gainExp', 30);
+    await H(pg, 'gainExp', 40);
     await pg.waitForFunction(() => window.__clockseed.stage9().lvOpen, null, { timeout: 9000 }).catch(() => {});
     const s9 = await H(pg, 'stage9');
     ok(s9.lvOpen && s9.lvPanel.fanfare === true && s9.lvFanfareMs > 1000, '① 演出中フラグが立ち、残り時間が返る', JSON.stringify({ fanfare: s9.lvPanel && s9.lvPanel.fanfare, ms: s9.lvFanfareMs }));
@@ -47,7 +47,7 @@ const { chromium } = require('playwright');
   {
     const pg = await boot(saveAt(1, true));
     await pg.locator('#titleScreen').click({ position: { x: 30, y: 200 } }); await pg.waitForTimeout(200);
-    await H(pg, 'gainExp', 30);   // Lv2：じゃがいも・製粉所・キッチン
+    await H(pg, 'gainExp', 40);   // Lv2：じゃがいも・製粉所・キッチン
     await pg.waitForFunction(() => window.__clockseed.stage9().lvOpen, null, { timeout: 9000 }).catch(() => {});
     const rs = await rows(pg);
     const pot = rs.find(r => r.name === 'じゃがいも'), mill = rs.find(r => r.name === '製粉所');
@@ -56,7 +56,7 @@ const { chromium } = require('playwright');
     await pg.context().close();
     const pg3 = await boot(saveAt(2, true));
     await pg3.locator('#titleScreen').click({ position: { x: 30, y: 200 } }); await pg3.waitForTimeout(200);
-    await H(pg3, 'gainExp', 90);   // Lv3：野菜スープ（レシピ行）
+    await H(pg3, 'gainExp', 140);   // Lv3：野菜スープ（レシピ行）
     await pg3.waitForFunction(() => window.__clockseed.stage9().lvOpen, null, { timeout: 9000 }).catch(() => {});
     const rs3 = await rows(pg3);
     const soup = rs3.find(r => r.name === '野菜スープ');
@@ -68,7 +68,7 @@ const { chromium } = require('playwright');
   {
     const pg = await boot(saveAt(1, true));
     await pg.locator('#titleScreen').click({ position: { x: 30, y: 200 } }); await pg.waitForTimeout(200);
-    await H(pg, 'gainExp', 30);
+    await H(pg, 'gainExp', 40);
     await pg.waitForFunction(() => window.__clockseed.stage9().lvOpen, null, { timeout: 9000 }).catch(() => {});
     const note = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).lvNote);
     ok(!!note && note.lv === 2 && note.from === 1, '④ 直近のレベルアップがセーブに残る', JSON.stringify(note));
@@ -91,7 +91,7 @@ const { chromium } = require('playwright');
   {
     const pg = await boot(saveAt(1, false));
     await pg.locator('#titleScreen').click({ position: { x: 30, y: 200 } }); await pg.waitForTimeout(200);
-    await H(pg, 'gainExp', 30);
+    await H(pg, 'gainExp', 40);
     await pg.waitForFunction(() => window.__clockseed.stage9().lvOpen, null, { timeout: 9000 }).catch(() => {});
     const s9 = await H(pg, 'stage9');
     ok(s9.lvOpen && s9.lvPanel.fanfare === false, '⑤ チュートリアル中は演出ロックなし', JSON.stringify(s9.lvPanel && s9.lvPanel.fanfare));

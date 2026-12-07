@@ -23,7 +23,7 @@ async function boot(save,{file=FILE,vp={width:1180,height:820},dsf=1}={}){
 const H=(pg,f,...a)=>pg.evaluate(([f,a])=>window.__clockseed[f](...a),[f,a]);
 const st=pg=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')));
 const clone=x=>JSON.parse(JSON.stringify(x));
-const LV=[0,30,120,300,600,1100,1800,2800];
+const LV=[0,40,180,520,870,1550,2160,2770];
 const BKEYS=['mill','kitchen','bakery','ranch','dairy','jam','restaurant','cake'];
 let pg0=await boot(null);const FRESH=await st(pg0);const C=await H(pg0,'constants');await pg0.context().close();
 const CROPS=C.CROPS,REC=C.RECIPES,VAR=C.VARIANTS,VKEYS=C.VARIANT_KEYS;
@@ -279,7 +279,7 @@ log('--- 変種を持っていない通常プレイ ---');
 {
   const MAIN='/tmp/clockseed_main_ext1.html';fs.writeFileSync(MAIN,cp.execSync('git -C /home/user/clockseed show origin/main:index.html',{maxBuffer:64e6}));
   fs.copyFileSync('/home/user/clockseed/title-logo.webp','/tmp/title-logo.webp');
-  const sv=()=>{const s=base({mill:built({lv:1}),kitchen:built({lv:1})},{storage:{wheat:6,carrot:5,potato:4,flour:3},orders:[ORD('wheat',3),ORD('carrot',3),ORD('potato',3)]});s.townExp=300;return s;};   // 拡張34の町Lv倍率が掛からない Lv4 で main と比べる
+  const sv=()=>{const s=base({mill:built({lv:1}),kitchen:built({lv:1})},{storage:{wheat:6,carrot:5,potato:4,flour:3},orders:[ORD('wheat',3),ORD('carrot',3),ORD('potato',3)]});s.townExp=520;return s;};   // 拡張34の町Lv倍率が掛からない Lv4 で main と比べる
   const drive=async file=>{
     const pg=await boot(sv(),{file});const out={};
     await openBoard(pg);out.orders=(await pg.locator('#orderList').innerText()).replace(/\s+/g,' ');

@@ -21,7 +21,7 @@ async function boot(save,{clock=false,vp={width:1180,height:820},dsf=1}={}){
 const H=(pg,f,...a)=>pg.evaluate(([f,a])=>window.__clockseed[f](...a),[f,a]);
 const st=pg=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')));
 const clone=x=>JSON.parse(JSON.stringify(x));
-const LV=[0,30,120,300,600,1100,1800,2800];
+const LV=[0,40,180,520,870,1550,2160,2770];
 const BKEYS=['mill','kitchen','bakery','ranch','dairy','jam','restaurant','cake'];
 let pg0=await boot(null);const FRESH=await st(pg0);const C=await H(pg0,'constants');await pg0.context().close();
 const REC=C.RECIPES,EVO={1:100,2:85,3:70};

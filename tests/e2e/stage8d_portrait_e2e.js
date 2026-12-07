@@ -22,7 +22,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const BK=['mill','kitchen','bakery','ranch','dairy','jam','restaurant','cake'];
 let pg0=await boot(390,844,null);const FRESH=await st(pg0);await pg0.context().close();
 const T0=()=>Date.now();
-function save(lv){const s=clone(FRESH),T=T0();s.tutorial.done=true;s.tutorial.step=10;s.townExp=[0,30,120,300,600,1100,1800,2800][lv-1];s.gold=5000;s.seenAt=T;
+function save(lv){const s=clone(FRESH),T=T0();s.tutorial.done=true;s.tutorial.step=10;s.townExp=[0,40,180,520,870,1550,2160,2770][lv-1];s.gold=5000;s.seenAt=T;
   for(const k of BK)if(lv>=2)s.buildings[k]=null;
   s.drill.shards=500;s.drill.stock=3600;s.drill.tickets=1;s.drill.day='2026-01-01';s.drill.dayCount=3;s.drill.stats={A1:{ok:3,n:4},A2:{ok:1,n:2}};s.orders[0]={crop:'wheat',qty:3};return s;}
 const notice=pg=>pg.evaluate(()=>{const n=document.getElementById('rotateNotice'),cs=getComputedStyle(n),r=n.getBoundingClientRect(),iw=innerWidth,ih=innerHeight;

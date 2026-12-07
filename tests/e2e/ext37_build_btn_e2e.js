@@ -50,7 +50,7 @@ const pickSpot = (okSet, home) => { const t = okSet.map(v => v.split(',').map(Nu
   }
   // ③④⑤ Lv2：場所を選ぶ→配置→建設開始／表示切替
   {
-    const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 30; s.gold = 500; });
+    const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 40; s.gold = 500; });
     await pg.click('#buildHud'); await pg.waitForTimeout(300);
     ok((await pg.locator('#buildList .brow').count()) === 20, '[パネル] Lv2では畑＋植樹（区切り＋4行）＋施設14行で20行ある');
     ok((await pg.locator('#buildList .brow:not(#brow_plot)').count()) === 19, '[パネル] Lv2では畑以外で19行ある');
@@ -79,7 +79,7 @@ const pickSpot = (okSet, home) => { const t = okSet.map(v => v.split(',').map(Nu
   }
   // ④ 所持金不足
   {
-    const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 30; s.gold = 50; });
+    const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 40; s.gold = 50; });
     await pg.click('#buildHud'); await pg.waitForTimeout(300);
     const btn = pg.locator('#buildBtn_mill');
     ok((await btn.innerText()).includes('あと50G 必要'), '[不足] ボタンに不足額が出る');
@@ -88,7 +88,7 @@ const pickSpot = (okSet, home) => { const t = okSet.map(v => v.split(',').map(Nu
   }
   // ⑤ 完成の表示
   {
-    const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 30; s.gold = 500; s.buildings.mill = { startedAt: Date.now() - 7200000, builtAt: Date.now() - 3600000, jobs: [], lv: 1 }; });
+    const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 40; s.gold = 500; s.buildings.mill = { startedAt: Date.now() - 7200000, builtAt: Date.now() - 3600000, jobs: [], lv: 1 }; });
     await pg.click('#buildHud'); await pg.waitForTimeout(300);
     ok((await pg.locator('#brow_mill').innerText()).includes('完成'), '[一覧] 完成した施設は「完成」と出る');
     ok((await pg.locator('#brow_mill button').count()) === 0, '[一覧] 完成した施設に建設ボタンはない');

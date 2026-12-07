@@ -17,7 +17,7 @@ async function boot(url){
   const ctx=await b.newContext({viewport:{width:1180,height:820}});
   const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
   await pg.goto(url);await pg.waitForTimeout(400);
-  await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));s.townExp=300;s.tutorial.done=true;s.tutorial.step=10;localStorage.setItem('clockseed.save',JSON.stringify(s));});
+  await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));s.townExp=520;s.tutorial.done=true;s.tutorial.step=10;localStorage.setItem('clockseed.save',JSON.stringify(s));});
   await pg.reload();await pg.waitForTimeout(400);
   await pg.evaluate(()=>document.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})));
   return {ctx,pg};

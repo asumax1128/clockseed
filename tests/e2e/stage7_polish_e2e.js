@@ -25,11 +25,11 @@ const fresh=async()=>{await pg.goto(url);await pg.evaluate(()=>localStorage.clea
 const load=async s=>{await pg.goto(url);await pg.evaluate(()=>localStorage.clear());await put(s);await pg.reload();await pg.waitForTimeout(450);};
 const clone=x=>JSON.parse(JSON.stringify(x));
 const done=s=>{s.tutorial=Object.assign(s.tutorial||{},{done:true,step:10});return s;};
-const LV=[0,30,120,300,600,1100,1800,2800];
+const LV=[0,40,180,520,870,1550,2160,2770];
 
 // ===== 1. 移行：version 12 のセーブ（settings なし）→ 13。既存のデータはそのまま、音はどちらもオン =====
 await fresh();
-{const v12=clone(FRESH);v12.saveVersion=12;delete v12.settings;v12.gold=1234;v12.townExp=650;v12.storage.wheat=17;v12.drill.shards=77;v12.drill.stock=3600;
+{const v12=clone(FRESH);v12.saveVersion=12;delete v12.settings;v12.gold=1234;v12.townExp=900;v12.storage.wheat=17;v12.drill.shards=77;v12.drill.stock=3600;
   v12.gacha.items.sd01=1;v12.gacha.dex.sd01=1;v12.gacha.firstUsed=true;v12.gacha.pity={r:3,sr:12,ur:40};v12.gacha.total=55;v12.tutorial={done:true,step:10,sets:3,mark:2,flags:{d1:true,pull:true},tickets:1,granted:true};
   v12.trade.stock={sd02:2};v12.buildings.mill={startedAt:Date.now()-5e6,builtAt:Date.now()-4e6,job:null};
   await load(v12);const s=await st();const bk=await pg.evaluate(()=>localStorage.getItem('clockseed.save.v12.backup'));

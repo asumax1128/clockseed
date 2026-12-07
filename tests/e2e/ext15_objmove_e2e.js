@@ -18,7 +18,7 @@ const st=()=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')))
 await pg.goto('file:///home/user/clockseed/index.html?debug=1');await pg.waitForTimeout(500);
 ok((await pg.locator('#titleScreen .tver').innerText())=== 'Ver. 1.52','[タイトル] Ver. 1.41 と出る');
 {const s=await pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')));s.tutorial.done=true;s.tutorial.step=10;
-  s.gold=5000;s.townExp=600;s.gacha.items={dc01:1};s.gacha.dex={dc01:1};s.buildings.mill={startedAt:0,builtAt:1,jobs:[],lv:1};
+  s.gold=5000;s.townExp=870;s.gacha.items={dc01:1};s.gacha.dex={dc01:1};s.buildings.mill={startedAt:0,builtAt:1,jobs:[],lv:1};
   await ctx.addInitScript(v=>{if(sessionStorage.getItem('__mut')!=='1'){sessionStorage.setItem('__mut','1');localStorage.setItem('clockseed.save',v);}},JSON.stringify(s));}   // 離脱時の自動保存に上書きされないよう、次の読み込みの最初に入れる
 await pg.goto('file:///home/user/clockseed/index.html?debug=1&intro=0');await pg.waitForTimeout(500);
 async function tapObj(id){const o=(await R(id[0]==='h'?'houses':'trees')).find(q=>q.id===id);await H('camSet',o.fx,o.fy-8,1.6);await pg.waitForTimeout(150);const c=await R('objScreen',id);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(150);

@@ -15,7 +15,7 @@ const BK=['mill','kitchen','bakery','ranch','dairy','jam','restaurant','cake'];
 const storage=(o={})=>Object.assign(Object.fromEntries(ITEMS.map(k=>[k,0])),o);
 const allBuilt=()=>Object.fromEntries(BK.map(k=>[k,{startedAt:T-2e6,builtAt:T-1e6,job:null}]));
 const gacha=(items={})=>({pity:{r:0,sr:0,ur:0},total:10,firstUsed:true,items,dex:Object.fromEntries(Object.keys(items).map(k=>[k,1]))});
-const base=(o={})=>Object.assign({saveVersion:11,plots:Array(24).fill(null),storage:storage(),gold:500,townExp:2800,orders:[{crop:'wheat',qty:9},{crop:'wheat',qty:9},{crop:'wheat',qty:9}],buildings:allBuilt(),
+const base=(o={})=>Object.assign({saveVersion:11,plots:Array(24).fill(null),storage:storage(),gold:500,townExp:2770,orders:[{crop:'wheat',qty:9},{crop:'wheat',qty:9},{crop:'wheat',qty:9}],buildings:allBuilt(),
   drill:{stock:100,shards:40,shardHalf:0,tickets:1,streak:2,stats:{},day:'2026-11-27',dayCount:3,spDay:'',spCount:0},gacha:gacha({})},o);
 const norm=x=>Array.isArray(x)?x.map(norm):(x&&typeof x==='object')?Object.fromEntries(Object.keys(x).sort().map(k=>[k,norm(x[k])])):x;
 const same=(a,b)=>JSON.stringify(norm(a))===JSON.stringify(norm(b));
@@ -29,8 +29,8 @@ const keys=['plots','gold','townExp','orders','orderIds','nextOrder','buildings'
 log('[migrate v10] version',s.saveVersion,JSON.stringify(Object.fromEntries(keys.map(k=>[k,same(s[k],v10[k])]))),'storage',Object.entries(v10.storage).every(([k,v])=>s.storage[k]===v),'gacha',same(s.gacha.items,Object.assign({},s.gacha.items,v10.gacha.items)),
   'trade',JSON.stringify({uid:/^[0-9A-Z]{6}$/.test(s.trade.uid),stock:s.trade.stock,received:s.trade.received}),'backup',await pg.evaluate(()=>!!localStorage.getItem('clockseed.save.v10.backup')));
 // ===== 2. 町Lv8で解放 =====
-await load(base({townExp:1800}));log('[Lv7] button',(await pg.locator('#tradeHud').innerText()).trim(),'disabled',await pg.locator('#tradeHud').isDisabled());
-await load(base({townExp:2800}));log('[Lv8] button',(await pg.locator('#tradeHud').innerText()).trim(),'disabled',await pg.locator('#tradeHud').isDisabled());
+await load(base({townExp:2160}));log('[Lv7] button',(await pg.locator('#tradeHud').innerText()).trim(),'disabled',await pg.locator('#tradeHud').isDisabled());
+await load(base({townExp:2770}));log('[Lv8] button',(await pg.locator('#tradeHud').innerText()).trim(),'disabled',await pg.locator('#tradeHud').isDisabled());
 // ===== 3. 町のコードの往復 =====
 const decA={dc01:3,dc02:2,dc03:1,dc05:3,dc06:1,dc07:1,dc08:1,dc09:2,dc10:1,dc11:1,dc12:1,dc13:1,dc14:1};
 await load(base({gacha:gacha(Object.assign({sd10:1,sd01:1},decA)),decor:{treeAt:T-25*864e5}}));

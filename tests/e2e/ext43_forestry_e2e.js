@@ -104,7 +104,7 @@ const { chromium } = require('playwright');
     ok(s5.storage.wood === 9, '③ 木×1を消費', s5.storage.wood);
     await pg5.context().close();
 
-    const pgL = await boot(null, s => { s.saveVersion = 22; delete s.seed; delete s.terrainV; s.tutorial.done = true; s.townExp = 1100; });
+    const pgL = await boot(null, s => { s.saveVersion = 22; delete s.seed; delete s.terrainV; s.tutorial.done = true; s.townExp = 1550; });
     const tL = await pgL.evaluate(() => window.__clockseed.terrain());
     ok(tL.terrainV === 3 && tL.seed === 20261127, '③ 旧セーブは seed 20261127 の新しい地形で作り直す（Ver. 1.47：terrainV=3）', tL.terrainV, tL.orient);
     ok(await B(pgL, 'set', true) === true, '③ 作り直した旧来の町でも橋モードが使える（Ver. 1.47：川ロックは全部の町で同じ）'); await B(pgL, 'set', false);
@@ -131,7 +131,7 @@ const { chromium } = require('playwright');
 
   // ===== ⑤ チュートリアル手順7 =====
   {
-    const pg = await boot(null, s => { s.tutorial.step = 7; s.tutorial.done = false; s.gold = 5000; s.townExp = 30; });
+    const pg = await boot(null, s => { s.tutorial.step = 7; s.tutorial.done = false; s.gold = 5000; s.townExp = 40; });
     let tut = await pg.evaluate(() => window.__clockseed.tutorial());
     ok(tut.step === 7 && tut.text.includes('建設') && tut.dom === '#buildHud', '⑤ 手順7の案内は「建設から建ててみよう」', tut.text, tut.dom);
     await pg.evaluate(() => document.querySelector('#buildHud').click()); await pg.waitForTimeout(400);

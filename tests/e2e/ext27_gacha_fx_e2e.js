@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
     const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
     await pg.goto(url); await pg.waitForTimeout(400);
     const s = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
-    s.tutorial.done = true; s.tutorial.step = 10; s.gold = 99999; s.townExp = 600;
+    s.tutorial.done = true; s.tutorial.step = 10; s.gold = 99999; s.townExp = 870;
     s.drill.shards = 5000; s.gacha.firstUsed = true; s.gacha.total = 5;
     await pg.evaluate((sv) => { localStorage.setItem('clockseed.save', sv); }, JSON.stringify(s));
     await pg.goto(url); await pg.waitForTimeout(600);
@@ -82,7 +82,7 @@ const { chromium } = require('playwright');
     const errBase = errs.length;
     pg.on('dialog', async d => { await d.accept('1125'); });
     // 鉱山は町Lv6で開くので、町経験値を上げて読み直す（boot は Lv5 の町）
-    await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('clockseed.save')); s.townExp = 1100; localStorage.setItem('clockseed.save', JSON.stringify(s)); });
+    await pg.evaluate(() => { const s = JSON.parse(localStorage.getItem('clockseed.save')); s.townExp = 1550; localStorage.setItem('clockseed.save', JSON.stringify(s)); });
     await pg.goto(url); await pg.waitForTimeout(600);
     if (await pg.locator('#titleScreen').isVisible()) { await pg.evaluate(() => document.getElementById('titleContinue').click()); await pg.waitForTimeout(500); }
     await pg.evaluate(() => { const v = document.querySelector('.tver'); for (let i = 0; i < 5; i++) v.click(); });
@@ -134,7 +134,7 @@ const { chromium } = require('playwright');
     const pg2 = await ctx2.newPage(); pg2.on('pageerror', e => errs.push(e.message));
     await pg2.goto(url); await pg2.waitForTimeout(400);
     const s6 = await pg2.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
-    s6.tutorial.done = true; s6.tutorial.step = 10; s6.gold = 99999; s6.townExp = 1100;
+    s6.tutorial.done = true; s6.tutorial.step = 10; s6.gold = 99999; s6.townExp = 1550;
     s6.buildings.museum = { startedAt: 0, builtAt: 1, jobs: [], lv: 1 };   // 拡張42：博物館は建設式なので建てた状態にする
     s6.storage = { wheat: 3, carrot: 2, potato: 1, tomato: 1, corn: 1, strawberry: 1, pumpkin: 1, grape: 1 };
     await pg2.evaluate((x) => { localStorage.setItem('clockseed.save', x); }, JSON.stringify(s6));

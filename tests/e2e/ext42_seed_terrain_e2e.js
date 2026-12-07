@@ -67,7 +67,7 @@ const { chromium } = require('playwright');
 
   // ===== ④ 家24軒・重なりなし =====
   {
-    const pg = await boot('2', s => { s.townExp = 5630; s.tutorial.done = true; });
+    const pg = await boot('2', s => { s.townExp = 6060; s.tutorial.done = true; });
     const mi = await H(pg, 'mapInfo');
     const cut = (await H(pg, 'terrain')).houseCut;   // Ver. 1.47：地形で置けない家は減らす（seed 2 は東の岩山で d3・d5 の各1軒）
     ok(mi.houses === 24 - cut.length, '④ Lv15で家は24軒 − 地形で減らした' + cut.length + '軒（' + cut.join('・') + '）', mi.houses);

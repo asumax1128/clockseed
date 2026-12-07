@@ -55,7 +55,7 @@ const { chromium } = require('playwright');
 
   // ===== ② 建設の場所えらびの帯 =====
   {
-    const pg = await boot('4', rich(1100));
+    const pg = await boot('4', rich(1550));
     const g0 = (await save(pg)).gold;
     await pg.evaluate(() => document.querySelector('#buildHud').click()); await pg.waitForTimeout(300);
     const key = await pg.evaluate(() => { const b = [...document.querySelectorAll('#buildPanel [id^="brow_"] button')].find(x => x.textContent.includes('場所を選ぶ') && !x.disabled && x.closest('[id^="brow_"]').id !== 'brow_plot'); if (!b) return null; const row = b.closest('[id^="brow_"]'); b.click(); return row.id.slice(5); });

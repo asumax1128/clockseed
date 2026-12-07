@@ -173,7 +173,7 @@ const { chromium } = require('playwright');
     // 敷地の判定：小屋の平地に置くと「鉱山の小屋があります」
     const hw = await pg.evaluate(([x, y]) => window.__clockseed.mtn().relocWhy(x, y), G.hut[0]);
     ok(hw === '鉱山の小屋があります', '4. 小屋の平地に置こうとすると「' + hw + '」');
-    // 整備は Lv15 から
+    // 整備は Lv16 から
     const sc = m.signCenter; await look(pg, F.x, F.y - 20); const sc1 = (await M(pg)).signCenter; await pg.mouse.click(sc1.x, sc1.y); await pg.waitForTimeout(300);
     const t1 = await toast(pg), vis = await pg.isVisible('#mtnGo');
     ok(!vis, '4. Lv6 では整備はまだ（整備ボタンが出ない）：' + t1);
@@ -218,15 +218,15 @@ const { chromium } = require('playwright');
       '4. 部品：段階0 試掘小屋／1 やぐら＋短いレール／2 長いレール・資材・トロッコ2台／3 洞窟の口', JSON.stringify(P));
   }
   {
-    // 整備は Lv15 から：費用・時間はそのまま／整備の名前
+    // 整備は Lv16 から（Ver. 1.52）：費用・時間はそのまま／整備の名前
     const pg = await boot(11, s => { s.townExp = 99999999; s.gold = 500000; });
     const m = await M(pg);
     ok(JSON.stringify(m.steps.map(x => x.cost)) === '[30000,60000,100000]' && m.steps.every(x => x.ms === 24 * 3600e3), '4. 整備の費用 30,000／60,000／100,000G・各24時間');
     await look(pg, m.foot.x, m.foot.y - 20); const sc = (await M(pg)).signCenter; await pg.mouse.click(sc.x, sc.y); await pg.waitForTimeout(300);
     const body = (await pg.innerText('#mtnBody').catch(() => '')).replace(/\s+/g, ' ');
-    ok(await pg.isVisible('#mtnGo') && /30,000G/.test(body), '4. Lv15 以上で看板から整備パネル：「' + body.slice(0, 70) + '…」');
-    const lu = JSON.stringify(await H(pg, 'levelUnlocks', 15)), l6 = JSON.stringify(await H(pg, 'levelUnlocks', 6));
-    ok(/鉱山の整備/.test(lu), '4. 解放表 Lv15 に「鉱山の整備」');
+    ok(await pg.isVisible('#mtnGo') && /30,000G/.test(body), '4. Lv16 以上で看板から整備パネル：「' + body.slice(0, 70) + '…」');
+    const lu = JSON.stringify(await H(pg, 'levelUnlocks', 16)), l6 = JSON.stringify(await H(pg, 'levelUnlocks', 6));
+    ok(/鉱山の整備/.test(lu), '4. 解放表 Lv16 に「鉱山の整備」');
     ok(/岩山の麓の鉱山/.test(l6), '4. 解放表 Lv6 は麓の鉱山');
     const src = require('fs').readFileSync('/home/user/clockseed/index.html', 'utf8');
     ok(!/mineMoved|mtnMineFoot|paintStairs/.test(src), '4. 丘の鉱山・移設演出・石段のコードが残っていない');

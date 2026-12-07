@@ -64,7 +64,7 @@ const ORDER=['東の区画','北の区画','西の区画','東の奥の区画','
   const pg=await bootI(base(need(8)));let prev=await X(pg);
   ok(prev.lv===8&&prev.plots===24&&prev.open.length===0&&prev.houses===10,'[Lv8] 畑24・家10・区画なし（今までと同じ）');
   for(let lv=9;lv<=16;lv++){
-    const before=await X(pg);await H(pg,'gainExp',need(lv)-before.exp);await pg.waitForTimeout(lv===9?1500:1300);
+    const before=await X(pg);await H(pg,'gainExp',need(lv)-before.exp);await pg.waitForTimeout(lv===9?1500:lv===16?3300:1300);
     const x=await X(pg),panel=await H(pg,'stage9');const rows=(panel.lvPanel&&panel.lvPanel.rows||[]).map(r=>r.kind+':'+r.name);
     const addP=x.plots-before.plots,addH=x.houses-before.houses;
     if(lv<=15){const d=lv-9,D=ORDER[d];

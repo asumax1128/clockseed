@@ -23,7 +23,7 @@ const { chromium } = require('playwright');
   const H = (pg, f, ...a) => pg.evaluate(([f, a]) => window.__clockseed[f](...a), [f, a]);
 
   // ===== PC =====
-  let [ctx, pg] = await boot({ width: 1180, height: 820 }, 2800);   // Lv8
+  let [ctx, pg] = await boot({ width: 1180, height: 820 }, 2770);   // Lv8
   ok(await pg.locator('.tver').innerText() === 'Ver. 1.52', '① タイトルは Ver. 1.44');
   if (await pg.locator('#titleScreen').isVisible()) { await pg.evaluate(() => document.getElementById('titleContinue').click()); await pg.waitForTimeout(500); }
   // ② パレット1行
@@ -59,7 +59,7 @@ const { chromium } = require('playwright');
   await ctx.close();
 
   // ===== スマホ（縦） =====
-  [ctx, pg] = await boot({ width: 390, height: 844, touch: true }, 600);   // Lv5：範囲 32×30タイル
+  [ctx, pg] = await boot({ width: 390, height: 844, touch: true }, 870);   // Lv5：範囲 32×30タイル
   if (await pg.locator('#titleScreen').isVisible()) { await pg.evaluate(() => document.getElementById('titleContinue').click()); await pg.waitForTimeout(500); }
   const p3 = await H(pg, 'ext3');
   const pFitW = p3.view.w / ((p3.boundsTiles.x1 - p3.boundsTiles.x0) * 16 * p3.base);

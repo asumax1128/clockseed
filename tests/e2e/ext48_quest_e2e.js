@@ -171,7 +171,7 @@ const { chromium } = require('playwright');
     r = await tap(pg, 'd0-0');
     s = await save(pg);
     ok(s.townExp === e0 + 25 && s.trade.stock.sd15 === 2 && s.quests.res.R11.ep === 3 && r.text.includes('川の魚がはねる'), '⑥ 3話目：町経験値+25・ゆきトマトのストック×2', s.townExp - e0, s.trade.stock.sd15);
-    ok(s.townExp === 25100 + 100, '⑥ 2人の6話で町経験値は合計 +100（10/15/25 の固定値・倍率なし）', s.townExp - 25100);
+    ok(s.townExp === 6060 + 100, '⑥ 2人の6話で町経験値は合計 +100（10/15/25 の固定値・倍率なし）', s.townExp - 6060);
     const tw = await Q(pg, 'tower');
     ok(tw.counts.done === 2 && tw.counts.total === 24 && tw.reach === 0, '⑪ 塔の判定：住人2人・束0 → 段階0', JSON.stringify(tw.counts), tw.reach);
 

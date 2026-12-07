@@ -37,6 +37,10 @@ const fs = require('fs');
   const town = (lv, extra) => (s, K) => { s.tutorial.done = true; s.tutorial.step = 10; s.gold = 99999; s.townExp = K.need[lv - 1] + 5;
     for (const [k, u] of Object.entries(K.B)) if (u <= lv) s.buildings[k] = built(); if (extra) extra(s, K); };
   const exp = async pg => (await save(pg)).townExp;
+  // 読み直しの直前のセーブを次のページの最初に書き戻す（ext49・ext50 と同じ。並列で重い時の localStorage の取りこぼし対策）
+  const reload = async pg => { const raw = await pg.evaluate(() => localStorage.getItem('clockseed.save')), tok = 'c' + Math.random().toString(36).slice(2);
+    await pg.context().addInitScript(([v, t]) => { if (!sessionStorage.getItem('__carry_' + t)) { sessionStorage.setItem('__carry_' + t, '1'); localStorage.setItem('clockseed.save', v); } }, [raw, tok]);
+    await pg.goto(URL); await ready(pg); };
   const openFish = async pg => { const fa = (await H(pg, 'terrain')).fishAnch[1]; await H(pg, 'camSet', fa.cx, fa.top - 14, 2); await pg.waitForTimeout(300); const c = await H(pg, 'fishCenter'); await pg.mouse.click(c.x, c.y); await pg.waitForTimeout(350); };
   async function answer5(pg) { for (let k = 0; k < 5; k++) { const i = await H(pg, 'drillAnswerIndex'); await pg.locator('#drillBody .choice').nth(i).click(); await pg.waitForTimeout(1050); } }
 
@@ -98,7 +102,7 @@ const fs = require('fs');
     ok(s.storage.unagi >= 1 && s.storage.dojou >= 1 && !s.fish.spots[0] && !s.fish.spots[1], '④ 2匹とも倉庫に入り、スポットが空く');
     // 1本だけ・ふつうの魚
     await pg.evaluate(() => { const sv = JSON.parse(localStorage.getItem('clockseed.save')); sv.fish.spots[2] = { at: Date.now() - 1000, res: 'funa' }; localStorage.setItem('clockseed.save', JSON.stringify(sv)); });
-    await pg.goto(URL); await ready(pg); await openFish(pg);
+    await reload(pg); await openFish(pg);
     await pg.locator('#fishGet_2').click(); await pg.waitForTimeout(300);
     ok((await pg.locator('#catchName').innerText()) === 'フナ' && !(await pg.locator('#catchFx').getAttribute('class')).includes('rare'), '④ ふつうの魚は名前だけ（レアの枠なし）');
     await pg.mouse.click(30, 30); await pg.waitForTimeout(200);
@@ -186,7 +190,7 @@ const fs = require('fs');
     const c = await H(pg, 'plotCenter', 1); await pg.mouse.click(c.x, c.y); await pg.waitForTimeout(400);
     const s2 = await save(pg);
     ok(!s2.plots[1] && s2.townExp - e1 === 1, '⑦ 収穫1回で +1', s2.townExp - e1);
-    await pg.goto(URL); await ready(pg);
+    await reload(pg);
     ok((await exp(pg)) === s2.townExp, '⑦ 読み直しても建設の経験値は二重に入らない', (await exp(pg)) - s2.townExp);
     await pg.context().close();
   }

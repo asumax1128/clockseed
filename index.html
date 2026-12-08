@@ -7236,11 +7236,11 @@
     return Math.min(ZOOM_MAX, (innerWidth <= 600 || innerHeight <= 520) ? fitH : Math.min(VW / ((b.x1 - b.x0) * BASE), fitH)); };
   const toWorld = (sx, sy) => ({ x: (sx - VW / 2) / scale() + cam.x, y: (sy - VH / 2) / scale() + cam.y });
   const toScreen = (wx, wy) => ({ x: (wx - cam.x) * scale() + VW / 2, y: (wy - cam.y) * scale() + VH / 2 });
-  function clampCam(fb) {                                  // fb：構図用の範囲（拡張3：自動の構図は Lv8 までの町の範囲で決める）
+  function clampCam(fb) {                                  // fb：構図用の範囲（拡張3：自動の構図は Lv8 までの町の範囲で決める）。Ver. 1.53：ちょうど町全体が入る倍率で、小数の誤差により鉱山側へずれないよう 1e-6 の余裕
     cam.zoom = Math.min(ZOOM_MAX, Math.max(fb ? zoomMinOf(fb) : zoomMin(), cam.zoom));
     const S = scale(), hw = VW / 2 / S, hh = VH / 2 / S, t = fb || curBounds(), b = fb || camBounds();   // t：町の範囲（従来の基準）／b：Lv6 からは麓の鉱山まで
-    cam.x = hw * 2 >= t.x1 - t.x0 ? (t.x0 + t.x1) / 2 : Math.min(b.x1 - hw, Math.max(b.x0 + hw, cam.x));   // 画面が町を覆う向きは従来どおり町の中央。寄ったときだけ鉱山まで動かせる
-    cam.y = hh * 2 >= t.y1 - t.y0 ? (t.y0 + t.y1) / 2 : Math.min(b.y1 - hh, Math.max(b.y0 + hh, cam.y));
+    cam.x = hw * 2 >= t.x1 - t.x0 - 1e-6 ? (t.x0 + t.x1) / 2 : Math.min(b.x1 - hw, Math.max(b.x0 + hw, cam.x));   // 画面が町を覆う向きは従来どおり町の中央。寄ったときだけ鉱山まで動かせる
+    cam.y = hh * 2 >= t.y1 - t.y0 - 1e-6 ? (t.y0 + t.y1) / 2 : Math.min(b.y1 - hh, Math.max(b.y0 + hh, cam.y));
   }
   let camUser = false, prevVW = 0, prevVH = 0;             // camUser：自分でカメラを動かした（向きが変わっても構図を直さない）
   function resize() {

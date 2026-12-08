@@ -109,9 +109,9 @@ const fs = require('fs');
     let m = await H(pg, 'guideMap');
     ok(m.on && Math.abs(m.dist - m.gap) < 2, '③ 案内役が町に現れる（町長のそば）', m.dist.toFixed(1));
     await pg.evaluate(() => { const m = window.__clockseed.guideMap(); window.__clockseed.heroGo(m.hero.x + 140, m.hero.y + 30); });
-    await pg.waitForTimeout(700);
+    const both = await pg.waitForFunction(() => { const m = window.__clockseed.guideMap(); return m.hero.moving && m.buddy.moving; }, null, { timeout: 2500, polling: 50 }).then(() => true, () => false);   // 負荷が高いとフレームがとびとびになるので、待ち時間を決め打ちにしない
     m = await H(pg, 'guideMap');
-    ok(m.hero.moving && m.buddy.moving, '③ 町長が歩くと案内役も歩く');
+    ok(both, '③ 町長が歩くと案内役も歩く', JSON.stringify({ hero: m.hero, buddy: m.buddy }));
     await pg.waitForTimeout(3500);
     m = await H(pg, 'guideMap');
     ok(!m.hero.moving && Math.abs(m.dist - m.gap) < 1.5 && m.buddy.x < m.hero.x, '③ 止まると案内役は町長のうしろ（右へ歩いたので左側）', JSON.stringify({ d: m.dist.toFixed(1), hx: m.hero.x.toFixed(0), bx: m.buddy.x.toFixed(0) }));
@@ -177,7 +177,7 @@ const fs = require('fs');
     await pg.locator('#gLater').click(); await pg.waitForTimeout(300);
     ok((await save(pg)).guide.build === 3, '⑤ 「あとで」は記録される（build=3）');
     await pg.goto(URL); await pg.waitForTimeout(1600);
-    ok(!(await G(pg)).talk && !(await G(pg)).bar.shown && (await save(pg)).guide.build === 3, '⑤ 「あとで」の後は再読み込みでも出ない');
+    { const g2 = await G(pg), s2 = await save(pg); ok(!g2.talk && !g2.bar.shown && s2.guide.build === 3, '⑤ 「あとで」の後は再読み込みでも出ない', JSON.stringify({ talk: g2.talk && g2.talk.id, bar: g2.bar.shown, build: s2.guide.build, lv: s2.townExp })); }
     await pg.context().close();
   }
   {

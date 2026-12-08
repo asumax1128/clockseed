@@ -328,10 +328,10 @@
   .twbar{display:flex;align-items:center;gap:8px;margin:4px 0}.twbar span{flex:0 0 6.5em;font-weight:bold}.twbar i{flex:1 1 auto;height:12px;border:2px solid #5a3a22;border-radius:4px;background:#f3e6c8;position:relative;overflow:hidden}.twbar i u{position:absolute;inset:0 auto 0 0;background:#e0aa40}.twbar em{flex:0 0 auto;font-style:normal;min-width:5.5em;text-align:right}
   .twnext{margin:8px 0 4px;padding:6px 8px;border:2px dashed #b9a37f;border-radius:6px}.twnext .short{color:#b8321a;font-weight:bold}.twnext .okk{color:#3f8a4a;font-weight:bold}
   #twRepair{display:block;margin:8px auto 2px;min-width:12em}#twRepair:disabled{opacity:.45;cursor:default}
-  .qrow{display:flex;gap:10px;align-items:flex-start;margin:6px 0}.qface{width:64px;height:64px;image-rendering:pixelated;flex:0 0 auto;border:2px solid #5a3a22;background:#fff6e0;border-radius:4px}
+  .qrow{display:flex;gap:10px;align-items:flex-start;margin:6px 0}.qface{width:72px;height:72px;image-rendering:pixelated;flex:0 0 auto;border:2px solid #5a3a22;background:#fff6e0;border-radius:4px}
   .qtalk{background:#fff6e0;border:2px solid #5a3a22;border-radius:6px;padding:6px 10px;flex:1 1 auto}.qtalk b{display:block}.qtalk small{display:block;opacity:.7;font-size:11px}.qtalk p{margin:4px 0}
   .qgot{font-weight:bold;color:#3f6a2a}.qpick{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.qpick button{display:flex;align-items:center;gap:4px}
-  .qlog{display:flex;gap:8px;align-items:center;border-bottom:1px dashed #b9a37f;padding:6px 0}.qlog .qface{width:40px;height:40px}.qlog div{flex:1 1 auto}.qlog p{margin:2px 0}.qok{margin-left:6px;color:#3f8a4a;font-weight:bold}#roadHud[aria-pressed="true"],#moveHud[aria-pressed="true"],#fenceHud[aria-pressed="true"],#bridgeHud[aria-pressed="true"],#editHud[aria-pressed="true"]{background:#ffe9a8;box-shadow:inset 0 0 0 3px #e0a23a}#roadHud:disabled,#moveHud:disabled,#fenceHud:disabled,#bridgeHud:disabled,#editHud:disabled,#buildHud:disabled{opacity:.55}
+  .qlog{display:flex;gap:8px;align-items:center;border-bottom:1px dashed #b9a37f;padding:6px 0}.qlog .qface{width:36px;height:36px}.qlog div{flex:1 1 auto}.qlog p{margin:2px 0}.qok{margin-left:6px;color:#3f8a4a;font-weight:bold}#roadHud[aria-pressed="true"],#moveHud[aria-pressed="true"],#fenceHud[aria-pressed="true"],#bridgeHud[aria-pressed="true"],#editHud[aria-pressed="true"]{background:#ffe9a8;box-shadow:inset 0 0 0 3px #e0a23a}#roadHud:disabled,#moveHud:disabled,#fenceHud:disabled,#bridgeHud:disabled,#editHud:disabled,#buildHud:disabled{opacity:.55}
   /* 道づくりモード（拡張4）：上に帯を出し、畑・作物ボタンは操作できない見た目に */
   #roadBar,#moveBar,#fenceBar,#plantBar,#bridgeBar,#editBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--topH,86px) + 6px);z-index:30;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 16px);padding:6px 8px 6px 14px;background:#fff1c8;color:#5a3a22;box-shadow:0 0 0 3px #e0a23a,0 4px 10px #0006;border-radius:10px}
   #decorStoreList .drow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed #c8b290}#decorStoreList .drow img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}#decorStoreList .drow .dn{flex:1;font-weight:bold}#decorStoreList .drow .dn small{display:block;font-weight:normal;font-size:11px;color:#7a5a3a}#decorStoreList .dcnt{font-weight:bold;white-space:nowrap}#decorStoreList .dempty{padding:14px 6px;text-align:center;color:#7a5a3a}#decorStorePanel .box{max-height:80vh;overflow:auto;max-width:520px;width:100%}#decorStoreList .drow .dn{text-align:left}
@@ -906,7 +906,7 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.54</div>
+  <div class="tver">Ver. 1.55</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button><button id="titleOpening" class="pix sndbtn" style="display:none">▶ オープニング</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -6047,6 +6047,22 @@
   SPR_SRC.face_R24 = [   // ゴロウ：はげた頭に白い横の髪・まるめがね・大きな口ひげ・赤いネクタイ
     '................', '................', '.....qqqqqq.....', '....qqqqqqqq....', '...LqqqqqqqqL...', '...LqqqqqqqqL...', '...LnnnqqnnnL...', '...qn0nqqn0nq...',
     '...qnnnqqnnnq...', '...qLLLLLLLLq...', '....qLLrrLLq....', '......qqqq......', '...vvvf##fvvv...', '..vvvvf##fvvvv..', '..vvvvv##vvvvv..', '..vvvvv##vvvvv..'];
+  // Ver. 1.55：町長（主人公）と町の人（住人がまだいない町の人ごみ）の顔絵。住人と同じ 16×16 の書式（ここから顔グラと町の姿を焼く）
+  SPR_SRC.face_H = [   // 町長：紺の帽子（つば）・茶色の髪・赤いスカーフ・茶色の上着に金のボタン（1.53 の姿を引き継ぐ）
+    '................', '.....DDDDDD.....', '....DDDDDDDD....', '...DDDDDDDDDD...', '..vvvvvvvvvvvv..', '...UqqqqqqqqU...', '...Uq0qqqq0qU...', '...qq0qqqq0qq...',
+    '...qlqqqqqqlq...', '....qqqrrqqq....', '.....qqqqqq.....', '....########....', '...ss######ss...', '..ssss##ss8sss..', '..sssss#ssssss..', '..ssssssss8sss..'];
+  SPR_SRC.face_V0 = [   // 町の人（青い服・みじかい茶色の髪）
+    '................', '................', '.....UUUUUU.....', '....UUUUUUUU....', '...UUUUUUUUUU...', '...UqqqqqqqqU...', '...Uq0qqqq0qU...', '...qq0qqqq0qq...',
+    '...qlqqqqqqlq...', '....qqqrrqqq....', '.....qqqqqq.....', '......qqqq......', '...AAAAAAAAAA...', '..AAAAADDAAAAA..', '..AAAAAAAAAAAA..', '..DDDDDDDDDDDD..'];
+  SPR_SRC.face_V1 = [   // 町の人（赤い服・長い黒っぽい髪）
+    '................', '.....XXXXXX.....', '....XXXXXXXX....', '...XXXXXXXXXX...', '..XXXXXXXXXXXX..', '..XXqqqqqqqqXX..', '..XXq0qqqq0qXX..', '..Xqq0qqqq0qqX..',
+    '..XqlqqqqqqlqX..', '..XXqqqrrqqqXX..', '..XX.qqqqqq.XX..', '..X...qqqq...X..', '...##########...', '..####55######..', '..############..', '..555555555555..'];
+  SPR_SRC.face_V2 = [   // 町の人（むらさきの服・金色のおだんご）
+    '......YYYY......', '.....YYYYYY.....', '.....YYYYYY.....', '....YYYYYYYY....', '...YYYYYYYYYY...', '...YqqqqqqqqY...', '...Yq0qqqq0qY...', '...qq0qqqq0qq...',
+    '...qlqqqqqqlq...', '....qqqrrqqq....', '.....qqqqqq.....', '......qqqq......', '...6666666666...', '..666666666666..', '..6666677666666.', '..777777777777..'];
+  SPR_SRC.face_V3 = [   // 町の人（緑の服・茶色の鳥打ち帽）
+    '................', '................', '.....ssssss.....', '....ssssssss....', '...ssssssssssS..', '...UqqqqqqqqU...', '...Uq0qqqq0qU...', '...qq0qqqq0qq...',
+    '...qlqqqqqqlq...', '....qqqrrqqq....', '.....qqqqqq.....', '......qqqq......', '...eeeeeeeeee...', '..eeeeeEEeeeee..', '..eeeeeeeeeeee..', '..EEEEEEEEEEEE..'];
   // Ver. 1.50：クエスト限定の飾り qd01〜qd08（ガチャの飾り dc01〜dc14 とは別の絵）
   SPR_SRC.d_qd01 = [   // ハルじいの古い懐中時計（台の上の大きな懐中時計）
     '.....88.....', '....8998....', '...899998...', '..8LLLLLL8..', '.8LLL0LLLL8.', '.8LLL0LLLL8.', '.8LLL000LL8.', '.8LLLLLLLL8.',
@@ -6079,6 +6095,126 @@
   SPR_SRC.ic_ringohoney = ['............', '...WWWWWW...', '..WWWzzWWW..', '.WWWzzzzWWW.', '.WWIIzzIIWW.', '.WVVVVVVVVW.', '.WWWWWWWWWW.', '..VVVVVVVV..', '............', '............', '............', '............'];
   const SPR = {};
   for (const k in SPR_SRC) SPR[k] = buildSprite(SPR_SRC[k]);
+  // ---------- Ver. 1.55：人の絵の格上げ（住人24人・町長・案内役・町の人） ----------
+  // 正本は今までの 16×16 の顔絵（SPR_SRC.face_*）。色使い・髪型・特徴はそこから引き継ぎ、起動時（初めて使うとき）に2種類の絵を焼いて使い回す。
+  //  顔グラ：2倍に（Scale2x で斜めをなめらかに）→ 左上からの光で3段の陰影（影は青紫へ・光は黄へ色相をずらす）→ 前髪・帽子の下に落ちる影 → 色つきの縁取り → 目のハイライト。36×36（台詞パネルで2倍＝72px）
+  //  町の姿：顔絵の頭（1倍）の下に、肩の段の服の柄から作った胴・腕と、脚・靴をつける。同じ陰影と縁取り。立ち・歩き2枚 × 前・左向き・右向き（目だけ動かす）
+  //  足もと（アンカー）：靴の段が y−1 に来るように描く（1.53 の町長・案内役・町の人と同じ）。当たり判定・占有・動きは変えない
+  const CHAR_IDS = Object.keys(QUEST_DATA).concat(['G', 'H', 'V0', 'V1', 'V2', 'V3']);
+  const CHAR_KID = new Set(['G', 'R06', 'R11', 'R22']);                              // 子ども：胴と脚が1段ずつ短い
+  const CHAR_SKIRT = new Set(['R02', 'R08', 'R12', 'R15', 'R21', 'R23', 'V1', 'V2']);   // 長い服（スカート・着物・ローブ）：脚の上に服のすそ
+  const charName = id => QUEST_DATA[id] ? QUEST_DATA[id].name : { G: GUIDE_NAME, H: '町長', V0: '町の人1', V1: '町の人2', V2: '町の人3', V3: '町の人4' }[id];
+  const charSrc = id => SPR_SRC['face_' + id];
+  // 色：影は暗く・青紫寄りに、光は明るく・黄寄りに（ドット絵の「色相をずらす」陰影）。縁取りは影よりさらに暗く
+  const SHADE_MEMO = {};
+  function shadeHex(hex, k) {
+    const key = hex + k; if (SHADE_MEMO[key]) return SHADE_MEMO[key];
+    const r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    let h = 0, l = (mx + mn) / 2, s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+    if (d) h = 60 * (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4);
+    const toward = (to, deg) => { let dd = ((to - h + 540) % 360) - 180; return (h + Math.sign(dd) * Math.min(Math.abs(dd), deg) + 360) % 360; };
+    if (k === -1) { h = toward(250, 14); l *= .76; s = Math.min(1, s * 1.08 + .04); }
+    else if (k === 1) { h = toward(55, 10); l = l + (1 - l) * .34; s *= .94; }
+    else if (k === -2) { h = toward(250, 22); l *= .40; s = Math.min(1, s * .95 + .05); }
+    else if (k === -4) { h = toward(15, 10); l *= .46; s *= .62; }                          // 肌の縁取り：落ち着いた焦げ茶（赤く光って見えないように）
+    else if (k === -3) { h = toward(0, 7); l *= .91; s = Math.min(1, s * 1.02); }          // 肌の影：ほんのり赤みに、少しだけ暗く（日焼けに見えないように）
+    const C = (1 - Math.abs(2 * l - 1)) * s, X = C * (1 - Math.abs((h / 60) % 2 - 1)), m = l - C / 2;
+    const [r1, g1, b1] = h < 60 ? [C, X, 0] : h < 120 ? [X, C, 0] : h < 180 ? [0, C, X] : h < 240 ? [0, X, C] : h < 300 ? [X, 0, C] : [C, 0, X];
+    const out = '#' + [r1, g1, b1].map(v => Math.round(Math.max(0, Math.min(1, v + m)) * 255).toString(16).padStart(2, '0')).join('');
+    return (SHADE_MEMO[key] = out);
+  }
+  const gridOf = rows => rows.map(r => [...r].map(ch => PAL[ch] || null));
+  const gAt = (g, x, y) => (y < 0 || y >= g.length || x < 0 || x >= g[0].length ? null : g[y][x]);
+  function scale2x(g) {                                 // EPX（Scale2x）：ドットの斜めを、ぼかさずになめらかにする
+    const h = g.length, w = g[0].length, o = Array.from({ length: h * 2 }, () => Array(w * 2).fill(null));
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const P = g[y][x], A = gAt(g, x, y - 1), B = gAt(g, x + 1, y), C = gAt(g, x - 1, y), D = gAt(g, x, y + 1);
+      o[2 * y][2 * x] = C === A && C !== D && A !== B ? A : P; o[2 * y][2 * x + 1] = A === B && A !== C && B !== D ? B : P;
+      o[2 * y + 1][2 * x] = D === C && D !== B && C !== A ? C : P; o[2 * y + 1][2 * x + 1] = B === D && B !== A && D !== C ? D : P;
+    }
+    return o;
+  }
+  const EYE = PAL['0'], SKIN = PAL.q;
+  function regionSizes(g) {                             // 同じ色のつながり（4近傍）の大きさ。目・ほっぺ・ボタンのような小さな部品は「境目」に数えない
+    const h = g.length, w = g[0].length, id = g.map(r => r.map(() => -1)), size = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (!g[y][x] || id[y][x] >= 0) continue;
+      const c = g[y][x], n = size.length, st = [[x, y]]; let k = 0; id[y][x] = n;
+      while (st.length) { const [a, b] = st.pop(); k++; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const xx = a + dx, yy = b + dy; if (gAt(g, xx, yy) === c && id[yy][xx] < 0) { id[yy][xx] = n; st.push([xx, yy]); } } }
+      size.push(k);
+    }
+    return (x, y) => (gAt(g, x, y) ? size[id[y][x]] : 0);
+  }
+  function shadeGrid(g, bw) {                           // bw：影の幅（顔グラ2・町の姿1）
+    const h = g.length, w = g[0].length, sz = regionSizes(g), big = 5 * bw * bw, o = g.map(r => r.slice());
+    const edge = (c, x, y) => { const n = gAt(g, x, y); return n !== c && (!n || sz(x, y) >= big); };   // その色の面の外（透明か、大きな別の面）
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const c = g[y][x]; if (!c || c === EYE || sz(x, y) < big) continue;
+      let dark = edge(c, x + bw, y + bw) || edge(c, x, y + bw) && edge(c, x + 1, y + bw);
+      if (c === SKIN) for (let k = 1; k <= bw && !dark; k++) { const n = gAt(g, x, y - k); if (n && n !== SKIN && sz(x, y - k) >= big) dark = true; }   // 前髪・帽子の下の影
+      const light = !dark && c !== SKIN && edge(c, x - 1, y - 1) && !edge(c, x + 1, y) && !edge(c, x, y + 1);
+      if (dark) o[y][x] = shadeHex(c, c === SKIN ? -3 : -1); else if (light) o[y][x] = shadeHex(c, 1);
+    }
+    return o;
+  }
+  function outlineGrid(g) {                             // 外側に1ドットの縁取り（となりの色を暗くした色。黒一色より柔らかい）
+    const h = g.length + 2, w = g[0].length + 2, o = Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => gAt(g, x - 1, y - 1)));
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (o[y][x]) continue;
+      for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const n = gAt(g, x - 1 + dx, y - 1 + dy); if (n) { o[y][x] = shadeHex(n, n === SKIN || n === shadeHex(SKIN, -3) ? -4 : -2); break; } }
+    }
+    return o;
+  }
+  function gridCanvas(g, pad = 0) {
+    const cv = document.createElement('canvas'); cv.width = g[0].length + pad * 2; cv.height = g.length + pad * 2;
+    const cx = cv.getContext('2d');
+    g.forEach((r, y) => r.forEach((col, x) => { if (col) { cx.fillStyle = col; cx.fillRect(x + pad, y + pad, 1, 1); } }));
+    return cv;
+  }
+  function bakeFace(id) {                               // 顔グラ：36×36
+    let g = shadeGrid(scale2x(gridOf(charSrc(id))), 2);
+    g = g.map((r, y) => r.map((c, x) => (c === EYE && gAt(g, x - 1, y) !== EYE && gAt(g, x, y - 1) !== EYE ? '#ffffff' : c)));   // 目のハイライト（黒目の左上）
+    return gridCanvas(outlineGrid(g), 1);
+  }
+  // 町の姿の元（16列）：頭＝顔絵の 0〜11段（上の空き段は詰める）、胴＝肩の段（12〜15段）の中央8列、腕、脚と靴
+  function bodyRows(id, look, frame) {
+    const src = charSrc(id), kid = CHAR_KID.has(id), skirt = CHAR_SKIRT.has(id);
+    let head = src.slice(0, 12).map(r => [...r]); while (head.length && head[0].every(ch => ch === '.')) head.shift();
+    if (look) head = head.map(r => { const o = r.slice(); for (let x = 0; x < 16; x++) if (r[x] === '0') { const nx = x + look; if (r[nx] === 'q') { o[x] = 'q'; o[nx] = '0'; } } return o; });   // 横を向くときは黒目を1ドット寄せる
+    const shoulder = kid ? [12, 14, 15] : [12, 13, 14, 15], edgeCh = src[13][3] !== '.' ? src[13][3] : src[13][4];
+    const torso = shoulder.map((ry, i) => { const r = Array(16).fill('.'); for (let x = 4; x < 12; x++) r[x] = src[ry][x] === '.' ? edgeCh : src[ry][x];
+      r[3] = r[12] = i < shoulder.length - 1 ? edgeCh : 'q'; return r; });   // 腕（いちばん下の段は手）
+    const legs = [], leg = (ch, l, rr) => { const r = Array(16).fill('.'); if (l) { r[5] = r[6] = ch; } if (rr) { r[9] = r[10] = ch; } return r; };
+    const cloth = src[14][7] === '.' ? edgeCh : src[14][7];
+    if (skirt) { const r = Array(16).fill('.'); for (let x = 4; x < 12; x++) r[x] = cloth; legs.push(r); }
+    const pants = skirt ? 'q' : 'v', n = kid ? 1 : 2;
+    // frame 0 立ち／1 左足を上げる／2 右足を上げる（上げた足は靴が1段上がり、いちばん下の段は空く）
+    for (let i = 0; i < n; i++) legs.push(leg(pants, !(frame === 1 && i === n - 1), !(frame === 2 && i === n - 1)));
+    if (frame) { const r = leg('S', frame === 1, frame === 2); legs[legs.length - 1] = legs[legs.length - 1].map((ch, x) => r[x] !== '.' ? r[x] : ch); }
+    legs.push(leg('S', frame !== 1, frame !== 2));
+    return head.concat(torso, legs).map(r => r.join(''));
+  }
+  const CHAR_CACHE = {};
+  function charSprite(id, look = 0, frame = 0) {        // { cv, ax, ay }：(x, y) に描くと、靴の段が y−1・体の中心が x
+    const key = id + ':' + look + ':' + frame; if (CHAR_CACHE[key]) return CHAR_CACHE[key];
+    const cv = gridCanvas(outlineGrid(shadeGrid(gridOf(bodyRows(id, look, frame)), 1)));
+    return (CHAR_CACHE[key] = { cv, ax: 8, ay: cv.height - 1 });
+  }
+  const faceArt = id => CHAR_CACHE['face:' + id] || (CHAR_CACHE['face:' + id] = bakeFace(id));
+  // 町の姿を描く（dir：−1 左・0 前・1 右／frame：0 立ち・1・2 歩き／k：描く倍率。2倍に拡大した場面の中で等倍に描くときは 0.5）
+  function drawChar(c, id, x, y, dir = 0, frame = 0, k = 1) {
+    const s = charSprite(id, dir < 0 ? -1 : dir > 0 ? 1 : 0, frame);
+    c.drawImage(s.cv, Math.round(x - s.ax * k), Math.round(y - s.ay * k), s.cv.width * k, s.cv.height * k);
+  }
+  const walkFrame = (moving, t, rate = 8) => (moving ? [1, 0, 2, 0][Math.floor(t * rate) % 4] : 0);
+  // 人ごみ（鐘の集まり・お祭り）に出る人：町に住んでいる住人（越してきた順）。足りない分は町の人
+  function crowdId(k) {
+    const live = questOn() ? state.quests.order.filter(rid => residentHouse(rid)) : [];
+    return k < live.length ? live[k] : 'V' + (k % 4);
+  }
+  // 顔グラは新しい絵に差しかえ（iconURL・台詞パネルはそのまま使える）。初めて使うときに焼く（起動を重くしない）
+  for (const id of CHAR_IDS) Object.defineProperty(SPR, 'face_' + id, { get: () => faceArt(id), enumerable: true, configurable: true });
   // 変種：葉（緑）は残し、実・穂の色だけを置き換える。rainbow は横位置で色相を回す。star は星空の粒
   const VARIANT_LOOK = {
     sd01: '#e8a83a', sd02: '#ff9a2a', sd03: '#f2c62a', sd04: '#4a7ad8', sd05: '#f6e488', sd06: '#f6f2ea', sd07: '#f08a48', sd08: '#d8922e',
@@ -7687,8 +7823,8 @@
         const net = roadNet(builtLevel), poly = roadPolyline(net, [sx, sy], [tx, ty]);
         const u = Math.min(1, Math.max(0, (el - k * .25) / 2.2)), pos = polyAt(poly, u), x = Math.round(pos.x), y = Math.round(pos.y);
         walkLogPush('folk' + k, x, y, { u });
-        const hop = u >= 1 ? Math.round(Math.abs(Math.sin(el * 6 + k)) * 2) : (Math.floor(el * 8) % 2), a = (el > 5 ? 6 - el : 1) * Math.min(1, Math.max(0, el - k * .25) / .3), sp = SPR['d_folk' + k];
-        objs.push({ y, shadow: [x, y - 1, 3, 1], draw: c => { c.globalAlpha = a; c.drawImage(sp, x - 2, y - sp.height - hop); c.globalAlpha = 1; } });
+        const hop = u >= 1 ? Math.round(Math.abs(Math.sin(el * 6 + k)) * 2) : (Math.floor(el * 8) % 2), a = (el > 5 ? 6 - el : 1) * Math.min(1, Math.max(0, el - k * .25) / .3), who = crowdId(k), fr = walkFrame(u < 1, el, 8), dir = u < 1 ? Math.sign(tx - sx) : 0;   // Ver. 1.55：町に住む住人（足りなければ町の人）
+        objs.push({ y, shadow: [x, y - 1, 3, 1], draw: c => { c.globalAlpha = a; drawChar(c, who, x, y - hop, dir, fr); c.globalAlpha = 1; } });
       });
       if (gather && gel >= 6) gather = null;
     }
@@ -7756,17 +7892,19 @@
   function pushFollow(objs, ts) {
     stepFollow(ts);
     const hx = Math.round(hero.x), hy = Math.round(hero.y), bx = Math.round(buddy.x), by = Math.round(buddy.y);
-    objs.push({ y: hy, shadow: [hx, hy, 4, 1.4], draw: c => drawHero(c, hx, hy, hero.dir, hero.moving ? Math.floor(ts * 8) % 2 : 0) });
-    objs.push({ y: by, shadow: [bx, by, 3.5, 1.2], draw: c => drawBuddy(c, bx, by, buddy.dir, buddy.moving ? Math.floor(ts * 10) % 2 : 0, buddy.moving ? 0 : Math.round(Math.sin(ts * 3) * .6)) });
+    objs.push({ y: hy, shadow: [hx, hy, 4, 1.4], draw: c => drawHero(c, hx, hy, hero.dir, walkFrame(hero.moving, ts, 8)) });
+    objs.push({ y: by, shadow: [bx, by, 3.5, 1.2], draw: c => drawBuddy(c, bx, by, buddy.dir, walkFrame(buddy.moving, ts, 10), buddy.moving ? 0 : Math.round(Math.sin(ts * 3) * .6)) });
   }
-  function drawHero(c, hx, hy, dir, st) {           // 町長：紺の帽子・赤いスカーフ・茶色の上着（話さない主人公）。足もとが (hx,hy)
+  function drawHero(c, hx, hy, dir, st, k = 1) { drawChar(c, 'H', hx, hy - k, dir, st, k); }        // Ver. 1.55：町長（話さない主人公）。足もとが (hx,hy)。靴は 1.53 と同じ y−2（影の中心の1つ上）。st：0 立ち・1／2 歩き
+  function drawBuddy(c, bx, by, dir, st, hop, k = 1) { drawChar(c, 'G', bx, by + hop * k, dir, st, k); }   // Ver. 1.55：案内役。hop は上下のゆれ
+  function drawHeroV1(c, hx, hy, dir, st) {         // 1.53 の町長の絵（見比べ用の一覧だけで使う）
       const X = hx - 3, Y = hy - 15, f = dir > 0 ? 1 : 0;
       px(c, X, Y, '#35609c', 7, 2); px(c, X - 1, Y + 2, '#24456f', 9, 1);
       px(c, X + 1, Y + 3, '#ffc48c', 5, 3); px(c, X + 1 + f * 2, Y + 4, '#2b2b2b', 1, 1); px(c, X + 3 + f * 2, Y + 4, '#2b2b2b', 1, 1);
       px(c, X + 1, Y + 6, '#d34a3a', 5, 1); px(c, X, Y + 7, '#8a5a36', 7, 4); px(c, X + 3, Y + 7, '#f0cf68', 1, 1);
       px(c, X + 1, Y + 11, '#3b3346', 2, 3 - st); px(c, X + 4, Y + 11, '#3b3346', 2, 2 + st);
   }
-  function drawBuddy(c, bx, by, dir, st, hop) {     // 案内役：はねた茶色の髪・金の歯車の髪どめ・オレンジのマフラー・緑の服
+  function drawBuddyV1(c, bx, by, dir, st, hop) {   // 1.53 の案内役の絵（見比べ用の一覧だけで使う）
       const X = bx - 3, Y = by - 12 + hop, f = dir > 0 ? 1 : 0;
       px(c, X + 1, Y - 1, '#5d3a22', 1, 1); px(c, X + 4, Y - 1, '#5d3a22', 1, 1);
       px(c, X, Y, '#5d3a22', 6, 2); px(c, X + (f ? 5 : 0), Y, '#e9c055', 1, 1);
@@ -9288,7 +9426,7 @@
       const signs = signsFor(res);
       fx = { res, i: 0, signs, phase: 'gather', t0: nowS(), parts: [], carded: false, popped: false, done, raf: 0,
              stars: Array.from({ length: 46 }, () => ({ x: rnd(2, LW - 2), y: rnd(2, 108), p: rnd(0, 6.28) })),
-             people: spots(signs.n).map((sp, k) => ({ tx: sp.x, ty: sp.y, x: k % 2 ? -14 - k * 6 : LW + 14 + k * 6, v: k % 4, delay: k * .14, arrived: false })) };
+             people: spots(signs.n).map((sp, k) => ({ tx: sp.x, ty: sp.y, x: k % 2 ? -14 - k * 6 : LW + 14 + k * 6, v: k % 4, k, delay: k * .14, arrived: false })) };
       fx.grass = bakeGrass();
       ov().style.display = 'flex'; $('gachaAll').style.display = res.length > 1 ? '' : 'none';
       $('gachaCard').innerHTML = ''; $('gachaCard').className = '';
@@ -9399,8 +9537,7 @@
       for (const p of fx.people) {
         const walking = fx.phase === 'gather' && !p.arrived;
         const hop = walking ? Math.round(Math.abs(Math.sin(tt * 9 + p.tx)) * 2) : (fx.phase !== 'gather' && sg.excite >= 2 ? Math.round(Math.abs(Math.sin(tt * 5 + p.tx * .7)) * 2) : 0);
-        const sp = SPR['d_folk' + p.v];
-        c.drawImage(sp, Math.round(p.x - sp.width), Math.round(p.ty - sp.height * 2 - hop), sp.width * 2, sp.height * 2);
+        drawChar(c, p.who || (p.who = crowdId(p.k)), p.x, p.ty - hop, walking ? Math.sign(p.tx - p.x) : 0, walkFrame(walking, tt + p.k * .13, 9));   // Ver. 1.55：住人（足りなければ町の人）。等倍で、足もとは今までと同じ p.ty
       }
     }
     function rays(c, t, rar, cx, cy) {
@@ -11917,6 +12054,7 @@
     '子どものころの夏、きみは この町で\nあの鐘の音を聞いた。',
     '町の世話人の募集に こたえたのは、\nきみ ひとりだった。',
   ];
+  const OP_CROWD = ['R03', 'R04', 'R09', 'R12', 'R16', 'R07'];   // Ver. 1.55：オープニングの、にぎわっていたころの町の人（住人の姿）
   const OP_SCENES = [[0, 'にぎわう町'], [14, '嵐'], [26, '塔が止まる'], [34, '人が去る'], [48, '文字の札'], [68, '到着']];
   let opOn = false, opT0 = 0, opRaf = 0, opDone = null, opSpeed = 1, opFired = {}, opCard = -2, opWhy = '';
   const opLog = [];
@@ -12012,26 +12150,26 @@
     }
     // 町の人：にぎわい（部品を持って塔へ）→ 去っていく → 夜明けには誰もいない
     if (!card && t < 48) for (let k = 0; k < 6; k++) {
-      const sp = SPR['d_folk' + (k % 4)]; if (!sp) continue;
+      const who = OP_CROWD[k];                          // Ver. 1.55：昔の町の住人（等倍の新しい姿）
       let x, carry = false, bag = false, dir = 1;
       if (t < 14) { const home = 40 + k * 46, tw = 120 + (k - 2.5) * 9; if (t < 7) { const u = opClamp((t - k * .4) / 5); x = home + (tw - home) * u; carry = u < 1; dir = tw > home ? 1 : -1; } else { x = tw + Math.sin(t * 1.3 + k) * 6; } }
       else if (t < 34) { x = 120 + (k - 2.5) * 12 + (t > 18 ? (k % 2 ? 1 : -1) * Math.min(40, (t - 18) * 6) : 0); dir = k % 2 ? 1 : -1; }   // 嵐で家へ逃げこむ
       else { const st = 35 + k * 1.7; if (t < st) continue; x = 140 + (k - 2.5) * 10 + (t - st) * 26; bag = true; if (x > OP_W + 12) continue; }
       if (t >= 20 && t < 34) continue;                // 嵐のあいだは外に人がいない
-      const hop = Math.round(Math.abs(Math.sin(t * 9 + k)) * 1.5), X = Math.round(x - sp.width), Y = OP_GY + 10 - sp.height * 2 - hop;
-      c.save(); if (dir < 0) { c.translate(X * 2 + sp.width * 2, 0); c.scale(-1, 1); } c.drawImage(sp, X, Y, sp.width * 2, sp.height * 2); c.restore();
-      if (carry) opGear(c, Math.round(x - sp.width / 2), Y - 4, t * 2 + k);
-      if (bag) { c.fillStyle = '#93603a'; c.fillRect(Math.round(x) - 2, Y + 6, 4, 5); c.fillStyle = '#5e3c24'; c.fillRect(Math.round(x) - 2, Y + 6, 4, 1); }
+      const hop = Math.round(Math.abs(Math.sin(t * 9 + k)) * 1.5), Y = OP_GY + 10 - hop, top = Y - charSprite(who).ay;
+      drawChar(c, who, x, Y, dir, walkFrame(true, t + k * .3, 8));
+      if (carry) opGear(c, Math.round(x - 2), top - 4, t * 2 + k);
+      if (bag) { c.fillStyle = '#93603a'; c.fillRect(Math.round(x) + (dir < 0 ? -7 : 3), Y - 9, 4, 5); c.fillStyle = '#5e3c24'; c.fillRect(Math.round(x) + (dir < 0 ? -7 : 3), Y - 9, 4, 1); }
     }
     c.globalAlpha = 1;
     // 夜明け：主人公が歩いてきて、案内役が塔の陰から駆けてくる
     if (t >= 68) {
       const hx = Math.round(-10 + 150 * opClamp((t - 69) / 6)), moving = t < 75;
-      c.save(); c.scale(2, 2); drawHero(c, Math.round(hx / 2), Math.round((OP_GY + 12) / 2), 1, moving ? Math.floor(t * 8) % 2 : 0);
+      c.save(); c.scale(2, 2); drawHero(c, Math.round(hx / 2), Math.round((OP_GY + 12) / 2), 1, walkFrame(moving, t, 8), .5);   // Ver. 1.55：新しい姿は等倍（町の人と同じ大きさ）で描く
       if (t >= 75) {
         const u = opClamp((t - 75) / 3), x = Math.round((122 + 46 * u) / 2), hop = t > 78 ? Math.round(Math.abs(Math.sin(t * 7)) * 2) : 0;
-        drawBuddy(c, x + 4, Math.round((OP_GY + 12) / 2) - hop, -1, t < 78 ? Math.floor(t * 10) % 2 : 0, 0);
-        if (t > 76) { const by = Math.round((OP_GY + 12) / 2) - 22 - hop; c.fillStyle = '#5a3a22'; c.fillRect(x + 2, by - 1, 7, 9); c.fillStyle = '#fff6e0'; c.fillRect(x + 3, by, 5, 7); c.fillStyle = '#c8503a'; c.fillRect(x + 5, by + 1, 1, 3); c.fillRect(x + 5, by + 5, 1, 1); }
+        drawBuddy(c, x + 4, Math.round((OP_GY + 12) / 2) - hop, -1, walkFrame(t < 78, t, 10), 0, .5);
+        if (t > 76) { const by = Math.round((OP_GY + 12) / 2) - 19 - hop;   /* Ver. 1.55：新しい姿の頭のすぐ上 */ c.fillStyle = '#5a3a22'; c.fillRect(x + 2, by - 1, 7, 9); c.fillStyle = '#fff6e0'; c.fillRect(x + 3, by, 5, 7); c.fillStyle = '#c8503a'; c.fillRect(x + 5, by + 1, 1, 3); c.fillRect(x + 5, by + 5, 1, 1); }
       }
       c.restore();
       opOnce('meet', t, 76, () => sfx('pop'));
@@ -12136,6 +12274,48 @@
       open: panelOpen('guidePanel'), queue: guideQ.length, log: guideLog.slice(), reqs: JSON.parse(JSON.stringify(GUIDE_REQS)), mill: JSON.parse(JSON.stringify(GUIDE_MILL)),
       bar: { shown: $('tutBar').style.display !== 'none', step: $('tutStep').textContent, text: $('tutText').textContent, face: $('tutFace').style.display !== 'none', skip: $('tutSkip').textContent }, buildOn: guideBuildOn() }),
     guideBuildCheck: () => guideBuildCheck(),
+    charArt: {   // Ver. 1.55：人の絵（顔グラ・町の姿）の検品
+      ids: () => CHAR_IDS.slice(),
+      crowd: k => crowdId(k),
+      bakeMs: () => { const t1 = performance.now(); for (const id of CHAR_IDS) { delete CHAR_CACHE['face:' + id]; faceArt(id); } const faces = performance.now() - t1; const t0 = performance.now(); let n = 0; for (const id of CHAR_IDS) for (const d of [-1, 0, 1]) for (const f of [0, 1, 2]) { delete CHAR_CACHE[id + ':' + d + ':' + f]; charSprite(id, d, f); n++; } return { faces, sprites: performance.now() - t0, n }; },
+      info: id => { const f = faceArt(id), fr = [0, 1, 2].map(k => charSprite(id, 0, k)), opaque = cv => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; };
+        return { name: charName(id), face: [f.width, f.height], faceOpaque: opaque(f), faceIsNew: SPR['face_' + id] === f, sprite: fr.map(s => [s.cv.width, s.cv.height]), spriteOpaque: fr.map(s => opaque(s.cv)), ax: fr[0].ax, ay: fr[0].ay, kid: CHAR_KID.has(id) }; },
+      foot: (id, dir = 0, frame = 0, old = false) => {   // (30,50) に描いて、色のある画素の範囲と、靴の段を返す（old：1.53 の絵。靴の段＝いちばん下の段）
+        const cv = document.createElement('canvas'); cv.width = 60; cv.height = 70; const c = cv.getContext('2d');
+        if (old) { if (id === 'H') drawHeroV1(c, 30, 50, dir, 0); else if (id === 'G') drawBuddyV1(c, 30, 50, dir, 0, 0); else { const sp = SPR['d_folk' + id[1]]; c.drawImage(sp, 30 - 2, 50 - sp.height); } }   // 町の人の旧：鐘の集まりと同じ置き方
+        else if (id === 'H') drawHero(c, 30, 50, dir, frame); else if (id === 'G') drawBuddy(c, 30, 50, dir, frame, 0); else drawChar(c, id, 30, 50, dir, frame);
+        const d = c.getImageData(0, 0, 60, 70).data; let x0 = 99, x1 = -1, y0 = 99, y1 = -1;
+        for (let y = 0; y < 70; y++) for (let x = 0; x < 60; x++) if (d[(y * 60 + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+        const shoe = PAL.S, row = y => { for (let x = 0; x < 60; x++) { const i = (y * 60 + x) * 4; if (d[i + 3] && '#' + [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('') === shoe) return true; } return false; };
+        let shoeRow = -1; if (old) shoeRow = y1; else for (let y = 69; y >= 0; y--) if (row(y)) { shoeRow = y; break; }
+        return { x0, x1, y0, y1, shoeRow };
+      },
+      zoom: (ids, k = 6) => {   // 拡大の確認用：顔グラ（k/2倍）と町の姿（k倍・立ち／歩き2枚）を草地の上に
+        const cv = document.createElement('canvas'); cv.width = ids.length * (18 * k * 3 + 36 * k / 2 + 40); cv.height = 22 * k + 20; const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
+        c.fillStyle = '#7fb04a'; c.fillRect(0, 0, cv.width, cv.height); let x = 10;
+        for (const id of ids) { c.drawImage(faceArt(id), x, 10, 36 * k / 2, 36 * k / 2); x += 36 * k / 2 + 10; for (const fr of [0, 1, 2]) { const sp = charSprite(id, 0, fr); c.drawImage(sp.cv, x, 10 + (22 - sp.cv.height) * k, sp.cv.width * k, sp.cv.height * k); x += 18 * k; } x += 30; }
+        return cv.toDataURL();
+      },
+      sheet: () => {   // 新旧の一覧（顔グラ：旧16×16を4倍／新36×36を2倍。町の姿：旧と新を3倍）
+        const ids = CHAR_IDS, half = Math.ceil(ids.length / 2), RH = 84, CW = 700, cv = document.createElement('canvas'); cv.width = CW * 2; cv.height = 40 + half * RH;
+        const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.fillStyle = '#fff6e0'; c.fillRect(0, 0, cv.width, cv.height);
+        c.fillStyle = '#5a3a22'; c.font = 'bold 15px sans-serif';
+        for (const ox of [0, CW]) { c.fillText('名前', ox + 8, 24); c.fillText('顔 旧→新', ox + 110, 24); c.fillText('町の姿 旧 → 新（立ち・歩き・歩き・左・右）', ox + 280, 24); }
+        ids.forEach((id, i) => {
+          const ox = i < half ? 0 : CW, oy = 36 + (i % half) * RH;
+          c.fillStyle = i % 2 ? '#f6ead0' : '#fff6e0'; c.fillRect(ox, oy, CW, RH);
+          c.fillStyle = '#5a3a22'; c.font = '13px sans-serif'; c.fillText(charName(id), ox + 8, oy + 20); c.fillText(id, ox + 8, oy + 38);
+          const old = buildSprite(charSrc(id)); c.drawImage(old, ox + 100, oy + 10, 64, 64);
+          c.drawImage(faceArt(id), ox + 172, oy + 6, 72, 72);
+          const tmp = document.createElement('canvas'); tmp.width = 24; tmp.height = 26; const tc = tmp.getContext('2d');
+          if (id === 'H') drawHeroV1(tc, 12, 24, 1, 0); else if (id === 'G') drawBuddyV1(tc, 12, 24, 1, 0, 0); else if (/^V/.test(id)) tc.drawImage(SPR['d_folk' + id[1]], 10, 16);
+          else { tc.fillStyle = '#b9a37f'; tc.font = '7px sans-serif'; tc.fillText('なし', 4, 16); }
+          c.drawImage(tmp, ox + 256, oy + 4, 72, 78);
+          [[0, 0], [0, 1], [0, 2], [-1, 0], [1, 0]].forEach(([dir, fr], j) => { const sp = charSprite(id, dir, fr); c.drawImage(sp.cv, ox + 340 + j * 70 + (54 - sp.cv.width * 3) / 2, oy + 80 - sp.cv.height * 3, sp.cv.width * 3, sp.cv.height * 3); });
+        });
+        return cv.toDataURL();
+      },
+    },
     matShop: { info: () => ({ prices: Object.assign({}, MAT_SHOP), keys: MAT_KEYS.slice(), lv: MAT_SHOP_LV, open: Object.fromEntries(MAT_KEYS.map(k => [k, matShopOpen(k)])), made: Object.fromEntries(MAT_KEYS.map(k => [k, madeOf(k)])), have: Object.fromEntries(MAT_KEYS.map(k => [k, state.storage[k] || 0])) }), buy: (k, n) => buyMaterial(k, n), open: () => openMatShop(), donate: k => donateItem(k) },   // Ver. 1.54
     guideMap: () => ({ on: followOn(), hero: { x: hero.x, y: hero.y, tx: hero.tx, ty: hero.ty, moving: hero.moving, dir: hero.dir }, buddy: { x: buddy.x, y: buddy.y, moving: buddy.moving, dir: buddy.dir }, gap: FOLLOW_GAP,
       dist: Math.hypot(hero.x - buddy.x, hero.y - buddy.y), heroScr: scr(hero.x, hero.y), buddyScr: scr(buddy.x, buddy.y) }),

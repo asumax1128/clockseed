@@ -57,7 +57,7 @@ const fs = require('fs');
     const n = (html.match(/var GAME_ID='clockseed';/g) || []).length;
     ok(n === 1, '① 集計ビーコン（GAME_ID=\'clockseed\'）がちょうど1回ある', n);
     const pg = await boot(null);
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.53', '① タイトルは Ver. 1.53');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.54', '① タイトルは Ver. 1.54');
     const s = await save(pg);
     ok(s.saveVersion === 26, '① セーブは v26 のまま', s.saveVersion);
     const need = await pg.evaluate(() => Array.from({ length: 25 }, (_, i) => window.__clockseed.expNeed(i + 1)));

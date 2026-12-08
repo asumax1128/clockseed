@@ -69,6 +69,7 @@
   .mchip img{width:30px;height:30px;image-rendering:pixelated}
   .mchip .mst{font-size:10px;color:#8a6a45}
   .mchip.done{border-color:#8fbc6a;background:#f2f9e8}
+  #matShopList .wrow .nm small b{color:#2f7a3a}
   #museumBody .mchip button{font-size:12px;padding:2px 4px;min-height:30px;max-width:100%;white-space:nowrap}
   #mineGrid .mcell{width:56px;height:56px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px;line-height:1.15}
   #mineGrid .mcell span{white-space:nowrap}
@@ -775,7 +776,13 @@
   <div class="panelhd"><b>倉庫</b><button id="warehouseClose" aria-label="閉じる">×</button></div>
   <div id="warehouseList"></div>
   <div class="hint">生のまま売ると単価どおりのゴールドになります</div>
-  <div class="row" style="justify-content:center;margin-top:6px"><button class="tool pix decorStoreOpen">飾りの倉庫（未配置の飾り）</button></div>
+  <div class="row" style="justify-content:center;margin-top:6px;gap:6px;flex-wrap:wrap"><button class="tool pix decorStoreOpen">飾りの倉庫（未配置の飾り）</button><button class="tool pix" id="matShopOpen" style="display:none">素材を買う</button></div>
+</div></div>
+<div id="matShopPanel" class="overlay"><div class="box pix">
+  <div class="panelhd"><b>素材を買う</b><button id="matShopClose" aria-label="閉じる">×</button></div>
+  <div class="tnote">掘る・育てる・作るのが本筋。買うのは割高だけど確実です。買った素材は倉庫に入り、建設・加工・注文に使えます。<br><b>買った素材は博物館に寄贈できません</b>（使うときは買った分から先に使います）</div>
+  <div id="matShopList"></div>
+  <div class="mline sub" id="matShopGold"></div>
 </div></div>
 <div id="decorStorePanel" class="overlay"><div class="box pix">
   <div class="panelhd"><b>飾りの倉庫</b><button id="decorStoreClose" aria-label="閉じる">×</button></div>
@@ -899,7 +906,7 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.53</div>
+  <div class="tver">Ver. 1.54</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button><button id="titleOpening" class="pix sndbtn" style="display:none">▶ オープニング</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -3091,7 +3098,40 @@
   const museumRecipeOpen = () => !!(museumGateState && museumGateState.bundles && museumGateState.bundles.variants);   // フルコースの解放（変種バンドル受け取り済み。museumGateState は load で state.museum と同じ物が入る）
   function donateItem(k) {
     if (k === 'goldkoi' || museumDonated(k) || !(state.storage[k] > 0)) return false;
-    state.storage[k] -= 1; state.museum.donated[k] = true; save(); return true;
+    if (MAT_SHOP[k] && madeOf(k) < 1) return false;     // Ver. 1.54：買った素材は寄贈できない（自分の町で作った・掘った分だけ）
+    state.storage[k] -= 1; state.museum.donated[k] = true;
+    if (MAT_SHOP[k]) { state.made[k] -= 1; madeLast[k] = state.storage[k]; }   // 寄贈は自作の分から1つ
+    save(); return true;
+  }
+  // ---------- Ver. 1.54：素材ショップ（ゴールドで素材を買う。作る・掘るのが本筋で、買うのは割高だけど確実） ----------
+  // 値段は「注文の単価（基本価格×1.3）のおよそ3倍」。ただし、買って加工して納めると得になる素材（丸太・木材・鉄鉱石）は、
+  // 加工品の注文の代金から逆算した「素材1個の値打ち」より高くする。宝石は例外で超高額（掘るのが本筋・山の幸の束の意味を残す）
+  const MAT_SHOP = { log: 500, wood: 300, stone: 40, copper_ore: 250, iron_ore: 600, silver_ore: 1000, gold_ore: 2000, gem: 30000 };
+  const MAT_KEYS = Object.keys(MAT_SHOP);
+  const matShopLv = k => k === 'log' ? ITEMS.log.unlockLv : k === 'wood' ? BUILDINGS.sawmill.unlockLv : MINE_UNLOCK_LV;   // 丸太は林業・木材は製材所・ほかは鉱山と同じ町Lvから
+  const matShopOpen = k => townLevel() >= matShopLv(k);
+  const MAT_SHOP_LV = Math.min(...MAT_KEYS.map(matShopLv));
+  // 自作の数（state.made）：素材ごとに「自分の町で作った・掘った・育てた数」。在庫 − 自作 ＝ 買った分。
+  // 在庫が増えたら（買った分を除き）自作に足す。在庫が減ったら（建設・加工・納品・売却など）買った分から先に使う＝自作は在庫を超えない範囲でだけ減る。
+  // 増減は在庫の差分で見る（save のたび）。消費の場所ごとに書き足さなくても、どの使い道でも同じ規則になる
+  const freshMade = () => Object.fromEntries(MAT_KEYS.map(k => [k, 0]));
+  let madeLast = {};                                   // 直前に見た在庫（読み込み直後はセーブの在庫）
+  function syncMade() {
+    if (visit || !state.made) return;
+    for (const k of MAT_KEYS) {
+      const cur = state.storage[k] || 0, last = madeLast[k] === undefined ? cur : madeLast[k];
+      let m = state.made[k] || 0;
+      if (cur > last) m += cur - last;
+      state.made[k] = Math.max(0, Math.min(m, cur)); madeLast[k] = cur;
+    }
+  }
+  const madeOf = k => { syncMade(); return state.made ? state.made[k] || 0 : 0; };
+  function buyMaterial(k, n = 1) {
+    const price = MAT_SHOP[k]; n = Math.floor(n);
+    if (visit || !price || !(n >= 1) || !matShopOpen(k) || state.gold < price * n) return false;
+    syncMade();
+    state.gold -= price * n; state.storage[k] = (state.storage[k] || 0) + n; madeLast[k] = state.storage[k];   // 買った分は自作に数えない
+    save(); return { item: k, n, gold: price * n };
   }
   function claimBundle(id) {
     const b = MUSEUM_BUNDLES.find(x => x.id === id);
@@ -3537,6 +3577,7 @@
                  museum: freshMuseum(),
                  dev: { season: null, band: null, weather: null },
                  quests: freshQuests(), qdecor: {}, qrecipe: [],   // Ver. 1.49：住人クエスト・クエスト限定の飾り・家庭のレシピ
+                 made: freshMade(),     // Ver. 1.54：素材ごとの「自作の数」（素材ショップで買った分は寄贈できない）
                  guide: freshGuide(),   // Ver. 1.53：案内役（会ったか・オープニングを見たか・案内したおねがい・Lv2の建設のおねがい）
                  unl152: { done: true, keep: {} },   // Ver. 1.52：解放Lvの移動の移行判定（新しい町は判定済み・据え置きなし）
                  tutorial: freshTutorial(), settings: { bgm: true, se: true }, seenAt: Date.now() };
@@ -3747,6 +3788,8 @@
         if (d.museum.bundles && typeof d.museum.bundles === 'object') for (const b of MUSEUM_BUNDLES) if (d.museum.bundles[b.id]) s.museum.bundles[b.id] = true;
       }
       museumGateState = s.museum;
+      // Ver. 1.54：自作の数。無いセーブ（ショップより前の町）は、いまの在庫を全部「自作」とみなす（まだ何も買えなかったので）
+      for (const k of MAT_KEYS) { const have = nat(s.storage[k]); s.made[k] = Math.min(have, d.made && typeof d.made === 'object' ? nat(d.made[k]) : have); }
       // Ver. 1.52：解放Lvの移動（交換掲示板・道路・祭り広場の拡張 旧Lv8→16、鉱山の整備 旧Lv15→16）の据え置き。
       // 判定済みの記録（unl152.done）がないセーブは、ここで1回だけ「旧しきい値での町Lv」を見て、旧条件で解放済みだったものを keep に記録する
       if (d.guide && typeof d.guide === 'object') {   // Ver. 1.53：無いセーブ（既存の町）は初期値＝まだ会っていない（読み込み後に出会いの場面）
@@ -3783,8 +3826,10 @@
   const ROAD_TYPES = [{ name: '土の道', cost: 10, unlockLv: 1 }, { name: '石の道', cost: 30, unlockLv: 6 }, { name: '道路', cost: 50, unlockLv: 16 }];   // 拡張16：道の種類（番号＝保存形式の3要素目）。効果は見た目のみ
   const HAD_SAVE = (() => { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } })();   // タイトル画面の「つづきから／はじめから」
   let state = load();
+  for (const k of MAT_KEYS) madeLast[k] = state.storage[k] || 0;   // Ver. 1.54：読み込んだ在庫が自作の数の起点
   function save() {
     if (visit) return;                                  // 見学中は仮の町なので、自分のセーブには一切書かない
+    syncMade();
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
   }
 
@@ -8160,7 +8205,27 @@
       list.appendChild(row);
     }
   }
-  $('warehouse').onclick = () => { renderWarehouse(); $('warehousePanel').style.display = 'flex'; };
+  $('warehouse').onclick = () => { renderWarehouse(); $('matShopOpen').style.display = !visit && townLevel() >= MAT_SHOP_LV ? '' : 'none'; $('warehousePanel').style.display = 'flex'; };
+  // ---------- Ver. 1.54：素材ショップのパネル（倉庫パネルの「素材を買う」から） ----------
+  function renderMatShop() {
+    const list = $('matShopList'); list.innerHTML = '';
+    for (const k of MAT_KEYS) {
+      const it = ITEMS[k], price = MAT_SHOP[k], open = matShopOpen(k), have = state.storage[k] || 0, made = madeOf(k);
+      const row = document.createElement('div'); row.className = 'wrow'; row.id = 'matRow_' + k;
+      row.innerHTML = '<div class="nm">' + iconImg(k) + '<span>' + it.name + '<small>' + (open ? '1個 ' + price.toLocaleString() + 'G' : '町Lv' + matShopLv(k) + 'から') + '　倉庫に ' + have + '個' + (have > made ? '（うち買った分 ' + (have - made) + '）' : '') + '</small></span></div>';
+      for (const n of [1, 5]) {
+        const b = document.createElement('button'); b.className = 'tool pix small'; b.id = 'matBuy_' + k + '_' + n;
+        b.textContent = n + '個買う −' + (price * n).toLocaleString() + 'G'; b.disabled = !open || state.gold < price * n;
+        b.onclick = () => { const r = buyMaterial(k, n); if (r) { sfx('coin'); toast(it.name + 'を' + n + '個買いました（−' + r.gold.toLocaleString() + 'G）'); hudSig = ''; } renderMatShop(); };
+        row.appendChild(b);
+      }
+      list.appendChild(row);
+    }
+    $('matShopGold').innerHTML = '所持金 ' + goldImg + state.gold.toLocaleString() + 'G';
+  }
+  function openMatShop() { if (visit || townLevel() < MAT_SHOP_LV) return; $('warehousePanel').style.display = 'none'; renderMatShop(); $('matShopPanel').style.display = 'flex'; }
+  $('matShopOpen').onclick = openMatShop;
+  $('matShopClose').onclick = () => { $('matShopPanel').style.display = 'none'; };
   $('warehouseClose').onclick = () => { $('warehousePanel').style.display = 'none'; };
 
   // ---------- 施設パネル（建設予定地／建設中／加工）。建物・レシピ定義から生成 ----------
@@ -8755,7 +8820,7 @@
     return v;
   }
   function enterVisit(d) {
-    for (const id of ['tradePanel', 'popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'decorStorePanel', 'buildPanel', 'questPanel', 'qlogPanel', 'towerPanel']) $(id).style.display = 'none';
+    for (const id of ['tradePanel', 'popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'decorStorePanel', 'matShopPanel', 'buildPanel', 'questPanel', 'qlogPanel', 'towerPanel']) $(id).style.display = 'none';
     setRoadMode(false); setMoveMode(false);
     ds = null; selected = null; selectedV = null; mode = null;
     visit = { real: state, data: d, cam: Object.assign({}, cam) };
@@ -10215,7 +10280,7 @@
     if (on) setEditBar(false);
     document.body.classList.toggle('fencemode', on); $('fenceBar').style.display = on ? 'flex' : 'none'; $('fenceHud').setAttribute('aria-pressed', String(on));
     if (on) {
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'matShopPanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
       barSay('fence', '草地をなぞって柵を仮置き → 指を離したら「置く」で確定（1マス木材×1）。自分の柵をなぞると片付けます（無料・すぐ）');
     } else toast('柵モードを終わりました', 1800);
@@ -10279,7 +10344,7 @@
     if (on) setEditBar(false);
     document.body.classList.toggle('bridgemode', on); $('bridgeBar').style.display = on ? 'flex' : 'none'; $('bridgeHud').setAttribute('aria-pressed', String(on));
     if (on) {
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'matShopPanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
       renderBridgeMats(); bridgeTip();
       barSay('bridge', '川のマスをタップ（なぞる）で橋を架けます（' + BRIDGE_MATS[bridgeMat].name + '・1マス ' + BRIDGE_MATS[bridgeMat].itemName + '×1）');
@@ -10325,7 +10390,7 @@
       setRoadMode(false); setFenceMode(false); setBridgeMode(false); setMoveMode(false);
       pendDrop(); plantMode = { sp }; plStroke = null;
       $('plantBar').style.display = 'flex';
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel', 'buildPanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'matShopPanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel', 'buildPanel']) { $(id).style.display = 'none'; }
       plantBarUpdate();
       barSay('plant', '草地をなぞって' + TREE_SP[sp].name + 'を仮置き → 指を離したら「植える」で確定（お金はその時に払います）');
       return true;
@@ -10522,7 +10587,7 @@
     if (on) setEditBar(false);
     document.body.classList.toggle('movemode', on); $('moveBar').style.display = on ? 'flex' : 'none'; $('moveHud').setAttribute('aria-pressed', String(on));
     if (on) {
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'matShopPanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
       barSay('move', '動かしたい加工施設・家・木・飾り・畑・柵をタップしてください');
     } else toast(wasBuild === 'fac' ? '建設をやめました（お金は減っていません）' : wasBuild === 'plot' ? '畑づくりをやめました（お金は減っていません）' : '引越しモードを終わりました', 1800);
@@ -10870,9 +10935,9 @@
         if (museumDonated(k)) chip.innerHTML = '<img src="' + iconURL(museumItemIcon(k)) + '" alt=""><span>' + museumItemName(k) + '</span><span class="mst">登録済み</span>';
         else if (k === 'goldkoi') chip.innerHTML = '<span class="mst" style="margin-top:10px">？？？</span><span class="mst">雨の日に釣れるヌシ</span>';
         else {
-          const have = state.storage[k] || 0;
-          chip.innerHTML = '<img src="' + iconURL(museumItemIcon(k)) + '" alt="" style="opacity:.35"><span>？？？</span>' + (have > 0 ? '' : '<span class="mst">在庫なし</span>');
-          if (have > 0) { const b = mkBtn('寄贈する', false, () => { if (donateItem(k)) { sfx('coin'); renderMuseum(); } }); b.id = 'museumDonate_' + k; chip.appendChild(b); }
+          const have = state.storage[k] || 0, bought = MAT_SHOP[k] && have > 0 && madeOf(k) < 1;   // Ver. 1.54：買った素材しか無いときは寄贈できない
+          chip.innerHTML = '<img src="' + iconURL(museumItemIcon(k)) + '" alt="" style="opacity:.35"><span>？？？</span>' + (have > 0 ? (bought ? '<span class="mst">買った物は寄贈できません</span>' : '') : '<span class="mst">在庫なし</span>');
+          if (have > 0 && !bought) { const b = mkBtn('寄贈する', false, () => { if (donateItem(k)) { sfx('coin'); renderMuseum(); } }); b.id = 'museumDonate_' + k; chip.appendChild(b); }
         }
         grid.appendChild(chip);
       }
@@ -12071,6 +12136,7 @@
       open: panelOpen('guidePanel'), queue: guideQ.length, log: guideLog.slice(), reqs: JSON.parse(JSON.stringify(GUIDE_REQS)), mill: JSON.parse(JSON.stringify(GUIDE_MILL)),
       bar: { shown: $('tutBar').style.display !== 'none', step: $('tutStep').textContent, text: $('tutText').textContent, face: $('tutFace').style.display !== 'none', skip: $('tutSkip').textContent }, buildOn: guideBuildOn() }),
     guideBuildCheck: () => guideBuildCheck(),
+    matShop: { info: () => ({ prices: Object.assign({}, MAT_SHOP), keys: MAT_KEYS.slice(), lv: MAT_SHOP_LV, open: Object.fromEntries(MAT_KEYS.map(k => [k, matShopOpen(k)])), made: Object.fromEntries(MAT_KEYS.map(k => [k, madeOf(k)])), have: Object.fromEntries(MAT_KEYS.map(k => [k, state.storage[k] || 0])) }), buy: (k, n) => buyMaterial(k, n), open: () => openMatShop(), donate: k => donateItem(k) },   // Ver. 1.54
     guideMap: () => ({ on: followOn(), hero: { x: hero.x, y: hero.y, tx: hero.tx, ty: hero.ty, moving: hero.moving, dir: hero.dir }, buddy: { x: buddy.x, y: buddy.y, moving: buddy.moving, dir: buddy.dir }, gap: FOLLOW_GAP,
       dist: Math.hypot(hero.x - buddy.x, hero.y - buddy.y), heroScr: scr(hero.x, hero.y), buddyScr: scr(buddy.x, buddy.y) }),
     heroGo: (x, y) => heroGo(x, y),
@@ -12087,6 +12153,7 @@
 </script>
 <script>
 (function(){try{
+if(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')return;
 var GAME_ID='clockseed';
 if(/[?&]nocount=1/.test(location.search)){try{localStorage.setItem('np_nocount','1');}catch(e){}}
 try{if(localStorage.getItem('np_nocount')==='1')return;}catch(e){}

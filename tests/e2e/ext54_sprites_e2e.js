@@ -2,7 +2,7 @@
 //  ① 版（Ver. 1.55・セーブ v26 のまま）・集計ビーコンがちょうど1回
 //  ② 全キャラ（住人24人＋町長＋案内役、町の人4人も）の顔グラと町の姿が新しい絵で描ける（空でない・大きさ）
 //  ③ 足もと（アンカー）と中心が 1.53 の絵と一致する。追随の間隔・歩いた先の位置（動きの数値）も今までどおり
-//  ④ 会話パネルで顔グラが出る（36×36 を 2倍の 72px で）
+//  ④ 会話パネルで顔グラが出る（32×32 を 3倍の 96px で。FF6 式の試作：ハルじい・カナタ・町長は手で置いた新しい絵）
 //  ⑤ 町の中：町長と案内役・鐘の集まり（町に住む住人）・オープニングの人々が新しい絵で描ける
 //  ⑥ JS エラー 0
 //  検品用の画像（コミットしない）：screenshots/200_chars_sheet.png（新旧の一覧）・201_chars_zoom.png・202_talk_face.png・203_town_follow.png・204_bell_gather.png・205_opening_crowd.png・206_gacha_crowd.png
@@ -51,12 +51,25 @@ const fs = require('fs');
   const RES = Array.from({ length: 24 }, (_, i) => 'R' + String(i + 1).padStart(2, '0'));
   ok(RES.every(r => ids.includes(r)) && ids.includes('G') && ids.includes('H') && ids.length === 30, '② 対象は住人24人＋町長＋案内役（＋町の人4人）＝30', ids.length);
   const infos = {}; for (const id of ids) infos[id] = await A(pg, 'info', id);
-  const badFace = ids.filter(id => { const f = infos[id]; return !(f.faceIsNew && f.face[0] === 36 && f.face[1] === 36 && f.faceOpaque > 400); });
-  ok(badFace.length === 0, '② 顔グラ：全員 36×36 の新しい絵（旧 16×16）・空でない', badFace.join(','));
-  const badSpr = ids.filter(id => { const f = infos[id]; return !(f.sprite.every(([w, h]) => w === 18 && h >= 16 && h <= 22) && f.spriteOpaque.every(n => n > 120)); });
-  ok(badSpr.length === 0, '② 町の姿：全員 18×(16〜22) の立ち・歩き2枚・空でない', badSpr.join(','), JSON.stringify(infos.R01.sprite));
+  const badFace = ids.filter(id => { const f = infos[id]; return !(f.faceIsNew && f.face[0] === 32 && f.face[1] === 32 && f.faceOpaque > 400); });
+  ok(badFace.length === 0, '② 顔グラ：全員 32×32・空でない', badFace.join(','));
+  const V2 = ['R01', 'G', 'H'];
+  ok(V2.every(id => infos[id].v2) && ids.filter(id => infos[id].v2).length === 3, '② FF6 式の試作はハルじい・カナタ・町長の3人だけ（ほかは承認まで描かない）', ids.filter(id => infos[id].v2).join(','));
+  const badSpr = ids.filter(id => { const f = infos[id]; return !(f.sprite.every(([w, h]) => f.v2 ? w === 16 && h === 24 : w === 18 && h >= 16 && h <= 22) && f.spriteOpaque.every(n => n > 120)); });
+  ok(badSpr.length === 0, '② 町の姿：試作3人は 16×24・ほかは 18×(16〜22)。立ち・歩き2枚・空でない', badSpr.join(','), JSON.stringify(infos.R01.sprite));
   const kids = ids.filter(id => infos[id].kid);
-  ok(kids.every(id => infos[id].sprite[0][1] < infos.H.sprite[0][1]), '② 子ども（' + kids.join('・') + '）は大人より背が低い');
+  ok(kids.every(id => infos[id].tall < (infos[id].v2 ? infos.H : infos.R07).tall), '② 子ども（' + kids.join('・') + '）は大人より背が低い', JSON.stringify(kids.map(id => [id, infos[id].tall])));
+  {
+    const B = (pg, f, ...a) => pg.evaluate(([f, a]) => window.__clockseed.charArtV2[f](...a), [f, a]);
+    for (const id of V2) {
+      const v = await B(pg, 'info', id), tall = v.spriteRows.at(-1) - v.spriteRows[0] + 1;
+      ok(v.sprite[0] === 16 && v.sprite[1] === 24 && v.face[0] === 32 && v.face[1] === 32, '② ' + id + '：町の姿 16×24・顔 32×32', JSON.stringify([v.sprite, v.face]));
+      ok(v.spriteColors.length >= 12 && v.spriteColors.length <= 16 && v.faceColors.length <= 16, '② ' + id + '：色数 町の姿 ' + v.spriteColors.length + '・顔 ' + v.faceColors.length + '（12〜16）');
+      ok(v.pal.K === '#17111c' && v.spriteColors.includes('#17111c') && v.spriteColors.includes('#ffffff'), '② ' + id + '：黒い縁取りと白いハイライトがある');
+      ok(tall >= 20, '② ' + id + '：背の高さ ' + tall + ' 段');
+    }
+    png('210_ff6_compare.png', await B(pg, 'sheet'));
+  }
   png('200_chars_sheet.png', await A(pg, 'sheet'));
   png('201_chars_zoom.png', await A(pg, 'zoom', ['H', 'G', 'R01', 'R07', 'R12', 'R24'], 6));
   ok(fs.statSync(O + '200_chars_sheet.png').size > 20000, '② 新旧の一覧を書き出した（screenshots/200_chars_sheet.png）');
@@ -96,8 +109,8 @@ const fs = require('fs');
     const r = h ? await pg.evaluate(hid => window.__clockseed.quests.tapHouse(hid), h.hid) : {};
     await pg.waitForTimeout(250);
     const img = await pg.evaluate(() => { const e = document.querySelector('#questPanel .qface'); if (!e) return null; const r = e.getBoundingClientRect(); return { nw: e.naturalWidth, nh: e.naturalHeight, w: r.width, h: r.height, vis: r.width > 0 }; });
-    ok(r.ok && img && img.vis && img.nw === 36 && img.nh === 36, '④ 会話パネルに新しい顔グラ（36×36）', JSON.stringify(img));
-    ok(img && Math.round(img.w) === 72 && Math.round(img.h) === 72, '④ 表示は 2倍の 72px（旧 64px）', JSON.stringify(img));
+    ok(r.ok && img && img.vis && img.nw === 32 && img.nh === 32 && Math.round(img.w) === 96, '④ 会話パネルに顔グラ（32×32 を 96px で）', JSON.stringify(img));
+    ok(img && Math.round(img.w) === 96 && Math.round(img.h) === 96, '④ 表示は 3倍の 96px（旧 64px）', JSON.stringify(img));
     await pg.locator('#questPanel .box').screenshot({ path: O + '202_talk_face.png' }).catch(() => pg.screenshot({ path: O + '202_talk_face.png' }));
     await pg.evaluate(() => { for (const e of document.querySelectorAll('.overlay')) e.style.display = 'none'; });
   }
@@ -132,7 +145,7 @@ const fs = require('fs');
     await pg3.evaluate(() => { window.__mr = Math.random; Math.random = () => 0.99; });
     await pg3.evaluate(() => { [...document.querySelectorAll('#gachaBody .gbtns button')].find(x => x.textContent.includes('1回引く')).click(); });
     await pg3.evaluate(() => { Math.random = window.__mr; });
-    let info = null; for (let i = 0; i < 60; i++) { info = await H(pg3, 'gachaFx'); if (info.phase === 'wait') break; await pg3.waitForTimeout(150); }
+    let info = null, tries = 0; for (; tries < 200; tries++) { info = await H(pg3, "gachaFx"); if (info.phase === "wait") break; await pg3.waitForTimeout(150); } console.log("gacha gather polls", tries);
     await pg3.screenshot({ path: O + '206_gacha_crowd.png' });
     ok(info && info.phase === 'wait' && info.signs.n === 14, '⑤ ガチャの演出：14人が歩いて集まりきる（新しい姿・足もとは今までの位置）', info && info.phase);
     await pg3.context().close();

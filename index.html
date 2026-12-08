@@ -328,10 +328,10 @@
   .twbar{display:flex;align-items:center;gap:8px;margin:4px 0}.twbar span{flex:0 0 6.5em;font-weight:bold}.twbar i{flex:1 1 auto;height:12px;border:2px solid #5a3a22;border-radius:4px;background:#f3e6c8;position:relative;overflow:hidden}.twbar i u{position:absolute;inset:0 auto 0 0;background:#e0aa40}.twbar em{flex:0 0 auto;font-style:normal;min-width:5.5em;text-align:right}
   .twnext{margin:8px 0 4px;padding:6px 8px;border:2px dashed #b9a37f;border-radius:6px}.twnext .short{color:#b8321a;font-weight:bold}.twnext .okk{color:#3f8a4a;font-weight:bold}
   #twRepair{display:block;margin:8px auto 2px;min-width:12em}#twRepair:disabled{opacity:.45;cursor:default}
-  .qrow{display:flex;gap:10px;align-items:flex-start;margin:6px 0}.qface{width:72px;height:72px;image-rendering:pixelated;flex:0 0 auto;border:2px solid #5a3a22;background:#fff6e0;border-radius:4px}
+  .qrow{display:flex;gap:10px;align-items:flex-start;margin:6px 0}.qface{width:96px;height:96px;image-rendering:pixelated;flex:0 0 auto;border:2px solid #5a3a22;background:#fff6e0;border-radius:4px}
   .qtalk{background:#fff6e0;border:2px solid #5a3a22;border-radius:6px;padding:6px 10px;flex:1 1 auto}.qtalk b{display:block}.qtalk small{display:block;opacity:.7;font-size:11px}.qtalk p{margin:4px 0}
   .qgot{font-weight:bold;color:#3f6a2a}.qpick{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.qpick button{display:flex;align-items:center;gap:4px}
-  .qlog{display:flex;gap:8px;align-items:center;border-bottom:1px dashed #b9a37f;padding:6px 0}.qlog .qface{width:36px;height:36px}.qlog div{flex:1 1 auto}.qlog p{margin:2px 0}.qok{margin-left:6px;color:#3f8a4a;font-weight:bold}#roadHud[aria-pressed="true"],#moveHud[aria-pressed="true"],#fenceHud[aria-pressed="true"],#bridgeHud[aria-pressed="true"],#editHud[aria-pressed="true"]{background:#ffe9a8;box-shadow:inset 0 0 0 3px #e0a23a}#roadHud:disabled,#moveHud:disabled,#fenceHud:disabled,#bridgeHud:disabled,#editHud:disabled,#buildHud:disabled{opacity:.55}
+  .qlog{display:flex;gap:8px;align-items:center;border-bottom:1px dashed #b9a37f;padding:6px 0}.qlog .qface{width:32px;height:32px}.qlog div{flex:1 1 auto}.qlog p{margin:2px 0}.qok{margin-left:6px;color:#3f8a4a;font-weight:bold}#roadHud[aria-pressed="true"],#moveHud[aria-pressed="true"],#fenceHud[aria-pressed="true"],#bridgeHud[aria-pressed="true"],#editHud[aria-pressed="true"]{background:#ffe9a8;box-shadow:inset 0 0 0 3px #e0a23a}#roadHud:disabled,#moveHud:disabled,#fenceHud:disabled,#bridgeHud:disabled,#editHud:disabled,#buildHud:disabled{opacity:.55}
   /* 道づくりモード（拡張4）：上に帯を出し、畑・作物ボタンは操作できない見た目に */
   #roadBar,#moveBar,#fenceBar,#plantBar,#bridgeBar,#editBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--topH,86px) + 6px);z-index:30;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 16px);padding:6px 8px 6px 14px;background:#fff1c8;color:#5a3a22;box-shadow:0 0 0 3px #e0a23a,0 4px 10px #0006;border-radius:10px}
   #decorStoreList .drow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px dashed #c8b290}#decorStoreList .drow img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}#decorStoreList .drow .dn{flex:1;font-weight:bold}#decorStoreList .drow .dn small{display:block;font-weight:normal;font-size:11px;color:#7a5a3a}#decorStoreList .dcnt{font-weight:bold;white-space:nowrap}#decorStoreList .dempty{padding:14px 6px;text-align:center;color:#7a5a3a}#decorStorePanel .box{max-height:80vh;overflow:auto;max-width:520px;width:100%}#decorStoreList .drow .dn{text-align:left}
@@ -354,7 +354,7 @@
   .tmsg{font-size:13px;min-height:18px;margin-top:4px}.tmsg.ng{color:#b0402a}.tmsg.ok{color:#2f7d32;font-weight:bold}
   #tutBar{position:relative;z-index:40;display:flex;align-items:center;gap:10px;padding:6px 8px 6px 12px;
     max-width:min(640px,calc(100% - 24px));font-weight:bold;font-size:15px;background:#fff6e0;box-shadow:0 0 0 3px #ff9a5c}
-  #tutFace{width:28px;height:28px;image-rendering:pixelated;flex:0 0 auto;border:2px solid #5a3a22;background:#fff6e0;border-radius:4px}
+  #tutFace{width:32px;height:32px;image-rendering:pixelated;flex:0 0 auto;border:2px solid #5a3a22;background:#fff6e0;border-radius:4px}
   #guidePanel{z-index:60}#guidePanel .box{max-width:min(560px,calc(100vw - 24px))}#guidePanel .qtalk p{font-size:15px;line-height:1.5}
   #guidePanel .gnar{text-align:center;color:#7a5a30;font-size:13px;margin:4px 0}
   #opening{position:fixed;inset:0;z-index:95;background:#000;display:flex;align-items:center;justify-content:center}
@@ -6195,13 +6195,218 @@
     legs.push(leg('S', frame !== 1, frame !== 2));
     return head.concat(torso, legs).map(r => r.join(''));
   }
+  // Ver. 1.55（FF6 式の描き直し・試作3人）：町の姿 16×24（2.5〜3頭身・黒い縁取り・1色3段の陰影・2段の目＋白いハイライト）と顔グラ 32×32（左上からの光・4段の陰影）。1ドットずつ手で置いた絵
+  const ART_V2 = {
+    R01: {   // ハルじい：はげ頭のてかり・白いもみあげとひげ・金の丸めがね・茶色のベストに金の鎖・むらさきのズボン
+      pal: {K: '#17111c', w: '#ffffff', a: '#ffe1c2', b: '#f5b487', c: '#d27f5a', d: '#9c5136', x: '#dde1ef', y: '#a5abc8', v: '#676c92', z: '#ffd23c', Z: '#c4881c', p: '#d8944c', q: '#a0602a', r: '#5e3215', m: '#8a6fb8', n: '#5c4487', o: '#33245a'},
+      sprite: [
+        '.....KKKKKK.....',
+        '...KKawwbbbKK...',
+        '.KwxKabbbbcKxyK.',
+        '.KwxzzzbbzzzxyK.',
+        '.KxxzwKbbwKzyyK.',
+        '.KxyabKbcbKcyvK.',
+        '..KbwwwxxwxycK..',
+        '...KwwKrrKxyK...',
+        '...KxwwxxyyvK...',
+        '..KwpKxwxyKrxK..',
+        '..KwppwxyqqrxK..',
+        '..KxpzpwxqzqyK..',
+        '..KxpqzwxzqryK..',
+        '..KxppqzzqqryK..',
+        '..KbpqqqqqqrcK..',
+        '..KcKmmmnnoKdK..',
+        '...KKmmmnnoKK...',
+        '....KmmnKnnoK...',
+        '....KmnoKmnoK...',
+        '....KmnoKmnoK...',
+        '....KmnoKmnoK...',
+        '...KqqrKKqqrK...',
+        '...KrrrKKrrrK...',
+        '....KKK..KKK....',
+      ],
+      face: [
+        '................................',
+        '.............KKKKKK.............',
+        '...........KKaabbbbKK...........',
+        '..........KaaaaaabbbcK..........',
+        '.........KaaawaaabbbccK.........',
+        '........KaaawwaaabbbbccK........',
+        '....KKKKaaaaaaaaabbbbccdKKKK....',
+        '...KwxxxaaaaaaaaabbbbccdwxyyK...',
+        '..KwwxxbaaaaaaaabbbbcccddwyyvK..',
+        '..KwxwxaaaaaaaaabbbbcccddxxvyK..',
+        '..KxwwyaaaaxwwxbbbxwwxcddxxvvK..',
+        '.KxxwxyaaxzzzzzbbzzzzzyvdyxyvvK.',
+        '.KyxxyxbazzybbzzzzbcczzddxvyvvK.',
+        '.KvxxybbbzbKKKbZzbKKKcZdddvvvvK.',
+        '..KxyyabbzbwKbbZzcwKcdZdbbyvvK..',
+        '..KvyaabbzbqKbbZzcqKcdZdbbdvvK..',
+        '..KvvabcdzzbbbZZzzccdZZdbcdvvK..',
+        '...KvbcdcbzZZZZabzZZZZddcddvK...',
+        '....KKddcccccccabcdddddcddKK....',
+        '......KKcwwwwxxbbwwwxxydKK......',
+        '.......KwwwwxxyyxwyxxyyvK.......',
+        '.......KxxxxyyyvxxyyyvvvK.......',
+        '........KyyyvvvxwvvvvvvK........',
+        '.......KwxwwxwKrrKyxyvyvK.......',
+        '.......KwxwwxwwddxyyyvvvK.......',
+        '......KxxxwwyxxyxxvyyvvvvK......',
+        '......KxxyxxyxxyxyvyyvvvvK......',
+        '.......KxyxxyxxvyyvyvvvvK.......',
+        '......KpyvyyvyyvyyvvvvvvqK......',
+        '....KKpppvyzvyyzyvvvvvvqqqKK....',
+        '...KppppppvvzZZzvvvvvvpqqqqrK...',
+        '..KppppppppvvvvvvvvvvpqqqqqqrK..',
+      ],
+    },
+    G: {   // 案内役：はねた茶色の髪（つやの帯）・金の歯車の髪どめ・オレンジのマフラー・緑の服（子ども：頭8段＋体12段＝2.5頭身）
+      pal: {K: '#17111c', w: '#ffffff', a: '#ffe1c2', b: '#f5b487', c: '#d27f5a', d: '#9c5136', k: '#ffcf8a', h: '#d5873e', i: '#9a5524', j: '#5a2c12', z: '#ffd23c', s: '#ff9a30', t: '#e0621c', u: '#9a3410', G: '#8fdc4c', g: '#4fa632', E: '#2a6624'},
+      sprite: [
+        '................',
+        '................',
+        '................',
+        '................',
+        '....KhKKiK.K....',
+        '...KhkkhiiKzK...',
+        '..KhkkkhiiijzK..',
+        '..KhaabbbbcijK..',
+        '..KawKbbwKbcjK..',
+        '..KabKbbbKbcK...',
+        '...KabbbcbccK...',
+        '....KbbuucK.....',
+        '...KssttttuK....',
+        '..KGsGttuggEK...',
+        '..KGgGgggggEK...',
+        '..KbGggggggcK...',
+        '..KcKiiijjKcK...',
+        '...KKiijjjKK....',
+        '....KiiKijK.....',
+        '....KbcKbcK.....',
+        '....KbcKbcK.....',
+        '...KjjjKjjjK....',
+        '...KjjjKjjjK....',
+        '....KKK.KKK.....',
+      ],
+      face: [
+        '...........KK...KijK............',
+        '..........KhiK.KiijK............',
+        '.........KhihKKiijiiK...........',
+        '........KhihhihhiiijKK.......K..',
+        '.........KhhhihhihhhhiK...KKKiK.',
+        '.KKK....KhhhihhihhihhiiK.KijiK..',
+        'KijiKKKKihhihkkhkkkkihhiKijiiK..',
+        '.KjiijhhihhkkhihhihhhkzszhjiiK..',
+        '.KiijhhihkhhhihhihhihhsKsihiK...',
+        '..KjKhihkihhihhihhihhizszhhK....',
+        '...KKihhihhihhihhihhihhihhiK....',
+        '....KihhihhihhiahihhihhihhK.....',
+        '.....KhihaahhiaaahhihabhhiK.....',
+        '.....KihaaaaiaaaaaihaabbihK.....',
+        '.....KihaaaaaaaaaaaaaabbjhK.....',
+        '.....KhhaaaaaaaaaaaaabbbjjK.....',
+        '.....KiabaaKKKaaaaKKKbbabjK.....',
+        '.....KaaaaKhwKaaaahwKKbabcK.....',
+        '.....KaabaahKKaaaahKKabbbcK.....',
+        '.....KbbcaahhhaaaahhhabbccK.....',
+        '......KccaaaaaaabbbbbbcccK......',
+        '.......KKccaaaabcbbbbcccK.......',
+        '........KbaaabbacbbbcccK........',
+        '.........KbbbbKttKccccK.........',
+        '..........KbbbbuuccccK..........',
+        '.........KKKscccccctKKK.........',
+        '.......KKstssstsssttttuKK.......',
+        '......KtssstssstsstuttuuuK......',
+        '......KstssstsssutttuuuuuK......',
+        '.....KKttutttutttutuuustuKK.....',
+        '....KGGGGtutttuuuuuuuutuggEK....',
+        '...KGGGGGGGGuuuuuuuuGgugggEEK...',
+      ],
+    },
+    H: {   // 町長：紺の帽子と金のバッジ・茶色の髪・赤いスカーフ・茶色の上着に金のボタン・紺のズボン
+      pal: {K: '#17111c', w: '#ffffff', a: '#ffe1c2', b: '#f5b487', c: '#d27f5a', d: '#9c5136', e: '#5c86ec', f: '#3450bc', g: '#1f2a72', h: '#c88550', i: '#8c5428', j: '#4c2812', s: '#ff6a50', t: '#d82c28', u: '#86161e', z: '#ffd23c'},
+      sprite: [
+        '.....KKKKKK.....',
+        '....KeezffgK....',
+        '...KeffzzffgK...',
+        '..KggggggggggK..',
+        '..KhhiabbcijjK..',
+        '..KhawKbwKbcjK..',
+        '..KiabKbbKccjK..',
+        '...KabbbcbccK...',
+        '....KbbuucdK....',
+        '...KsstttttuK...',
+        '..KhstttttuujK..',
+        '..KhhiitziijjK..',
+        '..KhhiiiziijjK..',
+        '..KhhiiiziijjK..',
+        '..KbhiiiiiijcK..',
+        '..KcKeeffffKdK..',
+        '...KKeeffggKK...',
+        '....KeefKfggK...',
+        '....KefgKefgK...',
+        '....KefgKefgK...',
+        '....KefgKefgK...',
+        '...KiijKKiijK...',
+        '...KjjjKKjjjK...',
+        '....KKK..KKK....',
+      ],
+      face: [
+        '................................',
+        '...........KKKKKKKKKK...........',
+        '..........KeeeeeeeeffK..........',
+        '........KKeeeeeeeeeeffKK........',
+        '.......KeeeeeeeeeeeefffgK.......',
+        '.......KeeeeeeezzeeffffgK.......',
+        '......KeeeeeeeezheeffffggK......',
+        '.....KeeeeeeeeeeeefffffgggK.....',
+        '.....KeeeeeeeeeeeffffffgggK.....',
+        '.....KeeeeeeeeeeffffffggggK.....',
+        '....KKeeeeeeeeeffffffgggggKK....',
+        '...KffffffffffffffffffffffffK...',
+        '....KggggggggggggggggggggggK....',
+        '....KihhaiaaaijiijiabiichijK....',
+        '....KhhaaajjjjjaajjjjjbcdijK....',
+        '....KhaaajjaaaaaaabbbjjcbcjK....',
+        '....KiaacaKKKKKaaKKKKKcbbcjK....',
+        '....KjabcaaiwKaacaiwKacbcdjK....',
+        '....KibcdaaiKKabcaiKKaccddjK....',
+        '.....KddaaaiiibbcbiiiccdddK.....',
+        '.....KjjbaaabbbacccccccdjjK.....',
+        '......KKKbbbbbbddccccdccKK......',
+        '........KcbbbKbcccKcdddK........',
+        '.........KccccKttKcdddK.........',
+        '..........KccccccddddK..........',
+        '.........KKKbddccdddKKK.........',
+        '.......KKstssstsssttttuKK.......',
+        '......KsstssstssststtutuuK......',
+        '.....KKstssstsssttttutuuuKK.....',
+        '....KhhussstsstutttuuuuuuiiK....',
+        '...KhhhtttutttutttuuuuuuuiijK...',
+        '..KhhhhhhuuuuuuuuuuuuuuiiiiijK..',
+      ],
+    },
+  };
+  const isV2 = id => !!ART_V2[id];
+  // 町の姿（新）：歩きは片足の靴を1段上げる（もう片方は足もとのまま＝アンカーは動かない）。横を向くときは白いハイライトを消し、黒目を向く側へ
+  function v2Rows(id, look, frame) {
+    const a = ART_V2[id], g = a.sprite.map(r => [...r]), H = g.length, skin = 'abc';
+    if (frame) { const x0 = frame === 1 ? 0 : 8, x1 = x0 + 8, top = H - 8; for (let x = x0; x < x1; x++) { for (let y = top; y < H - 1; y++) g[y][x] = g[y + 1][x]; g[H - 1][x] = '.'; } }
+    if (look) for (let y = 0; y < 12; y++) for (let x = 0; x < 15; x++) if (g[y][x] === 'w' && g[y][x + 1] === 'K' && g[y + 1][x + 1] === 'K' && skin.includes(g[y + 1][x])) {
+      const sk = g[y + 1][x]; if (look < 0) { g[y][x] = g[y + 1][x] = 'K'; g[y][x + 1] = g[y + 1][x + 1] = sk; } else g[y][x] = sk;
+    }
+    return g.map(r => r.map(ch => a.pal[ch] || null));
+  }
   const CHAR_CACHE = {};
   function charSprite(id, look = 0, frame = 0) {        // { cv, ax, ay }：(x, y) に描くと、靴の段が y−1・体の中心が x
     const key = id + ':' + look + ':' + frame; if (CHAR_CACHE[key]) return CHAR_CACHE[key];
-    const cv = gridCanvas(outlineGrid(shadeGrid(gridOf(bodyRows(id, look, frame)), 1)));
+    const cv = isV2(id) ? gridCanvas(v2Rows(id, look, frame)) : gridCanvas(outlineGrid(shadeGrid(gridOf(bodyRows(id, look, frame)), 1)));
     return (CHAR_CACHE[key] = { cv, ax: 8, ay: cv.height - 1 });
   }
-  const faceArt = id => CHAR_CACHE['face:' + id] || (CHAR_CACHE['face:' + id] = bakeFace(id));
+  // 顔グラは 32×32 にそろえる（新：手で置いた絵／まだ描き直していない人：前の絵の外枠2ドットを落として 32×32。台詞パネルで3倍＝96px）
+  function faceV2(id) { const a = ART_V2[id]; return gridCanvas(a.face.map(r => [...r].map(ch => a.pal[ch] || null))); }
+  function crop32(cv) { const o = document.createElement('canvas'); o.width = o.height = 32; o.getContext('2d').drawImage(cv, -2, -2); return o; }
+  const faceArt = id => CHAR_CACHE['face:' + id] || (CHAR_CACHE['face:' + id] = isV2(id) ? faceV2(id) : crop32(bakeFace(id)));
   // 町の姿を描く（dir：−1 左・0 前・1 右／frame：0 立ち・1・2 歩き／k：描く倍率。2倍に拡大した場面の中で等倍に描くときは 0.5）
   function drawChar(c, id, x, y, dir = 0, frame = 0, k = 1) {
     const s = charSprite(id, dir < 0 ? -1 : dir > 0 ? 1 : 0, frame);
@@ -12279,7 +12484,8 @@
       crowd: k => crowdId(k),
       bakeMs: () => { const t1 = performance.now(); for (const id of CHAR_IDS) { delete CHAR_CACHE['face:' + id]; faceArt(id); } const faces = performance.now() - t1; const t0 = performance.now(); let n = 0; for (const id of CHAR_IDS) for (const d of [-1, 0, 1]) for (const f of [0, 1, 2]) { delete CHAR_CACHE[id + ':' + d + ':' + f]; charSprite(id, d, f); n++; } return { faces, sprites: performance.now() - t0, n }; },
       info: id => { const f = faceArt(id), fr = [0, 1, 2].map(k => charSprite(id, 0, k)), opaque = cv => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n; };
-        return { name: charName(id), face: [f.width, f.height], faceOpaque: opaque(f), faceIsNew: SPR['face_' + id] === f, sprite: fr.map(s => [s.cv.width, s.cv.height]), spriteOpaque: fr.map(s => opaque(s.cv)), ax: fr[0].ax, ay: fr[0].ay, kid: CHAR_KID.has(id) }; },
+        const tall = cv => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let y0 = -1, y1 = -1; for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) if (d[(y * cv.width + x) * 4 + 3]) { if (y0 < 0) y0 = y; y1 = y; } return y1 - y0 + 1; };
+        return { name: charName(id), face: [f.width, f.height], faceOpaque: opaque(f), faceIsNew: SPR['face_' + id] === f, sprite: fr.map(s => [s.cv.width, s.cv.height]), spriteOpaque: fr.map(s => opaque(s.cv)), tall: tall(fr[0].cv), ax: fr[0].ax, ay: fr[0].ay, kid: CHAR_KID.has(id), v2: isV2(id) }; },
       foot: (id, dir = 0, frame = 0, old = false) => {   // (30,50) に描いて、色のある画素の範囲と、靴の段を返す（old：1.53 の絵。靴の段＝いちばん下の段）
         const cv = document.createElement('canvas'); cv.width = 60; cv.height = 70; const c = cv.getContext('2d');
         if (old) { if (id === 'H') drawHeroV1(c, 30, 50, dir, 0); else if (id === 'G') drawBuddyV1(c, 30, 50, dir, 0, 0); else { const sp = SPR['d_folk' + id[1]]; c.drawImage(sp, 30 - 2, 50 - sp.height); } }   // 町の人の旧：鐘の集まりと同じ置き方
@@ -12287,7 +12493,8 @@
         const d = c.getImageData(0, 0, 60, 70).data; let x0 = 99, x1 = -1, y0 = 99, y1 = -1;
         for (let y = 0; y < 70; y++) for (let x = 0; x < 60; x++) if (d[(y * 60 + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
         const shoe = PAL.S, row = y => { for (let x = 0; x < 60; x++) { const i = (y * 60 + x) * 4; if (d[i + 3] && '#' + [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('') === shoe) return true; } return false; };
-        let shoeRow = -1; if (old) shoeRow = y1; else for (let y = 69; y >= 0; y--) if (row(y)) { shoeRow = y; break; }
+        const v2row = y => { for (let x = 0; x < 60; x++) { const i = (y * 60 + x) * 4; if (d[i + 3] && (d[i] + d[i + 1] + d[i + 2]) > 120) return true; } return false; };   // 新：黒い縁取りでない色のいちばん下の段＝靴
+        let shoeRow = -1; if (old) shoeRow = y1; else for (let y = 69; y >= 0; y--) if (isV2(id) ? v2row(y) : row(y)) { shoeRow = y; break; }
         return { x0, x1, y0, y1, shoeRow };
       },
       zoom: (ids, k = 6) => {   // 拡大の確認用：顔グラ（k/2倍）と町の姿（k倍・立ち／歩き2枚）を草地の上に
@@ -12316,6 +12523,32 @@
         return cv.toDataURL();
       },
     },
+    // Ver. 1.55 FF6 式の試作：新旧の比較（旧＝1.54 までの 16×16・1.55 第1案＝自動の作り直し・新＝手で置いた FF6 式）。顔は 32×32 を3倍、町の姿は4倍と等倍
+    charArtV2: { ids: () => Object.keys(ART_V2), info: id => { const a = ART_V2[id], cols = new Set(); for (const g of [a.sprite, a.face]) for (const r of g) for (const ch of r) if (ch !== '.') cols.add(ch);
+        const used = g => { const u = new Set(); for (const r of g) for (const ch of r) if (ch !== '.') u.add(a.pal[ch]); return [...u]; };
+        const rowsOf = g => g.map((r, y) => [...r].some(ch => ch !== '.') ? y : -1).filter(y => y >= 0);
+        return { sprite: [a.sprite[0].length, a.sprite.length], face: [a.face[0].length, a.face.length], spriteColors: used(a.sprite), faceColors: used(a.face), spriteRows: rowsOf(a.sprite), pal: a.pal }; },
+      sheet: () => {
+        const ids = ['R01', 'G', 'H'], RH = 250, cv = document.createElement('canvas'); cv.width = 1400; cv.height = 60 + ids.length * RH;
+        const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.fillStyle = '#fff6e0'; c.fillRect(0, 0, cv.width, cv.height);
+        c.fillStyle = '#5a3a22'; c.font = 'bold 13px sans-serif';
+        [['顔 旧', '16×16 ×6', 110], ['顔 1.55第1案', '36×36 ×3', 230], ['顔 新 FF6式', '32×32 ×3', 360], ['町の姿 旧', '×4', 480], ['町 1.55第1案', '×4', 590], ['町の姿 新 FF6式 16×24 ×4', '立ち・歩き・歩き・左向き・右向き', 700], ['等倍・2倍', '', 1292]].forEach(([t, u, x]) => { c.fillText(t, x, 20); c.fillText(u, x, 38); });
+        ids.forEach((id, i) => {
+          const oy = 50 + i * RH; c.fillStyle = i % 2 ? '#f6ead0' : '#fff6e0'; c.fillRect(0, oy, cv.width, RH);
+          c.fillStyle = '#5a3a22'; c.font = 'bold 15px sans-serif'; c.fillText(charName(id), 10, oy + 30); c.fillText(id, 10, oy + 52);
+          c.drawImage(buildSprite(charSrc(id)), 110, oy + 20, 96, 96);
+          c.drawImage(bakeFace(id), 230, oy + 20, 108, 108);
+          c.drawImage(faceV2(id), 360, oy + 20, 96, 96);
+          const grass = (x, w) => { c.fillStyle = '#7fb04a'; c.fillRect(x, oy + 8, w, RH - 16); };
+          grass(480, 100); const tmp = document.createElement('canvas'); tmp.width = 24; tmp.height = 28; const tc = tmp.getContext('2d');
+          if (id === 'H') drawHeroV1(tc, 12, 26, 0, 0); else if (id === 'G') drawBuddyV1(tc, 12, 26, 0, 0, 0); else { tc.fillStyle = '#5a3a22'; tc.font = '7px sans-serif'; tc.fillText('なし', 4, 16); }
+          c.drawImage(tmp, 482, oy + 110, 96, 112);
+          grass(590, 100); const v1 = gridCanvas(outlineGrid(shadeGrid(gridOf(bodyRows(id, 0, 0)), 1))); c.drawImage(v1, 594, oy + 222 - v1.height * 4, v1.width * 4, v1.height * 4);
+          grass(700, 580); [[0, 0], [0, 1], [0, 2], [-1, 0], [1, 0]].forEach(([d, f], j) => { const sp = charSprite(id, d, f); c.drawImage(sp.cv, 710 + j * 112, oy + 222 - sp.cv.height * 4 + 4, sp.cv.width * 4, sp.cv.height * 4); });
+          grass(1290, 100); [0, 1, 2].forEach(f => { const sp = charSprite(id, 0, f); c.drawImage(sp.cv, 1296 + f * 22, oy + 120); c.drawImage(sp.cv, 1296 + f * 32, oy + 160, 32, 48); });
+        });
+        return cv.toDataURL();
+      } },
     matShop: { info: () => ({ prices: Object.assign({}, MAT_SHOP), keys: MAT_KEYS.slice(), lv: MAT_SHOP_LV, open: Object.fromEntries(MAT_KEYS.map(k => [k, matShopOpen(k)])), made: Object.fromEntries(MAT_KEYS.map(k => [k, madeOf(k)])), have: Object.fromEntries(MAT_KEYS.map(k => [k, state.storage[k] || 0])) }), buy: (k, n) => buyMaterial(k, n), open: () => openMatShop(), donate: k => donateItem(k) },   // Ver. 1.54
     guideMap: () => ({ on: followOn(), hero: { x: hero.x, y: hero.y, tx: hero.tx, ty: hero.ty, moving: hero.moving, dir: hero.dir }, buddy: { x: buddy.x, y: buddy.y, moving: buddy.moving, dir: buddy.dir }, gap: FOLLOW_GAP,
       dist: Math.hypot(hero.x - buddy.x, hero.y - buddy.y), heroScr: scr(hero.x, hero.y), buddyScr: scr(buddy.x, buddy.y) }),

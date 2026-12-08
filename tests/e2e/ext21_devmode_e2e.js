@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
     pg.on('dialog', async d => { await d.accept(pinAnswer); });
     await pg.goto(url); await pg.waitForTimeout(400);
     const s = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
-    s.tutorial.done = true; s.tutorial.step = 10; s.gold = 99999; s.townExp = 870;
+    s.tutorial.done = true; s.tutorial.step = 10; s.gold = 99999; s.townExp = 870; s.guide = { met: true, opening: true, seen: 10, build: 2, r01: false }; 
     if (mutate) mutate(s);
     await pg.evaluate((sv) => { localStorage.setItem('clockseed.save', sv); }, JSON.stringify(s));
     await pg.goto(url); await pg.waitForTimeout(600);

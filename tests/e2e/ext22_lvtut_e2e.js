@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
     return pg;
   }
   let FRESH; { const pg = await boot(null); FRESH = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save'))); await pg.context().close(); }
-  function save(lv, exp) { const s = clone(FRESH), T = Date.now(); s.tutorial.done = true; s.tutorial.step = 10; s.townExp = exp; s.seenAt = T; for (const k of BK) s.buildings[k] = lv >= 3 ? { startedAt: T - 9e6, builtAt: T - 8e6, job: null, lv: 1 } : null; return s; }
+  function save(lv, exp) { const s = clone(FRESH), T = Date.now(); s.guide = { met: true, opening: true, seen: 10, build: 2, r01: false }; s.tutorial.done = true; s.tutorial.step = 10; s.townExp = exp; s.seenAt = T; for (const k of BK) s.buildings[k] = lv >= 3 ? { startedAt: T - 9e6, builtAt: T - 8e6, job: null, lv: 1 } : null; return s; }
   async function levelUpTo(lv) {
     const pg = await boot(save(lv - 1, LV[lv - 1] - 5));
     await pg.locator('#titleScreen').click({ position: { x: 30, y: 200 } }); await pg.waitForTimeout(200);

@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
     return pg;
   }
   let FRESH; { const pg = await boot(null); FRESH = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save'))); await pg.context().close(); }
-  function saveAt(lv, done) { const s = clone(FRESH); s.townExp = LV[lv - 1]; if (done) { s.tutorial.done = true; s.tutorial.step = 10; } return s; }
+  function saveAt(lv, done) { const s = clone(FRESH); s.townExp = LV[lv - 1]; s.guide = { met: true, opening: true, seen: 10, build: 2, r01: false };  if (done) { s.tutorial.done = true; s.tutorial.step = 10; } return s; }
   const rows = pg => pg.$$eval('#lvList li', L => L.map(li => ({ ck: li.querySelector('.ck').textContent, name: li.querySelector('.cwrap span').textContent, desc: (li.querySelector('.cdesc') || {}).textContent || null })));
   const ctap = pg => pg.evaluate(() => document.querySelector('#lvPanel .ctap').textContent);
 

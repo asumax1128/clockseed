@@ -49,7 +49,7 @@ const fs = require('fs');
     ok(s.saveVersion === 26, '① セーブは v26 のまま', s.saveVersion);
     ok(s.guide && s.guide.met === false && s.guide.build === 0, '① 新しい欄 guide（初期値）', JSON.stringify(s.guide));
     const g = await G(pg);
-    ok(g.name && g.name.length > 0 && g.story === true, '① 案内役の名前は定数1か所（仮名）', g.name);
+    ok(g.name === 'カナタ' && g.story === true, '① 案内役の名前は定数1か所（カナタ）', g.name);
     await pg.context().close();
     // guide の無い旧セーブ（v26）は初期値で読める
     const pg2 = await boot(URL, s => { delete s.guide; s.tutorial.done = true; s.tutorial.step = 10; s.townExp = LV[2]; });

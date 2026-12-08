@@ -2549,8 +2549,8 @@
   // 段階9：起動時のタイトル画面と、節目のパネル（町のレベルアップ・チュートリアル完了）。
   // ?debug=1&intro=0 のときだけ出さない（段階8までの通しテストの流れのまま。祝祭の演出そのもの〈鐘・紙吹雪・町の人〉は出す）
   const INTRO = !(DEBUG && new URLSearchParams(location.search).get('intro') === '0');
-  // Ver. 1.53：案内役（時計職人ハルの孫）。名前は未定のため、ここ1か所の仮名で実装（報告書に候補）
-  const GUIDE_NAME = 'トキオ';
+  // Ver. 1.53：案内役（時計職人ハルの孫）。名前はここ1か所（カナタに決定）
+  const GUIDE_NAME = 'カナタ';
   // Ver. 1.53：物語の演出（オープニング・案内役の会話・ついて歩く姿）。ふだんは INTRO と同じ。intro=0 の検品でも ?guide=1 で出せる
   const STORY = INTRO || (DEBUG && new URLSearchParams(location.search).get('guide') === '1');
   let titleUp = INTRO;                                   // タイトル画面を出しているあいだ true（BGM はタップで始めたときに鳴らす）

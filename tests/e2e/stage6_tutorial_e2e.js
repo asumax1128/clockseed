@@ -90,6 +90,9 @@ log('[migrate v11] version',s.saveVersion,'| tutorial',JSON.stringify({done:s.tu
 // ===== 4. ?debug=1 なしでは デバッグAPI と ?fast が効かない =====
 for(const q of ['','?fast=10','?debug=0&fast=10','?debug=1&fast=10']){
   await fresh(q);if(await pg.isVisible('#titleScreen')){await pg.locator('#titleScreen').click({position:{x:30,y:200}});await pg.waitForTimeout(150);}   // 段階9：デバッグなしではタイトル画面が出る → タップで始める
+  // Ver. 1.53：新しい町はオープニング → 案内役との出会い → 最初のおねがい。オープニングはスキップし、会話は閉じて進める
+  if(await pg.isVisible('#opening')){await pg.locator('#opSkip').click();await pg.waitForTimeout(150);}
+  for(let k=0;k<20;k++){const bt=await pg.$('#guidePanel #gBtns button');if(!bt||!(await pg.isVisible('#guidePanel'))){if(k>3)break;await pg.waitForTimeout(300);continue;}await bt.click();await pg.waitForTimeout(250);}
   const api=await pg.evaluate(()=>typeof window.__clockseed);
   await pg.locator('#palette [data-crop="wheat"]').click();
   const box=await pg.evaluate(()=>{const c=document.getElementById('world').getBoundingClientRect();return {w:c.width,h:c.height};});

@@ -30,7 +30,7 @@ const BK=['mill','kitchen','bakery','ranch','dairy','jam','restaurant','cake'];
 let FRESH;{const pg=await boot(1180,820,null,{url:URL+'&intro=0'});FRESH=await st(pg);await pg.context().close();}
 const LV=[0,40,180,520,870,1550,2160,2770,3410,4100,4540,4910,5250,5630,6060,7470];   // Ver. 1.52 の閾値（祭りは Lv16）
 const FESTLV=16;
-function save(lv,{exp,tut=true}={}){const s=clone(FRESH),T=Date.now();if(tut){s.tutorial.done=true;s.tutorial.step=10;}s.townExp=exp!==undefined?exp:LV[lv-1];s.seenAt=T;
+function save(lv,{exp,tut=true}={}){const s=clone(FRESH),T=Date.now();s.guide={met:true,opening:true,seen:10,build:2,r01:false};if(tut){s.tutorial.done=true;s.tutorial.step=10;}s.townExp=exp!==undefined?exp:LV[lv-1];s.seenAt=T;
   for(const k of BK)s.buildings[k]=lv>=3?{startedAt:T-9e6,builtAt:T-8e6,job:null,lv:1}:null;return s;}
 // 画面に出ている文字・題名・説明の属性に旧題が無いか
 const oldTitleHits=pg=>pg.evaluate(()=>{const hits=[];if(document.title.includes('ときの種'))hits.push('document.title');
@@ -217,10 +217,15 @@ log('--- チュートリアル：タイトル画面から通し ---');
   const pg=await boot(1180,820,null,{url:URL+'&fast=4'});
   const tut=()=>H(pg,'tutorial');
   async function gfxSkip(){for(let k=0;k<30&&(await H(pg,'gachaFx')).active;k++){await pg.mouse.click(10,400);await pg.waitForTimeout(60);}}
-  async function closeCeleb(){for(const id of ['lvPanel','tutDonePanel'])if(await pg.isVisible('#'+id)){await pg.locator('#'+id).click({position:{x:10,y:10}});await pg.waitForTimeout(120);}}
+  // Ver. 1.53：新しい町はオープニング → 案内役との出会い → おねがいの会話。オープニングはスキップ、会話は「まかせて」などで閉じる
+  async function story(){if(await pg.isVisible('#opening')){await pg.locator('#opSkip').click();await pg.waitForTimeout(200);}
+    for(let k=0;k<20;k++){if(await pg.isVisible('#guidePanel')){await pg.locator('#guidePanel #gBtns button').first().click();await pg.waitForTimeout(200);continue;}
+      const g=await H(pg,'guide'),t=await H(pg,'tutorial');if(g.st.met&&(t.done||g.st.seen>=t.step))break;
+      if(await pg.evaluate(()=>[...document.querySelectorAll('.overlay')].some(e=>e.style.display==='flex')))break;await pg.waitForTimeout(200);}}
+  async function closeCeleb(){for(const id of ['lvPanel','tutDonePanel'])if(await pg.isVisible('#'+id)){await pg.locator('#'+id).click({position:{x:10,y:10}});await pg.waitForTimeout(120);}await story();}
   async function closeOver(sel){for(const id of ['ordersPanel','facPanel','drillPanel','gachaPanel','skipPanel'])if(await pg.isVisible('#'+id)){const inside=sel?await pg.evaluate(([id,sel])=>{const e=document.querySelector(sel);return !!(e&&e.closest('#'+id));},[id,sel]):false;if(!inside){await pg.locator('#'+id+' .panelhd button').click();await pg.waitForTimeout(120);}}}
   async function follow(){await closeCeleb();if(await pg.evaluate(()=>{const R=window.__clockseed.reloc,sel=R.sel();if(!R.mode()||!sel||sel.id!=='mill')return false;const h=R.home().mill;R.place(h.tx,h.ty);return true;})){await pg.waitForTimeout(400);return;}   // Ver. 1.45：チュートリアルでも製粉所は場所を選んで置く
-    const t=await tut();await closeOver(t.dom||null);if(t.dom){const inner=pg.locator(t.dom+' button').first();if(await inner.count())await inner.click();else await pg.locator(t.dom).first().click();}
+    await closeOver((await tut()).dom||null);await story();const t=await tut();if(t.dom){const inner=pg.locator(t.dom+' button').first();if(await inner.count())await inner.click();else await pg.locator(t.dom).first().click();}
     else if(t.world){if(/製粉所/.test(t.text)){const f=await H(pg,'facCenter','mill');await pg.mouse.click(f.x,f.y);}else if(/時計塔|ドリル5問|ガチャ/.test(t.text)){const f=await H(pg,'towerCenter');await pg.mouse.click(f.x,f.y);}else await pg.mouse.click(t.world.x,t.world.y+14);}
     await pg.waitForTimeout(250);await gfxSkip();}
   async function answer5(){for(let k=0;k<5;k++){const i=await H(pg,'drillAnswerIndex');await pg.locator('.choice').nth(i).click();await pg.waitForTimeout(1000);await pg.waitForFunction(()=>document.querySelector('.dres')||document.querySelector('.choice:not([disabled])'),null,{timeout:5000});}}

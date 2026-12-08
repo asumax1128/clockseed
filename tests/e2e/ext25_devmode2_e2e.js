@@ -18,6 +18,7 @@ const { chromium } = require('playwright');
     await pg.goto(url); await pg.waitForTimeout(400);
     const s = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
     s.tutorial.done = true; s.tutorial.step = 10; s.gold = 500; s.townExp = 870;
+    s.guide = { met: true, opening: true, seen: 10, build: 2, r01: false };   // Ver. 1.53：案内役とはもう会った町（出会い・建設のおねがいの会話を出さない）
     if (mutate) mutate(s);
     await pg.evaluate((sv) => { localStorage.setItem('clockseed.save', sv); }, JSON.stringify(s));
     await pg.goto(url); await pg.waitForTimeout(600);
@@ -29,7 +30,7 @@ const { chromium } = require('playwright');
   const getSave = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
 
   let [ctx, pg] = await boot();
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.52', '① タイトルは Ver. 1.44');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.53', '① タイトルは Ver. 1.44');
   await tapVer5(pg);
   ok(await H(pg, 'devUnlocked'), '② 合言葉で解錠される');
   await startGame(pg);

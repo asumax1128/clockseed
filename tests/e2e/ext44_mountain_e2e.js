@@ -41,7 +41,7 @@ const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])
   const H = (pg, f, ...a) => pg.evaluate(([f, a]) => window.__clockseed[f](...a), [f, a]);
   const M = pg => H(pg, 'mtn');
   const st = pg => pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
-  const LV25 = s => { s.townExp = 99999999; s.gold = 500000; };
+  const LV25 = s => { s.townExp = 99999999; s.gold = 500000; s.guide = { met: true, opening: true, seen: 10, build: 2, r01: false }; };   // Ver. 1.53：案内役とは会った町
   const look = async (pg, wx, wy, z = 1.6) => { await H(pg, 'camSet', wx, wy, z); await pg.waitForTimeout(250); };
   const tapW = async (pg, wx, wy) => { const p = await H(pg, 'worldToScreen', wx, wy); await pg.mouse.click(p.x, p.y); await pg.waitForTimeout(250); await okPend(pg); };
   const toast = pg=>pg.evaluate(()=>{const l=window.__clockseed.pend.log(),t=document.getElementById('toast');return (l.length?l[l.length-1].m:'')+'｜'+(t.style.display!=='none'?t.textContent:'');});
@@ -49,7 +49,7 @@ const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])
   // ===== ① 版とセーブ =====
   {
     const pg = await boot(11, null, { title: true });
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.52', '① タイトルは Ver. 1.47');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.53', '① タイトルは Ver. 1.47');
     const s = await st(pg);
     ok(s.saveVersion === 26 && s.terrainV === 3 && s.mtn && s.mtn.stage === 0 && s.mtn.until === 0, '① 新しい町はセーブ v25・terrainV=3・mtn = { stage: 0, until: 0 }', JSON.stringify([s.saveVersion, s.terrainV, s.mtn]));
     await pg.context().close();

@@ -21,7 +21,7 @@ const st=pg=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')))
 const clone=x=>JSON.parse(JSON.stringify(x));
 const BK=['mill','kitchen','bakery','ranch','dairy','jam','restaurant','cake'];
 let pg0=await boot(1180,820,null);const FRESH=await st(pg0);await pg0.context().close();
-const LV=[0,30,120,300,600,1100,1800,2800];
+const LV=[0,40,180,520,870,1550,2160,2770];
 function save(lv,{boy=false,bell=false}={}){const s=clone(FRESH),T=Date.now();s.tutorial.done=true;s.tutorial.step=10;s.townExp=LV[lv-1];s.seenAt=T;
   for(const k of BK)if(lv>=2)s.buildings[k]=lv>=3?{startedAt:T-9e6,builtAt:T-8e6,job:null,lv:1}:null;
   if(boy){s.gacha.items.hp04=1;s.gacha.dex.hp04=1;}if(bell){s.gacha.items.dc08=1;s.gacha.dex.dc08=1;}return s;}

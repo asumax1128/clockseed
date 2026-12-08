@@ -52,13 +52,13 @@ const { chromium } = require('playwright');
   {
     const pg = await boot('4');
     const ver = await pg.evaluate(() => document.querySelector('.tver').textContent), s = await st(pg);
-    ok(ver === 'Ver. 1.51' && s.saveVersion === 26, '① Ver. 1.46・セーブ v25', ver, s.saveVersion);
+    ok(ver === 'Ver. 1.52' && s.saveVersion === 26, '① Ver. 1.46・セーブ v25', ver, s.saveVersion);
     await pg.context().close();
   }
 
   // ===== ② 植樹 ＋ ⑤ 帯 ＋ ⑥ 苗木 =====
   {
-    const pg = await boot('4', rich(1100, s => { s.sapStock = { toak: 1 }; }));
+    const pg = await boot('4', rich(1550, s => { s.sapStock = { toak: 1 }; }));
     await H(pg, 'forest.setPlant', 'toak'); await pg.waitForTimeout(200);
     let bar = await H(pg, 'pend.bar', 'plant');
     ok(!(await toastShown(pg)) && /なぞって/.test(bar.msg), '⑤ 植樹モードの入場文は帯に出る（toast なし）', bar.msg);
@@ -87,7 +87,7 @@ const { chromium } = require('playwright');
     await H(pg, 'forest.endPlant');
     // 足りない：ゴールド 150G で4マスなぞる → 1本ぶんだけ仮置き、理由は帯（toast なし）
     await pg.context().close();
-    const pg2 = await boot('4', rich(1100, s => { s.gold = 150; s.sapStock = {}; }));
+    const pg2 = await boot('4', rich(1550, s => { s.gold = 150; s.sapStock = {}; }));
     await H(pg2, 'forest.setPlant', 'toak'); await pg2.waitForTimeout(150);
     const r4 = await findRow(pg2, 'plant', 4);
     await drag(pg2, r4);
@@ -99,7 +99,7 @@ const { chromium } = require('playwright');
 
   // ===== ② 確定の瞬間の扱い（置けなくなったマスは除く／足りなくなったら全部やめる） =====
   {
-    const pg = await boot('4', rich(1100, s => { s.sapStock = {}; s.storage = Object.assign({}, s.storage, { wood: 5 }); }));
+    const pg = await boot('4', rich(1550, s => { s.sapStock = {}; s.storage = Object.assign({}, s.storage, { wood: 5 }); }));
     await H(pg, 'forest.setPlant', 'toak'); await pg.waitForTimeout(150);
     const row = await findRow(pg, 'plant', 3), s0 = await st(pg);
     await drag(pg, row);
@@ -117,7 +117,7 @@ const { chromium } = require('playwright');
 
   // ===== ③ 道 =====
   {
-    const pg = await boot('4', rich(1100));
+    const pg = await boot('4', rich(1550));
     await H(pg, 'road.set', true); await pg.waitForTimeout(200);
     let bar = await H(pg, 'pend.bar', 'road');
     ok(!(await toastShown(pg)) && /なぞって/.test(bar.msg), '⑤ 道づくりの入場文は帯に出る', bar.msg);
@@ -163,7 +163,7 @@ const { chromium } = require('playwright');
 
   // ===== ④ 柵 =====
   {
-    const pg = await boot('4', rich(1100, s => { s.storage = Object.assign({}, s.storage, { wood: 10 }); }));
+    const pg = await boot('4', rich(1550, s => { s.storage = Object.assign({}, s.storage, { wood: 10 }); }));
     await H(pg, 'fmode.set', true); await pg.waitForTimeout(200);
     let bar = await H(pg, 'pend.bar', 'fence');
     ok(!(await toastShown(pg)) && /なぞって/.test(bar.msg), '⑤ 柵モードの入場文は帯に出る', bar.msg);
@@ -194,7 +194,7 @@ const { chromium } = require('playwright');
 
   // ===== ⑤ 引越し・橋の帯 =====
   {
-    const pg = await boot('4', rich(1100));
+    const pg = await boot('4', rich(1550));
     await H(pg, 'reloc.set', true); await pg.waitForTimeout(150);
     const bar = await H(pg, 'pend.bar', 'move');
     ok(!(await toastShown(pg)) && /タップ/.test(bar.msg), '⑤ 引越しモードの入場文は帯に出る', bar.msg);

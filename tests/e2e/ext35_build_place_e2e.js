@@ -31,7 +31,7 @@ const pickSpot = (okSet, home) => { const t = okSet.map(v => v.split(',').map(Nu
   const b = await chromium.launch();
   // ①②⑦：製粉所を好きな場所に建てる（UIのボタンから）
   {
-    const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 30; s.gold = 500; });
+    const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 40; s.gold = 500; });
     await pg.click('#buildHud'); await pg.waitForTimeout(300);
     ok(await pg.isVisible('#buildPanel'), '[UI] 建設パネルが開く');
     ok((await pg.locator('#brow_mill').innerText()).includes('場所を選ぶ'), '[UI] 建設パネルに製粉所の「場所を選ぶ」がある');
@@ -63,7 +63,7 @@ const pickSpot = (okSet, home) => { const t = okSet.map(v => v.split(',').map(Nu
   // ③④⑤：断られる・やめる・ホーム配置（Lv3、製粉所は建築済み）
   {
     const T = Date.now();
-    const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 120; s.gold = 5000; s.buildings.mill = { startedAt: T - 9e6, builtAt: T - 8e6, jobs: [], lv: 1 }; });
+    const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 180; s.gold = 5000; s.buildings.mill = { startedAt: T - 9e6, builtAt: T - 8e6, jobs: [], lv: 1 }; });
     ok(await H(pg, 'reloc.enterBuild', 'kitchen') === true, '[配置] キッチンの配置に入れる');
     const rBad = await H(pg, 'reloc.place', 0, 4);   // 広場の左上
     let sv = await save(pg);
@@ -83,7 +83,7 @@ const pickSpot = (okSet, home) => { const t = okSet.map(v => v.split(',').map(Nu
   }
   // ⑥：牧場の放牧地が追従する（Lv4）
   {
-    const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 300; s.gold = 5000; });
+    const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 520; s.gold = 5000; });
     const p0 = await H(pg, 'reloc.pasture');
     ok(await H(pg, 'reloc.enterBuild', 'ranch') === true, '[牧場] 牧場の配置に入れる');
     const home = (await H(pg, 'reloc.home')).ranch;

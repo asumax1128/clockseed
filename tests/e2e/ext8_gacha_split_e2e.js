@@ -160,7 +160,7 @@ const log = (...a) => console.log(...a); let fail = 0; const ok = (c, msg, ...x)
 
   // ---------- ⑦ 施設パネルの「引っ越す」 ----------
   {
-    const T = Date.now(), s = base({ gold: 5000, townExp: 300 });
+    const T = Date.now(), s = base({ gold: 5000, townExp: 520 });
     s.buildings = Object.assign({}, s.buildings, { mill: { startedAt: T - 9e6, builtAt: T - 8e6, jobs: [], lv: 1 } });
     const { ctx, pg, errs } = await boot(s);
     const ft = await R(pg, 'tile', 'mill'); await H(pg, 'camSet', ft.tx * 16 + 16, ft.ty * 16 + 16, 1.6); await pg.waitForTimeout(150);

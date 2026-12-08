@@ -13,7 +13,7 @@ const errs=[];
 const ctx=await b.newContext({viewport:{width:1180,height:820}});
 const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
 await pg.goto(url);await pg.waitForTimeout(400);
-await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));s.townExp=300;s.tutorial.done=true;s.tutorial.step=10;localStorage.setItem('clockseed.save',JSON.stringify(s));});
+await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));s.townExp=520;s.tutorial.done=true;s.tutorial.step=10;localStorage.setItem('clockseed.save',JSON.stringify(s));});
 await pg.reload();await pg.waitForTimeout(400);
 const tp=()=>pg.evaluate(()=>window.__clockseed.tp());
 const openTp=async()=>{const c=await pg.evaluate(()=>window.__clockseed.towerCenter());await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(200);await pg.locator('[data-sp="TP"]').click();await pg.waitForTimeout(200);};

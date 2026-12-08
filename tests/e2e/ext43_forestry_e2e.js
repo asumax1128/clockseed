@@ -37,8 +37,8 @@ const { chromium } = require('playwright');
 
   // ===== ① バージョンとデータ =====
   {
-    const pg = await boot('4', rich(1100));
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.51', '① タイトルは Ver. 1.44');
+    const pg = await boot('4', rich(1550));
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.52', '① タイトルは Ver. 1.44');
     const s = await save(pg);
     ok(s.saveVersion === 26 && Array.isArray(s.bridges) && Array.isArray(s.trees) && Array.isArray(s.cutTrees), '① セーブv25（bridges・trees・cutTrees）', s.saveVersion);
     const C = await pg.evaluate(() => window.__clockseed.constants());
@@ -55,7 +55,7 @@ const { chromium } = require('playwright');
 
   // ===== ② 縦向きの川 =====
   {
-    const pg = await boot('4', rich(1100));
+    const pg = await boot('4', rich(1550));
     const t = await pg.evaluate(() => { const T = window.__clockseed.terrain(), c10 = T.riverColAt(10), c12 = T.riverColAt(12); return { orient: T.orient, col10: c10, r1: T.isRiver(c10, 10), r2: T.isRiver(c12 + 1, 12), r3: T.isRiver(20, 10), fishWant: [0, 8, 16].map(y => T.riverColAt(y) * 16 - 8), far: T.farSide(35, 10), near: T.farSide(10, 10), fishAnch: T.fishAnch }; });
     ok(t.orient === 'v', '② seed 4 は縦向きの川', t.orient);
     ok(t.col10 >= 27 && t.col10 <= 29 && t.r1 && t.r2 && !t.r3, '② 川は2マス幅・畑の帯（y4〜19）では列28±1（Ver1.44）', t.col10);
@@ -72,7 +72,7 @@ const { chromium } = require('playwright');
 
   // ===== ③ 橋と川ロック =====
   {
-    const pg = await boot('4', rich(1100, s => { s.storage.stone = 10; s.storage.wood = 10; }));
+    const pg = await boot('4', rich(1550, s => { s.storage.stone = 10; s.storage.wood = 10; }));
     const c10 = await pg.evaluate(() => window.__clockseed.terrain().riverColAt(10)), c14 = await pg.evaluate(() => window.__clockseed.terrain().riverColAt(14));   // Ver1.44：川の列は seed で±1動く
     ok(await B(pg, 'locked', 31, 10) === true && await B(pg, 'connected', 31, 10) === false, '③ 橋がないと対岸はロック');
     ok(await B(pg, 'connected', 10, 10) === true, '③ 広場側はつながっている');
@@ -95,7 +95,7 @@ const { chromium } = require('playwright');
     ok(await B(pg, 'act', c14, 14) === 'refused', '③ また1か所になると取り除けない');
     await pg.context().close();
 
-    const pg5 = await boot('4', rich(600, s => { s.storage.stone = 10; s.storage.wood = 10; }));   // 町Lv5
+    const pg5 = await boot('4', rich(870, s => { s.storage.stone = 10; s.storage.wood = 10; }));   // 町Lv5
     await B(pg5, 'set', true); await B(pg5, 'setMat', 's');
     ok(await B(pg5, 'act', c10, 10) === 'refused', '③ 石橋は町Lv6が必要');
     await B(pg5, 'setMat', 'w');
@@ -104,7 +104,7 @@ const { chromium } = require('playwright');
     ok(s5.storage.wood === 9, '③ 木×1を消費', s5.storage.wood);
     await pg5.context().close();
 
-    const pgL = await boot(null, s => { s.saveVersion = 22; delete s.seed; delete s.terrainV; s.tutorial.done = true; s.townExp = 1100; });
+    const pgL = await boot(null, s => { s.saveVersion = 22; delete s.seed; delete s.terrainV; s.tutorial.done = true; s.townExp = 1550; });
     const tL = await pgL.evaluate(() => window.__clockseed.terrain());
     ok(tL.terrainV === 3 && tL.seed === 20261127, '③ 旧セーブは seed 20261127 の新しい地形で作り直す（Ver. 1.47：terrainV=3）', tL.terrainV, tL.orient);
     ok(await B(pgL, 'set', true) === true, '③ 作り直した旧来の町でも橋モードが使える（Ver. 1.47：川ロックは全部の町で同じ）'); await B(pgL, 'set', false);
@@ -113,7 +113,7 @@ const { chromium } = require('playwright');
 
   // ===== ④ 建設予定地の廃止 =====
   {
-    const pg = await boot('2', rich(120));
+    const pg = await boot('2', rich(180));
     for (let i = 0; i < 6 && await pg.locator('#zoomOut').isEnabled(); i++) { await pg.locator('#zoomOut').click(); await pg.waitForTimeout(60); }
     await pg.waitForTimeout(400);
     const c = await pg.evaluate(() => window.__clockseed.facCenter('bakery'));
@@ -131,7 +131,7 @@ const { chromium } = require('playwright');
 
   // ===== ⑤ チュートリアル手順7 =====
   {
-    const pg = await boot(null, s => { s.tutorial.step = 7; s.tutorial.done = false; s.gold = 5000; s.townExp = 30; });
+    const pg = await boot(null, s => { s.tutorial.step = 7; s.tutorial.done = false; s.gold = 5000; s.townExp = 40; });
     let tut = await pg.evaluate(() => window.__clockseed.tutorial());
     ok(tut.step === 7 && tut.text.includes('建設') && tut.dom === '#buildHud', '⑤ 手順7の案内は「建設から建ててみよう」', tut.text, tut.dom);
     await pg.evaluate(() => document.querySelector('#buildHud').click()); await pg.waitForTimeout(400);
@@ -154,7 +154,7 @@ const { chromium } = require('playwright');
   // ===== ⑥ 林業 =====
   let plantAt = null;
   {
-    const pg = await boot('2', rich(120));
+    const pg = await boot('2', rich(180));
     plantAt = await pg.evaluate(() => {
       const F = window.__clockseed.forest;
       for (const [tx, ty] of [[6, 0], [8, 0], [10, 0], [12, 0], [6, 2], [14, 2], [4, 4], [16, 4], [18, 0], [20, 2]]) {
@@ -205,7 +205,7 @@ const { chromium } = require('playwright');
 
   // ===== ⑦ 製材所と炭 =====
   {
-    const pg = await boot('2', rich(1100, s => {
+    const pg = await boot('2', rich(1550, s => {
       s.buildings.sawmill = { startedAt: 1000, builtAt: 1000, jobs: [], lv: 1 };
       s.buildings.furnace = { startedAt: 1000, builtAt: 1000, jobs: [], lv: 1 };
       s.storage.log = 3; s.storage.wood = 2;
@@ -240,7 +240,7 @@ const { chromium } = require('playwright');
 
   // ===== ⑧ 柵は木材／施設の木材費 =====
   {
-    const pg = await boot('2', rich(120, s => { s.storage.wood = 1; s.gold = 1000; }));
+    const pg = await boot('2', rich(180, s => { s.storage.wood = 1; s.gold = 1000; }));
     const spot = await pg.evaluate(() => {
       const R = window.__clockseed.reloc;
       for (let x = 4; x <= 20; x++) for (let y = 0; y <= 6; y++) if (!R.fenceWhy(x, y)) return [x, y];
@@ -257,7 +257,7 @@ const { chromium } = require('playwright');
     ok(flog.length && flog[flog.length - 1].why === 'wood', '⑧ 木材が尽きると柵は置けない');
     await pg.context().close();
 
-    const pg6 = await boot('2', rich(1100, s => { s.storage.wood = 0; }));
+    const pg6 = await boot('2', rich(1550, s => { s.storage.wood = 0; }));
     await pg6.evaluate(() => { const H = window.__clockseed, home = H.reloc.home().museum; H.reloc.enterBuild('museum'); H.reloc.place(home.tx, home.ty); });
     await pg6.waitForTimeout(300);
     let s6 = await save(pg6);

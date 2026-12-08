@@ -15,7 +15,7 @@ const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])
   const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
   await pg.goto(url); await pg.waitForTimeout(400);
   const s = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
-  s.tutorial.done = true; s.tutorial.step = 10; s.gold = 5000; s.townExp = 120; s.fences = null; s.storage.wood = 100;   // 拡張43：柵は木材で買う
+  s.tutorial.done = true; s.tutorial.step = 10; s.gold = 5000; s.townExp = 180; s.fences = null; s.storage.wood = 100;   // 拡張43：柵は木材で買う
   await pg.evaluate(sv => { localStorage.setItem('clockseed.save', sv); }, JSON.stringify(s));
   await pg.goto(url); await pg.waitForTimeout(600);
   const R = (f, ...a) => pg.evaluate(([f, a]) => window.__clockseed.reloc[f](...a), [f, a]);
@@ -33,7 +33,7 @@ const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])
     return null;
   }, n);
 
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.51', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.52', '① タイトルは Ver. 1.41');
 
   // ===== ② 補間：5マスを一気に飛ばす =====
   const row = await freeRow(5);

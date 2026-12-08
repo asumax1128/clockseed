@@ -49,13 +49,13 @@ const { chromium } = require('playwright');
     const pg = await boot('4');
     const ver = await pg.evaluate(() => (document.querySelector('.tver') || {}).textContent);
     const s = await save(pg);
-    ok(ver === 'Ver. 1.51' && s.saveVersion === 26, '① Ver. 1.46・セーブ v25', ver, s.saveVersion);
+    ok(ver === 'Ver. 1.52' && s.saveVersion === 26, '① Ver. 1.46・セーブ v25', ver, s.saveVersion);
     await pg.context().close();
   }
 
   // ===== ② 建設の場所えらびの帯 =====
   {
-    const pg = await boot('4', rich(1100));
+    const pg = await boot('4', rich(1550));
     const g0 = (await save(pg)).gold;
     await pg.evaluate(() => document.querySelector('#buildHud').click()); await pg.waitForTimeout(300);
     const key = await pg.evaluate(() => { const b = [...document.querySelectorAll('#buildPanel [id^="brow_"] button')].find(x => x.textContent.includes('場所を選ぶ') && !x.disabled && x.closest('[id^="brow_"]').id !== 'brow_plot'); if (!b) return null; const row = b.closest('[id^="brow_"]'); b.click(); return row.id.slice(5); });
@@ -83,7 +83,7 @@ const { chromium } = require('playwright');
 
   // ===== ③ チュートリアル手順7 =====
   {
-    const pg = await boot(null, s => { s.tutorial.step = 7; s.tutorial.done = false; s.gold = 5000; s.townExp = 30; });
+    const pg = await boot(null, s => { s.tutorial.step = 7; s.tutorial.done = false; s.gold = 5000; s.townExp = 40; });
     let tut = await H(pg, 'tutorial');
     ok(tut.step === 7 && tut.dom === '#buildHud', '③ 手順7の案内は建設ボタン', tut.text);
     ok(await R(pg, 'enterBuild', 'bakery') === false && !(await R(pg, 'mode')), '③ 案内していない施設（パン屋）は配置モードに入れない');

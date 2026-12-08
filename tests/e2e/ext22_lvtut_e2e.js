@@ -1,9 +1,9 @@
 // 拡張22「レベルアップ時チュートリアル」の通しテスト
 //  ① Ver. 1.41
 //  ② Lv3：特殊ドリルの行に「時計塔のドリルから遊べます」の説明が付く
-//  ③ Lv5：釣りの行（看板タップ・30分）が出る
+//  ③ Lv5：釣りの行（看板タップ・10分）が出る
 //  ④ Lv6：採掘の行と「石の道」の行が出る
-//  ⑤ Lv8：交換掲示板の説明と「道路」の行が出る
+//  ⑤ Lv16：交換掲示板の説明と「道路」の行が出る（Ver. 1.52 で Lv8 から移動）
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch();
@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
   const errs = [];
   const H = (pg, f, ...a) => pg.evaluate(([f, a]) => window.__clockseed[f](...a), [f, a]);
   const clone = x => JSON.parse(JSON.stringify(x));
-  const LV = [0, 30, 120, 300, 600, 1100, 1800, 2800];
+  const LV = [0, 40, 180, 520, 870, 1550, 2160, 2770, 3410, 4100, 4540, 4910, 5250, 5630, 6060, 7470];   // Ver. 1.52 の閾値
   const BK = ['mill', 'kitchen', 'bakery', 'ranch', 'dairy', 'jam', 'restaurant', 'cake'];
   async function boot(save) {
     const ctx = await b.newContext({ viewport: { width: 1180, height: 820 } });
@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
     return [pg, rows];
   }
 
-  { const pg = await boot(null); ok(await pg.locator('.tver').innerText() === 'Ver. 1.51', '① タイトルは Ver. 1.41'); await pg.context().close(); }
+  { const pg = await boot(null); ok(await pg.locator('.tver').innerText() === 'Ver. 1.52', '① タイトルは Ver. 1.41'); await pg.context().close(); }
 
   let [pg, rows] = await levelUpTo(3);
   let sp = rows.find(r => r.ck === '特殊ドリル');
@@ -42,7 +42,7 @@ const { chromium } = require('playwright');
 
   [pg, rows] = await levelUpTo(5);
   let fi = rows.find(r => r.ck === '釣り');
-  ok(!!fi && fi.desc === '川辺の看板をタップ。竿を仕掛けて30分で引き上げられます', '③ Lv5 釣りの行と説明', JSON.stringify(fi));
+  ok(!!fi && fi.desc === '川辺の看板をタップ。竿を仕掛けて10分で引き上げられます', '③ Lv5 釣りの行と説明', JSON.stringify(fi));
   await pg.context().close();
 
   [pg, rows] = await levelUpTo(6);
@@ -52,10 +52,10 @@ const { chromium } = require('playwright');
   await pg.screenshot({ path: '/home/user/clockseed/screenshots/ext22_lv6_panel.png' });
   await pg.context().close();
 
-  [pg, rows] = await levelUpTo(8);
+  [pg, rows] = await levelUpTo(16);
   let tr = rows.find(r => r.ck === '交換掲示板'), rd8 = rows.find(r => r.ck === '道');
-  ok(!!tr && tr.desc === '上の「交換掲示板」ボタンから開けます', '⑤ Lv8 交換掲示板に開き方の説明', JSON.stringify(tr));
-  ok(!!rd8 && rd8.name === '道路', '⑤ Lv8 道路の行', JSON.stringify(rd8));
+  ok(!!tr && tr.desc === '上の「交換掲示板」ボタンから開けます', '⑤ Lv16 交換掲示板に開き方の説明', JSON.stringify(tr));
+  ok(!!rd8 && rd8.name === '道路', '⑤ Lv16 道路の行', JSON.stringify(rd8));
   await pg.context().close();
 
   ok(errs.length === 0, 'JSエラーなし', errs.join(';'));

@@ -20,7 +20,7 @@ const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])
     const ctx = await b.newContext({ viewport: { width: 1180, height: 820 } });
     const pg0 = await ctx.newPage(); await pg0.goto(url); await pg0.waitForTimeout(400);
     const s = await pg0.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
-    s.tutorial.done = true; s.tutorial.step = 10; s.gold = 10000; s.townExp = 2800;
+    s.tutorial.done = true; s.tutorial.step = 10; s.gold = 10000; s.townExp = 7470;   // Ver. 1.52：道路は Lv16 から
     if (mutate) mutate(s);
     await pg0.evaluate((sv) => { localStorage.setItem('clockseed.save', sv); }, JSON.stringify(s));
     await pg0.goto(url); await pg0.waitForTimeout(600);
@@ -40,11 +40,11 @@ const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])
 
   // ===== Lv8：全種類 =====
   let [ctx, pg] = await boot(null);
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.51', '① タイトルは Ver. 1.44');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.52', '① タイトルは Ver. 1.44');
   await R(pg, 'set', true); await pg.waitForTimeout(150);
   const btns = await pg.locator('#roadTypes .rtype').count();
   const dis = await pg.evaluate(() => [...document.querySelectorAll('#roadTypes .rtype')].map(b => b.disabled));
-  ok(btns === 3 && dis.every(d => !d), '① 種類ボタン3つ・Lv8では全て有効', JSON.stringify(dis));
+  ok(btns === 3 && dis.every(d => !d), '① 種類ボタン3つ・Lv16では全て有効（Ver. 1.52：道路は Lv16）', JSON.stringify(dis));
   const tiles = await okTiles(pg, 3);
   ok(tiles.length === 3, '敷けるマスが3つ以上ある', tiles.length);
   const [d, s1, a] = tiles;
@@ -74,7 +74,7 @@ const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])
   await ctx.close();
 
   // ===== Lv5：解放前 =====
-  [ctx, pg] = await boot(s => { s.townExp = 600; });
+  [ctx, pg] = await boot(s => { s.townExp = 870; });
   await R(pg, 'set', true); await pg.waitForTimeout(150);
   const dis5 = await pg.evaluate(() => [...document.querySelectorAll('#roadTypes .rtype')].map(x => x.disabled));
   ok(dis5[0] === false && dis5[1] === true && dis5[2] === true, '⑦ Lv5では石・道路ボタンが無効', JSON.stringify(dis5));

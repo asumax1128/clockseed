@@ -44,7 +44,7 @@ const { chromium } = require('playwright');
   // ===== ① 版 =====
   {
     const pg = await boot('1');
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.51', '① タイトルは Ver. 1.51');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.52', '① タイトルは Ver. 1.52');
     const s = await save(pg);
     ok(s.saveVersion === 26 && s.quests && Array.isArray(s.quests.order) && s.quests.tower === 0 && s.quests.ceremony === 0 && s.quests.stats.fish === 0 && s.quests.stats.drill === 0, '① セーブ v26・quests の形', s.saveVersion);
     ok(JSON.stringify(s.qdecor) === '{}' && Array.isArray(s.qrecipe) && s.qrecipe.length === 0, '① qdecor・qrecipe は空');
@@ -54,7 +54,7 @@ const { chromium } = require('playwright');
 
   // ===== ② v25 のセーブを読み込む =====
   {
-    const pg = await boot('1', s => { town(25100)(s); s.saveVersion = 25; delete s.quests; delete s.qdecor; delete s.qrecipe; });
+    const pg = await boot('1', s => { town(6060)(s); s.saveVersion = 25; delete s.quests; delete s.qdecor; delete s.qrecipe; });
     const st = await Q(pg, 'state'), hs = await Q(pg, 'houses');
     ok(st.quests && hs.length === 24 && st.quests.order.length === 24, '② quests を作り、今いる家24軒の住人を割り当てる', hs.length, st.quests && st.quests.order.length);
     ok(hs.every((h, i) => h.rid === 'R' + String(i + 1).padStart(2, '0')), '② 越してきた順（家のLv→最初の町→区画）に R01〜R24', hs.map(h => h.hid + ':' + h.rid).join(' '));
@@ -68,7 +68,7 @@ const { chromium } = require('playwright');
 
   // ===== ③ チュートリアル中 =====
   {
-    const pg = await boot('1', s => { town(25100)(s); s.tutorial.done = false; s.tutorial.step = 3; });
+    const pg = await boot('1', s => { town(6060)(s); s.tutorial.done = false; s.tutorial.step = 3; });
     ok(!(await Q(pg, 'on')) && (await Q(pg, 'mark', 'R01')) === null && (await Q(pg, 'mark', 'R11')) === null, '③ チュートリアル中は「！」が出ない');
     ok(!(await pg.locator('#questHud').isVisible()), '③ おねがい帳のボタンも出ない');
     ok((await Q(pg, 'tapHouse', 'h0')).ok === false && (await Q(pg, 'accept', 'R01')) === 'no', '③ 家をタップしても話は始まらず、引き受けもできない');
@@ -77,7 +77,7 @@ const { chromium } = require('playwright');
 
   // ===== ④ 見学モード =====
   {
-    const pg = await boot('1', town(25100));
+    const pg = await boot('1', town(7470));
     ok((await Q(pg, 'mark', 'R01')) === 'new' && await pg.locator('#questHud').isVisible(), '④ 自分の町では R01 に「！」・おねがい帳のボタンが出る');
     await pg.locator('#tradeHud').click(); await pg.waitForTimeout(150);
     await pg.locator('#townIssue').click(); await pg.waitForTimeout(100);
@@ -93,7 +93,7 @@ const { chromium } = require('playwright');
 
   // ===== ⑤⑥⑦ パイロット2人 =====
   {
-    const pg = await boot('1', town(25100, s => {
+    const pg = await boot('1', town(6060, s => {
       s.storage.flour = 3; s.storage.carrot = 1; s.storage.wheat = 2;
       s.buildings.museum = built(); s.museum.donated = { funa: true, koi: true, ayu: true };
       s.fish.spots[0] = { at: 1, res: 'funa' };                       // 実際の釣り上げで体験型を数える
@@ -150,6 +150,7 @@ const { chromium } = require('playwright');
     await H(pg, 'camSet', fa.cx, fa.top - 14, 2); await pg.waitForTimeout(300);
     const fc = await H(pg, 'fishCenter'); await pg.mouse.click(fc.x, fc.y); await pg.waitForTimeout(350);
     await pg.locator('#fishGet_0').click(); await pg.waitForTimeout(200);
+    if (await pg.locator('#catchFx').count()) await pg.locator('#catchFx').click();   // Ver. 1.52：釣果の演出を閉じる
     await pg.locator('#fishClose').click().catch(() => {});
     ok((await Q(pg, 'stat', 'fish')) === f0 + 1 && (await Q(pg, 'mark', 'R11')) === 'ready', '⑥ 釣り上げるとカウンタ+1 で「♪」（魚の種類は問わない）', f0);
     e0 = await exp(pg);
@@ -170,7 +171,7 @@ const { chromium } = require('playwright');
     r = await tap(pg, 'd0-0');
     s = await save(pg);
     ok(s.townExp === e0 + 25 && s.trade.stock.sd15 === 2 && s.quests.res.R11.ep === 3 && r.text.includes('川の魚がはねる'), '⑥ 3話目：町経験値+25・ゆきトマトのストック×2', s.townExp - e0, s.trade.stock.sd15);
-    ok(s.townExp === 25100 + 100, '⑥ 2人の6話で町経験値は合計 +100（10/15/25 の固定値・倍率なし）', s.townExp - 25100);
+    ok(s.townExp === 6060 + 100, '⑥ 2人の6話で町経験値は合計 +100（10/15/25 の固定値・倍率なし）', s.townExp - 6060);
     const tw = await Q(pg, 'tower');
     ok(tw.counts.done === 2 && tw.counts.total === 24 && tw.reach === 0, '⑪ 塔の判定：住人2人・束0 → 段階0', JSON.stringify(tw.counts), tw.reach);
 
@@ -184,7 +185,7 @@ const { chromium } = require('playwright');
 
   // ===== ⑧ 同時に3件まで =====
   {
-    const pg = await boot('1', town(25100, s => { s.storage.flour = 9; s.buildings.ranch = built(); s.buildings.sawmill = built(); }));   // Ver. 1.50：R03 は牛乳（牧場）・R04 は木材（製材所）を使う
+    const pg = await boot('1', town(6060, s => { s.storage.flour = 9; s.buildings.ranch = built(); s.buildings.sawmill = built(); }));   // Ver. 1.50：R03 は牛乳（牧場）・R04 は木材（製材所）を使う
     // Ver. 1.50：R02〜R04 にも本番の話が入ったので、R01 の話を写す必要はない（本番の1話目で引き受ける）
     ok((await Q(pg, 'accept', 'R01')) === 'ok' && (await Q(pg, 'accept', 'R02')) === 'ok' && (await Q(pg, 'accept', 'R03')) === 'ok', '⑧ 3件まで引き受けられる');
     ok((await Q(pg, 'accept', 'R04')) === 'full' && (await Q(pg, 'active')) === 3, '⑧ 4件目は引き受けられない');
@@ -203,7 +204,7 @@ const { chromium } = require('playwright');
 
   // ===== ⑨ houseCut のある seed =====
   for (const [wish, n] of [['2', 22], ['17', 23]]) {
-    const pg = await boot(wish, town(25100));
+    const pg = await boot(wish, town(6060));
     const hs = await Q(pg, 'houses'), cut = (await H(pg, 'terrain')).houseCut;
     ok(hs.length === n && hs.length + cut.length === 24, '⑨ seed ' + wish + '：家 ' + n + '軒（欠け ' + cut.join(',') + '）', hs.length);
     ok(hs.every((h, i) => h.rid === 'R' + String(i + 1).padStart(2, '0')) && !hs.some(h => cut.includes(h.hid)), '⑨ seed ' + wish + '：欠けた家を飛ばして R01〜R' + n + ' を順に割り当てる');
@@ -213,7 +214,7 @@ const { chromium } = require('playwright');
 
   // ===== ⑩ 家の引越しの後も同じ人 =====
   {
-    const pg = await boot('1', town(25100));
+    const pg = await boot('1', town(6060));
     const before = await Q(pg, 'houses'), h0 = before.find(h => h.hid === 'h0');
     await pg.evaluate(() => window.__clockseed.reloc.set(true)).catch(() => {});
     const R = (m, ...a) => pg.evaluate(([m, a]) => window.__clockseed.reloc[m](...a), [m, a]);
@@ -240,7 +241,7 @@ const { chromium } = require('playwright');
 
   // ===== ⑪ 読み込み時の修正と塔の判定 =====
   {
-    const pg = await boot('1', town(1100, s => {   // Lv6
+    const pg = await boot('1', town(1550, s => {   // Lv6
       s.museum.bundles = { field: true };
       s.quests = { order: ['R01', 'R01', 'R99', 'R02'], res: { R01: { hid: 'h0', ep: 9, act: 1, base: { drill: -3 }, day: 'x' }, R02: { hid: 'h1', ep: 1, act: 1, base: {}, day: '2026-01-01' }, R99: { hid: 'h5' } },
                    tower: 7, ceremony: 1, stats: { fish: -1, drill: 2.5, harvest: { wheat: 3, zzz: 4 }, craft: 'x' } };

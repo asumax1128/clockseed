@@ -21,13 +21,13 @@ const { chromium } = require('playwright');
 
   await pg.goto(url); await pg.waitForTimeout(400);
   const s0 = await save();
-  s0.tutorial.done = true; s0.tutorial.step = 10; s0.gold = 5000; s0.townExp = 600;   // 町Lv5
+  s0.tutorial.done = true; s0.tutorial.step = 10; s0.gold = 5000; s0.townExp = 870;   // 町Lv5
   s0.buildings.restaurant = { startedAt: 1000, builtAt: 1000, jobs: [], lv: 1 };
   await setSave(s0);
   await pg.goto(url); await pg.waitForTimeout(600);
 
   // ===== ① データ =====
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.51', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.52', '① タイトルは Ver. 1.41');
   const C = await H('constants');
   ok(C.BUILDINGS.coop && C.BUILDINGS.coop.unlockLv === 5 && C.BUILDINGS.coop.cost === 600, '① 養鶏場は町Lv5・600G', JSON.stringify(C.BUILDINGS.coop));
   ok(Object.keys(C.RECIPES).filter(k => !C.RECIPES[k].home).length === 50, '① レシピは50品（拡張43で+5・Ver. 1.50 の家庭のレシピは数えない）', Object.keys(C.RECIPES).length);
@@ -67,7 +67,7 @@ const { chromium } = require('playwright');
   ok((await storage('chicken')) === 2, '③ 鶏肉が2個できた', await storage('chicken'));
 
   // ===== ④ レストランの2品 =====
-  s = await save(); s.townExp = 1800; s.storage.rice = 1; s.storage.flour = 1; await setSave(s);   // 町Lv7（米の解放）
+  s = await save(); s.townExp = 2160; s.storage.rice = 1; s.storage.flour = 1; await setSave(s);   // 町Lv7（米の解放）
   await pg.goto(url); await pg.waitForTimeout(700);
   await openFac('restaurant');
   ok(await pg.locator('#facJob_oyakodon').isVisible() && await pg.locator('#facJob_karaage').isVisible(), '④ 親子丼とからあげのボタンがある');

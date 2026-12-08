@@ -25,12 +25,12 @@ const { chromium } = require('playwright');
 
   await pg.goto(url); await pg.waitForTimeout(500);
   const s0 = await save();
-  s0.tutorial.done = true; s0.tutorial.step = 10; s0.gold = 5000; s0.townExp = 600; s0.seed = 2;   // 町Lv5／拡張43：横向きの川に固定（釣り場の位置が安定する）
+  s0.tutorial.done = true; s0.tutorial.step = 10; s0.gold = 5000; s0.townExp = 870; s0.seed = 2;   // 町Lv5／拡張43：横向きの川に固定（釣り場の位置が安定する）
   await setSave(s0);
   await pg.goto(url); await pg.waitForTimeout(600);
 
   // ===== ① データ =====
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.51', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.52', '① タイトルは Ver. 1.41');
   const C = await H('constants');
   ok(Object.keys(C.RECIPES).filter(k => !C.RECIPES[k].home).length === 50 && Object.keys(C.RECIPES).length === 54, '① レシピは50品（拡張43で+5）＋家庭のレシピ4品（Ver. 1.50）', Object.keys(C.RECIPES).length);
   ok(C.RECIPES.soup.building === 'kitchen' && C.RECIPES.soup.unlockLv === 3 && C.RECIPES.soup.ms === 600000 && C.RECIPES.soup.product.price === 180 && JSON.stringify(C.RECIPES.soup.inputs) === JSON.stringify({ carrot: 1, tomato: 1, potato: 1 }), '① 野菜スープ：キッチンLv3・にんじん+トマト+じゃがいも・10分・180G');
@@ -127,7 +127,7 @@ const { chromium } = require('playwright');
 
   // ===== ⑧ 注文バフ =====
   // 注文はロード時に範囲外だと振り直されるので、今ある正規の1件目をそのまま使う（必要数を倉庫に用意する）
-  s = await save(); s.buffs.order = 1; s.buffs.gacha = 0; s.townExp = 600; s.gacha.items = {};   // 魅力を0に戻して経験値を決定的にする
+  s = await save(); s.buffs.order = 1; s.buffs.gacha = 0; s.townExp = 870; s.gacha.items = {};   // 魅力を0に戻して経験値を決定的にする
   const o0 = s.orders[0]; s.storage[o0.crop] = o0.qty;
   await setSave(s); await pg.goto(url); await pg.waitForTimeout(600);
   const bc = await H('boardCenter'); await pg.mouse.click(bc.x, bc.y); await pg.waitForTimeout(400);
@@ -137,7 +137,7 @@ const { chromium } = require('playwright');
   await pg.evaluate(() => { const bs = [...document.querySelectorAll('#orderList button')].filter(x => x.textContent.includes('納品') && !x.disabled); bs[0].click(); });
   await pg.waitForTimeout(350);
   s = await save();
-  ok(s.townExp === 600 + Math.ceil(shownExp * 1.3) && s.buffs.order === 0, '⑧ 納品の町経験値が+30%（切り上げ）・バフ消費', s.townExp + ' (表示+' + shownExp + ')');
+  ok(s.townExp === 870 + Math.ceil(shownExp * 1.3) && s.buffs.order === 0, '⑧ 納品の町経験値が+30%（切り上げ）・バフ消費', s.townExp + ' (表示+' + shownExp + ')');
   await pg.evaluate(() => { const el = document.querySelector('#ordersClose'); if (el) el.click(); }); await pg.waitForTimeout(150);
 
   // ===== ⑨ 実際に作る =====

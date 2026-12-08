@@ -34,11 +34,11 @@ const { chromium } = require('playwright');
   // ===== ①②③ 新規の町 → 上限だけ増える → 作る → 植える =====
   {
     let [ctx, pg] = await bootFresh();
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.51', '① タイトルは Ver. 1.41');
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.52', '① タイトルは Ver. 1.41');
     ok((await H(pg, 'plotCap')) === 6, '① 新規の町の上限は6区画', await H(pg, 'plotCap'));
     ok(await pg.evaluate(() => [0, 1, 2, 3, 4, 5].every(i => window.__clockseed.plotBuiltAt(i))), '① 最初の6区画は作ってある');
     // レベルを2へ（上限9）＋お金を用意
-    await setSave(pg, s => { s.townExp = 30; s.gold = 1000; s.tutorial.done = true; s.tutorial.step = 10; });
+    await setSave(pg, s => { s.townExp = 40; s.gold = 1000; s.tutorial.done = true; s.tutorial.step = 10; });
     await reload(pg);
     ok((await H(pg, 'plotCap')) === 9, '② Lv2で上限は9区画');
     ok(!(await H(pg, 'plotBuiltAt', 6)) && !(await H(pg, 'plotBuiltAt', 8)), '② 増えた分は、まだ作っていない');
@@ -74,7 +74,7 @@ const { chromium } = require('playwright');
   // ===== ④ 時短で工事を終える =====
   {
     let [ctx, pg] = await bootFresh();
-    await setSave(pg, s => { s.townExp = 30; s.gold = 1000; s.tutorial.done = true; s.tutorial.step = 10; s.drill.stock = 99999; });
+    await setSave(pg, s => { s.townExp = 40; s.gold = 1000; s.tutorial.done = true; s.tutorial.step = 10; s.drill.stock = 99999; });
     await reload(pg);
     ok(await H(pg, 'startPlotBuild', 7), '④ 工事を開始できる');
     await pg.waitForTimeout(300);
@@ -89,7 +89,7 @@ const { chromium } = require('playwright');
   // ===== ⑤ 旧セーブの移行 =====
   {
     let [ctx, pg] = await bootFresh();
-    await setSave(pg, s => { s.townExp = 120; s.gold = 500; s.tutorial.done = true; s.tutorial.step = 10; delete s.plotBuilt; delete s.plotWip; });
+    await setSave(pg, s => { s.townExp = 180; s.gold = 500; s.tutorial.done = true; s.tutorial.step = 10; delete s.plotBuilt; delete s.plotWip; });
     await reload(pg);
     ok((await H(pg, 'plotCap')) === 12, '⑤ Lv3の上限は12区画');
     ok(await pg.evaluate(() => [...Array(12).keys()].every(i => window.__clockseed.plotBuiltAt(i))), '⑤ 旧セーブは上限まで全部、作ってある状態で引き継がれる');
@@ -99,7 +99,7 @@ const { chromium } = require('playwright');
   // ===== ⑥ テストモードの即完成 =====
   {
     let [ctx, pg] = await bootFresh();
-    await setSave(pg, s => { s.townExp = 30; s.gold = 1000; s.tutorial.done = true; s.tutorial.step = 10; });
+    await setSave(pg, s => { s.townExp = 40; s.gold = 1000; s.tutorial.done = true; s.tutorial.step = 10; });
     await reload(pg);
     pg.on('dialog', async d => { await d.accept('1125'); });
     await pg.evaluate(() => { const v = document.querySelector('.tver'); for (let i = 0; i < 5; i++) v.click(); });

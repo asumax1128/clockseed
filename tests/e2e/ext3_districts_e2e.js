@@ -24,8 +24,9 @@ const st=pg=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')))
 const clone=x=>JSON.parse(JSON.stringify(x));
 let pg0=await boot(null);const FRESH=await st(pg0);const C=await H(pg0,'constants');const CUT=(await H(pg0,'terrain')).houseCut;await pg0.context().close();   // Ver. 1.47：地形で置けずに減らした家
 // しきい値の式（このテストに別に書いた）
-const NEED=[0,30,120,300,600,1100,1800,2800,4000,5600,7600,10200];
-const need=lv=>{while(NEED.length<lv)NEED.push(Math.round(NEED[NEED.length-1]*1.35/100)*100);return NEED[lv-1];};
+// Ver. 1.52：Lv1〜18 は表、Lv19 以降は 11490/8720 倍を10単位で丸め
+const NEED=[0,40,180,520,870,1550,2160,2770,3410,4100,4540,4910,5250,5630,6060,7470,7950,11420];
+const need=lv=>{while(NEED.length<lv)NEED.push(Math.round(NEED[NEED.length-1]*(11490/8720)/10)*10);return NEED[lv-1];};
 const DIST_PLOTS=[4,4,4,2,4,2,4],DIST_HOUSES=[1,3,3,1,2,1,3].map((n,d)=>n-CUT.filter(c=>c.startsWith('d'+d+'-')).length);   // Ver. 1.47：地形で置けずに減らした家（houseCut）を引く   // 拡張32：畑は合計48／拡張42：家は合計24軒に削減
 const plotsAt=lv=>lv<=8?[6,9,12,14,16,18,20,24][lv-1]:24+DIST_PLOTS.slice(0,Math.min(7,lv-8)).reduce((a,c)=>a+c,0);
 const levelOfExp=exp=>{let l=1;while(l<25&&need(l+1)<=exp)l++;return l;};
@@ -42,15 +43,15 @@ log('--- しきい値 ---');
   const pg=await boot(base(0));
   const got=[];for(let lv=1;lv<=30;lv++)got.push(await H(pg,'expNeed',lv));
   const want=[];for(let lv=1;lv<=30;lv++)want.push(need(lv));
-  ok(JSON.stringify(got.slice(8,12))==='[4000,5600,7600,10200]','[しきい値] Lv9〜12：'+got.slice(8,12).join('・'));
-  ok(JSON.stringify(got)===JSON.stringify(want),'[しきい値] Lv13〜30 も式どおり（前の値×1.35 を100単位で丸め）：Lv13 '+got[12]+'・Lv14 '+got[13]+'・Lv15 '+got[14]+'・…・Lv30 '+got[29]);
+  ok(JSON.stringify(got.slice(8,12))==='[3410,4100,4540,4910]','[しきい値] Lv9〜12：'+got.slice(8,12).join('・'));
+  ok(JSON.stringify(got)===JSON.stringify(want),'[しきい値] Lv13〜30 も式どおり（Lv18 までは表・以降は前の値×11490/8720 を10単位で丸め）：Lv13 '+got[12]+'・Lv14 '+got[13]+'・Lv15 '+got[14]+'・…・Lv30 '+got[29]);
   ok(got.every((v,i)=>!i||v>got[i-1]),'[しきい値] 単調に増える');
   let bad=[];for(let lv=2;lv<=25;lv++){const a=await H(pg,'levelOf',want[lv-1]-1),c=await H(pg,'levelOf',want[lv-1]);if(a!==lv-1||c!==lv)bad.push(lv);}
   ok(!bad.length,'[しきい値] 境目の1つ手前は前のLv、ちょうどで次のLv（Lv2〜25）',bad.join(','));
   ok((await H(pg,'levelOf',10*1000*1000))===25,'[上限] 町経験値 1,000万でも Lv25（上限）');
   ok((await H(pg,'levelOf',want[24]))===25&&(await H(pg,'levelOf',want[24]-1))===24,'[上限] Lv25 の境目：'+want[24]);
   await pg.context().close();
-  for(const [exp,lv] of [[2800,8],[3999,8],[25100,15]]){const p=await boot(base(exp));const t=await p.innerText('#expText'),l=await p.innerText('#lvText');
+  for(const [exp,lv] of [[2800,8],[3400,8],[6100,15]]){const p=await boot(base(exp));const t=await p.innerText('#expText'),l=await p.innerText('#lvText');
     ok(!/MAX/.test(t)&&t===exp+'/'+need(lv+1)&&l==='町Lv'+lv,'[上の帯] 町Lv'+lv+'：「'+t+'」（MAX は出さず、次のLvまで）');await p.context().close();}
   {const p=await boot(base(need(25)));const t=await p.innerText('#expText'),l=await p.innerText('#lvText');
    ok(t==='MAX'&&l==='町Lv25','[上の帯] Lv25（上限）：「'+t+'」');await p.context().close();}
@@ -63,7 +64,7 @@ const ORDER=['東の区画','北の区画','西の区画','東の奥の区画','
   const pg=await bootI(base(need(8)));let prev=await X(pg);
   ok(prev.lv===8&&prev.plots===24&&prev.open.length===0&&prev.houses===10,'[Lv8] 畑24・家10・区画なし（今までと同じ）');
   for(let lv=9;lv<=16;lv++){
-    const before=await X(pg);await H(pg,'gainExp',need(lv)-before.exp);await pg.waitForTimeout(lv===9?1500:1300);
+    const before=await X(pg);await H(pg,'gainExp',need(lv)-before.exp);await pg.waitForTimeout(lv===9?1500:lv===16?3300:1300);
     const x=await X(pg),panel=await H(pg,'stage9');const rows=(panel.lvPanel&&panel.lvPanel.rows||[]).map(r=>r.kind+':'+r.name);
     const addP=x.plots-before.plots,addH=x.houses-before.houses;
     if(lv<=15){const d=lv-9,D=ORDER[d];
@@ -80,14 +81,14 @@ const ORDER=['東の区画','北の区画','西の区画','東の奥の区画','
     ok(x.plotsArr>=x.plots,'[Lv'+lv+'] 畑の配列も '+x.plots+' 区画分にのびる（'+x.plotsArr+'）');
   }
   await pg.context().close();
-  // Lv8 の祭りは Lv8 だけ（Lv7→8 は大きな形、Lv8→9 以降は通常）
-  const p2=await bootI(base(need(8)-5));await H(p2,'gainExp',5);await p2.waitForTimeout(3300);const s8=await H(p2,'stage9');
-  ok(s8.lvPanel&&s8.lvPanel.lv===8&&s8.lvPanel.big,'[Lv8] 祭り（鐘・花火・大きなパネル）は節目の演出のまま');await p2.context().close();
+  // 祭りは Lv16 だけ（Ver. 1.52 で Lv8 から移動。Lv15→16 は大きな形、Lv8・Lv9 は通常）
+  const p2=await bootI(base(need(16)-5));await H(p2,'gainExp',5);await p2.waitForTimeout(3300);const s8=await H(p2,'stage9');
+  ok(s8.lvPanel&&s8.lvPanel.lv===16&&s8.lvPanel.big,'[Lv16] 祭り（鐘・花火・大きなパネル）は節目の演出（Ver. 1.52：Lv8→16）');await p2.context().close();
   const p3=await bootI(base(need(8)));await H(p3,'gainExp',need(9)-need(8));await p3.waitForTimeout(1500);const s9=await H(p3,'stage9');
   ok(s9.lvPanel&&s9.lvPanel.lv===9&&!s9.lvPanel.big&&s9.fest&&s9.fest.kind==='level','[Lv9] 通常のレベルアップの演出（祭りではない）');await p3.context().close();
-  // 交換掲示板は Lv8 で解放のまま
-  const p4=await boot(base(need(12)));
-  ok(!await p4.locator('#tradeHud').isDisabled(),'[交換掲示板] Lv12 の町でも使える（Lv8 で解放のまま）');await p4.context().close();
+  // 交換掲示板は Lv16 で解放（Ver. 1.52）
+  const p4=await boot(base(need(16)));
+  ok(!await p4.locator('#tradeHud').isDisabled(),'[交換掲示板] Lv16 の町で使える（Ver. 1.52：Lv8→16）');await p4.context().close();
 }
 
 // ===== ③ 区画の形（Lv15：全7区画） =====
@@ -172,7 +173,7 @@ log('--- v15 のセーブ ---');
     await pg.context().close();
   }
   // 読み込んだあと、さらに経験値が入ると、次のレベルへ
-  {const s2=base(9999);s2.saveVersion=15;s2.plots=Array(24).fill(null);const pg=await boot(s2);const a=await X(pg);await H(pg,'gainExp',need(12)-a.exp);await pg.waitForTimeout(500);const b2=await X(pg);
+  {const s2=base(need(11)+50);s2.saveVersion=15;s2.plots=Array(24).fill(null);const pg=await boot(s2);const a=await X(pg);await H(pg,'gainExp',need(12)-a.exp);await pg.waitForTimeout(500);const b2=await X(pg);
    ok(a.lv===11&&b2.lv===12&&b2.exp===need(12)&&b2.plots===plotsAt(12),'[上限超え] 読み込んだあと、続けて町経験値が入ると Lv11 → Lv12（畑 '+a.plots+' → '+b2.plots+'）');await pg.context().close();}
   // v16：新区画の畑の中身が残る（33番目＝西の区画の1番目の畑。拡張32の番号）
   const s=base(need(11));s.plots=Array(36).fill(null);s.plots[32]={crop:'carrot',plantedAt:T-1000,readyAt:T+200000};

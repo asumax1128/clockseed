@@ -18,8 +18,8 @@ const H=(pg,f,...a)=>pg.evaluate(([f,a])=>window.__clockseed[f](...a),[f,a]);
 const st=pg=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')));
 const clone=x=>JSON.parse(JSON.stringify(x));
 let pg0=await boot(null);const FRESH=await st(pg0);await pg0.context().close();
-const NEED=[0,30,120,300,600,1100,1800,2800,4000,5600,7600,10200];
-const need=lv=>{while(NEED.length<lv)NEED.push(Math.round(NEED[NEED.length-1]*1.35/100)*100);return NEED[lv-1];};
+const NEED=[0,40,180,520,870,1550,2160,2770,3410,4100,4540,4910,5250,5630,6060,7470,7950,11420];   // Ver. 1.52
+const need=lv=>{while(NEED.length<lv)NEED.push(Math.round(NEED[NEED.length-1]*(11490/8720)/10)*10);return NEED[lv-1];};
 function base(exp,o={}){const s=clone(FRESH);s.tutorial.done=true;s.tutorial.step=10;s.townExp=exp;s.gold=o.gold||1000;
   
   for(const k of Object.keys(s.storage))s.storage[k]=0;Object.assign(s.storage,o.storage||{});return s;}

@@ -52,7 +52,7 @@ const { chromium } = require('playwright');
   let D, HOUSELV = {};
   {
     const pg = await boot('1');
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.51', '① タイトルは Ver. 1.51');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.52', '① タイトルは Ver. 1.52');
     const s = await save(pg);
     ok(s.saveVersion === 26 && s.quests && JSON.stringify(s.qdecor) === '{}' && Array.isArray(s.qrecipe), '① セーブは v26 のまま（形式の変更なし）', s.saveVersion);
     D = await Q(pg, 'data');

@@ -49,7 +49,7 @@ const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])
   // ===== ① 版とセーブ =====
   {
     const pg = await boot(11, null, { title: true });
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.51', '① タイトルは Ver. 1.47');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.52', '① タイトルは Ver. 1.47');
     const s = await st(pg);
     ok(s.saveVersion === 26 && s.terrainV === 3 && s.mtn && s.mtn.stage === 0 && s.mtn.until === 0, '① 新しい町はセーブ v25・terrainV=3・mtn = { stage: 0, until: 0 }', JSON.stringify([s.saveVersion, s.terrainV, s.mtn]));
     await pg.context().close();
@@ -154,8 +154,8 @@ const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])
   // ===== 5. 解放表 =====
   {
     const pg = await boot(11, LV25);
-    const lu = JSON.stringify(await H(pg, 'levelUnlocks', 15));
-    ok(/鉱山の整備/.test(lu), '5. 解放表 Lv15 に「鉱山の整備」の行');
+    const lu = JSON.stringify(await H(pg, 'levelUnlocks', 16));
+    ok(/鉱山の整備/.test(lu), '5. 解放表 Lv16 に「鉱山の整備」の行（Ver. 1.52 で Lv15→16）');
     const m = await M(pg); await look(pg, m.foot.x, m.foot.y - 20, 1.4);
     await pg.screenshot({ path: '/home/user/clockseed/screenshots/190_mountain_stage0.png' }); await pg.context().close();
   }

@@ -30,7 +30,7 @@ const { chromium } = require('playwright');
 
   // ===== ① データ =====
   let [ctx, pg] = await boot({});
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.51', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.52', '① タイトルは Ver. 1.41');
   const C = await H(pg, 'constants'), R = C.RECIPES;
   const want = {
     jamset: ['jam', 8, 3600e3, 1300, { sjam: 2, gjam: 1 }],

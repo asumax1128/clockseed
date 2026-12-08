@@ -24,7 +24,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 let pg0=await boot(1180,820,null);const FRESH=await st(pg0);const CONST=await H(pg0,'constants');await pg0.context().close();
 const REWARD=CONST.DRILL_REWARD,SP=CONST.SPECIAL_REWARD;
 const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());};
-function save(over={}){const s=clone(FRESH);s.tutorial.done=true;s.tutorial.step=10;s.townExp=2800;s.gold=5000;
+function save(over={}){const s=clone(FRESH);s.tutorial.done=true;s.tutorial.step=10;s.townExp=2770;s.gold=5000;
   Object.assign(s.drill,{stock:1000,shards:100,shardHalf:1,tickets:2,streak:9,day:today(),dayCount:3,spDay:'',spCount:0,stats:{}},over.drill||{});return s;}
 const snap=s=>({stock:s.drill.stock,shards:s.drill.shards,half:s.drill.shardHalf,tickets:s.drill.tickets,streak:s.drill.streak});
 const openMenu=async pg=>{const tp=await H(pg,'towerPos');await H(pg,'lookAt',tp.x,tp.y,1.2);const tc=await H(pg,'towerCenter');await pg.mouse.click(tc.x,tc.y);await pg.waitForTimeout(350);};
@@ -102,7 +102,7 @@ log('--- 特殊ドリル ---');
 log('--- スマホ縦の特殊ドリルボタン ---');
 for(const [w,h,name,key] of [[390,844,'390×844','a'],[360,740,'360×740','b']]){
   for(const [lv,tag,lab] of [[2,'locked','未解放2つ（町Lv2）'],[3,'one','FACTOR×FACTOR だけ解放（町Lv3）'],[4,'open','解放済み2つ（町Lv4）']]){
-    const s=save();s.townExp=[0,30,120,300][lv-1];const pg=await boot(w,h,s);const tp=await H(pg,'towerPos');await H(pg,'lookAt',tp.x,tp.y,1.0);const tc=await H(pg,'towerCenter');await pg.touchscreen.tap(tc.x,tc.y);await pg.waitForTimeout(400);
+    const s=save();s.townExp=[0,40,180,520][lv-1];const pg=await boot(w,h,s);const tp=await H(pg,'towerPos');await H(pg,'lookAt',tp.x,tp.y,1.0);const tc=await H(pg,'towerCenter');await pg.touchscreen.tap(tc.x,tc.y);await pg.waitForTimeout(400);
     const m=await pg.evaluate(()=>[...document.querySelectorAll('#specialBox .spbtns .tool')].map(e=>{const bt=e.getBoundingClientRect(),b=e.querySelector('b'),sm=e.querySelector('small'),br=b.getBoundingClientRect(),vis=sm&&getComputedStyle(sm).display!=='none',sr=vis?sm.getBoundingClientRect():null;
       const lines=el=>{const cs=getComputedStyle(el),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.25;return Math.round(el.getBoundingClientRect().height/lh);};
       return {name:b.innerText.replace(/\s+/g,''),sub:vis?sm.innerText.trim():'',w:Math.round(bt.width),h:Math.round(bt.height),nameLines:lines(b),subLines:vis?lines(sm):0,nameFits:b.scrollWidth<=e.clientWidth&&br.right<=bt.right+0.5&&br.left>=bt.left-0.5,subFits:!vis||(sr.right<=bt.right+0.5&&sr.left>=bt.left-0.5),subBelow:!vis||sr.top>=br.bottom-1,subW:vis?Math.round(sr.width):0,dis:e.disabled};}));
@@ -116,7 +116,7 @@ for(const [w,h,name,key] of [[390,844,'390×844','a'],[360,740,'360×740','b']])
  try{fs.writeFileSync(mainFile,cp.execSync('git show origin/main:index.html',{cwd:'/home/user/clockseed',maxBuffer:64e6}));}catch(e){log('main の index.html を用意できません',e.message);}
  const mainUrl='file://'+mainFile+'?debug=1&intro=0';
  for(const lv of [2,3,4]){for(const [w,h] of [[1180,820],[768,1024]]){
-   const snapT=async u=>{const s=save();s.townExp=[0,30,120,300][lv-1];const pg=await boot(w,h,s,{mobile:false,u});await openMenu(pg);await pg.addStyleTag({content:'#drillPanel .box{position:fixed;top:0;left:0}'});await pg.waitForTimeout(100);const png=await pg.locator('#specialBox').screenshot({animations:'disabled'});const txt=(await pg.locator('#specialBox').innerText()).replace(/\s+/g,' ');await pg.context().close();return {png,txt};};
+   const snapT=async u=>{const s=save();s.townExp=[0,40,180,520][lv-1];const pg=await boot(w,h,s,{mobile:false,u});await openMenu(pg);await pg.addStyleTag({content:'#drillPanel .box{position:fixed;top:0;left:0}'});await pg.waitForTimeout(100);const png=await pg.locator('#specialBox').screenshot({animations:'disabled'});const txt=(await pg.locator('#specialBox').innerText()).replace(/\s+/g,' ');await pg.context().close();return {png,txt};};
    const a=await snapT(mainUrl),n=await snapT(url);
    ok(a.txt===n.txt&&Buffer.compare(a.png,n.png)===0,'[タブレット '+w+'×'+h+'・町Lv'+lv+'] 特殊ドリルの欄が main と1ピクセルも違わない（文字も同じ）');}}}
 

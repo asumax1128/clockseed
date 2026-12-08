@@ -27,14 +27,14 @@ const { chromium } = require('playwright');
 
   await pg.goto(url); await pg.waitForTimeout(400);
   let s = await save();
-  s.tutorial.done = true; s.tutorial.step = 10; s.gold = 9000; s.townExp = 600;   // Lv5
+  s.tutorial.done = true; s.tutorial.step = 10; s.gold = 9000; s.townExp = 870;   // Lv5
   s.storage = Object.assign({}, s.storage, { wheat: 2, carrot: 1, potato: 1, tomato: 1, corn: 1, funa: 1, koi: 1, ayu: 1, namazu: 1, unagi: 1, flour: 1, bread: 1, cheese: 1, sjam: 1, pizza: 1, jamset: 1, breadset: 1, lunchset: 1, cakeset: 1 });
   for (let i = 1; i <= 8; i++) s.storage['v_sd0' + i] = 1;
   s.drill.shards = 0; s.drill.tickets = 0;
   await setSave(s);
   await pg.goto(url); await pg.waitForTimeout(600);
 
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.51', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.52', '① タイトルは Ver. 1.41');
   const inf0 = await info();
   ok(inf0.total === 95 && inf0.cats.join() === '27,50,7,11', '① カタログは95品目（作物27・加工品50・素材7・魚11）', JSON.stringify(inf0.cats));
   ok(inf0.bundles.length === 6 && inf0.donated === 0 && !inf0.recipeOpen, '① バンドル6つ・登録0・フルコース未解放');
@@ -42,7 +42,7 @@ const { chromium } = require('playwright');
   // ===== ② Lv5では開かない =====
   await openMuseum();
   ok(await pg.locator('#museumPanel').isHidden(), '② Lv5では博物館は開かない');
-  s = await save(); s.townExp = 1100; s.buildings.museum = { startedAt: 0, builtAt: 1, jobs: [], lv: 1 }; await setSave(s);   // Lv6・拡張42：博物館は建設式なので建てた状態にする
+  s = await save(); s.townExp = 1550; s.buildings.museum = { startedAt: 0, builtAt: 1, jobs: [], lv: 1 }; await setSave(s);   // Lv6・拡張42：博物館は建設式なので建てた状態にする
   await pg.goto(url); await pg.waitForTimeout(600);
   await openMuseum();
   ok(await pg.locator('#museumPanel').isVisible(), '② Lv6で博物館が開く');

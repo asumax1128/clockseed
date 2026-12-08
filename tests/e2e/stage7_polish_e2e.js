@@ -25,11 +25,11 @@ const fresh=async()=>{await pg.goto(url);await pg.evaluate(()=>localStorage.clea
 const load=async s=>{await pg.goto(url);await pg.evaluate(()=>localStorage.clear());await put(s);await pg.reload();await pg.waitForTimeout(450);};
 const clone=x=>JSON.parse(JSON.stringify(x));
 const done=s=>{s.tutorial=Object.assign(s.tutorial||{},{done:true,step:10});return s;};
-const LV=[0,30,120,300,600,1100,1800,2800];
+const LV=[0,40,180,520,870,1550,2160,2770];
 
 // ===== 1. 移行：version 12 のセーブ（settings なし）→ 13。既存のデータはそのまま、音はどちらもオン =====
 await fresh();
-{const v12=clone(FRESH);v12.saveVersion=12;delete v12.settings;v12.gold=1234;v12.townExp=650;v12.storage.wheat=17;v12.drill.shards=77;v12.drill.stock=3600;
+{const v12=clone(FRESH);v12.saveVersion=12;delete v12.settings;v12.gold=1234;v12.townExp=900;v12.storage.wheat=17;v12.drill.shards=77;v12.drill.stock=3600;
   v12.gacha.items.sd01=1;v12.gacha.dex.sd01=1;v12.gacha.firstUsed=true;v12.gacha.pity={r:3,sr:12,ur:40};v12.gacha.total=55;v12.tutorial={done:true,step:10,sets:3,mark:2,flags:{d1:true,pull:true},tickets:1,granted:true};
   v12.trade.stock={sd02:2};v12.buildings.mill={startedAt:Date.now()-5e6,builtAt:Date.now()-4e6,job:null};
   await load(v12);const s=await st();const bk=await pg.evaluate(()=>localStorage.getItem('clockseed.save.v12.backup'));
@@ -76,9 +76,9 @@ async function scene(name,act,wait=350){const a0=await au(),l0=(await snd()).log
    R.gacha={played:L.some(x=>['whoosh','thud','pop','rare','sr','ur','gliss','bell'].includes(x.name)&&x.played),starts:a1.starts-a0.starts};}   // 拡張8：ガチャは専用パネル・新演出の音で鳴る
   await pg.mouse.click(590,410);await pg.waitForTimeout(100);await pg.mouse.click(590,410);await pg.waitForTimeout(150);await pg.locator('#gachaClose').click().catch(()=>{});
   // 建設完了：開いている間に建設が終わる（完成は「読み込み＋音の解放」より十分あとにする。起動直後の最初のフレームは、できているものを「留守中の出来事」として音なしで記録する決まりなので、完成が起動に食い込むと音は鳴らない＝仕様どおり。2026-12-03 切り分け）
-  {const s2=await st();s2.buildings.mill={startedAt:Date.now()-5000,builtAt:Date.now()+6000,job:null};await load(s2);await pg.mouse.click(5,(await H('viewport')).top+5);await pg.waitForTimeout(200);
+  {const s2=await st();s2.buildings.mill={startedAt:Date.now()-5000,builtAt:Date.now()+9000,job:null};await load(s2);await pg.mouse.click(5,(await H('viewport')).top+5);await pg.waitForTimeout(200);
    ok((await snd()).unlocked,'[効果音] 建設が終わる前に、タップで音が解放されている');}
-  R.build=await scene('build',async()=>{},5600);
+  R.build=await scene('build',async()=>{},8600);   // Ver. 1.52：完成まで +9秒（読み込みに5秒以上かかっても、記録を始めてから完成する）
   for(const k of ['correct','wrong','plant','harvest','deliver','coin','build','levelup','gacha','bell'])ok(R[k].played&&(R[k].starts==='(納品と同時)'||R[k].starts>0),'[効果音] '+k,JSON.stringify(R[k]));}
 
 // ===== 3. BGM と効果音のオン・オフは別々で、読み込み直しても残る =====

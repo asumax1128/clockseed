@@ -12,13 +12,13 @@ const { chromium } = require('playwright');
   const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
   await pg.goto(url); await pg.waitForTimeout(400);
   const s = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
-  s.tutorial.done = true; s.tutorial.step = 10; s.gold = 99999; s.townExp = 600;
+  s.tutorial.done = true; s.tutorial.step = 10; s.gold = 99999; s.townExp = 870;
   await pg.evaluate((sv) => { localStorage.setItem('clockseed.save', sv); }, JSON.stringify(s));
   await pg.goto(url); await pg.waitForTimeout(600);
   const H = (f, ...a) => pg.evaluate(([f, a]) => window.__clockseed[f](...a), [f, a]);
   const seasonAt = (y, m, d, h = 12) => H('fishCond', new Date(y, m, d, h, 0).getTime()).then(c => c.season);
 
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.51', '③ タイトルは Ver. 1.44');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.52', '③ タイトルは Ver. 1.44');
   ok(await seasonAt(2026, 10, 29, 23) === '秋', '① 11月29日（日）は秋（前の週）', await seasonAt(2026, 10, 29, 23));
   ok(await seasonAt(2026, 10, 30, 0) === '冬', '① 11月30日（月）0時から冬');
   ok(await seasonAt(2026, 11, 6, 23) === '冬', '① 12月6日（日）いっぱいは冬');

@@ -41,7 +41,7 @@ await load(base({gacha:gacha({dc01:1})}));await pg.evaluate(()=>window.__clockse
 await load(base({gacha:gacha({dc01:3})}));await pg.evaluate(()=>window.__clockseed.lookAt(80,100,1.2));await pg.waitForTimeout(200);const a3=[];for(const [x,y] of spots)a3.push(await crop(x,y));
 log('[bench pixels 1→3] spot1 same',a1[0]===a3[0],'spot2 changed',a1[1]!==a3[1],'spot3 changed',a1[2]!==a3[2]);
 // 町（飾りが一通り）のスクリーンショット
-await load(base({townExp:2800,gacha:gacha(Object.fromEntries(DC.map(k=>[k,3]))),decor:{treeAt:T-40*864e5}}));
+await load(base({townExp:2770,gacha:gacha(Object.fromEntries(DC.map(k=>[k,3]))),decor:{treeAt:T-40*864e5}}));
 await pg.evaluate(()=>window.__clockseed.lookAt(160,96,0.78));await pg.waitForTimeout(400);await pg.screenshot({path:O+'11_decor_town.png'});
 log('[trees hidden at decor spots]',(await info()).treesHidden);
 
@@ -55,7 +55,7 @@ log('[world tree date boundary] 11/20 23:59 → 11/27 00:01 days',(await info())
 await pg.clock.setFixedTime(T);
 // 成長段階のスクリーンショット（5段階を横に並べる）
 const shots=[];
-for(const d of [0,7,15,23,30]){await load(base({townExp:300,gacha:gacha({dc14:1}),decor:{treeAt:T-d*864e5}}));await pg.evaluate(()=>window.__clockseed.lookAt(28,34,0.6));await pg.waitForTimeout(250);
+for(const d of [0,7,15,23,30]){await load(base({townExp:520,gacha:gacha({dc14:1}),decor:{treeAt:T-d*864e5}}));await pg.evaluate(()=>window.__clockseed.lookAt(28,34,0.6));await pg.waitForTimeout(250);
   const p=await pg.evaluate(()=>window.__clockseed.worldToScreen(26,54));shots.push((await pg.screenshot({clip:{x:p.x-110,y:p.y-262,width:220,height:280}})).toString('base64'));}
 await (async()=>{const q=await ctx.newPage();await q.setContent('<body style="margin:0;background:#2f4a2c;display:flex;gap:6px;padding:6px;font:bold 15px sans-serif;color:#fff">'+shots.map((b,k)=>'<div style="text-align:center"><img src="data:image/png;base64,'+b+'" style="width:220px;height:280px;display:block">'+['0〜6日 苗','7〜14日 若木','15〜22日 中木','23〜29日 大木','30日〜 完成形'][k]+'</div>').join('')+'</body>');
 await q.setViewportSize({width:1160,height:320});await q.screenshot({path:O+'12_world_tree_stages.png'});await q.close();})();

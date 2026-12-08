@@ -39,7 +39,7 @@ const { chromium } = require('playwright');
   // ===== ① 新しい町は v23 =====
   {
     const pg = await boot('2');
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.51', '① タイトルは Ver. 1.41');
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.52', '① タイトルは Ver. 1.41');
     const s = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
     ok(s.saveVersion === 26 && s.seed === 2 && s.terrainV === 3, '① セーブv25・seed=2・terrainV=3（Ver. 1.47：全面地形）', s.saveVersion, s.seed, s.terrainV);
     await pg.context().close();
@@ -59,7 +59,7 @@ const { chromium } = require('playwright');
     ok(tA.rows.every(r => r >= 18 && r <= 24), '③ 川は行18〜24の範囲（Ver1.44：基準21±3）');
     ok(new Set(tA.rows).size >= 2, '③ どこかで蛇行する（seed 2）', [...new Set(tA.rows)].join(','));
     ok(JSON.stringify(tA.fishTop) === JSON.stringify([5, 14, 23].map(x => tA.rows[x + 34] * 16)), '③ 釣り看板は川の北岸に追従する', JSON.stringify(tA.fishTop));
-    const pg = await boot('2', s => { s.townExp = 2800; s.tutorial.done = true; });
+    const pg = await boot('2', s => { s.townExp = 2770; s.tutorial.done = true; });
     const mi = await H(pg, 'mapInfo');
     ok(mi.riverPlots.length >= 1 && mi.riverPlots.every(i => i >= 14 && i <= 23), '③ 川沿いの畑は南の列の畑（川が±1動くぶん数は変わりうる）', JSON.stringify(mi.riverPlots));
     await pg.context().close();
@@ -67,7 +67,7 @@ const { chromium } = require('playwright');
 
   // ===== ④ 家24軒・重なりなし =====
   {
-    const pg = await boot('2', s => { s.townExp = 25100; s.tutorial.done = true; });
+    const pg = await boot('2', s => { s.townExp = 6060; s.tutorial.done = true; });
     const mi = await H(pg, 'mapInfo');
     const cut = (await H(pg, 'terrain')).houseCut;   // Ver. 1.47：地形で置けない家は減らす（seed 2 は東の岩山で d3・d5 の各1軒）
     ok(mi.houses === 24 - cut.length, '④ Lv15で家は24軒 − 地形で減らした' + cut.length + '軒（' + cut.join('・') + '）', mi.houses);
@@ -92,7 +92,7 @@ const { chromium } = require('playwright');
 
   // ===== ⑥ 旧セーブ移行 =====
   {
-    const pg = await boot(null, s => { s.saveVersion = 22; delete s.seed; delete s.terrainV; s.townExp = 2800; s.tutorial.done = true; s.buildings.museum = null; });
+    const pg = await boot(null, s => { s.saveVersion = 22; delete s.seed; delete s.terrainV; s.townExp = 2770; s.tutorial.done = true; s.buildings.museum = null; });
     const t = await terrainOf(pg);
     ok(t.seed === 20261127 && t.terrainV === 3, '⑥ 旧セーブは seed=20261127 の新しい地形で作り直す（Ver. 1.47：terrainV=3）', t.seed, t.terrainV);
     const s2 = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
@@ -106,7 +106,7 @@ const { chromium } = require('playwright');
 
   // ===== ⑦ 博物館は建設式 =====
   {
-    const pg = await boot('2', s => { s.townExp = 1100; s.tutorial.done = true; s.gold = 9000; s.storage.wood = 10; });   // 拡張43：博物館は木材×5も要る
+    const pg = await boot('2', s => { s.townExp = 1550; s.tutorial.done = true; s.gold = 9000; s.storage.wood = 10; });   // 拡張43：博物館は木材×5も要る
     const openMuseum = async () => {
       await pg.evaluate(() => window.__clockseed.camSet(400, -30, 2.2)); await pg.waitForTimeout(200);
       const c = await pg.evaluate(() => window.__clockseed.museumCenter());

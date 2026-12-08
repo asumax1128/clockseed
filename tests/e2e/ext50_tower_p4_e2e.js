@@ -55,7 +55,7 @@ const fs = require('fs');
     const n = (html.match(/var GAME_ID='clockseed';/g) || []).length;
     ok(n === 1, '① 集計ビーコン（GAME_ID=\'clockseed\'）がちょうど1回ある', n);
     const pg = await boot('1');
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.51', '① タイトルは Ver. 1.51');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.52', '① タイトルは Ver. 1.52');
     const s = await save(pg);
     ok(s.saveVersion === 26 && s.quests && s.quests.tower === 0, '① セーブは v26 のまま・tower 0 から', s.saveVersion);
     const st = (await T(pg)).stages;
@@ -186,7 +186,7 @@ const fs = require('fs');
     await pg.context().close();
   }
   {
-    const pg = await boot('1', town(12, 3));
+    const pg = await boot('1', town(16, 3));   // Ver. 1.52：交換掲示板（見学）は Lv16 から
     await doneN(pg, 7);
     ok(await pg.locator('#towerHud').isVisible(), '⑧ 自分の町では時計塔のボタンが出る');
     await openPanel(pg); await pg.locator('#towerClose').click();

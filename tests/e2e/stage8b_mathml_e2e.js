@@ -93,7 +93,7 @@ for(const [vp,name] of [[{width:1180,height:820},'タブレット横'],[{width:3
 // ===== 4. スマホ縦のスクリーンショット・特殊ドリルは変えない =====
 {const pg=await page({width:390,height:844},2);await show(pg,'E8',3);await pg.screenshot({path:O+'77_mathml_phone_circle.png'});
   await show(pg,'E3',2);await pg.screenshot({path:O+'78_mathml_phone_fraction.png'});await pg.context().close();
-  const p2=await page({width:1180,height:820});await p2.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));s.townExp=300;localStorage.setItem('clockseed.save',JSON.stringify(s));});await p2.reload();await p2.waitForTimeout(400);
+  const p2=await page({width:1180,height:820});await p2.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));s.townExp=520;localStorage.setItem('clockseed.save',JSON.stringify(s));});await p2.reload();await p2.waitForTimeout(400);
   const c=await p2.evaluate(()=>window.__clockseed.towerCenter());await p2.mouse.click(c.x,c.y);await p2.waitForTimeout(250);await p2.locator('[data-sp="FXF"]').click();await p2.waitForTimeout(200);await p2.locator('#fxfStart').click();await p2.waitForTimeout(2600);
   const fx=await p2.evaluate(()=>({math:document.querySelectorAll('#fxfPanel math').length,tiles:document.querySelectorAll('#fxfGrid .fxf-tile').length,sup:document.querySelectorAll('#fxfPanel sup').length}));
   ok(fx.math===7&&fx.tiles===6,'[特殊ドリル] FACTOR×FACTOR 移植版の式は MathML（目標の式1つ＋タイル6つ。段階8fで通常ドリルとそろえた）',JSON.stringify(fx));

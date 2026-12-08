@@ -44,7 +44,7 @@ const { chromium } = require('playwright');
   // ===== ①②③④⑤ 建設パネルから自由配置 =====
   {
     let [ctx, pg] = await bootFresh();
-    await setSave(pg, s => { s.townExp = 30; s.gold = 1000; s.tutorial.done = true; s.tutorial.step = 10; });
+    await setSave(pg, s => { s.townExp = 40; s.gold = 1000; s.tutorial.done = true; s.tutorial.step = 10; });
     await reload(pg);
     ok((await H(pg, 'plotCap')) === 9, '① Lv2で上限は9区画');
     await pg.locator('#buildHud').click(); await pg.waitForTimeout(350);
@@ -104,7 +104,7 @@ const { chromium } = require('playwright');
   // ===== ⑤b お金が足りない =====
   {
     let [ctx, pg] = await bootFresh();
-    await setSave(pg, s => { s.townExp = 30; s.gold = 50; s.tutorial.done = true; s.tutorial.step = 10; });
+    await setSave(pg, s => { s.townExp = 40; s.gold = 50; s.tutorial.done = true; s.tutorial.step = 10; });
     await reload(pg);
     await pg.locator('#buildHud').click(); await pg.waitForTimeout(300);
     const btn = pg.locator('#buildPlotBtn');
@@ -130,7 +130,7 @@ const { chromium } = require('playwright');
     let [ctx, pg] = await bootFresh();
     await setSave(pg, s => {
       const past = Date.now() - 60000, future = Date.now() + 3600000;
-      s.townExp = 30; s.gold = 121; s.tutorial.done = false; s.tutorial.step = 9;
+      s.townExp = 40; s.gold = 121; s.tutorial.done = false; s.tutorial.step = 9;
       s.buildings.mill = { builtAt: past, jobs: [] };
       for (let i = 0; i < 6; i++) s.plots[i] = { crop: 'carrot', plantedAt: past, readyAt: future };
       s.storage.wheat = 0; s.storage.flour = 0;

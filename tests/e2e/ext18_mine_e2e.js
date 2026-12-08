@@ -32,8 +32,8 @@ const { chromium } = require('playwright');
   const openFac = async (pg, k) => { for (let i = 0; i < 6 && await pg.locator('#zoomOut').isEnabled(); i++) { await pg.locator('#zoomOut').click(); await pg.waitForTimeout(80); } await pg.waitForTimeout(500); const c = await H(pg, 'facCenter', k); await pg.mouse.click(c.x, c.y); await pg.waitForTimeout(300); };
 
   // ===== ① データと注文の除外 =====
-  let [ctx, pg] = await boot(s => { s.townExp = 4000; s.buildings.mill = built(); s.buildings.furnace = built(); });
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.51', '① タイトルは Ver. 1.44');
+  let [ctx, pg] = await boot(s => { s.townExp = 3410; s.buildings.mill = built(); s.buildings.furnace = built(); });
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.52', '① タイトルは Ver. 1.44');
   const C = await H(pg, 'constants');
   ok(C.BUILDINGS.furnace && C.BUILDINGS.furnace.unlockLv === 6 && C.BUILDINGS.furnace.cost === 1200, '① かまど（Lv6・1200G）');
   const mineral = ['copper_bar', 'iron_bar', 'silver_bar', 'gold_bar', 'iron_tools', 'gold_ornament'];
@@ -45,11 +45,11 @@ const { chromium } = require('playwright');
   await ctx.close();
 
   // ===== ② 解放レベルと3×3 =====
-  [ctx, pg] = await boot(s => { s.townExp = 600; });   // 町Lv5
+  [ctx, pg] = await boot(s => { s.townExp = 870; });   // 町Lv5
   await openMine(pg);
   ok(await pg.locator('#minePanel').isHidden(), '② 町Lv5では鉱山パネルは開かない');
   await ctx.close();
-  [ctx, pg] = await boot(s => { s.townExp = 1100; });  // 町Lv6
+  [ctx, pg] = await boot(s => { s.townExp = 1550; });  // 町Lv6
   await openMine(pg);
   ok(await pg.locator('#minePanel').isVisible() && (await pg.locator('#mineTitle').innerText()).includes('B1階'), '② 町Lv6で鉱山が開く（B1階）');
   ok((await pg.locator('#mineGrid .mcell').count()) === 9, '② B1階は3×3（9マス）');
@@ -70,14 +70,14 @@ const { chromium } = require('playwright');
 
   // ===== ④ 階段・降下・エレベーター・グリッド拡大（シードで決定的に） =====
   const floor1 = [cell('copper_ore', 2), cell('stairs', 2), cell('empty'), cell('stone'), cell('iron_ore'), cell('empty'), cell('stone'), cell('copper_ore'), cell('empty')];
-  [ctx, pg] = await boot(s => { s.townExp = 1100; s.mine = { deepest: 1, cur: 1, day: '', digs: 0, floors: { 1: floor1 } }; });
+  [ctx, pg] = await boot(s => { s.townExp = 1550; s.mine = { deepest: 1, cur: 1, day: '', digs: 0, floors: { 1: floor1 } }; });
   await openMine(pg);
   ok((await pg.locator('#mineDown').count()) === 1, '④ 階段が開いていると「降りる」が出る');
   await pg.locator('#mineDown').click(); await pg.waitForTimeout(200);
   M = await H(pg, 'mine');
   ok(M.cur === 2 && M.deepest === 2 && (await pg.locator('#mineGrid .mcell').count()) === 9, '④ B2階へ降りられた（3×3のまま）');
   await ctx.close();
-  [ctx, pg] = await boot(s => { s.townExp = 4000; s.mine = { deepest: 11, cur: 1, day: '', digs: 0, floors: { 1: floor1 } }; });
+  [ctx, pg] = await boot(s => { s.townExp = 3410; s.mine = { deepest: 11, cur: 1, day: '', digs: 0, floors: { 1: floor1 } }; });
   await openMine(pg);
   ok((await pg.locator('#mineGo_6').count()) === 1 && (await pg.locator('#mineGo_11').count()) === 1, '④ エレベーターに B6・B11 がある');
   await pg.locator('#mineGo_6').click(); await pg.waitForTimeout(200);
@@ -87,7 +87,7 @@ const { chromium } = require('playwright');
   await ctx.close();
 
   // ===== ⑤ 1日の上限 =====
-  [ctx, pg] = await boot(s => { s.townExp = 1100; s.mine = { deepest: 1, cur: 1, day: '', digs: 0, floors: { 1: floor1.map(c => ({ ...c, s: 0 })) } }; s.mine.digs = 15; s.mine.day = new Date().toISOString().slice(0, 10); });
+  [ctx, pg] = await boot(s => { s.townExp = 1550; s.mine = { deepest: 1, cur: 1, day: '', digs: 0, floors: { 1: floor1.map(c => ({ ...c, s: 0 })) } }; s.mine.digs = 15; s.mine.day = new Date().toISOString().slice(0, 10); });
   // day は localDay 形式（YYYY-MM-DD）。今日の日付で上限に達した状態にする
   await pg.evaluate(() => { const sv = JSON.parse(localStorage.getItem('clockseed.save')); const d = new Date(); sv.mine.day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); sv.mine.digs = 15; localStorage.setItem('clockseed.save', JSON.stringify(sv)); });
   await pg.goto(url); await pg.waitForTimeout(600);
@@ -98,7 +98,7 @@ const { chromium } = require('playwright');
   await ctx.close();
 
   // ===== ⑥ かまど =====
-  [ctx, pg] = await boot(s => { s.townExp = 1100; s.buildings.furnace = built(); s.storage.copper_ore = 2; });
+  [ctx, pg] = await boot(s => { s.townExp = 1550; s.buildings.furnace = built(); s.storage.copper_ore = 2; });
   await openFac(pg, 'furnace');
   ok((await pg.locator('#facJob_copper_bar').count()) === 1, '⑥ かまどに銅の延べ棒の開始ボタンがある');
   await pg.locator('#facJob_copper_bar').click(); await pg.waitForTimeout(200);
@@ -113,7 +113,7 @@ const { chromium } = require('playwright');
   await ctx.close();
 
   // ===== ⑦ 古いセーブ（mine 無し） =====
-  [ctx, pg] = await boot(s => { s.townExp = 1100; delete s.mine; });
+  [ctx, pg] = await boot(s => { s.townExp = 1550; delete s.mine; });
   await openMine(pg);
   M = await H(pg, 'mine');
   ok(M && M.deepest === 1 && (await pg.locator('#mineGrid .mcell').count()) === 9, '⑦ mine の無いセーブでも初期状態で開ける');

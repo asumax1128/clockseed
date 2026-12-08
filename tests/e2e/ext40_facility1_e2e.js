@@ -23,13 +23,13 @@ const { chromium } = require('playwright');
 
   await pg.goto(url); await pg.waitForTimeout(400);
   const s0 = await save();
-  s0.tutorial.done = true; s0.tutorial.step = 10; s0.gold = 99999; s0.townExp = 5600; s0.storage.wood = 20;   // 町Lv10／拡張43：養蜂場・果樹園の建設に木材が要る
+  s0.tutorial.done = true; s0.tutorial.step = 10; s0.gold = 99999; s0.townExp = 4100; s0.storage.wood = 20;   // 町Lv10／拡張43：養蜂場・果樹園の建設に木材が要る
   for (const k of ['mill', 'kitchen', 'bakery', 'jam', 'cake']) s0.buildings[k] = { startedAt: 0, builtAt: 1, jobs: [], lv: 1 };
   await setSave(s0);
   await pg.goto(url); await pg.waitForTimeout(600);
 
   // ===== ① データ =====
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.51', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.52', '① タイトルは Ver. 1.41');
   const C = await H('constants');
   ok(C.BUILDINGS.apiary && C.BUILDINGS.apiary.unlockLv === 9 && C.BUILDINGS.apiary.cost === 4000, '① 養蜂場は町Lv9・4000G', JSON.stringify(C.BUILDINGS.apiary));
   ok(C.BUILDINGS.orchard && C.BUILDINGS.orchard.unlockLv === 10 && C.BUILDINGS.orchard.cost === 5000, '① 果樹園は町Lv10・5000G', JSON.stringify(C.BUILDINGS.orchard));

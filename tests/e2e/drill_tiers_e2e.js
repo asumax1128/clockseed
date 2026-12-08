@@ -22,7 +22,7 @@ let pg0=await boot(1180,820,null);const FRESH=await st(pg0);const CONST=await H(
 const DR=await pg0.evaluate(()=>({LEVELS:window.ClockseedDrill.LEVELS,CHALLENGE:window.ClockseedDrill.CHALLENGE,OLD_ID:window.ClockseedDrill.OLD_ID,names:Object.fromEntries(Object.entries(window.ClockseedDrill.TYPES).map(([k,v])=>[k,v.name]))}));
 await pg0.context().close();
 const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());};
-function save(over={}){const s=clone(FRESH);s.tutorial.done=true;s.tutorial.step=10;s.townExp=2800;s.gold=5000;
+function save(over={}){const s=clone(FRESH);s.tutorial.done=true;s.tutorial.step=10;s.townExp=2770;s.gold=5000;
   Object.assign(s.drill,{stock:0,shards:0,shardHalf:0,tickets:0,streak:0,day:today(),dayCount:0,stats:{}},over.drill||{});if(over.v)s.saveVersion=over.v;return s;}
 const openMenu=async pg=>{const tp=await H(pg,'towerPos');await H(pg,'lookAt',tp.x,tp.y,1.2);const tc=await H(pg,'towerCenter');await pg.mouse.click(tc.x,tc.y);await pg.waitForTimeout(350);};
 const LV='ABCDEF';
@@ -35,10 +35,10 @@ log('--- メニュー ---');
   const btns=await pg.$$eval('.lvbtn',bs=>bs.map(b=>{const r=b.getBoundingClientRect();return {lv:b.dataset.lv,t:b.innerText.replace(/\s+/g,' '),x:r.left,y:r.top,w:r.width,h:r.height,dis:b.disabled};}));
   ok(btns.length===6&&btns.map(x=>x.lv).join('')===LV&&btns.every(x=>!x.dis),'[ボタン] A〜F の6つ（すべて押せる）：'+btns.map(x=>x.lv).join(''));
   ok(btns.every(x=>x.t.includes(LABEL[x.lv])),'[名前] '+btns.map(x=>x.lv+'「'+LABEL[x.lv]+'」').join('・'));
-  ok(btns.every(x=>{const R=CONST.DRILL_REWARD[x.lv];return x.t.includes('+'+R.sec+'秒')&&x.t.includes('カケラ'+R.shards);})&&/240秒/.test(btns[5].t)&&/カケラ11/.test(btns[5].t),'[報酬の表示] F は「1問 +240秒・カケラ11」：'+btns[5].t);
+  ok(btns.every(x=>{const R=CONST.DRILL_REWARD[x.lv];return x.t.includes('+'+R.sec+'秒')&&x.t.includes('カケラ'+R.shards);})&&/240秒/.test(btns[5].t)&&/カケラ12/.test(btns[5].t),'[報酬の表示] F は「1問 +240秒・カケラ11」：'+btns[5].t);
   const box=await pg.evaluate(()=>{const r=document.querySelector('#drillPanel .box').getBoundingClientRect();return {l:r.left,r:r.right};});
   ok(btns.every(x=>Math.abs(x.y-btns[1].y)<8&&x.x>=box.l&&x.x+x.w<=box.r+0.5)&&btns.every((x,i)=>i===0||x.x>btns[i-1].x+btns[i-1].w-0.5),'[タブレット] 6つが1段に並び、パネルからはみ出さない（重ならない）');
-  ok(JSON.stringify(CONST.DRILL_REWARD)===JSON.stringify({A:{sec:40,shards:2},B:{sec:80,shards:3},C:{sec:120,shards:5},D:{sec:160,shards:7},E:{sec:200,shards:9},F:{sec:240,shards:11}}),'[報酬] A〜E は今までどおり・F を追加（240秒・カケラ11）');
+  ok(JSON.stringify(CONST.DRILL_REWARD)===JSON.stringify({A:{sec:90,shards:4},B:{sec:120,shards:5},C:{sec:150,shards:6},D:{sec:180,shards:8},E:{sec:210,shards:10},F:{sec:240,shards:12}}),'[報酬] A〜E は今までどおり・F を追加（240秒・カケラ11）');
   // 段階ごとのタイプ一覧（成績の表）
   let allNames=true;for(const L of LV){await pg.locator('.lvbtn[data-lv="'+L+'"]').click();await pg.waitForTimeout(120);const t=await pg.locator('.tstats').innerText();if(!DR.LEVELS[L].types.every(id=>t.includes(DR.names[id])))allNames=false;}
   ok(allNames,'[成績の表] 各段階を選ぶと、その段階の8タイプの成績が並ぶ');
@@ -76,7 +76,7 @@ async function playSet(pg,level){
     const setOk=ty.length===5&&new Set(ty).size===5&&roles.slice(0,3).every(r=>r==='normal')&&ty.slice(0,3).every(t=>types.includes(t))&&roles[3]==='review'&&ty[3]===types[1]&&roles[4]==='challenge'&&DR.CHALLENGE[L].includes(ty[4])&&ty[4][0]===upL;
     ok(setOk,'[5問セット '+L+'] 通常3（'+ty.slice(0,3).join('・')+'）＋復習1（最多ミスの '+ty[3]+'）＋挑戦1（'+ty[4]+'：'+(L==='F'?'F の基本':upL+' の易しいタイプ')+'）');
     ok(s1.stock-s0.stock===5*R.sec&&s1.shards-s0.shards===5*R.shards,'[報酬 '+L+'] 全問正解で 時短ストック +'+(s1.stock-s0.stock)+'秒（'+R.sec+'×5）・カケラ +'+(s1.shards-s0.shards)+'（'+R.shards+'×5）');
-    if(L==='F')ok(s1.stock-s0.stock===1200&&s1.shards-s0.shards===55,'[報酬 F] 検算：240秒×5＝1,200秒（20分）・カケラ11×5＝55');
+    if(L==='F')ok(s1.stock-s0.stock===1200&&s1.shards-s0.shards===60,'[報酬 F] 検算：240秒×5＝1,200秒（20分）・カケラ12×5＝60（Ver. 1.52）');
     await pg.context().close();
   }
   // F の挑戦は F の最も基本のタイプ（F6）。F6 を復習に出すときは F4

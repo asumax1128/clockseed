@@ -85,6 +85,7 @@
   .vbtn img{width:24px;height:24px}
   .vbtn small{display:block;font-size:10px;opacity:.8}
   #popup .vlabel{font-size:13px;color:#7a5a30;margin-top:4px;text-align:center}
+  #popup .pmove{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:6px 0 2px;font-size:13px;color:#7a5a30}
   #popup #popupVar{margin:6px 0 8px;gap:8px}
   .onote{font-size:13px;padding:6px 10px;margin:4px 0;border-radius:6px;background:#f6ecd0;display:flex;align-items:center;gap:6px}
   .onote img{width:22px;height:22px}
@@ -352,6 +353,13 @@
   .tmsg{font-size:13px;min-height:18px;margin-top:4px}.tmsg.ng{color:#b0402a}.tmsg.ok{color:#2f7d32;font-weight:bold}
   #tutBar{position:relative;z-index:40;display:flex;align-items:center;gap:10px;padding:6px 8px 6px 12px;
     max-width:min(640px,calc(100% - 24px));font-weight:bold;font-size:15px;background:#fff6e0;box-shadow:0 0 0 3px #ff9a5c}
+  #tutFace{width:28px;height:28px;image-rendering:pixelated;flex:0 0 auto;border:2px solid #5a3a22;background:#fff6e0;border-radius:4px}
+  #guidePanel{z-index:60}#guidePanel .box{max-width:min(560px,calc(100vw - 24px))}#guidePanel .qtalk p{font-size:15px;line-height:1.5}
+  #guidePanel .gnar{text-align:center;color:#7a5a30;font-size:13px;margin:4px 0}
+  #opening{position:fixed;inset:0;z-index:95;background:#000;display:flex;align-items:center;justify-content:center}
+  #opCv{width:min(100vw,calc(100vh * 16 / 9));height:auto;max-height:100vh;aspect-ratio:16/9;image-rendering:pixelated}
+  #opText{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);width:min(88vw,720px);color:#fff6e0;text-align:center;font-size:clamp(16px,3.4vw,26px);line-height:1.6;text-shadow:0 2px 4px #000;opacity:0;transition:opacity .8s;pointer-events:none;white-space:pre-line}
+  #opSkip{position:absolute;right:14px;top:14px;opacity:.85;font-size:14px}
   #tutStep{background:#ff7b5c;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;flex-shrink:0}
   #tutText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   #tutSkip{flex-shrink:0;font-size:12px;padding:3px 10px;border:2px solid #b8946a;background:#fff;border-radius:6px;cursor:pointer;color:#5a3a22}
@@ -736,12 +744,12 @@
 <span id="topBrk" aria-hidden="true"></span>
 <div id="visitBar" class="pix" style="display:none"><span id="visitText"></span><button class="tool pix act" id="visitEnd">見学を終わる</button></div>
 <div id="editBar" class="pix" style="display:none"><span class="rbt"><b>町の編集</b></span><button id="roadHud" class="pix" aria-pressed="false" title="道づくり（草地に道を敷く・1マス10G）"><span id="roadHudText">道づくり</span></button><button id="fenceHud" class="pix" aria-pressed="false" title="柵モード（なぞって一気に置く・片付ける）"><span id="fenceHudText">柵</span></button><button id="bridgeHud" class="pix" aria-pressed="false" title="橋づくり（川のマスに橋を架ける）"><span id="bridgeHudText">橋</span></button><button id="moveHud" class="pix" aria-pressed="false" title="引越し（施設・家・木・飾り・畑を別の空き地へ動かす）"><span id="moveHudText">引越し</span></button></div>
-<div id="moveBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b id="moveBarTitle">引越しモード中</b><small id="moveBarTip"></small></span><span id="moveBarGold" class="rbg"></span><button id="moveFence" class="tool pix" style="display:none">柵を買う（10G）</button><button id="moveStow" class="tool pix" style="display:none">しまう（無料）</button><button id="moveCancel" class="tool pix" style="display:none">やめる</button><button id="moveExit" class="tool pix act">引越しを終わる</button></div>
+<div id="moveBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b id="moveBarTitle">引越しモード中</b><small id="moveBarTip"></small></span><span id="moveBarGold" class="rbg"></span><button id="moveFence" class="tool pix" style="display:none">柵を買う（10G）</button><button id="moveStow" class="tool pix" style="display:none">しまう（無料）</button><button id="movePlotOk" class="tool pix act" style="display:none">ここに作る</button><button id="moveCancel" class="tool pix" style="display:none">やめる</button><button id="moveExit" class="tool pix act">引越しを終わる</button></div>
 </div>
 <canvas id="world" aria-label="みんなのときまきタウンの町（畑と時計塔）"></canvas>
 <div id="zoomBtns"><button id="zoomIn" class="pix" aria-label="拡大">＋</button><button id="zoomOut" class="pix" aria-label="縮小">−</button></div>
 <div id="botBand" class="band">
-<div id="tutBar" class="pix" style="display:none"><span id="tutStep"></span><span id="tutText"></span><button id="tutSkip">スキップ</button></div>
+<div id="tutBar" class="pix" style="display:none"><img id="tutFace" alt="" style="display:none"><span id="tutStep"></span><span id="tutText"></span><button id="tutSkip">スキップ</button></div>
   <div id="palette"></div>
 </div>
 <div id="variantPop" class="pix" style="display:none"></div>
@@ -751,6 +759,7 @@
   <div class="q">なにを植える？</div>
   <div class="row" id="popupRow"></div>
   <div id="popupVarWrap" style="display:none"><div class="vlabel">変種（ガチャで解放した種）</div><div class="row" id="popupVar"></div></div>
+  <div id="popupMoveWrap" class="pmove"><small>この畑は場所を動かせます（空の畑だけ・<span id="popupMoveCost">10</span>G）</small><button id="popupMove" class="tool pix">この畑を動かす</button></div>
   <button class="cancel" id="popupCancel">やめる</button>
 </div></div>
 <div id="tradePanel" class="overlay"><div class="box pix tradebox">
@@ -783,6 +792,11 @@
   <div id="buildList"></div>
   <div class="hint">「場所を選ぶ」を押すと、置く場所を決めてから建設が始まります（建設費は置いた時に払います）。ほかの施設と隣り合う場所だと、加工が少し速くなります</div>
 </div></div>
+<div id="guidePanel" class="overlay" role="dialog" aria-live="polite"><div class="box pix">
+  <div class="panelhd"><b id="guideTitle"></b></div>
+  <div id="guideBody"></div>
+</div></div>
+<div id="opening" style="display:none" aria-label="オープニング"><canvas id="opCv" width="320" height="180"></canvas><div id="opText"></div><button id="opSkip" class="tool pix">スキップ</button></div>
 <div id="questPanel" class="overlay"><div class="box pix">
   <div class="panelhd"><b id="questTitle">住人の家</b><button id="questClose" aria-label="閉じる">×</button></div>
   <div id="questBody"></div>
@@ -885,8 +899,8 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.52</div>
-  <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button></div>
+  <div class="tver">Ver. 1.53</div>
+  <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button><button id="titleOpening" class="pix sndbtn" style="display:none">▶ オープニング</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
   <div class="q" id="titleQ">タイトル画面に戻りますか？</div>
@@ -2535,6 +2549,10 @@
   // 段階9：起動時のタイトル画面と、節目のパネル（町のレベルアップ・チュートリアル完了）。
   // ?debug=1&intro=0 のときだけ出さない（段階8までの通しテストの流れのまま。祝祭の演出そのもの〈鐘・紙吹雪・町の人〉は出す）
   const INTRO = !(DEBUG && new URLSearchParams(location.search).get('intro') === '0');
+  // Ver. 1.53：案内役（時計職人ハルの孫）。名前は未定のため、ここ1か所の仮名で実装（報告書に候補）
+  const GUIDE_NAME = 'トキオ';
+  // Ver. 1.53：物語の演出（オープニング・案内役の会話・ついて歩く姿）。ふだんは INTRO と同じ。intro=0 の検品でも ?guide=1 で出せる
+  const STORY = INTRO || (DEBUG && new URLSearchParams(location.search).get('guide') === '1');
   let titleUp = INTRO;                                   // タイトル画面を出しているあいだ true（BGM はタップで始めたときに鳴らす）
   const FAST = (() => {
     if (!DEBUG) return 1;
@@ -2924,6 +2942,7 @@
   const freshBuffs = () => ({ fert: 0, fertPlus: 0, double: 0, boost: 0, harvest: 0, proc: 0, fish: 0, fish2: 0, gacha: 0, order: 0 });     // 消耗品の予約数＋食事バフの残り回数（拡張33）
   // チュートリアル：step＝いまの手順（1〜9）、done＝終了（完了またはスキップ）、sets＝チュートリアル中に終えたドリルのセット数、
   // mark＝手順8に入ったときの sets、flags＝順番に関係なく満たした条件（小麦の納品・チケットでのガチャ）、tickets＝チュートリアルチケット（終了後も残る）
+  const freshGuide = () => ({ met: false, opening: false, seen: 0, build: 0, r01: false });   // Ver. 1.53：build 0未判定・1案内中・2完了・3あとで・4取り消し（先に自分で建てた）
   const freshTutorial = () => ({ done: false, step: 1, sets: 0, mark: 0, flags: { d1: false, pull: false }, tickets: 0, granted: false });
   const freshHelpers = () => ({ keeperDay: '', peddlerDay: '', peddler: null, crowSeen: [] });
   // ---------- 採掘（拡張18） ----------
@@ -3123,7 +3142,9 @@
       { title: 'はじめまして', type: 'deliver', need: { flour: 3 }, req: { item: 'flour' },
         offer: ['やあ、あたらしい町長さんかい。わしはハル。むかし、あの時計塔のねじをまいとった', 'パンを焼きたいんじゃが、粉が切れてしもうてな。小麦粉を3つ、たのめるかい？'],
         wait: ['小麦粉は、粉ひき小屋で小麦からつくれるよ'],
-        done: ['ありがとう。この町の粉は、むかしとおなじ、いいにおいじゃ'] },
+        done: ['ありがとう。この町の粉は、むかしとおなじ、いいにおいじゃ'],
+        // Ver. 1.53：孫（案内役）との再会。ハルの台詞はそのまま、案内役の紹介と相づちだけを足す（STORY のときだけ出す）
+        guide: { pre: ['じいちゃん！ 帰ってきてくれたんだね！', 'じいちゃん、この人が新しい町長さんだよ。ぼくといっしょに、ずっと畑を耕してくれたんだ'], post: ['町長さん、じいちゃんのおねがい、聞いてあげて！ ぼくも手伝うから'], done: ['じいちゃんのパンのにおいだ……ひさしぶりだなあ'] } },
       { title: 'なかよし', type: 'riddle', answer: 'carrot', req: { item: 'carrot' },
         offer: ['なぞなぞじゃ。土の中でそだつ、オレンジ色の、うさぎの大好物は、なーんだ？'],
         wait: ['なぞなぞじゃ。土の中でそだつ、オレンジ色の、うさぎの大好物は、なーんだ？'],
@@ -3132,6 +3153,7 @@
       { title: 'ありがとう', type: 'stat', stat: 'drill', n: 1,
         offer: ['時計塔で、きょうのドリルを1セットやってきておくれ。中の歯車の音を、もういちど聞きたいんじゃ'],
         wait: ['時計塔で、きょうのドリルを1セットやってきておくれ。中の歯車の音を、もういちど聞きたいんじゃ'],
+        guide: { done: ['じいちゃん、鐘も、ぜったいにまた鳴らそうね。町長さんとぼくで、部品をさがすから'] },
         done: ['……聞こえた。まだ、歯車は生きとる', 'あの塔はな、町のみんながひとつずつ部品をもちよって建てたんじゃ。洞窟の奥に、その日の絵がのこっとると聞いたことがある'] },
     ] },
     // ---- Ver. 1.50（P3）：R02〜R10（最初の町の家）。型は5種、要件は家のLv＋話数の時点で作れる品だけ（questItemsOf が itemAvailable で確かめる）
@@ -3515,6 +3537,7 @@
                  museum: freshMuseum(),
                  dev: { season: null, band: null, weather: null },
                  quests: freshQuests(), qdecor: {}, qrecipe: [],   // Ver. 1.49：住人クエスト・クエスト限定の飾り・家庭のレシピ
+                 guide: freshGuide(),   // Ver. 1.53：案内役（会ったか・オープニングを見たか・案内したおねがい・Lv2の建設のおねがい）
                  unl152: { done: true, keep: {} },   // Ver. 1.52：解放Lvの移動の移行判定（新しい町は判定済み・据え置きなし）
                  tutorial: freshTutorial(), settings: { bgm: true, se: true }, seenAt: Date.now() };
     st.plotBuilt = Array(MAX_PLOTS).fill(false); for (let i = 0; i < 6; i++) st.plotBuilt[i] = true;   // 拡張28：新しい町は最初の6区画だけ作ってある
@@ -3726,6 +3749,9 @@
       museumGateState = s.museum;
       // Ver. 1.52：解放Lvの移動（交換掲示板・道路・祭り広場の拡張 旧Lv8→16、鉱山の整備 旧Lv15→16）の据え置き。
       // 判定済みの記録（unl152.done）がないセーブは、ここで1回だけ「旧しきい値での町Lv」を見て、旧条件で解放済みだったものを keep に記録する
+      if (d.guide && typeof d.guide === 'object') {   // Ver. 1.53：無いセーブ（既存の町）は初期値＝まだ会っていない（読み込み後に出会いの場面）
+        const G = d.guide; s.guide = { met: !!G.met, opening: !!G.opening, seen: Math.min(10, nat(G.seen)), build: Math.min(4, nat(G.build)), r01: !!G.r01 };
+      }
       if (d.unl152 && d.unl152.done) { for (const k of UNL152_KEYS) if (d.unl152.keep && d.unl152.keep[k] === true) s.unl152.keep[k] = true; }
       else { const oldLv = oldTownLevelOf(s.townExp); for (const k of UNL152_KEYS) if (oldLv >= UNL152_OLD_LV[k]) s.unl152.keep[k] = true; }
       // 住人クエスト（Ver. 1.49・version 26〜）。古いセーブは空で作り、読み込み後の syncResidents で今いる家の住人を割り当てる
@@ -5903,6 +5929,9 @@
   SPR_SRC.face_R01 = [   // ハルじい：白いもみあげとひげ・丸めがね・茶色のベストに金の鎖
     '................', '......qqqq......', '....qqqqqqqq....', '...~qqqqqqqq~...', '..~~qqqqqqqq~~..', '..~~q00qq00q~~..', '..~qq00qq00qq~..', '...qqqqllqqqq...',
     '...qLLLLLLLLq...', '....qLLrrLLq....', '.....qLLLLq.....', '......qqqq......', '...uuuuffuuuu...', '..uuuuuffuuuuu..', '..uuuu8ffuuuuu..', '..uuuuuffuuuuu..'];
+  SPR_SRC.face_G = [   // Ver. 1.53：案内役（ハルの孫）：はねた茶色の髪・金の歯車の髪どめ・オレンジのマフラー・緑の服
+    '......U..U......', '....UUUuUUUU....', '...UUuuuuuuUU...', '..UUuuuuuuuuzU..', '..Uuuuuuuuuzzz..', '..UuqqqqqqqqzU..', '..Uq00qqqq00qU..', '...q0fqqqq0fq...',
+    '...qlqqqqqqlq...', '....qqqrrqqq....', '.....qqqqqq.....', '...cccqqqqccc...', '..cccccccccccc..', '..GGcGGGGGGcGG..', '..GGGGzGGzGGGG..', '..gGGGGGGGGGGg..'];
   SPR_SRC.face_R11 = [   // ソラ：青い帽子・茶色の髪・ほっぺ・しまの服
     '................', '.....AAAAAA.....', '....AAAAAAAA....', '...AAAAAAAAAA...', '..DDDDDDDDDDDD..', '...UqqqqqqqqU...', '...Uq0qqqq0qU...', '...qq0qqqq0qq...',
     '...qlqqqqqqlq...', '....qqqrrqqq....', '.....qqqqqq.....', '......qqqq......', '...iiiiiiiiii...', '..iiiiAAiiiiii..', '..iiiiiiiiiiii..', '..AAAAAAAAAAAA..'];
@@ -7001,8 +7030,9 @@
     tryPlace('bush', 11, 1.5); tryPlace('bushB', 9, 1.5);
   }
   // 拡張43：植えた木（成長段階で絵が変わる。位置は記録が正本で、applyMovedStatic の対象外＝home に植えた場所を入れておく）
-  for (const tr of (state.trees || [])) {
-    const sp = TREE_SP[tr.sp]; if (!sp) continue;
+  // Ver. 1.53：植えた直後・動かした直後にも作り直せるよう関数にした（以前は読み込み時だけ＝再読み込みまで画面に出なかった）
+  function ptreeStatic(tr) {
+    const sp = TREE_SP[tr.sp]; if (!sp) return null;
     const base = SPR[sp.kind], fx = tr.tx * T + 8, fy = (tr.ty + 1) * T - 2;
     const o = { y: fy, fx, fy, w: base.width, h: base.height, shadow: [fx + 1, fy - 1, 9, 3], tree: true, planted: tr, kind: sp.kind, id: tr.id, home: { fx, fy } };
     o.draw = c => {
@@ -7020,7 +7050,13 @@
       }
       if (l) c.restore();
     };
-    statics.push(o);
+    return o;
+  }
+  for (const tr of (state.trees || [])) { const o = ptreeStatic(tr); if (o) statics.push(o); }
+  function syncPlantedStatics() {   // Ver. 1.53：植えた木の記録（正本）から、画面の静物を作り直す
+    for (let i = statics.length - 1; i >= 0; i--) if (statics[i].planted) statics.splice(i, 1);
+    for (const tr of (state.trees || [])) { const o = ptreeStatic(tr); if (o) statics.push(o); }
+    rebuildWorld();
   }
   // 家（町Lvで増える）
   const pushHouse = h => {
@@ -7651,6 +7687,49 @@
   }
   syncOwnRoads(); syncBridges(); syncFacPos();
   rebuildWorld();
+  // ---------- Ver. 1.53：町長（主人公・話さない）と案内役（うしろをついて歩く）。位置は保存しない（読み込みのたびに時計塔の前から） ----------
+  const hero = { x: 0, y: 0, tx: 0, ty: 0, dir: 1, moving: false, init: false }, buddy = { x: 0, y: 0, dir: 1, moving: false };
+  const FOLLOW_GAP = 15, HERO_SPD = 48, BUDDY_SPD = 56;
+  let followTs = 0, followOff = false;
+  const followOn = () => STORY && !followOff && !visit && !!state.guide && state.guide.met;
+  function heroInit() {
+    const x = LAYOUT.tower.x + 16, y = LAYOUT.tower.y + 12;
+    Object.assign(hero, { x, y, tx: x, ty: y, init: true }); Object.assign(buddy, { x: x - FOLLOW_GAP, y: y + 1 });
+  }
+  function heroGo(wx, wy) { if (!followOn()) return; if (!hero.init) heroInit(); const B = curBounds(); hero.tx = Math.max(B.x0 * T + 6, Math.min(B.x1 * T - 6, wx)); hero.ty = Math.max(B.y0 * T + 14, Math.min(B.y1 * T - 2, wy + 6)); }
+  function stepFollow(ts) {
+    if (!hero.init) heroInit();
+    const dt = Math.min(.1, Math.max(0, ts - (followTs || ts))); followTs = ts;
+    let dx = hero.tx - hero.x, dy = hero.ty - hero.y, d = Math.hypot(dx, dy);
+    hero.moving = d > .8;
+    if (hero.moving) { const k = Math.min(1, HERO_SPD * dt / d); hero.x += dx * k; hero.y += dy * k; if (Math.abs(dx) > .5) hero.dir = dx > 0 ? 1 : -1; }
+    dx = hero.x - buddy.x; dy = hero.y - buddy.y; d = Math.hypot(dx, dy);             // 案内役は、町長から FOLLOW_GAP だけ離れたところまで追いかける（＝いつもうしろにいる）
+    buddy.moving = d > FOLLOW_GAP + .8;
+    if (buddy.moving) { const k = Math.min(d - FOLLOW_GAP, BUDDY_SPD * dt) / d; buddy.x += dx * k; buddy.y += dy * k; if (Math.abs(dx) > .5) buddy.dir = dx > 0 ? 1 : -1; }
+    else if (!hero.moving && Math.abs(hero.x - buddy.x) > 2) buddy.dir = hero.x > buddy.x ? 1 : -1;   // 止まったら町長の方を向く
+  }
+  function pushFollow(objs, ts) {
+    stepFollow(ts);
+    const hx = Math.round(hero.x), hy = Math.round(hero.y), bx = Math.round(buddy.x), by = Math.round(buddy.y);
+    objs.push({ y: hy, shadow: [hx, hy, 4, 1.4], draw: c => drawHero(c, hx, hy, hero.dir, hero.moving ? Math.floor(ts * 8) % 2 : 0) });
+    objs.push({ y: by, shadow: [bx, by, 3.5, 1.2], draw: c => drawBuddy(c, bx, by, buddy.dir, buddy.moving ? Math.floor(ts * 10) % 2 : 0, buddy.moving ? 0 : Math.round(Math.sin(ts * 3) * .6)) });
+  }
+  function drawHero(c, hx, hy, dir, st) {           // 町長：紺の帽子・赤いスカーフ・茶色の上着（話さない主人公）。足もとが (hx,hy)
+      const X = hx - 3, Y = hy - 15, f = dir > 0 ? 1 : 0;
+      px(c, X, Y, '#35609c', 7, 2); px(c, X - 1, Y + 2, '#24456f', 9, 1);
+      px(c, X + 1, Y + 3, '#ffc48c', 5, 3); px(c, X + 1 + f * 2, Y + 4, '#2b2b2b', 1, 1); px(c, X + 3 + f * 2, Y + 4, '#2b2b2b', 1, 1);
+      px(c, X + 1, Y + 6, '#d34a3a', 5, 1); px(c, X, Y + 7, '#8a5a36', 7, 4); px(c, X + 3, Y + 7, '#f0cf68', 1, 1);
+      px(c, X + 1, Y + 11, '#3b3346', 2, 3 - st); px(c, X + 4, Y + 11, '#3b3346', 2, 2 + st);
+  }
+  function drawBuddy(c, bx, by, dir, st, hop) {     // 案内役：はねた茶色の髪・金の歯車の髪どめ・オレンジのマフラー・緑の服
+      const X = bx - 3, Y = by - 12 + hop, f = dir > 0 ? 1 : 0;
+      px(c, X + 1, Y - 1, '#5d3a22', 1, 1); px(c, X + 4, Y - 1, '#5d3a22', 1, 1);
+      px(c, X, Y, '#5d3a22', 6, 2); px(c, X + (f ? 5 : 0), Y, '#e9c055', 1, 1);
+      px(c, X, Y + 2, '#ffc48c', 6, 3); px(c, X + 1 + f * 2, Y + 3, '#2b2b2b', 1, 1); px(c, X + 3 + f * 1, Y + 3, '#2b2b2b', 1, 1);
+      px(c, X, Y + 5, '#ef8a3c', 6, 1); px(c, X + (f ? 0 : 5), Y + 6, '#ef8a3c', 1, 2);
+      px(c, X, Y + 6, '#7fb04a', 6, 3);
+      px(c, X + 1, Y + 9, '#5c8c3a', 2, 3 - st); px(c, X + 3, Y + 9, '#5c8c3a', 2, 2 + st);
+  }
   const shadow = (c, x, y, rx, ry, a = .26) => {
     c.fillStyle = `rgba(48,30,20,${a})`; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fill();
   };
@@ -7723,6 +7802,7 @@
         if (water) for (let k = 0; k < 3; k++) { const yy = Y + 8 + ((Math.floor(ts * 12) + k * 2) % 6); px(c, X + 11 + k, yy, '#8fd0ff', 1, 1); }
       } });
     }
+    if (followOn()) pushFollow(objs, ts);             // Ver. 1.53：町長（主人公）と、うしろをついて歩く案内役
     // 足元の影 → y ソートで立つ物
     for (const o of objs) if (o.shadow) shadow(ctx, ...o.shadow);
     objs.sort((a, b) => a.y - b.y);
@@ -7839,6 +7919,7 @@
     watchEvents(t);                                    // 出来事のログ（お手伝いの自動受け取りより先に見る）
     if (!visit) helperTick(t);                         // 見学中はお手伝い（自動の受け取り・通知）も止める
     tutTick(t);
+    guideTick(t);                                      // Ver. 1.53：案内役の出会い・おねがい
     updateHud();
     tickFac();
     settlePlotBuilds(t);
@@ -7992,7 +8073,13 @@
     }, false));
   }
   buildPalette(); buildPopupRow();
-  function openPopup(i) { popupPlot = i; buildPopupRow(); popup.style.display = 'flex'; }
+  function openPopup(i) {
+    popupPlot = i; buildPopupRow();
+    // Ver. 1.53：畑は動かせることを、畑のパネルでも伝える（子どもが気づかなかった）。チュートリアル中・見学中は出さない
+    $('popupMoveWrap').style.display = !visit && !tutActive() && i >= 0 && plotBuiltAt(i) ? '' : 'none'; $('popupMoveCost').textContent = MOVE_COST_PLOT;
+    popup.style.display = 'flex';
+  }
+  $('popupMove').onclick = () => { const i = popupPlot; closePopup(); if (i < 0 || !setMoveMode(true)) return; moveSelect({ t: 'plot', id: i }); };
   function closePopup() { popup.style.display = 'none'; popupPlot = -1; }
   $('popupCancel').onclick = closePopup;
 
@@ -8739,8 +8826,7 @@
         const r = readyPlot('carrot'); if (r >= 0) return { text: '育った にんじん を収穫しよう', world: plotPt(r) };
         if (!hasCrop('carrot')) return plantGuide('carrot', 'にんじんを植えよう');
         return { text: 'にんじんが育つのを待とう（時計塔の「時短を使う」でも進められます）' }; }
-      case 7: return moveMode && moveSel && moveSel.build && moveSel.id === 'mill' ? { text: '製粉所を建てる場所のマスをタップしよう（好きな草地に建てられます）', buildFac: true, fac: 'mill' }   // Ver. 1.45：チュートリアルでも場所を選んで建てる
-        : panelOpen('buildPanel') ? { text: '製粉所の「場所を選ぶ」を押して、建てる場所を決めよう', dom: '#brow_mill', buildFac: true, fac: 'mill' } : { text: '町Lv2で製粉所が建てられる！ 上の「建設」から場所を選んで建てよう', dom: '#buildHud', buildFac: true, fac: 'mill' };
+      case 7: return millGuide();
       case 8: return drillGuide('もう1セット、ドリル5問に挑戦しよう');
       case 9: {
         const r = readyPlot('wheat');
@@ -8771,10 +8857,120 @@
     if (T.step === 5 && !T.granted) { T.tickets += 3; T.granted = true; toast('ガチャが解放されました！ チュートリアルチケットを3枚もらいました', 5200); }
     if (T.step === 8) T.mark = T.sets;
   }
+  // 製粉所を建てる案内（チュートリアルの手順7と、Lv2の建設のおねがいで共通）。Ver. 1.45：場所を選んで建てる
+  function millGuide() {
+    return moveMode && moveSel && moveSel.build && moveSel.id === 'mill' ? { text: '製粉所を建てる場所のマスをタップしよう（好きな草地に建てられます）', buildFac: true, fac: 'mill' }
+      : panelOpen('buildPanel') ? { text: '製粉所の「場所を選ぶ」を押して、建てる場所を決めよう', dom: '#brow_mill', buildFac: true, fac: 'mill' } : { text: '町Lv2で製粉所が建てられる！ 上の「建設」から場所を選んで建てよう', dom: '#buildHud', buildFac: true, fac: 'mill' };
+  }
+
+  // ---------- Ver. 1.53：案内役（ハルの孫）のおねがい ----------
+  // 主人公（町長）は話さない。案内役がいつもそばにいて、困りごとを「おねがい」として頼む。
+  // 進み具合と守り（ガチャのロック・道づくりの封鎖など）は従来のチュートリアルの手順（state.tutorial）をそのまま使い、見せ方だけを案内役の頼みごとにした。
+  // type は住人のおねがいの5種類（deliver／riddle／show／stat／letter）に合わせた分類（おねがい帳の書式・報告用）。
+  const GUIDE_REQS = {
+    1: { type: 'show', title: '畑に小麦を', offer: ['まずは畑からだね。下の作物から小麦をえらんで、畑をタップして植えてみて！'], done: ['芽が出た！ この町に、畑が帰ってきたよ'] },
+    2: { type: 'stat', title: '時計塔のドリル', offer: ['じいちゃんが言ってた。時計塔の中でドリルを解くと、歯車が回って「時短」の力がたまるんだって', '時計塔をタップして、ドリル5問（難度A）に挑戦してみて！'], done: ['いま、塔の中で歯車がカチッて鳴った！ 時短の力がたまったよ'] },
+    3: { type: 'stat', title: '時短で育てる', offer: ['たまった時短で、作物を一気に育てられるんだ。時計塔の「時短を使う」で、小麦を「最大まで」進めてみて！'], done: ['もう実った！ 時計塔の力って、やっぱりすごいや'] },
+    4: { type: 'deliver', title: '小麦をとどけて', offer: ['実った小麦をタップして収穫しよう。それから注文掲示板で、小麦の注文に納品してね', '町に残ってる人たちが、待ってるんだ'], done: ['とどいた！ お礼のお金ももらえたね', 'つぎは にんじん も植えておこう'] },
+    5: { type: 'show', title: 'ガチャを引いて', offer: ['ガチャが開いたよ！ チュートリアルチケットを3枚もらったから、上の「ガチャ」で引いてみて'], done: ['なにが出たかな？ 種や肥料は、町づくりの助けになるよ'] },
+    6: { type: 'deliver', title: 'にんじんで町Lv2', offer: ['にんじんを育てて、注文に納品しよう。そうしたら町Lv2になるはず！'], done: ['町Lv2になった！ 町が、ちょっとだけにぎやかになったね'] },
+    7: { type: 'stat', title: '製粉所を建てて', offer: ['町Lv2で製粉所が建てられる！ じいちゃんは「粉ひき小屋」って呼んでた', '上の「建設」をひらいて、製粉所の「場所を選ぶ」→ 建てる場所をタップしてね'], done: ['工事がはじまった！ 町に、新しい建物がふえるんだ'] },
+    8: { type: 'stat', title: 'もう1セットのドリル', offer: ['工事を早めるのにも時短が役に立つよ。もう1セット、ドリル5問に挑戦しよう！'], done: ['また歯車が回った！ 塔が、すこしずつ目をさましてる'] },
+    9: { type: 'deliver', title: '小麦粉づくり', offer: ['製粉所ができたら、小麦から小麦粉を作ってみよう。小麦が足りなければ、また植えてね'], done: ['小麦粉ができた！ これでパンが焼ける……じいちゃん、よろこぶだろうな', 'あとは町長さんの思うように、町を育てていこう。ぼく、ずっとそばにいるからね'] },
+  };
+  const GUIDE_MILL = { type: 'stat', title: '製粉所を建てて',
+    offer: ['町長さん、ちょっといい？ この町には、まだ加工の建物がひとつもないんだ', '町Lv2なら製粉所が建てられる。じいちゃんは「粉ひき小屋」って呼んでた。小麦を粉にできれば、町の人もパンが焼けるよ', '建てる手順は、ぼくが教えるね。上の「建設」→ 製粉所の「場所を選ぶ」→ 建てる場所をタップ、だよ'],
+    done: ['工事がはじまった！ 小麦粉ができたら、パン屋もきっと戻ってくるね'] };
+  const guideLog = [];
+  const guideQ = []; let guideCur = null;
+  const gFace = () => '<img class="qface" src="' + iconURL('face_G') + '" alt="">';
+  function gLine(who, text) {                         // who：'G'＝案内役／住人の id／'N'＝地の文
+    if (who === 'N') return '<p class="gnar">' + text + '</p>';
+    const D = who === 'G' ? null : QUEST_DATA[who];
+    return '<div class="qrow">' + (D ? qFace(who) : gFace()) + '<div class="qtalk"><b>' + (D ? D.name : GUIDE_NAME) + '</b><p>' + text + '</p></div></div>';
+  }
+  function guideTalk(o) { guideQ.push(o); if (!guideCur) guideNext(); }
+  function guideNext() {
+    guideCur = guideQ.shift() || null; const P = $('guidePanel');
+    if (!guideCur) { P.style.display = 'none'; return; }
+    $('guideTitle').textContent = guideCur.title || GUIDE_NAME;
+    $('guideBody').innerHTML = guideCur.lines.map(([w, t]) => gLine(w, t)).join('') + '<div class="mact" id="gBtns"></div>';
+    for (const [label, fn, id] of (guideCur.btns || [['うん', null, 'gOk']])) {
+      const c = guideCur;
+      $('gBtns').appendChild(Object.assign(mkBtn(label, false, () => { guideNext(); if (fn) fn(c); save(); hudSig = ''; }), { id: id || '' }));
+    }
+    guideLog.push({ id: guideCur.id || '', title: guideCur.title || '', n: guideCur.lines.length });
+    P.style.display = 'flex'; sfx('pop');
+  }
+  const G_ = t => ['G', t];
+  // 出会いの場面：オープニングの後（新しい町）／この版で初めて読み込んだ既存の町（孫が迎えに来る）
+  function guideMeet() {
+    const g = state.guide, lv = townLevel(), fresh = !state.tutorial.done && state.tutorial.step <= 1 && !lv0Progress();
+    const lines = fresh ? [
+      ['N', '朝の光の中、ひとりの男の子が かけよってきた'],
+      G_('あっ……もしかして、新しい町長さん？ ほんとに来てくれたんだ！'),
+      G_('ぼく、' + GUIDE_NAME + '。時計職人ハルの孫だよ。じいちゃんは町を出ていっちゃったけど、ぼくはひとりで残ってたんだ'),
+      G_('ぼく、じいちゃんにもう一度、あの鐘の音を聞かせたい。でも塔を直すには、町のみんなの暮らしが戻らないとだめなんだって'),
+      G_('だから……まずは畑から！ 町長さん、手伝ってくれる？ ぼく、ずっとついていくから！'),
+    ] : [
+      ['N', '町を歩いていると、ひとりの男の子が かけよってきた'],
+      G_('町長さん！ ずっとお礼を言いたかったんだ。ぼく、' + GUIDE_NAME + '。時計職人ハルの孫だよ'),
+      G_(lv >= 3 ? 'じいちゃんも町に帰ってきてくれた。町長さんが畑を耕して、町をにぎやかにしてくれたおかげだよ' : '町長さんが来てから、畑に緑が戻ってきた。ぼく、ずっと見てたんだ'),
+      G_('ぼく、じいちゃんにもう一度、あの鐘の音を聞かせたい。これからは、ぼくもいっしょに町をまわるね！'),
+    ];
+    guideTalk({ id: 'meet', title: GUIDE_NAME, lines, btns: [['よろしく！', () => { g.met = true; guideLog.push({ id: 'met' }); }, 'gMeet']] });
+  }
+  const lv0Progress = () => (state.townExp || 0) > 0 || state.plots.some(Boolean);
+  function guideOffer(step) {                         // 手順に入ったときの「おねがい」（前の手順のお礼＋つぎの頼みごと）
+    const R = GUIDE_REQS[step], P = GUIDE_REQS[step - 1], g = state.guide; if (!R) return;
+    const lines = (P && g.seen === step - 1 && step > 1 ? P.done.map(G_) : []).concat(R.offer.map(G_));
+    g.seen = step;
+    guideTalk({ id: 'req' + step, title: 'おねがい ' + step + '/' + TUT_STEPS + '：' + R.title, lines, btns: [['まかせて', null, 'gAccept']] });
+  }
+  function guideFinish() {                            // 最後のおねがいのお礼（チュートリアル完了の直後）
+    const g = state.guide; if (g.seen > TUT_STEPS) return; g.seen = TUT_STEPS + 1;
+    guideTalk({ id: 'fin', title: GUIDE_NAME, lines: GUIDE_REQS[TUT_STEPS].done.map(G_), btns: [['うん', null, 'gOk']] });
+  }
+  // Lv2の建設のおねがい：町Lv2以上・施設を一度も建てていない・まだ出していない・100G払える（足りなければ、お金が増えたら判定し直す）
+  const anyBuilt = () => BUILDING_KEYS.some(k => !!state.buildings[k]);
+  const guideBuildOn = () => !visit && !!state.guide && state.guide.build === 1 && !state.buildings.mill;
+  function guideBuildCheck() {
+    const g = state.guide; if (!g || visit) return null;
+    if ((g.build === 0 || g.build === 1) && anyBuilt()) {
+      if (g.build === 1 && state.buildings.mill) { g.build = 2; if (STORY) guideTalk({ id: 'mill-done', title: GUIDE_NAME, lines: GUIDE_MILL.done.map(G_), btns: [['うん', null, 'gOk']] }); }
+      else g.build = 4;                                // 自分で先に建てた → このおねがいは自動で取り消す
+      save(); return 'settled';
+    }
+    if (g.build !== 0 || !state.tutorial.done || townLevel() < BUILDINGS.mill.unlockLv || anyBuilt() || state.gold < BUILDINGS.mill.cost) return null;
+    if (millAsked) return null; millAsked = true;   // 返事をするまでは記録しない（「まかせて」＝1・「あとで」＝3。3は読み込み直しても二度と出さない）
+    guideTalk({ id: 'mill', title: 'おねがい：' + GUIDE_MILL.title, lines: GUIDE_MILL.offer.map(G_),
+      btns: [['まかせて', () => { g.build = 1; guideLog.push({ id: 'mill-accept' }); }, 'gAccept'], ['あとで', () => { g.build = 3; guideLog.push({ id: 'mill-later' }); }, 'gLater']] });
+    return 'offered';
+  }
+  let millAsked = false;
+  const overlayOpen = () => !!document.querySelector('.overlay[style*="flex"]');
+  let guideTickAt = 0;
+  function guideTick(t) {                             // 出会い・おねがい・Lv2の建設のおねがいを、ほかの画面が閉じているときに出す
+    if (!STORY || visit || t - guideTickAt < 400) return;
+    guideTickAt = t;
+    if ((typeof titleUp !== 'undefined' && titleUp) || opOn || guideCur || overlayOpen() || (fxf && fxfOpen()) || (tpz && tpOpen()) || moveMode) return;
+    const g = state.guide;
+    if (!g.met) { guideMeet(); return; }
+    if (tutActive()) { if (g.seen < state.tutorial.step) guideOffer(state.tutorial.step); return; }
+    if (state.tutorial.done && g.seen === TUT_STEPS) { guideFinish(); return; }
+    guideBuildCheck();
+  }
   let tutHl = null, tutTickAt = 0;
   function tutTick(t, force) {
     const bar = $('tutBar');
-    if (!tutActive() || (fxf && fxfOpen()) || (tpz && tpOpen())) { bar.style.display = 'none'; tutMark(null); return null; }
+    if ((!tutActive() && !guideBuildOn()) || (fxf && fxfOpen()) || (tpz && tpOpen())) { bar.style.display = 'none'; tutMark(null); return null; }
+    if (!tutActive()) {                                   // Ver. 1.53：Lv2の建設のおねがい（チュートリアルの後）。案内役が帯で手順を教える
+      if (!force && t - tutTickAt < 150) return null;
+      tutTickAt = t;
+      const g = millGuide(); buildReqG = g;
+      guideBarHead('おねがい'); $('tutText').textContent = g.text; $('tutSkip').textContent = 'あとで'; bar.style.display = 'flex';
+      tutMark(g.dom || null); return g;
+    }
     if (!force && t - tutTickAt < 150) return state.tutorial._g || null;
     tutTickAt = t;
     const T = state.tutorial;
@@ -8787,9 +8983,14 @@
     if (moved) { save(); hudSig = ''; if (panelOpen('drillPanel') && !ds) renderDrillMenu(); if (panelOpen('gachaPanel')) renderGachaMenu(); }
     if (T.done) { bar.style.display = 'none'; tutMark(null); return null; }
     const g = tutGuide(); Object.defineProperty(T, '_g', { value: g, enumerable: false, configurable: true, writable: true });
-    $('tutStep').textContent = T.step + '/' + TUT_STEPS; $('tutText').textContent = g.text; bar.style.display = 'flex';
+    guideBarHead((STORY ? 'おねがい ' : '') + T.step + '/' + TUT_STEPS); $('tutText').textContent = g.text; $('tutSkip').textContent = 'スキップ'; bar.style.display = 'flex';
     tutMark(g.dom || null);
     return g;
+  }
+  let buildReqG = null;
+  function guideBarHead(step) {                       // Ver. 1.53：帯は案内役の吹き出し（顔＋おねがいの番号）
+    $('tutStep').textContent = step;
+    const f = $('tutFace'); if (STORY) { if (!f.src) f.src = iconURL('face_G'); f.alt = GUIDE_NAME; f.style.display = ''; } else f.style.display = 'none';
   }
   function tutMark(sel) {                                 // DOM の目印（光る枠）
     const el = sel ? document.querySelector(sel) : null;
@@ -8817,7 +9018,10 @@
     c.fillStyle = '#ffe1b8'; c.fillRect(X - 2, Y - 12, 2, 5);
   }
   // スキップ：確認してから終える（その時点までの報酬・解放はそのまま）。「やめる」ならチュートリアルに戻る
-  $('tutSkip').onclick = () => { if (!state.tutorial.done) $('skipConfirm').style.display = 'flex'; };
+  $('tutSkip').onclick = () => {
+    if (!state.tutorial.done) { $('skipConfirm').style.display = 'flex'; return; }
+    if (guideBuildOn()) { state.guide.build = 3; guideLog.push({ id: 'mill-later-bar' }); if (moveMode && buildPlace) moveCancel(); save(); tutTick(now(), true); }   // Ver. 1.53：建設のおねがいの「あとで」（二度と出さない）
+  };
   $('skipNo').onclick = () => { $('skipConfirm').style.display = 'none'; };
   $('skipConfirm').addEventListener('pointerdown', e => { if (e.target === $('skipConfirm')) $('skipConfirm').style.display = 'none'; });
   $('skipYes').onclick = () => {
@@ -9957,7 +10161,7 @@
         const id = 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e5).toString(36) + add.length;
         add.push({ id, sp: P.sp, tx, ty, at: now() }); plantGlow.set(id, until);
       }
-      state.sapStock[P.sp] = stock; state.trees = (state.trees || []).concat(add); moveGen++;
+      state.sapStock[P.sp] = stock; state.trees = (state.trees || []).concat(add); moveGen++; syncPlantedStatics();
     } else if (P.kind === 'road') {
       state.gold -= t.gold; state.roads = state.roads.concat(P.tiles.map(([x, y]) => P.type ? [x, y, P.type] : [x, y]));
       for (const [x, y] of P.tiles) roadLog.push({ tx: x, ty: y, did: 'built', gold: state.gold, type: P.type });
@@ -10299,11 +10503,12 @@
     $('moveBarTitle').textContent = bk === 'fac' ? '建設の場所えらび中' : bk === 'plot' ? '畑の場所えらび中' : '引越しモード中';
     $('moveExit').textContent = bk === 'fac' ? '建設をやめる' : bk === 'plot' ? '畑づくりをやめる' : '引越しを終わる';
     $('moveBarTip').textContent = s
-      ? (s.build ? (s.t === 'plot' ? '畑を作る場所を決めます：費用 ' + PLOT_BUILD_COST + 'G（置いた時に払います）／置きたい場所のマスをタップ（そのマスが左上になります）／やめるなら「やめる」' : selName(s) + 'の建設場所を決めます：建設費 ' + BUILDINGS[s.id].cost + 'G' + (BUILDINGS[s.id].wood ? '＋木材×' + BUILDINGS[s.id].wood : '') + '（置いた時に払います）／置きたい場所のマスをタップ（そのマスが左上になります）／やめるなら「やめる」')
+      ? (s.build ? (s.t === 'plot' ? (s.pend ? '畑を仮置きしています：「ここに作る（' + PLOT_BUILD_COST + 'G）」で確定（お金はその時に払います）／ほかのマスをタップで置き直し／やめるなら「やめる」' : '畑を作る場所を決めます：費用 ' + PLOT_BUILD_COST + 'G／置きたい場所のマスをタップして仮置き（そのマスが左上になります）→「ここに作る」で確定／やめるなら「やめる」') : selName(s) + 'の建設場所を決めます：建設費 ' + BUILDINGS[s.id].cost + 'G' + (BUILDINGS[s.id].wood ? '＋木材×' + BUILDINGS[s.id].wood : '') + '（置いた時に払います）／置きたい場所のマスをタップ（そのマスが左上になります）／やめるなら「やめる」')
         : s.t === 'decor' && s.k < 0 ? selName(s) + '（飾りの倉庫から）を置きます：無料／置きたい場所のマスをタップ（そのマスが左はしになります）／やめるなら「やめる」'
         : selName(s) + 'を持ち上げ中：引越し費 ' + selCost(s) + 'G（置いた時に払います）／置きたい場所のマスをタップ（そのマスが左上になります）／' + (s.t === 'decor' ? 'しまうなら「しまう」（無料）／' : '') + 'やめるなら「やめる」')
       : fenceBuy ? '柵を買っています：草地のマスをタップ（なぞる）で、1マス木材×1で置きます／終わるなら「買うのをやめる」'
-      : '動かしたい加工施設・家・木・飾り・畑・柵をタップして持ち上げます（引越し費：施設は建設費の50%・家は100G・木・飾り・畑・柵は' + MOVE_COST_TREE + 'G）／時計塔・広場などは動かせません';
+      : '畑も動かせます（空の畑をタップ・' + MOVE_COST_PLOT + 'G）／動かしたい加工施設・家・木・飾り・畑・柵をタップして持ち上げます（引越し費：施設は建設費の50%・家は100G・木・飾り・畑・柵は' + MOVE_COST_TREE + 'G）／時計塔・広場などは動かせません';
+    const pp = !!(s && s.build && s.t === 'plot' && s.pend), po = $('movePlotOk'); po.style.display = pp ? '' : 'none'; if (pp) po.textContent = 'ここに作る（' + PLOT_BUILD_COST + 'G）';
     $('moveCancel').style.display = s ? '' : 'none'; $('moveStow').style.display = s && s.t === 'decor' && s.k >= 0 ? '' : 'none'; $('moveBarGold').textContent = state.gold + 'G';
     const fb = $('moveFence'); fb.style.display = s ? 'none' : ''; fb.textContent = fenceBuy ? '買うのをやめる' : '柵を買う（木材×1）'; fb.classList.toggle('act', fenceBuy);
   }
@@ -10819,6 +11024,7 @@
   // 台詞パネル（家をタップしたとき）
   let qPanelRid = null, qPanelHid = null, qPanelMsg = null;
   function qFace(rid) { const D = QUEST_DATA[rid]; return D && SPR[D.face] ? '<img class="qface" src="' + iconURL(D.face) + '" alt="">' : ''; }
+  const guideSays = () => STORY && !visit && !!state.guide && state.guide.met;
   function qSay(rid, lines, sub) {
     return '<div class="qrow">' + qFace(rid) + '<div class="qtalk"><b>' + QUEST_DATA[rid].name + '</b>' + (sub ? '<small>' + sub + '</small>' : '') +
       lines.map(l => '<p>' + l + '</p>').join('') + '</div></div>';
@@ -10853,7 +11059,8 @@
       const S = QUEST_DATA[M.letter];
       h += '<p class="tnote">' + S.name + 'の手紙をとどけました。</p>' + qSay(rid, S.eps[M.res.ep - 1].done) + '<p class="qgot">' + M.res.got.join('・') + '</p>';
     } else if (M && M.done) {
-      h += qSay(rid, D.eps[M.res.ep - 1].done, D.eps[M.res.ep - 1].title + '（' + M.res.ep + '/3）') + '<p class="qgot">' + M.res.got.join('・') + '</p>';
+      const ge = D.eps[M.res.ep - 1].guide;
+      h += qSay(rid, D.eps[M.res.ep - 1].done, D.eps[M.res.ep - 1].title + '（' + M.res.ep + '/3）') + (ge && ge.done && guideSays() ? ge.done.map(l => gLine('G', l)).join('') : '') + '<p class="qgot">' + M.res.got.join('・') + '</p>';
     } else if (M && M.wrong) {
       h += qSay(rid, q.wrong || ['うーん、ちがうみたい。でも、ありがとう']);
     } else if (M && M.full) {
@@ -10873,7 +11080,10 @@
           h += '<p class="tnote">ほしい変種の種をえらんでね</p><div class="qpick">' + seedPickList().map(sd => '<button class="tool pix" data-qseed="' + sd + '">' + iconImg('v_' + sd) + '<span>' + ITEMS['v_' + sd].name + '</span></button>').join('') + '</div>';
         btns.push(['やめる', 'qQuit', () => { questQuit(rid); qPanelMsg = null; renderResident(); }]);
       } else if (q && questGate(rid)) {
+        const gq = q.guide && guideSays() ? q.guide : null;   // Ver. 1.53：案内役の紹介と相づち（住人の台詞の芯は変えない）
+        if (gq && gq.pre) { h += gq.pre.map(l => gLine('G', l)).join(''); if (rid === 'R01') state.guide.r01 = true; }
         h += qSay(rid, q.offer, q.title + '（' + (r.ep + 1) + '/3）');
+        if (gq && gq.post) h += gq.post.map(l => gLine('G', l)).join('');
         btns.push(['ひきうける', 'qAccept', () => { const a = questAccept(rid); qPanelMsg = a === 'full' ? { full: true } : null; renderResident(); }]);
         btns.push(['またこんど', 'qLater', () => { $('questPanel').style.display = 'none'; }]);
       } else if (!M || !M.full) {
@@ -11050,7 +11260,7 @@
     plotBuild = i; moveSel = { t: 'plot', id: i, build: true };
     const hp = plotTileHome(i); moveHover = { tx: hp[0], ty: hp[1] };
     moveBarUpdate();
-    barSay('move', '畑を作る場所を決めてください：置きたい場所のマスをタップ（そのマスが左上になります）。費用は置いた時に払います');
+    barSay('move', '畑を作る場所を決めてください：置きたい場所のマスをタップして仮置き（そのマスが左上になります）→「ここに作る」で確定。費用は確定の時に払います');
     return true;
   }
   function moveSelect(sel) {                                // 持ち上げる（持ち上げられないときは理由を伝える）。sel は hitMove の結果、または施設のキー
@@ -11071,17 +11281,29 @@
     moveSel = null; moveHover = null; liftedStatic = null; liftedDecor = null; liftedFence = null; moveLog.push({ did: 'cancel', t: s.t, id: s.id, gold: state.gold }); moveBarUpdate();
     barSay('move', s.t === 'decor' && s.k < 0 ? selName(s) + 'は倉庫のままです' : selName(s) + 'は元の場所のままです（お金は払っていません）'); return true;
   }
+  function plotPendCommit() {   // Ver. 1.53：仮置きした畑を確定して、畑づくりを始める
+    const s = moveSel; if (!s || !s.build || s.t !== 'plot' || !s.pend) return false;
+    const { tx, ty } = s.pend, whyP = relocWhy(s, tx, ty);
+    if (whyP) { s.pend = null; moveBarUpdate(); barSay('move', whyP + '（ほかの場所を選べます）', 'warn'); return false; }
+    if (state.gold < PLOT_BUILD_COST) { barSay('move', 'ゴールドが足りません（畑は ' + PLOT_BUILD_COST + 'G・いま ' + state.gold + 'G）', 'warn'); return false; }
+    state.plotPos = Object.assign({}, state.plotPos, { [s.id]: { tx, ty } });
+    const pi = s.id; plotBuild = null; moveSel = null; moveHover = null; moveHoverObj = null;
+    setMoveMode(false);
+    if (startPlotBuild(pi)) { moveLog.push({ did: 'built-place', t: 'plot', id: pi, to: { tx, ty }, cost: PLOT_BUILD_COST, gold: state.gold }); toast(plotName(pi) + 'の畑を作り始めました（−' + PLOT_BUILD_COST + 'G）', 3000); return true; }
+    return false;
+  }
+  $('movePlotOk').onclick = () => plotPendCommit();
   function movePlace(tx, ty) {                              // 持ち上げ中のものを (tx,ty)（左上のマス）に置く。戻り値：'moved' | 'refused'
     const s = moveSel; if (!s) return 'refused';
     const cost = selCost(s), cur = selTile(s), say = (m, why) => { moveLog.push({ did: 'refused', t: s.t, id: s.id, why, tx, ty }); barSay('move', m, 'warn'); return 'refused'; };
     if (s.build && s.t === 'plot') {   // 拡張41：畑づくりの配置。場所が決まったら plotPos に記録して、畑づくりを始める
       const whyP = relocWhy(s, tx, ty); if (whyP) return say(whyP + '（ほかの場所を選べます）', 'where:' + whyP);
       if (state.gold < PLOT_BUILD_COST) return say('ゴールドが足りません（畑は ' + PLOT_BUILD_COST + 'G・いま ' + state.gold + 'G）', 'gold');
-      state.plotPos = Object.assign({}, state.plotPos, { [s.id]: { tx, ty } });
-      const pi = s.id; plotBuild = null; moveSel = null; moveHover = null; moveHoverObj = null;
-      setMoveMode(false);
-      if (startPlotBuild(pi)) { moveLog.push({ did: 'built-place', t: 'plot', id: pi, to: { tx, ty }, cost: PLOT_BUILD_COST, gold: state.gold }); toast(plotName(pi) + 'の畑を作り始めました（−' + PLOT_BUILD_COST + 'G）', 3000); return 'moved'; }
-      return 'refused';
+      // Ver. 1.53：木・道・柵と同じ「仮置き → 確定」。タップでは場所を決めるだけ（お金はまだ払わない）。「ここに作る」で確定
+      s.pend = { tx, ty }; moveHover = { tx, ty };
+      moveLog.push({ did: 'pend', t: 'plot', id: s.id, to: { tx, ty }, gold: state.gold }); sfx('pop'); moveBarUpdate();
+      barSay('move', 'ここに畑を仮置きしました。「ここに作る（' + PLOT_BUILD_COST + 'G）」で確定・ほかのマスをタップすると置き直し・「やめる」で取り消し');
+      return 'pending';
     }
     if (s.build) {   // 拡張35：建設の配置。ホーム以外の場所なら facPos に記録し、建設費を払って建設を始める
       const B = BUILDINGS[s.id], whyB = relocWhy(s, tx, ty); if (whyB) return say(whyB + '（ほかの場所を選べます）', 'where:' + whyB);
@@ -11106,7 +11328,7 @@
       const lay = layOf(), arr = (lay[s.id] || []).slice(), q = { tx, ty };
       if (s.k >= 0) arr[s.k] = q; else arr.push(q);
       state.decorLay = Object.assign({}, lay, { [s.id]: arr }); decorLayRef = state.decorLay; decorGen++; moveGen++;
-    } else if (s.t === 'tree' && s.o && s.o.planted) { state.trees = (state.trees || []).map(t => t.id === s.o.planted.id ? Object.assign({}, t, { tx, ty }) : t); moveGen++; }   // 拡張43：植えた木は記録の方が正本
+    } else if (s.t === 'tree' && s.o && s.o.planted) { state.trees = (state.trees || []).map(t => t.id === s.o.planted.id ? Object.assign({}, t, { tx, ty }) : t); moveGen++; syncPlantedStatics(); }   // 拡張43：植えた木は記録の方が正本
     else state.treePos = Object.assign({}, state.treePos, { [s.id]: { tx, ty } });
     syncFacPos(); roadsDirty = true; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null; liftedDecor = null; liftedFence = null; hudSig = '';
     moveLog.push({ did: 'moved', t: s.t, id: s.id, from: cur, to: { tx, ty }, cost, gold: state.gold }); save(); sfx('plant'); moveBarUpdate();
@@ -11370,7 +11592,7 @@
     apply(i);
   });
   canvas.addEventListener('pointermove', e => {
-    if (!ptrs.has(e.pointerId)) { if (moveMode && e.pointerType === 'mouse') { if (moveSel) moveHover = moveAnchor(ex(e), ey(e)); else moveHoverObj = hitMove(ex(e), ey(e)); } return; }   // マウスは押さなくても、置き場所の見本・持ち上げられる物の枠が出る
+    if (!ptrs.has(e.pointerId)) { if (moveMode && e.pointerType === 'mouse') { if (moveSel && !moveSel.pend) moveHover = moveAnchor(ex(e), ey(e)); else moveHoverObj = hitMove(ex(e), ey(e)); } return; }   // マウスは押さなくても、置き場所の見本・持ち上げられる物の枠が出る
     ptrs.set(e.pointerId, { x: ex(e), y: ey(e) });
     if (gesture === 'pinch' && ptrs.size >= 2) {
       const m = mid(); zoomAround(m.x, m.y, pinch.w, pinch.z0 * m.d / pinch.d0);
@@ -11407,6 +11629,7 @@
       if (gesture === 'road' || gesture === 'plant' || gesture === 'fencemode' || gesture === 'fencebuy') pendReady();   // Ver. 1.46：指を離したら確定の確認を帯に出す
       if (gesture === 'move' && moveMode && moveSel && e.type === 'pointerup') { const q = moveAnchor(ex(e), ey(e)); movePlace(q.tx, q.ty); }
       const tapped = e.type === 'pointerup' && gesture === 'pan' && pan && pan.tap && pan.moved < 8 ? pan.tap : null;
+      if (e.type === 'pointerup' && !moveMode && !roadMode && (gesture === 'farm' || (gesture === 'pan' && pan && pan.moved < 8))) { const w = toWorld(ex(e), ey(e)); heroGo(w.x, w.y); }   // Ver. 1.53：タップした場所へ町長が歩く（案内役がついてくる）
       gesture = null; mode = null; touched = new Set(); canvas.classList.remove('grabbing');
       if (tapped === 'mv') barSay('move', '引越しできるのは加工施設・家・木・飾り・畑・柵だけです（時計塔・広場などは動かせません）', 'warn');
       else if (tapped === 'board') openOrders(); else if (tapped === 'bell') ringBell(); else if (tapped === 'tower') openDrill(); else if (tapped === 'mine') openMine(); else if (tapped === 'mtn') openMtn(); else if (tapped === 'cave') toast('洞窟の奥は暗くて、まだ先へは進めない', 2600); else if (tapped === 'fish') openFish(); else if (tapped === 'museum') openMuseum(); else if (tapped && tapped.startsWith('fac:')) openFac(tapped.slice(4)); else if (tapped === 'obj' && objTapSel) { if (!(objTapSel.t === 'house' && openResident(objTapSel.id))) openObjPanel(objTapSel); }
@@ -11506,7 +11729,7 @@
       return { lv, exp: state.townExp, need: townExpNeed(lv + 1), plots: activePlots(), plotsArr: state.plots.length, open: Array.from({ length: n }, (_, d) => dinfo(district(d))), next: n < DIST_COUNT ? dinfo(district(n)) : null,
         boundsTiles: b, mapPx: { w: (b.x1 - b.x0) * T, h: (b.y1 - b.y0) * T }, zoom: cam.zoom, zoomMin: zoomMin(), base: BASE, view: { w: VW, h: VH }, tag: districtTagInfo,
         houses: visStatics.filter(o => o.house).length, districtHouses: visStatics.filter(o => o.house && o.district !== undefined).length, names: Array.from({ length: activePlots() }, (_, i) => plotName(i)) }; },
-    reloc: { mode: () => moveMode, build: () => buildPlace, enterBuild: k => enterBuildPlace(k), enterPlot: () => enterPlotBuild(), plotBuild: () => plotBuild, place: (tx, ty) => movePlace(tx, ty), set: on => setMoveMode(on), sel: () => (moveSel ? { t: moveSel.t, id: moveSel.id } : null), select: (t, id, k) => moveSelect(typeof t === 'string' && id === undefined ? t : { t, id, k, o: (t === 'fac' || t === 'decor') ? undefined : statics.find(o => o.id === id) }), cancel: () => moveCancel(),
+    reloc: { mode: () => moveMode, build: () => buildPlace, enterBuild: k => enterBuildPlace(k), enterPlot: () => enterPlotBuild(), plotBuild: () => plotBuild, place: (tx, ty) => movePlace(tx, ty), plotOk: () => plotPendCommit(), plotPend: () => moveSel && moveSel.pend ? Object.assign({}, moveSel.pend) : null, set: on => setMoveMode(on), sel: () => (moveSel ? { t: moveSel.t, id: moveSel.id } : null), select: (t, id, k) => moveSelect(typeof t === 'string' && id === undefined ? t : { t, id, k, o: (t === 'fac' || t === 'decor') ? undefined : statics.find(o => o.id === id) }), cancel: () => moveCancel(),
       cost: (t, id, k) => selCost({ t, id, k }), why: (t, id, tx, ty, k) => relocWhy({ t, id, k, o: (t === 'fac' || t === 'decor') ? undefined : statics.find(o => o.id === id) }, tx, ty), ok: (t, id, k) => [...moveOkSet({ t, id, k, o: (t === 'fac' || t === 'decor') ? undefined : statics.find(o => o.id === id) })],
       tile: k => ({ tx: FACILITY_TILES[k].tx, ty: FACILITY_TILES[k].ty }), tiles: () => JSON.parse(JSON.stringify(FACILITY_TILES)), home: () => JSON.parse(JSON.stringify(FACILITY_HOME)), pasture: () => Object.assign({}, LAYOUT.pasture), facPos: () => JSON.parse(JSON.stringify(state.facPos || {})),
       plotPos: () => JSON.parse(JSON.stringify(state.plotPos || {})), plotTile: i => plotTile(i).slice(), plotHome: i => plotTileHome(i).slice(),
@@ -11563,7 +11786,7 @@
       },
       testCopy: (rid, from) => { if (QUEST_DATA[rid] || !QUEST_CAST.includes(rid)) return false; QUEST_DATA[rid] = Object.assign(JSON.parse(JSON.stringify(QUEST_DATA[from])), { name: 'テスト' + rid }); return true; },   // 検品専用：このページの間だけ話のデータを写す（保存しない）
     },
-    forest: { sp: () => TREE_SP, stage: id => { const tr = (state.trees || []).find(t => t.id === id); return tr ? ptreeStage(tr) : -1; }, trees: () => JSON.parse(JSON.stringify(state.trees || [])), cutTrees: () => (state.cutTrees || []).slice(), sapStock: () => Object.assign({}, state.sapStock), plant: (sp, tx, ty) => { plantMode = { sp }; plStroke = null; const r = plantAct(tx, ty); plStroke = null; return r === 'pending' && pendCommit() ? 'planted' : 'refused'; }, act: (tx, ty) => { const r = plantAct(tx, ty); return r === 'pending' && pendCommit() ? 'planted' : 'refused'; },   /* Ver. 1.46：検品用のすぐ植える近道（仮置き→確定を1マスで行う） */ marks: () => (state.trees || []).map(t => ({ id: t.id, stage: ptreeStage(t), mound: ptreeStage(t) < 2, glow: (plantGlow.get(t.id) || 0) > performance.now() })), setPlant: sp => setPlantMode(sp), endPlant: () => setPlantMode(null), plantMode: () => plantMode, cut: sel => cutTree(sel), natureTrees: () => visStatics.filter(o => o.tree && !o.planted).map(o => ({ id: o.id, kind: o.kind, tree: true, fx: o.fx, fy: o.fy, tx: Math.floor(o.fx / T), ty: Math.floor((o.fy - 2) / T) })), treeStatics: () => visStatics.filter(o => o.tree).map(o => ({ id: o.id, kind: o.kind, planted: o.planted || null, fx: o.fx, fy: o.fy })) },
+    forest: { age: (id, ms) => { const tr = (state.trees || []).find(t => t.id === id); if (tr) tr.at -= ms; return tr ? ptreeStage(tr) : -1; }, sp: () => TREE_SP, stage: id => { const tr = (state.trees || []).find(t => t.id === id); return tr ? ptreeStage(tr) : -1; }, trees: () => JSON.parse(JSON.stringify(state.trees || [])), cutTrees: () => (state.cutTrees || []).slice(), sapStock: () => Object.assign({}, state.sapStock), plant: (sp, tx, ty) => { plantMode = { sp }; plStroke = null; const r = plantAct(tx, ty); plStroke = null; return r === 'pending' && pendCommit() ? 'planted' : 'refused'; }, act: (tx, ty) => { const r = plantAct(tx, ty); return r === 'pending' && pendCommit() ? 'planted' : 'refused'; },   /* Ver. 1.46：検品用のすぐ植える近道（仮置き→確定を1マスで行う） */ marks: () => (state.trees || []).map(t => ({ id: t.id, stage: ptreeStage(t), mound: ptreeStage(t) < 2, glow: (plantGlow.get(t.id) || 0) > performance.now() })), setPlant: sp => setPlantMode(sp), endPlant: () => setPlantMode(null), plantMode: () => plantMode, cut: sel => cutTree(sel), natureTrees: () => visStatics.filter(o => o.tree && !o.planted).map(o => ({ id: o.id, kind: o.kind, tree: true, fx: o.fx, fy: o.fy, tx: Math.floor(o.fx / T), ty: Math.floor((o.fy - 2) / T) })), treeStatics: () => visStatics.filter(o => o.tree).map(o => ({ id: o.id, kind: o.kind, planted: o.planted || null, fx: o.fx, fy: o.fy })) },
     bridge: { mode: () => bridgeMode, set: on => setBridgeMode(on), act: (tx, ty) => bridgeAct(tx, ty), resetStroke: () => { bStroke = null; }, mat: () => bridgeMat, setMat: k => { bridgeMat = k; if (bridgeMode) { renderBridgeMats(); bridgeTip(); } }, list: () => JSON.parse(JSON.stringify(state.bridges)), log: () => bridgeLog.slice(), locked: (x, y) => tileLocked(x, y), connected: (x, y) => { const s = connectedSet(); return s ? s.has(tkey(x, y)) : true; }, info: () => ({ mode: bridgeMode, bar: $('bridgeBar').style.display, btn: { pressed: $('bridgeHud').getAttribute('aria-pressed'), disabled: $('bridgeHud').disabled } }) },
     fmode: { mode: () => fenceMode, set: on => setFenceMode(on), act: (tx, ty) => { const r = fenceModeAct(tx, ty); if (r === 'pending') pendCommit(); return r; }, resetStroke: () => { fStroke = null; }, kind: () => fStroke && fStroke.kind, info: () => ({ mode: fenceMode, bar: $('fenceBar').style.display, btn: { pressed: $('fenceHud').getAttribute('aria-pressed'), disabled: $('fenceHud').disabled } }) },
     museum: () => JSON.parse(JSON.stringify(state.museum)), museumInfo: () => ({ total: museumTotal(), donated: museumCount(), recipeOpen: museumRecipeOpen(), cats: museumCats().map(c => c.items.length), bundles: MUSEUM_BUNDLES.map(b => ({ id: b.id, got: bundleGot(b), need: bundleNeed(b), done: bundleDone(b) })) }), museumCenter: () => scr(FAC.museum.x, FAC.museum.y - 22), meal: { eat: k => eatDish(k), buffs: () => state.buffs, text: () => mealBuffText(), eatable: k => eatableOf(k) },
@@ -11620,12 +11843,173 @@
   save();
   // ---------- タイトル画面（段階9）：後ろに町が見える。タップで始める（セーブがあれば続きから、なければチュートリアルから）。BGM はこのタップで鳴り始める ----------
   const TS = $('titleScreen'), titleLog = [];
+  // ---------- Ver. 1.53：オープニング（動画ファイルではなく、ゲームの絵で描く寸劇。約82秒・スキップ可・タイトルから見直せる） ----------
+  // 前半は絵だけ（にぎわう町と鐘 → 嵐 → 塔が止まる → 人が去って空っぽに）。後半に短い文字の札 → 主人公の到着 → 案内役が駆けてくる → 最初の畑（チュートリアル）へ
+  const OP_LEN = 82, OP_W = 320, OP_H = 180, OP_GY = 142;
+  const OP_CARDS = [
+    'この町の一日は、時計塔の鐘ではじまった。\n塔は、町のみんなが 部品を持ちよって 建てたものだった。',
+    '嵐の夜、塔はこわれた。直せるのは 時計職人のハルだけ。\nけれど 肝心の部品は見つからず、\nハルも 塔にのぼれないほど 年をとった。',
+    '子どものころの夏、きみは この町で\nあの鐘の音を聞いた。',
+    '町の世話人の募集に こたえたのは、\nきみ ひとりだった。',
+  ];
+  const OP_SCENES = [[0, 'にぎわう町'], [14, '嵐'], [26, '塔が止まる'], [34, '人が去る'], [48, '文字の札'], [68, '到着']];
+  let opOn = false, opT0 = 0, opRaf = 0, opDone = null, opSpeed = 1, opFired = {}, opCard = -2, opWhy = '';
+  const opLog = [];
+  const opC = $('opCv').getContext('2d');
+  const opRain = (() => { const r = rngFrom(424242), a = []; for (let k = 0; k < 90; k++) a.push([r() * 340, r() * 200, .7 + r() * .6]); return a; })();
+  const opMix = (a, b, u) => a.map((v, i) => Math.round(v + (b[i] - v) * Math.max(0, Math.min(1, u))));
+  const opRgb = a => 'rgb(' + a.join(',') + ')';
+  const opClamp = u => Math.max(0, Math.min(1, u));
+  function openingStart(why, onEnd) {
+    if (opOn) return false;
+    opOn = true; opWhy = why; opT0 = performance.now(); opDone = onEnd || null; opFired = {}; opCard = -2;
+    $('opText').style.opacity = '0'; $('opText').textContent = '';
+    $('opening').style.display = 'flex'; opLog.push({ did: 'start', why, at: Date.now() });
+    opRaf = requestAnimationFrame(opFrame); return true;
+  }
+  function openingEnd(how) {
+    if (!opOn) return false;
+    opOn = false; cancelAnimationFrame(opRaf); $('opening').style.display = 'none';
+    opLog.push({ did: 'end', how, t: Math.round(opTime() * 10) / 10 });
+    if (opWhy !== 'replay' && state.guide && !visit) { state.guide.opening = true; save(); }   // 見直し（タイトルから）はセーブを変えない
+    const f = opDone; opDone = null; if (f) f(how); return true;
+  }
+  const opTime = () => (performance.now() - opT0) / 1000 * opSpeed;
+  $('opSkip').onclick = () => openingEnd('skip');
+  function opFrame() {
+    if (!opOn) return;
+    const t = opTime();
+    if (t >= OP_LEN) { openingEnd('end'); return; }
+    opDraw(t);
+    opRaf = requestAnimationFrame(opFrame);
+  }
+  const opOnce = (k, t, at, fn) => { if (t >= at && !opFired[k]) { opFired[k] = true; if (t - at < 1.5) fn(); } };
+  function opDraw(t) {
+    const c = opC; c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false;
+    // 空の色：昼 → 嵐 → 夕暮れ → 夜（文字の札）→ 夜明け → 朝
+    const DAY = [[150, 205, 240], [214, 236, 205]], STORM = [[62, 70, 86], [96, 104, 112]], DUSK = [[150, 92, 110], [236, 160, 110]], NIGHT = [[14, 16, 30], [26, 26, 44]], DAWN = [[255, 186, 140], [255, 226, 180]];
+    let sky = DAY;
+    if (t < 14) sky = DAY;
+    else if (t < 34) sky = [opMix(DAY[0], STORM[0], (t - 14) / 3), opMix(DAY[1], STORM[1], (t - 14) / 3)];
+    else if (t < 48) sky = [opMix(STORM[0], DUSK[0], (t - 34) / 4), opMix(STORM[1], DUSK[1], (t - 34) / 4)].map((v, i) => opMix(v, NIGHT[i], (t - 42) / 6));
+    else if (t < 68) sky = NIGHT;
+    else sky = [opMix(NIGHT[0], DAWN[0], (t - 68) / 3), opMix(NIGHT[1], DAWN[1], (t - 68) / 3)].map((v, i) => opMix(v, DAY[i], (t - 74) / 6));
+    const g = c.createLinearGradient(0, 0, 0, OP_GY); g.addColorStop(0, opRgb(sky[0])); g.addColorStop(1, opRgb(sky[1]));
+    c.fillStyle = g; c.fillRect(0, 0, OP_W, OP_H);
+    const dark = t < 14 ? 0 : t < 34 ? opClamp((t - 14) / 3) * .45 : t < 48 ? .3 + opClamp((t - 42) / 6) * .5 : t < 68 ? .8 : .8 - opClamp((t - 68) / 8) * .8;
+    const empty = t >= 34, card = t >= 48 && t < 68;
+    if (card) c.globalAlpha = .22;
+    // 地面と道
+    c.fillStyle = '#7fb04a'; c.fillRect(0, OP_GY, OP_W, OP_H - OP_GY); c.fillStyle = '#5c8c3a'; c.fillRect(0, OP_GY, OP_W, 2);
+    c.fillStyle = '#cdb68a'; c.fillRect(0, OP_GY + 14, OP_W, 6); c.fillStyle = '#b9a37f'; c.fillRect(0, OP_GY + 19, OP_W, 1);
+    // 畑：にぎわう町では小麦、人が去ると雑草だらけ
+    const weed = empty ? opClamp((t - 38) / 8) : 0;
+    for (let k = 0; k < 3; k++) {
+      const fx = 196 + k * 38, fy = OP_GY + 24;
+      c.fillStyle = weed > .5 ? '#7a5a36' : '#8a5a36'; c.fillRect(fx, fy, 32, 12); c.fillStyle = '#6e4626'; for (let r = 0; r < 3; r++) c.fillRect(fx + 2, fy + 2 + r * 4, 28, 1);
+      if (!empty || weed < .35) { const w = SPR.wheat3; if (w) for (let j = 0; j < 4; j++) c.drawImage(w, fx + 2 + j * 7, fy + 9 - w.height); }
+      if (weed > 0) { c.fillStyle = '#5c8c3a'; for (let j = 0; j < Math.round(weed * 9); j++) { const wx = fx + 1 + (j * 11 + k * 5) % 29, wy = fy + 1 + (j * 7) % 9; c.fillRect(wx, wy - 2, 1, 3); c.fillRect(wx - 1, wy - 1, 1, 1); c.fillRect(wx + 1, wy - 2, 1, 1); } }
+    }
+    // 木（嵐の間は揺れる）
+    const sway = t >= 14 && t < 30 ? Math.round(Math.sin(t * 7) * 1.5) : 0;
+    for (const [k, x] of [['oak', 8], ['pine', 300], ['oak', 176]]) { const s = SPR[k]; if (s) c.drawImage(s, x - (s.width >> 1) + sway, OP_GY + 2 - s.height); }
+    // 建物：粉ひき小屋・屋台・家（人が去ると板が打ちつけられる）
+    const bld = [['mill', 34], ['stall0', 206], ['house0', 236], ['house1', 270], ['house2', 300]];
+    bld.forEach(([k, x], i) => {
+      const s = SPR[k]; if (!s) return; const X = x - (s.width >> 1), Y = OP_GY + 4 - s.height;
+      c.drawImage(s, X, Y);
+      const shut = empty ? opClamp((t - 37 - i * 1.6) / .5) : 0;
+      if (shut > 0 && k !== 'mill' || (shut > 0 && k === 'mill')) {
+        const bw = Math.min(16, s.width - 6), bx = X + (s.width - bw >> 1), by = Y + s.height - 13;
+        c.globalAlpha = (card ? .22 : 1) * shut; c.fillStyle = '#5e3c24'; c.fillRect(bx, by, bw, 10); c.fillStyle = '#93603a';
+        for (let q = 0; q < bw; q++) { c.fillRect(bx + q, by + Math.round(q * 9 / bw), 1, 1); c.fillRect(bx + q, by + 9 - Math.round(q * 9 / bw), 1, 1); }
+        c.globalAlpha = card ? .22 : 1;
+      }
+    });
+    // 時計塔（ゲームの塔の絵を2倍）。鐘・針・こわれる歯車
+    const S = SPR.tower, TS = S.height * 2 <= 128 ? 2 : 1, TX = 120 - (S.width * TS >> 1), TY = OP_GY + 2 - S.height * TS;
+    c.drawImage(S, TX, TY, S.width * TS, S.height * TS);
+    const FCX = TX + TOWER.faceCx * TS, FCY = TY + TOWER.faceCy * TS, stop = t >= 26.5;
+    {
+      const mA = stop ? Math.PI * 2 * (10 / 60) : t * .9, hA = stop ? Math.PI * 2 * (10.17 / 12) : t * .075;
+      c.fillStyle = PAL.m; for (let r = 1; r <= 5 * TS; r++) c.fillRect(Math.round(FCX + Math.sin(mA) * r), Math.round(FCY - Math.cos(mA) * r), TS > 1 ? 2 : 1, TS > 1 ? 2 : 1);
+      c.fillStyle = PAL.U; for (let r = 1; r <= 3 * TS; r++) c.fillRect(Math.round(FCX + Math.sin(hA) * r), Math.round(FCY - Math.cos(hA) * r), 2, 2);
+      c.fillStyle = PAL.z; c.fillRect(FCX - 1, FCY - 1, 2, 2);
+    }
+    for (const at of [1, 6.5, 11.5]) {                  // 鐘の音（輪が広がる）
+      opOnce('bell' + at, t, at, () => sfx('bell'));
+      const u = (t - at) / 1.6; if (u >= 0 && u < 1) { c.strokeStyle = 'rgba(255,240,170,' + (1 - u).toFixed(2) + ')'; c.lineWidth = 1; for (let r = 0; r < 2; r++) { c.beginPath(); c.arc(FCX, TY + 6, 8 + u * 34 + r * 8, Math.PI * 1.05, Math.PI * 1.95); c.stroke(); } }
+    }
+    if (t >= 26.5 && t < 31) {                          // 歯車が はじけ飛ぶ（部品がなくなる）
+      opOnce('break', t, 26.6, () => sfx('whoosh'));
+      const u = t - 26.6;
+      for (let k = 0; k < 3; k++) { const vx = [-38, 30, 52][k], vy = [-70, -84, -60][k], gx = FCX + vx * u, gy = FCY + vy * u + 90 * u * u; if (gy > OP_H + 8) continue; opGear(c, Math.round(gx), Math.round(gy), u * 9 + k); }
+    }
+    // 町の人：にぎわい（部品を持って塔へ）→ 去っていく → 夜明けには誰もいない
+    if (!card && t < 48) for (let k = 0; k < 6; k++) {
+      const sp = SPR['d_folk' + (k % 4)]; if (!sp) continue;
+      let x, carry = false, bag = false, dir = 1;
+      if (t < 14) { const home = 40 + k * 46, tw = 120 + (k - 2.5) * 9; if (t < 7) { const u = opClamp((t - k * .4) / 5); x = home + (tw - home) * u; carry = u < 1; dir = tw > home ? 1 : -1; } else { x = tw + Math.sin(t * 1.3 + k) * 6; } }
+      else if (t < 34) { x = 120 + (k - 2.5) * 12 + (t > 18 ? (k % 2 ? 1 : -1) * Math.min(40, (t - 18) * 6) : 0); dir = k % 2 ? 1 : -1; }   // 嵐で家へ逃げこむ
+      else { const st = 35 + k * 1.7; if (t < st) continue; x = 140 + (k - 2.5) * 10 + (t - st) * 26; bag = true; if (x > OP_W + 12) continue; }
+      if (t >= 20 && t < 34) continue;                // 嵐のあいだは外に人がいない
+      const hop = Math.round(Math.abs(Math.sin(t * 9 + k)) * 1.5), X = Math.round(x - sp.width), Y = OP_GY + 10 - sp.height * 2 - hop;
+      c.save(); if (dir < 0) { c.translate(X * 2 + sp.width * 2, 0); c.scale(-1, 1); } c.drawImage(sp, X, Y, sp.width * 2, sp.height * 2); c.restore();
+      if (carry) opGear(c, Math.round(x - sp.width / 2), Y - 4, t * 2 + k);
+      if (bag) { c.fillStyle = '#93603a'; c.fillRect(Math.round(x) - 2, Y + 6, 4, 5); c.fillStyle = '#5e3c24'; c.fillRect(Math.round(x) - 2, Y + 6, 4, 1); }
+    }
+    c.globalAlpha = 1;
+    // 夜明け：主人公が歩いてきて、案内役が塔の陰から駆けてくる
+    if (t >= 68) {
+      const hx = Math.round(-10 + 150 * opClamp((t - 69) / 6)), moving = t < 75;
+      c.save(); c.scale(2, 2); drawHero(c, Math.round(hx / 2), Math.round((OP_GY + 12) / 2), 1, moving ? Math.floor(t * 8) % 2 : 0);
+      if (t >= 75) {
+        const u = opClamp((t - 75) / 3), x = Math.round((122 + 46 * u) / 2), hop = t > 78 ? Math.round(Math.abs(Math.sin(t * 7)) * 2) : 0;
+        drawBuddy(c, x + 4, Math.round((OP_GY + 12) / 2) - hop, -1, t < 78 ? Math.floor(t * 10) % 2 : 0, 0);
+        if (t > 76) { const by = Math.round((OP_GY + 12) / 2) - 22 - hop; c.fillStyle = '#5a3a22'; c.fillRect(x + 2, by - 1, 7, 9); c.fillStyle = '#fff6e0'; c.fillRect(x + 3, by, 5, 7); c.fillStyle = '#c8503a'; c.fillRect(x + 5, by + 1, 1, 3); c.fillRect(x + 5, by + 5, 1, 1); }
+      }
+      c.restore();
+      opOnce('meet', t, 76, () => sfx('pop'));
+    }
+    // 嵐：雨と稲妻
+    if (t >= 14 && t < 34) {
+      const a = opClamp((t - 14) / 2) * (t > 31 ? opClamp((34 - t) / 3) : 1);
+      c.strokeStyle = 'rgba(200,214,236,' + (.55 * a).toFixed(2) + ')'; c.lineWidth = 1; c.beginPath();
+      for (const [x0, y0, v] of opRain) { const x = (x0 - t * 70 * v) % 340, y = (y0 + t * 260 * v) % 200; const X = x < 0 ? x + 340 : x; c.moveTo(X, y - 10); c.lineTo(X - 3, y); }
+      c.stroke();
+      for (const at of [18, 22, 26.5]) {
+        opOnce('thunder' + at, t, at, () => sfx('thud'));
+        const u = t - at; if (u >= 0 && u < .5) {
+          c.fillStyle = 'rgba(255,255,255,' + ((.5 - u) * 1.4).toFixed(2) + ')'; c.fillRect(0, 0, OP_W, OP_H);
+          const tx = at === 26.5 ? FCX : (at === 18 ? 250 : 60), pts = [[tx + 20, 0], [tx + 8, 20], [tx + 16, 28], [tx + 2, 52], [tx + 9, 58], [tx, at === 26.5 ? TY + 10 : 92]];
+          c.strokeStyle = '#fffbe0'; c.lineWidth = 2; c.beginPath(); c.moveTo(...pts[0]); for (const p of pts.slice(1)) c.lineTo(...p); c.stroke();
+        }
+      }
+    }
+    if (dark > 0 && !card) { c.fillStyle = 'rgba(16,20,48,' + (dark * .5).toFixed(2) + ')'; c.fillRect(0, 0, OP_W, OP_H); }
+    if (t >= 68 && t < 80) { const u = opClamp((t - 68) / 2) * opClamp((80 - t) / 4); c.fillStyle = 'rgba(255,214,150,' + (u * .18).toFixed(2) + ')'; c.fillRect(0, 0, OP_W, OP_H); }   // 朝の光
+    // 文字の札（後半だけ）
+    const ci = card ? Math.floor((t - 48) / 5) : -1, cu = card ? (t - 48) % 5 : 0, show = ci >= 0 && cu > .3 && cu < 4.3;
+    if (ci !== opCard) { opCard = ci; $('opText').textContent = ci >= 0 ? OP_CARDS[ci] : ''; }
+    const op = show ? '1' : '0'; if ($('opText').style.opacity !== op) $('opText').style.opacity = op;
+    // 最後に白くフェードして町へ
+    if (t > OP_LEN - 1.5) { c.fillStyle = 'rgba(255,250,235,' + opClamp((t - (OP_LEN - 1.5)) / 1.5).toFixed(2) + ')'; c.fillRect(0, 0, OP_W, OP_H); }
+  }
+  function opGear(c, x, y, a) {                          // 小さな歯車（部品）
+    c.fillStyle = '#e9c055'; c.fillRect(x - 2, y - 2, 5, 5); c.fillStyle = '#b0873a'; c.fillRect(x, y, 1, 1);
+    const k = Math.round(a) % 2; c.fillStyle = '#e9c055';
+    if (k) { c.fillRect(x, y - 4, 1, 2); c.fillRect(x, y + 3, 1, 2); c.fillRect(x - 4, y, 2, 1); c.fillRect(x + 3, y, 2, 1); }
+    else { c.fillRect(x - 3, y - 3, 1, 1); c.fillRect(x + 3, y - 3, 1, 1); c.fillRect(x - 3, y + 3, 1, 1); c.fillRect(x + 3, y + 3, 1, 1); }
+  }
   function closeTitle(how) {
     if (!titleUp) return;
     titleUp = false; TS.style.display = 'none';
     SND.start();                                         // 「最初のタップで鳴る」：タップで音が使えるようになった直後に BGM を始める
     titleLog.push({ how, at: Date.now(), hadSave: HAD_SAVE, tutorial: !state.tutorial.done });
+    if (STORY && /^new/.test(how) && !state.guide.opening && !visit) openingStart('new');   // Ver. 1.53：「はじめから」でオープニング → 出会い → 最初のおねがい
   }
+  if (STORY) $('titleOpening').style.display = '';
+  $('titleOpening').onclick = e => { e.stopPropagation(); SND.start(); openingStart('replay'); };   // タイトルから見直せる（セーブは変えない）
   $('titleLogoImg').addEventListener('error', () => $('titleLogo').classList.remove('img'));   // 画像が読み込めないときは文字のロゴ（代替テキストも『みんなのときまきタウン』）
   // はじめから／つづきから：背景のタップと Enter は「つづきから」（セーブがなければ「はじめから」）。
   // 「はじめから」はセーブがあるとき確認を出し、よいときだけデータを消して読み直す（読み直した直後はタイトルを出さずに始める）。
@@ -11682,6 +12066,21 @@
       recipes: Object.keys(RECIPES).filter(k => !RECIPES[k].home).map(k => [k, RECIPES[k].product.name, RECIPES[k].unlockLv || null, RECIPES[k].building, RECIPES[k].inputs, RECIPES[k].product.price, !!RECIPES[k].museum]), itemNames: Object.fromEntries(Object.entries(ITEMS).map(([k, v]) => [k, v.name])), plots: [1, 2, 3, 4, 5, 6, 7, 8].map(plotsForLevel), sp: Object.assign({}, SP_UNLOCK), trade: TRADE_LV,
       region: Object.assign({}, REGION_TEXT), houses: LAYOUT.houses.map(h => h.lv), lvExp: TOWN_LV_EXP.slice() }),
     gainExp: n => gainExp(n),
+    // Ver. 1.53：案内役・オープニング・ついて歩く姿
+    guide: () => ({ name: GUIDE_NAME, story: STORY, st: JSON.parse(JSON.stringify(state.guide)), talk: guideCur ? { id: guideCur.id || '', title: guideCur.title || '', lines: guideCur.lines.map(l => l.slice()), btns: (guideCur.btns || [['うん']]).map(b => b[0]) } : null,
+      open: panelOpen('guidePanel'), queue: guideQ.length, log: guideLog.slice(), reqs: JSON.parse(JSON.stringify(GUIDE_REQS)), mill: JSON.parse(JSON.stringify(GUIDE_MILL)),
+      bar: { shown: $('tutBar').style.display !== 'none', step: $('tutStep').textContent, text: $('tutText').textContent, face: $('tutFace').style.display !== 'none', skip: $('tutSkip').textContent }, buildOn: guideBuildOn() }),
+    guideBuildCheck: () => guideBuildCheck(),
+    guideMap: () => ({ on: followOn(), hero: { x: hero.x, y: hero.y, tx: hero.tx, ty: hero.ty, moving: hero.moving, dir: hero.dir }, buddy: { x: buddy.x, y: buddy.y, moving: buddy.moving, dir: buddy.dir }, gap: FOLLOW_GAP,
+      dist: Math.hypot(hero.x - buddy.x, hero.y - buddy.y), heroScr: scr(hero.x, hero.y), buddyScr: scr(buddy.x, buddy.y) }),
+    heroGo: (x, y) => heroGo(x, y),
+    followBench: n => { const cv = document.createElement('canvas'); cv.width = cv.height = 512; const c = cv.getContext('2d'), objs = [], ts0 = followTs, t0 = performance.now();   // 案内役の描画の重さ（1フレームぶんの平均 ms）
+      for (let i = 0; i < n; i++) { objs.length = 0; pushFollow(objs, ts0 + i / 60); for (const o of objs) { shadow(c, ...o.shadow); o.draw(c); } }
+      return (performance.now() - t0) / n; },
+    setFollow: on => { followOff = !on; return followOn(); },
+    opening: { info: () => ({ on: opOn, t: opOn ? opTime() : 0, why: opWhy, log: opLog.slice(), text: $('opText').textContent, textShown: $('opText').style.opacity === '1', len: OP_LEN, scenes: OP_SCENES.slice(), cards: OP_CARDS.slice(), titleBtn: $('titleOpening').style.display !== 'none' }),
+      seek: t => { opT0 = performance.now() - t * 1000 / opSpeed; opFired = {}; return t; }, speed: k => { const t = opTime(); opSpeed = k; opT0 = performance.now() - t * 1000 / k; return k; },
+      start: why => openingStart(why || 'debug'), end: () => openingEnd('debug'), draw: t => { opDraw(t); return true; } },
   });
   requestAnimationFrame(frame);
 })();

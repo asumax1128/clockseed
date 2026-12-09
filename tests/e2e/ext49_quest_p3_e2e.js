@@ -85,7 +85,7 @@ const { chromium } = require('playwright');
     ok(RID.every(r => (D[r].ep2.decor || D[r].ep2.recipe) === EP2[r]), '② 2話目の報酬は表どおり（qd01〜qd08・家庭のレシピは R03・R07・R12・R18）', RID.filter(r => (D[r].ep2.decor || D[r].ep2.recipe) !== EP2[r]).join(' '));
     ok(RID.every(r => r <= 'R15' ? D[r].ep3.seed === EP3[r] && D[r].ep3.n === 2 : D[r].ep3.seed === 'pick' && D[r].ep3.n === 1), '② 3話目は R01〜R15 が決まった変種×2（sd02〜sd16 を1種ずつ）、R16〜R24 は「えらべる種」×1');
     ok(new Set(Object.values(EP3)).size === 15 && !Object.values(EP3).includes('sd01'), '② 変種15種（sd02〜sd16）を1種ずつ。sd01 は配らない');
-    ok(RID.every(r => D[r].face === 'face_' + r && sizes['face_' + r] && sizes['face_' + r][0] === 16 && sizes['face_' + r][1] === 16), '② 顔絵は24人分（16×16）');
+    ok(RID.every(r => D[r].face === 'face_' + r && sizes['face_' + r] && sizes['face_' + r][0] === 32 && sizes['face_' + r][1] === 32), '② 顔絵は24人分（32×32：Ver. 1.55 の FF6 式）');
     const faces = await pg.evaluate(rids => rids.map(r => window.__clockseed.spriteURL('face_' + r)), RID);
     ok(new Set(faces).size === 24, '② 顔絵はみんなちがう絵');
     ok(RID.every(r => D[r].eps[2].lines.some(l => l.includes('時計塔') || l.includes('塔'))), '② 3話目で、必ず時計塔の思い出が語られる', RID.filter(r => !D[r].eps[2].lines.some(l => l.includes('塔'))).join(' '));

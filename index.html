@@ -4477,13 +4477,13 @@
       whoosh:  t => { noise(t, .45, .09, 2600); tone(seBus, 'sawtooth', 180, t, .45, .05, 700); },
       done:    t => { arp([84, 91, 96], t, .07, .35, .24, 'sine'); tone(seBus, 'triangle', hz(100), t + .2, .5, .14); },   // 加工の完成
       bell:    t => { bellAt(t, hz(76), .5); bellAt(t + .55, hz(71), .4); },
-      towerbell: t => {                                  // Ver. 1.56：式典の時計塔の鐘。低い鐘を3つ、長くのばして、こだま（遅れて小さく重なる音）で長い残響に
-        [[0, 64, .5], [1.7, 67, .45], [3.4, 60, .55]].forEach(([d, m, v]) => { bellLong(t + d, hz(m), v, 6.5); for (let e = 1; e <= 4; e++) bellLong(t + d + e * .23, hz(m), v * .32 / e, 6.5 - e * .6); });
-      },
       fest:    t => { bellAt(t, hz(76), .5); bellAt(t + .45, hz(79), .45); bellAt(t + .9, hz(84), .5); arp([72, 76, 79, 84, 88, 91, 96, 100], t + 1.35, .08, .55, .2); bellAt(t + 2.1, hz(88), .35); },   // 町Lv8：鐘3つと長いファンファーレ
       hanamaru: t => { arp([84, 88, 91, 96, 91, 96, 100], t, .06, .28, .2); },
       fxkira:  t => { arp([96, 100, 103, 108, 112, 115], t, .045, .5, .16, 'sine'); arp([103, 108, 112, 115, 120], t + .22, .04, .7, .1, 'triangle'); bellAt(t + .34, hz(96), .2); for (let i = 0; i < 10; i++) noise(t + .04 + i * .05, .03, .045, 6000); },   // FACTOR 正解：ド派手なキラキラ
       tick:    t => { for (let i = 0; i < 8; i++) tone(seBus, 'square', i % 2 ? 1900 : 1500, t + i * .09, .03, .06); tone(seBus, 'triangle', hz(91), t + .78, .4, .18); },   // 時短：歯車のカチカチ
+    };
+    SE.towerbell = t => {                               // Ver. 1.56：式典の時計塔の鐘。低い鐘を3つ、長くのばして、こだま（遅れて小さく重なる音）で長い残響に（今までの効果音の定義は変えない）
+      [[0, 64, .5], [1.7, 67, .45], [3.4, 60, .55]].forEach(([d, m, v]) => { bellLong(t + d, hz(m), v, 6.5); for (let e = 1; e <= 4; e++) bellLong(t + d + e * .23, hz(m), v * .32 / e, 6.5 - e * .6); });
     };
     function play(name, arg) {
       let ok = false;

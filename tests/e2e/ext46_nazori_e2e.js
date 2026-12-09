@@ -52,7 +52,7 @@ const { chromium } = require('playwright');
   {
     const pg = await boot('4');
     const ver = await pg.evaluate(() => document.querySelector('.tver').textContent), s = await st(pg);
-    ok(ver === 'Ver. 1.56' && s.saveVersion === 26, '① Ver. 1.46・セーブ v25', ver, s.saveVersion);
+    ok(ver === 'Ver. 1.57' && s.saveVersion === 26, '① Ver. 1.46・セーブ v25', ver, s.saveVersion);
     await pg.context().close();
   }
 

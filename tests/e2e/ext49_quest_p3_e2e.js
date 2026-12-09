@@ -173,7 +173,7 @@ const { chromium } = require('playwright');
     // たくさん持っても魅力は同じ
     const pg2 = await boot('1', town(18, s => { s.qdecor = { qd01: 3, qd02: 3, qd03: 3, qd04: 3, qd05: 3, qd06: 3, qd07: 3, qd08: 3 }; }));
     const qd3 = await Q(pg2, 'qd');
-    ok(Object.values(qd3.own).every(v => v === 3) && Object.values(qd3.placed).every(v => v === 0) && (await H(pg2, 'decorInfo')).charm === charm0, '⑥ qd を8種×3個持っても魅力は同じ・自動では置かない（倉庫に入る）');
+    ok(Object.entries(qd3.own).every(([k, v]) => v === (k === 'qd09' ? 0 : 3)) && Object.values(qd3.placed).every(v => v === 0) && (await H(pg2, 'decorInfo')).charm === charm0, '⑥ qd を8種×3個持っても魅力は同じ・自動では置かない（倉庫に入る。Ver. 1.56 の qd09 は 0 個）');
     const store = await pg2.evaluate(() => { document.getElementById('dexDecorStore') || document.getElementById('gachaHud').click(); return true; });
     await pg2.evaluate(() => { for (const b of document.querySelectorAll('.decorStoreOpen')) { b.click(); break; } }); await pg2.waitForTimeout(150);
     const rows = await pg2.evaluate(() => [...document.querySelectorAll('#decorStoreList .drow')].map(r => r.dataset.id).filter(id => /^qd/.test(id)));

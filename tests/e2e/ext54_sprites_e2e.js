@@ -2,7 +2,7 @@
 //  ① 版（Ver. 1.55・セーブ v26 のまま）・集計ビーコンがちょうど1回
 //  ② 全キャラ（住人24人＋町長＋案内役、町の人4人も）の顔グラと町の姿が新しい絵で描ける（空でない・大きさ）
 //  ③ 足もと（アンカー）と中心が 1.53 の絵と一致する。追随の間隔・歩いた先の位置（動きの数値）も今までどおり
-//  ④ 会話パネルで顔グラが出る（Ver. 1.57：128×128 を等倍の 128px で。パネルを出しても世界の位置は変わらない。会話の記録など小さい顔は 1/4 の 32px）
+//  ④ 会話パネルで顔グラが出る（Ver. 1.57：128×128 を等倍の 128px で。パネルを出しても世界の位置は変わらない。会話の記録など小さい顔は 1/4 の 32px。スマホ幅 600px 以下では会話パネルの顔だけ 96px）
 //  ②' Ver. 1.57：顔グラは監督の faces128.json（128×128・1人24色以内）。町の人 V0・V1・V3 は新しい顔に合わせて町の姿も描き直し
 //  ⑤ 町の中：町長と案内役・鐘の集まりとレベルアップのお祭り（町に住む住人）・オープニングの人々・ガチャが新しい絵で描ける
 //  ⑥ JS エラー 0
@@ -143,6 +143,28 @@ const fs = require('fs');
       const ro = document.getElementById('cerRoster'), sp = document.createElement('span'), i2 = document.createElement('img'); sp.appendChild(i2); ro.appendChild(sp); const s2 = getComputedStyle(i2); const roster = [s2.width, s2.height]; sp.remove();
       return { qlog, tut: [t.width, t.height], cer: [c.width, c.height], roster }; });
     ok(small.qlog.join() === '32px,32px' && small.tut.join() === '32px,32px' && small.roster.join() === '32px,32px' && small.cer.join() === '64px,64px', '④ 小さい顔：会話の記録・案内の帯・式典の一覧は 32px（1/4）、式典の台詞枠は 64px（1/2）', JSON.stringify(small));
+    // Ver. 1.57 小修正：スマホ幅（390px。既存のブレークポイント max-width:600px）では会話パネルの顔だけ 96px。広い画面は 128px のまま
+    if (h) {
+      await pg.setViewportSize({ width: 390, height: 844 }); await pg.waitForTimeout(300);
+      const p0 = await pg.evaluate(() => { const r = document.getElementById('world').getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); });
+      const r2 = await pg.evaluate(hid => window.__clockseed.quests.tapHouse(hid), h.hid); await pg.waitForTimeout(250);
+      const pimg = await pg.evaluate(() => { const e = document.querySelector('#questPanel .qface'); if (!e) return null; const r = e.getBoundingClientRect(); return { nw: e.naturalWidth, w: r.width, h: r.height, vis: r.width > 0 }; });
+      const p1 = await pg.evaluate(() => { const r = document.getElementById('world').getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); });
+      const psmall = await pg.evaluate(() => {
+        const q = document.createElement('div'); q.className = 'qlog'; document.body.appendChild(q); const im = document.createElement('img'); im.className = 'qface'; q.appendChild(im); const s1 = getComputedStyle(im); const qlog = [s1.width, s1.height]; q.remove();
+        const t = getComputedStyle(document.getElementById('tutFace')), c = getComputedStyle(document.getElementById('cerFace'));
+        return { qlog, tut: [t.width, t.height], cer: [c.width, c.height] }; });
+      await pg.screenshot({ path: O + '202_talk_face_phone.png' });
+      ok(r2.ok && pimg && pimg.vis && pimg.nw === 128 && Math.round(pimg.w) === 96 && Math.round(pimg.h) === 96, '④ スマホ幅（390px）では会話パネルの顔は 96px', JSON.stringify(pimg));
+      ok(psmall.qlog.join() === '32px,32px' && psmall.tut.join() === '32px,32px' && psmall.cer.join() === '64px,64px', '④ スマホ幅でも小さい顔は 32px・式典の台詞枠は 64px のまま', JSON.stringify(psmall));
+      ok(JSON.stringify(p0) === JSON.stringify(p1), '④ スマホ幅でもパネルを出して世界（#world）の位置・大きさは変わらない', JSON.stringify(p0), JSON.stringify(p1));
+      await pg.evaluate(() => { for (const e of document.querySelectorAll('.overlay')) e.style.display = 'none'; });
+      await pg.setViewportSize({ width: 1180, height: 820 }); await pg.waitForTimeout(300);
+      const r3 = await pg.evaluate(hid => window.__clockseed.quests.tapHouse(hid), h.hid); await pg.waitForTimeout(250);
+      const wimg = await pg.evaluate(() => { const e = document.querySelector('#questPanel .qface'); const r = e.getBoundingClientRect(); return { w: r.width, h: r.height }; });
+      ok(r3.ok && Math.round(wimg.w) === 128 && Math.round(wimg.h) === 128, '④ 広い画面（1180px）に戻すと会話パネルの顔は 128px', JSON.stringify(wimg));
+      await pg.evaluate(() => { for (const e of document.querySelectorAll('.overlay')) e.style.display = 'none'; });
+    }
   }
 
   // ===== ⑤ 鐘の集まり：町に住む住人の姿 =====

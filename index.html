@@ -329,6 +329,7 @@
   .twnext{margin:8px 0 4px;padding:6px 8px;border:2px dashed #b9a37f;border-radius:6px}.twnext .short{color:#b8321a;font-weight:bold}.twnext .okk{color:#3f8a4a;font-weight:bold}
   #twRepair{display:block;margin:8px auto 2px;min-width:12em}#twRepair:disabled{opacity:.45;cursor:default}
   .qrow{display:flex;gap:10px;align-items:flex-start;margin:6px 0}.qface{width:128px;height:128px;image-rendering:pixelated;flex:0 0 auto;border:2px solid #5a3a22;background:#fff6e0;border-radius:4px}
+  @media (max-width:600px){.qrow .qface{width:96px;height:96px}}   /* Ver. 1.57：スマホ幅（既存のブレークポイント 600px）では会話パネルの顔を 96px に（文字の欄を狭めない） */
   .qtalk{background:#fff6e0;border:2px solid #5a3a22;border-radius:6px;padding:6px 10px;flex:1 1 auto}.qtalk b{display:block}.qtalk small{display:block;opacity:.7;font-size:11px}.qtalk p{margin:4px 0}
   .qgot{font-weight:bold;color:#3f6a2a}.qpick{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.qpick button{display:flex;align-items:center;gap:4px}
   .qlog{display:flex;gap:8px;align-items:center;border-bottom:1px dashed #b9a37f;padding:6px 0}.qlog .qface{width:32px;height:32px}.qlog div{flex:1 1 auto}.qlog p{margin:2px 0}.qok{margin-left:6px;color:#3f8a4a;font-weight:bold}#roadHud[aria-pressed="true"],#moveHud[aria-pressed="true"],#fenceHud[aria-pressed="true"],#bridgeHud[aria-pressed="true"],#editHud[aria-pressed="true"]{background:#ffe9a8;box-shadow:inset 0 0 0 3px #e0a23a}#roadHud:disabled,#moveHud:disabled,#fenceHud:disabled,#bridgeHud:disabled,#editHud:disabled,#buildHud:disabled{opacity:.55}

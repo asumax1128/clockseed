@@ -361,6 +361,30 @@
   #opCv{width:min(100vw,calc(100vh * 16 / 9));height:auto;max-height:100vh;aspect-ratio:16/9;image-rendering:pixelated}
   #opText{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);width:min(88vw,720px);color:#fff6e0;text-align:center;font-size:clamp(16px,3.4vw,26px);line-height:1.6;text-shadow:0 2px 4px #000;opacity:0;transition:opacity .8s;pointer-events:none;white-space:pre-line}
   #opSkip{position:absolute;right:14px;top:14px;opacity:.85;font-size:14px}
+  /* Ver. 1.56：時計塔の式典（タップで進む） */
+  #ceremony{position:fixed;inset:0;z-index:97;background:#1c140c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:52px 8px 12px;box-sizing:border-box;user-select:none;-webkit-user-select:none;cursor:pointer;touch-action:manipulation}
+  #cerTop{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff6e0;font-size:13px;font-weight:bold}
+  #cerSkip{font-size:14px;opacity:.9}
+  #cerStage{position:relative;width:min(100%,900px,calc((100vh - 300px) * 1.509));aspect-ratio:320/212;flex:0 0 auto}
+  #cerCv{width:100%;height:100%;display:block;image-rendering:pixelated;border-radius:6px}
+  #cerCard{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 8%;color:#fff6e0;font-size:clamp(20px,4.4vw,38px);font-weight:bold;line-height:1.5;text-shadow:0 2px 4px #000,0 0 14px #000;opacity:0;transition:opacity .8s;pointer-events:none}
+  #cerCard.on{opacity:1}#cerCard.next{font-size:clamp(14px,2.8vw,22px)}
+  #cerRoster{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 4px;max-width:min(100%,900px)}
+  #cerRoster span{display:inline-flex;align-items:center;gap:2px;background:#fff6e0;color:#3a2a18;border-radius:4px;padding:1px 5px 1px 1px;font-size:11px;font-weight:bold;opacity:.85}
+  #cerRoster img{width:20px;height:20px;image-rendering:pixelated}
+  #cerRoster span.on{background:#ffe9a8;box-shadow:0 0 0 2px #e0a23a;opacity:1}
+  #cerBox{position:relative;display:flex;gap:10px;align-items:center;width:min(100%,900px);min-height:84px;box-sizing:border-box;background:#fff6e0;border:3px solid #5a3a22;border-radius:8px;padding:8px 28px 8px 8px;color:#3a2a18;flex:0 0 auto}
+  #cerFace{width:64px;height:64px;image-rendering:pixelated;border:2px solid #5a3a22;border-radius:4px;background:#fff;flex:0 0 auto}
+  #cerBox b{display:block;font-size:13px;color:#8a4a1e;min-height:1em}
+  #cerBox p{margin:2px 0 0;font-size:clamp(14px,2.6vw,18px);line-height:1.5}
+  #cerNext{position:absolute;right:9px;bottom:5px;color:#8a4a1e;animation:cerBlink 1s steps(2) infinite}
+  @keyframes cerBlink{50%{opacity:0}}
+  #titleLogo.img #titleLogoCv{display:block;margin:0 auto;width:55vw;max-width:calc(100vw - 32px);max-height:52vh;height:auto;object-fit:contain;filter:drop-shadow(0 6px 10px #0008)}
+  #titleLogoCv{display:none}#titleLogo.img.patched #titleLogoImg{display:none}
+  #titleClear{margin-top:8px;display:inline-block;background:linear-gradient(#ffe9a8,#e9c055);color:#5a3a22;border:2px solid #8a4a1e;border-radius:999px;padding:3px 14px;font-weight:bold;font-size:clamp(12px,2.8vw,16px);letter-spacing:.06em;box-shadow:0 2px 0 #3e2a1a;animation:tfade 1.2s .6s both}
+  .twdone{color:#b0573f;font-weight:bold}
+  #towerHud.cer{animation:cerPulse 1.2s ease-in-out infinite}
+  @keyframes cerPulse{50%{box-shadow:0 0 0 4px #ffe14a,0 0 14px #ffd84a}}
   #tutStep{background:#ff7b5c;color:#fff;border-radius:10px;padding:1px 8px;font-size:12px;flex-shrink:0}
   #tutText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   #tutSkip{flex-shrink:0;font-size:12px;padding:3px 10px;border:2px solid #b8946a;background:#fff;border-radius:6px;cursor:pointer;color:#5a3a22}
@@ -638,7 +662,7 @@
   .jrow .jact{flex:none}.jrow .jact button{min-height:34px;padding:2px 10px;font-size:13px}
   .mrow button.full{opacity:.6}
   @media (max-width:600px){.jrow{flex-wrap:wrap}.jrow .jname{flex-basis:calc(100% - 140px)}.jrow .jg{flex:1 1 90px}.jrow .jact button{min-height:44px;min-width:44px}.mrow button.full{opacity:.7}}
-  @media (max-width:600px){#titleScreen .tbox{padding:18px 8px 16px}#titleLogo.img #titleLogoImg{width:calc(100vw - 48px)}}
+  @media (max-width:600px){#titleScreen .tbox{padding:18px 8px 16px}#titleLogo.img #titleLogoImg,#titleLogo.img #titleLogoCv{width:calc(100vw - 48px)}}
   #titleScreen .tsub{margin-top:10px;color:#fff;font-weight:bold;font-size:clamp(14px,3.6vw,22px);letter-spacing:.12em;text-shadow:0 2px 0 #3e2a1a,0 0 8px #000a;animation:tfade 1.2s .5s both}
   #titleScreen .tstart{display:inline-block;margin-top:clamp(22px,6vh,48px);padding:10px 26px;border-radius:999px;background:#fff6e0;color:#5a3a22;font-weight:bold;font-size:clamp(16px,4.4vw,22px);box-shadow:0 0 0 3px #8a4a1e,0 6px 0 #3e2a1a;animation:tfade .8s .9s both,tblink 1.6s 1.7s ease-in-out infinite}
   #titleScreen .tbtns{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:clamp(22px,6vh,48px)}
@@ -803,6 +827,7 @@
   <div class="panelhd"><b id="guideTitle"></b></div>
   <div id="guideBody"></div>
 </div></div>
+<div id="ceremony" style="display:none" role="dialog" aria-modal="true" aria-label="時計塔の式典"><div id="cerTop"><span id="cerStep"></span><button id="cerSkip" class="tool pix">スキップ</button></div><div id="cerStage"><canvas id="cerCv" width="320" height="212"></canvas><div id="cerCard"></div></div><div id="cerRoster"></div><div id="cerBox"><img id="cerFace" alt=""><div><b id="cerWho"></b><p id="cerText"></p></div><span id="cerNext">▼</span></div></div>
 <div id="opening" style="display:none" aria-label="オープニング"><canvas id="opCv" width="320" height="180"></canvas><div id="opText"></div><button id="opSkip" class="tool pix">スキップ</button></div>
 <div id="questPanel" class="overlay"><div class="box pix">
   <div class="panelhd"><b id="questTitle">住人の家</b><button id="questClose" aria-label="閉じる">×</button></div>
@@ -898,7 +923,8 @@
   <div class="tsky" aria-hidden="true"></div>
   <div class="tbox">
     <h1 id="titleLogo" class="img"><img id="titleLogoImg" src="title-logo.webp" alt="みんなのときまきタウン" draggable="false"><span class="tl1">みんなの</span><span class="tl2">ときまきタウン</span></h1>
-    <div class="tsub">とまった時計塔の小さな街</div>
+    <div class="tsub" id="titleSub">とまった時計塔の小さな街</div>
+    <div id="titleClear" style="display:none">★ クリア　時計塔の式典を終えた町</div>
     <div class="tbtns">
       <button id="titleContinue" class="tstart" style="display:none">つづきから</button>
       <button id="titleNew" class="tstart tnew">はじめから</button>
@@ -906,8 +932,8 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.55</div>
-  <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button><button id="titleOpening" class="pix sndbtn" style="display:none">▶ オープニング</button></div>
+  <div class="tver">Ver. 1.56</div>
+  <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button><button id="titleOpening" class="pix sndbtn" style="display:none">▶ オープニング</button><button id="titleCeremony" class="pix sndbtn" style="display:none">▶ 式典をもう一度見る</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
   <div class="q" id="titleQ">タイトル画面に戻りますか？</div>
@@ -3166,7 +3192,8 @@
   const QUEST_REWARD = [{ exp: 10, shards: 10 }, { exp: 15 }, { exp: 25 }];   // 町経験値は固定値（倍率なし）。2話目・3話目の品は住人ごと
   const QUEST_STAT_KEYS = ['fish', 'drill'];            // 体験型のカウンタ（増えるだけ）。ほかに harvest:作物・craft:品目
   const QD_NAMES = { qd01: 'ハルじいの古い懐中時計', qd02: '町の絵のイーゼル', qd03: '大工の作業台', qd04: '古い地球儀',   // クエスト限定の飾り（ガチャの飾りとは別。魅力には数えない）
-                    qd05: 'パラソルのテーブル', qd06: '手回しオルガン', qd07: '赤い郵便ポスト', qd08: '時計塔の顔出し看板' };   // Ver. 1.50：8種（2話目の報酬。町に置ける）
+                    qd05: 'パラソルのテーブル', qd06: '手回しオルガン', qd07: '赤い郵便ポスト', qd08: '時計塔の顔出し看板',
+                    qd09: 'ミナの町の絵' };   // Ver. 1.56：式典でミナからもらう（住人の話の報酬ではない。ほかの qd と同じく魅力には数えない）   // Ver. 1.50：8種（2話目の報酬。町に置ける）
   // 塔の5段階。residents：'all'＝いま町にいる住人の全員。Ver. 1.51：段階4 を Lv15→14、段階5 を Lv18→15 に（2026-12-07 決定）。修復は進み具合パネルから（段階5 と式典は P5）
   const TOWER_STAGES = [
     { name: '文字盤', lv: 6, bundles: 1, residents: 1 },
@@ -3531,6 +3558,55 @@
         done: ['わしが町長のとき、最後に止まったのが時計塔じゃった', 'あんたなら、また動かせる。たのんだぞ'] },
     ] },
   };
+  // ---------- Ver. 1.56（P5）：式典の台詞（ぜんぶここにまとめる。差し替えはこのブロックだけ） ----------
+  // who：話す人（'G'＝案内役〈ハルじいの孫〉・'R01'…＝住人・''＝ナレーション）。each：住人ひとりずつの一言（3話目の話に答える。町にいる人だけが話す）
+  const CEREMONY_LINES = {
+    gather: [                                            // ② 集合：町にいる住人が全員、広場に並ぶ
+      { who: 'G', t: '町長さん！ 町のみんなが、時計塔の前にあつまってくれたよ' },
+      { who: '', t: '町に住む {n}人と、ハルじいの孫、そして町長。みんながそろった' } ],
+    wind: [                                              // ③ ねじ巻き：ハルじいが塔の前で（3話目「……聞こえた。まだ、歯車は生きとる」の回収）
+      { who: 'R01', t: '町長さん、最後のねじは、わしにまかせておくれ' },
+      { who: 'R01', t: '「……聞こえた。まだ、歯車は生きとる」——あの日、そう言うたじゃろう' },
+      { who: 'G', t: 'じいちゃん……！ ぼく、ここでちゃんと見てるからね' },
+      { who: 'R01', t: 'みんながもちよった部品じゃ。さあ、最後のひとまき——' } ],
+    bell: [                                              // ④ 文字盤と鐘：完成した塔・金の鐘・夕方の金色の空・長い残響の鐘
+      { who: '', t: 'カチリ。針が動きだし、文字盤が赤と金にかがやいた', fx: 'tower' },
+      { who: '', t: 'ゴーン……　ゴーン……', fx: 'bell' },
+      { who: 'G', t: '鳴った……！ じいちゃん、鐘が鳴ったよ！ 約束、ちゃんとまもれたね' },
+      { who: 'R01', t: '洞窟の奥の絵の人たちにも、この音は聞こえとるじゃろうな' } ],
+    mina: [                                              // ⑤ ミナの絵：町の絵をもらう（飾り qd09）
+      { who: 'R02', t: '見て、文字盤が赤と金にもどった！ ハルじいが言ってた、むかしの色だよ' },
+      { who: 'R02', t: 'この景色、絵にしてたの。町長さん、もらってくれる？ 町のどこかに飾ってね', fx: 'gift' } ],
+    each: {                                              // ⑥ 住人の一言（R01・R02 は ③〜⑤ で話す）
+      R03: 'お昼の鐘ね！ また広場にあつまって、みんなでオムレツを食べましょう',
+      R04: 'じいさんの床板も、いい音で鳴ってやがる。一枚もきしまねえ、いい塔だ',
+      R05: 'ねじまきの当番表、また作らなくちゃ。一日目には、わたしの名前を書くね',
+      R06: '3時になったら、またおやつの鐘が聞けるんだね！ ぼく、ずっと待ってたんだ',
+      R07: '塔の影が、また時間どおりにのびていく。来年のかぼちゃは、もっと大きく育つぞ',
+      R08: 'ほら、ちゃんと「ラ」の音。きょうの歌は、この鐘から始めるわ',
+      R09: '鐘の音で、出発！ きょうから郵便は、また時計塔の時刻で走ります',
+      R10: '古い写真とおなじ景色……ううん、きょうのほうが人がいっぱい。記念写真をとらせて！',
+      R11: 'いま、川で魚がはねたよ！ ハルじいの言ったとおりだ！',
+      R12: '塔ができた日の母みたいに、わたしも町じゅうにお菓子をくばらなくちゃね',
+      R13: '山の鉄の歯車、まだまだ元気っす。この音、親方にも聞かせたいっす',
+      R14: '遠くの峠からも、動きだした塔が見えてるはずさ。旅の先々で、この町の話をするよ',
+      R15: '針が動きだしたね。今夜は北の星と、時計をくらべてみるの',
+      R16: 'あしたの朝6時の鐘で、かまどに火を入れます。いちばんのパンを焼きますね',
+      R17: 'おばあちゃんに知らせなくちゃ。あしたから、鐘の音で牛を出せるよって',
+      R18: 'この音だ。迷子になっても、この鐘があれば、だれでも家に帰れるね',
+      R19: 'わたしの図のとおり、二番目の歯車がちゃんとかみ合って回ってる！',
+      R20: '沖からでも、動く針が見えるじゃろう。帰り道の目じるしが、もどってきた',
+      R21: 'てっぺんに、町の布で新しい旗をあげましょう。わたし、ぬいますね',
+      R22: '鐘が鳴った！ よーい、どん！ 時計塔までかけっこだ！',
+      R23: '塔のまわりに、また花時計をつくりたいな。花の種、いっぱいまくね',
+      R24: 'やっぱり、あんたは動かしてくれた。……ありがとう、町長さん' },
+    close: [                                             // ⑦ 締め：これからも、この町で → 自由プレイ（サブクエストの予告）
+      { who: 'R01', t: '町長さん、ありがとう。この塔は、また町の時をきざんでいく' },
+      { who: 'G', t: 'これからも、この町で——いっしょに、たくさん耕そうね！' },
+      { who: '', t: 'これからも、この町で', card: 'end' },
+      { who: '', t: 'おしらせ：住人たちの「小さなおねがい」（サブクエスト）が、近日とどきはじめます', card: 'next' } ],
+  };
+  const TITLE_SUB = ['とまった時計塔の小さな街', '時計塔がうごきだした街'];   // タイトル下の文（式典の前／後）
   let qDayOff = 0;                                      // テスト用の日付送り（__clockseed.quests.advanceDay だけが動かす。保存しない）
   const questDay = () => localDay(Date.now() + qDayOff);
   const freshQuests = () => ({ order: [], res: {}, tower: 0, ceremony: 0, stats: { fish: 0, drill: 0, harvest: {}, craft: {} } });
@@ -3563,6 +3639,8 @@
     for (const m of ['harvest', 'craft']) if (ds[m] && typeof ds[m] === 'object') for (const [k, v] of Object.entries(ds[m])) if (ITEMS[k] && nat(v)) Q.stats[m][k] = nat(v);
     Q.ceremony = dq.ceremony === 1 ? 1 : 0;
     Q.tower = Number.isInteger(dq.tower) ? Math.max(0, Math.min(TOWER_STAGES.length, dq.tower)) : 0;
+    if (Q.ceremony === 1 && dq.tower === TOWER_STAGES.length) return Q;   // Ver. 1.56：式典を終えた町（tower=5・ceremony=1）は、あとから住人が越してきても完成のまま（段階5を下げない）
+    Q.ceremony = 0; if (Q.tower === TOWER_STAGES.length) Q.tower = TOWER_STAGES.length - 1;   // 段階5 は式典でだけ上がる（式典なしの 5 は 4 にもどす）
     if (s) { Q.tower = Math.min(Q.tower, towerReach(Object.assign({}, s, { quests: Q }))); if (Q.tower < TOWER_STAGES.length) Q.ceremony = 0; }
     return Q;
   }
@@ -4377,6 +4455,7 @@
       s.connect(f); f.connect(g); g.connect(seBus); s.start(t);
     }
     const arp = (ms, t, gap, dur, vol, type = 'triangle') => ms.forEach((m, i) => tone(seBus, type, hz(m), t + i * gap, dur, vol));
+    function bellLong(t, f, vol, len) { [[1, 1], [2.76, .4], [5.4, .18], [8.9, .06]].forEach(([k, v]) => tone(seBus, 'sine', f * k, t, len / Math.sqrt(k), vol * v, null, 0.004)); }   // Ver. 1.56：余韻の長い鐘
     function bellAt(t, f, vol) { [[1, 1], [2.76, .45], [5.4, .25], [8.9, .1]].forEach(([k, v]) => tone(seBus, 'sine', f * k, t, 2.4 / Math.sqrt(k), vol * v, null, 0.003)); }
     const SE = {
       correct: t => { tone(seBus, 'triangle', hz(88), t, .14, .35); tone(seBus, 'triangle', hz(93), t + .09, .32, .35); },
@@ -4398,6 +4477,9 @@
       whoosh:  t => { noise(t, .45, .09, 2600); tone(seBus, 'sawtooth', 180, t, .45, .05, 700); },
       done:    t => { arp([84, 91, 96], t, .07, .35, .24, 'sine'); tone(seBus, 'triangle', hz(100), t + .2, .5, .14); },   // 加工の完成
       bell:    t => { bellAt(t, hz(76), .5); bellAt(t + .55, hz(71), .4); },
+      towerbell: t => {                                  // Ver. 1.56：式典の時計塔の鐘。低い鐘を3つ、長くのばして、こだま（遅れて小さく重なる音）で長い残響に
+        [[0, 64, .5], [1.7, 67, .45], [3.4, 60, .55]].forEach(([d, m, v]) => { bellLong(t + d, hz(m), v, 6.5); for (let e = 1; e <= 4; e++) bellLong(t + d + e * .23, hz(m), v * .32 / e, 6.5 - e * .6); });
+      },
       fest:    t => { bellAt(t, hz(76), .5); bellAt(t + .45, hz(79), .45); bellAt(t + .9, hz(84), .5); arp([72, 76, 79, 84, 88, 91, 96, 100], t + 1.35, .08, .55, .2); bellAt(t + 2.1, hz(88), .35); },   // 町Lv8：鐘3つと長いファンファーレ
       hanamaru: t => { arp([84, 88, 91, 96, 91, 96, 100], t, .06, .28, .2); },
       fxkira:  t => { arp([96, 100, 103, 108, 112, 115], t, .045, .5, .16, 'sine'); arp([103, 108, 112, 115, 120], t + .22, .04, .7, .1, 'triangle'); bellAt(t + .34, hz(96), .2); for (let i = 0; i < 10; i++) noise(t + .04 + i * .05, .03, .045, 6000); },   // FACTOR 正解：ド派手なキラキラ
@@ -5299,7 +5381,7 @@
     rows.push('m' + 'a'.repeat(21) + 'B'.repeat(7) + 'm');
     rows.push('m' + 'b'.repeat(21) + 'n'.repeat(7) + 'm');
     rows.push('m'.repeat(TW));
-    return { rows, faceCx: 4 + 1 + 7, faceCy: faceTop + 7, winTop, winX: [4 + 2, 4 + 11] };
+    return { rows, faceCx: 4 + 1 + 7, faceCy: faceTop + 7, winTop, winX: [4 + 2, 4 + 11], face: FACE, faceTop, faceX: 4 + 1, roofTop: 6 };   // Ver. 1.56：段階5 で文字盤を塗りかえるため FACE と位置も返す
   })();
   SPR_SRC.tower = TOWER.rows;
 
@@ -6087,7 +6169,10 @@
     '.IIIIIIII.', '..IIIIII..', '...xxxx...', '...xxxx...', '.xxxxxxxx.'];
   SPR_SRC.d_qd08 = [   // 時計塔の顔出し看板（塔の絵の上に、顔を出すまるい穴）
     '..ssssssssss..', '..sAAAAAAAAs..', '..sAAA..AAAs..', '..sAA....AAs..', '..sAA....AAs..', '..sAAA..AAAs..', '..sAAaaaaAAs..', '..sAAaLLaAAs..',
-    '..sAAaL0aAAs..', '..sAAaaaaAAs..', '..sGGaaaaGGs..', '..ssssssssss..', '...s......s...', '..ss......ss..']
+    '..sAAaL0aAAs..', '..sAAaaaaAAs..', '..sGGaaaaGGs..', '..ssssssssss..', '...s......s...', '..ss......ss..'];
+  SPR_SRC.d_qd09 = [   // Ver. 1.56：ミナの町の絵（金の額縁の中に、赤と金の文字盤の時計塔と夕方の空。式典でもらう）
+    '999999999999', '98%%%%x%%%%9', '9%%%%xxx%%%9', '9%%%xxxxx%%9', '9%%%aIII3%%9', '9%1%aI8I3%19', '9%%%aIII3%%9', '9GGGaauaaGG9',
+    '9gg1aauaa1g9', '9gggggggggg9', '999999999999', '.o........o.', '.o........o.', 'oo........oo'];
   // Ver. 1.50：家庭のレシピの品（12×12）
   SPR_SRC.ic_cornpotage = ['............', '....L..L....', '.....L..L...', '............', '.LLLLLLLLLL.', 'L33y333y333L', '.L33333333L.', '.LbLLLLLLbL.', '..LLLLLLLL..', '...bbbbbb...', '............', '............'];
   SPR_SRC.ic_kpudding = ['............', '....xxxx....', '...xxxxxx...', '...zzzzzz...', '..zzzzzzzz..', '..zzzzzzzz..', '.zzzzzzzzzz.', '.cccccccccc.', 'LLLLLLLLLLLL', '.bbbbbbbbbb.', '............', '............'];
@@ -8822,7 +8907,7 @@
   {
     const s = SPR.tower, x = LAYOUT.tower.x - (s.width >> 1), y = LAYOUT.tower.y - s.height;
     statics.push({ y: LAYOUT.tower.y, shadow: [LAYOUT.tower.x + 3, LAYOUT.tower.y - 1, 19, 5],
-      draw: c => { const k = towerStage(); c.drawImage(s, x, y); drawTowerStage(c, x, y, k); drawTowerGears(c, x + TOWER.faceCx, y + TOWER.faceCy); if (k >= 4) drawClockHands(c, x + TOWER.faceCx, y + TOWER.faceCy, true); drawTowerFx(c, x, y); } });   // Ver. 1.51：修復の段階で見た目が変わる（針は段階4から・止まったまま）
+      draw: c => { const k = towerStage(); c.drawImage(s, x, y); drawTowerStage(c, x, y, k); drawTowerGears(c, x + TOWER.faceCx, y + TOWER.faceCy); if (k >= 4) drawClockHands(c, x + TOWER.faceCx, y + TOWER.faceCy, k < 5, true); drawTowerFx(c, x, y); } });   // Ver. 1.56：段階5 で針が動きだす（実時刻）   // Ver. 1.51：修復の段階で見た目が変わる（針は段階4から・止まったまま）
   }
   // 鉱山（Ver. 1.47：最初から岩山の麓。丘の鉱山・引っ越しは廃止）。主役は小さな坑口＋櫓小屋＋線路（人の営み）。整備で見た目が育つ：
   // 整備前＝試掘の小屋と小さな坑口／第1段＝櫓小屋と短い線路／第2段＝線路の延長・資材・トロッコ／第3段＝洞窟の口（1マス級、梁と柱の枠）
@@ -9171,7 +9256,7 @@
   }
   // Ver. 1.51：時計塔の修復の段階（state.quests.tower）。段階0：文字盤が汚れて数字が読めない・針なし／1：汚れが落ちて目盛りが読める／2：振り子が戻る（揺れない）／3：窓から歯車が見える／4：長針と短針が戻る（止まったまま）
   const towerStage = () => (state.quests && !visit ? state.quests.tower || 0 : 0);
-  let towerFx = null;                                   // 修復の瞬間の光（{ t0 }）
+  let towerFx = null, pendOff = 0;                      // 修復の瞬間の光（{ t0 }）。pendOff：検品用の振り子の時刻ずらし（__clockseed.quests.pendShift）
   function drawTowerStage(c, x, y, k) {                 // x, y：塔の絵の左上（世界の座標でも、パネルの絵でも同じ）
     const cx = x + TOWER.faceCx, cy = y + TOWER.faceCy;
     if (k < 1) {                                        // 汚れ：決まった模様のしみ（毎フレーム同じ）
@@ -9180,16 +9265,28 @@
         c.fillStyle = ['#a8936a', '#8f7a52', '#b9a57c'][n % 3]; c.fillRect(cx + dx, cy + dy, n % 4 ? 1 : 2, 1); }
       c.fillStyle = '#7a6440'; c.fillRect(cx - 5, cy + 3, 3, 1); c.fillRect(cx + 2, cy - 4, 2, 1);
     } else {                                            // 目盛り：12か所（12・3・6・9 は2ドット）
+      if (k >= 5) {                                     // Ver. 1.56：段階5（完成）：文字盤を赤と金に（ミナの3話目「むかし赤と金だった」）。地は赤・縁は金・中心に向かって少し明るい赤
+        const fx0 = x + TOWER.faceX, fy0 = y + TOWER.faceTop;
+        TOWER.face.forEach((row, r) => { for (let q = 0; q < row.length; q++) { const ch = row[q]; if (ch !== 'f' && ch !== 'F') continue;
+          const dd = (q - 7) * (q - 7) + (r - 7) * (r - 7);
+          c.fillStyle = ch === 'F' ? (q + r) % 4 === 0 ? '#fff2b0' : '#e9c055' : dd <= 9 ? '#d85a40' : '#c23e30'; c.fillRect(fx0 + q, fy0 + r, 1, 1); } });
+      }
       for (let h = 0; h < 12; h++) { const a = h * Math.PI / 6, px0 = cx + Math.round(5 * Math.sin(a)), py0 = cy - Math.round(5 * Math.cos(a));
-        c.fillStyle = h % 3 ? PAL.F : PAL.m; c.fillRect(px0, py0, 1, 1);
+        c.fillStyle = k >= 5 ? (h % 3 ? '#e9c055' : '#fff2b0') : h % 3 ? PAL.F : PAL.m; c.fillRect(px0, py0, 1, 1);
         if (!(h % 3)) c.fillRect(cx + Math.round(4 * Math.sin(a)), cy - Math.round(4 * Math.cos(a)), 1, 1); }   // 12・3・6・9 は内側にもう1ドット
     }
     if (k >= 2) {                                       // 振り子：文字盤の下の縦長の窓に、止まった振り子
       const sx = cx - 2, sy = cy + 9, sh = 13;
       c.fillStyle = PAL.m; c.fillRect(sx - 1, sy - 1, 7, sh + 2);
       c.fillStyle = '#2a1c12'; c.fillRect(sx, sy, 5, sh);
-      c.fillStyle = '#c8962e'; c.fillRect(cx, sy, 1, sh - 4);
-      c.fillStyle = '#e8c050'; c.fillRect(cx - 1, sy + sh - 4, 3, 3); c.fillStyle = '#fff2b0'; c.fillRect(cx - 1, sy + sh - 4, 1, 1);
+      if (k >= 5) {                                     // Ver. 1.56：段階5：振り子が揺れる（2秒で1往復。おもりは ±1〜2ドット）
+        const sw = Math.sin((performance.now() + pendOff) / 1000 * Math.PI), bx = cx + Math.round(sw * 1.6), by = sy + sh - 4;
+        c.fillStyle = '#c8962e'; pixLine(c, cx, sy, bx, by - 1);
+        c.fillStyle = '#e8c050'; c.fillRect(bx - 1, by, 3, 3); c.fillStyle = '#fff2b0'; c.fillRect(bx - 1, by, 1, 1);
+      } else {
+        c.fillStyle = '#c8962e'; c.fillRect(cx, sy, 1, sh - 4);
+        c.fillStyle = '#e8c050'; c.fillRect(cx - 1, sy + sh - 4, 3, 3); c.fillStyle = '#fff2b0'; c.fillRect(cx - 1, sy + sh - 4, 1, 1);
+      }
     }
     if (k >= 3) {                                       // 歯車：左右の小窓の中に、かみ合った歯車
       for (const wx of TOWER.winX) { const gx = x + wx + 2, gy = y + TOWER.winTop + 2;
@@ -9198,6 +9295,11 @@
         c.fillStyle = '#f0c860'; c.fillRect(gx - 1, gy - 1, 1, 1); c.fillRect(gx + 1, gy + 1, 1, 1);
         c.fillStyle = '#2a1c12'; c.fillRect(gx, gy, 1, 1);
         c.fillStyle = '#c88a2a'; c.fillRect(gx - 1, gy + 2, 2, 1); c.fillRect(gx + 1, gy + 3, 1, 1); }
+    }
+    if (k >= 5) {                                       // Ver. 1.56：段階5：屋根窓に鐘がもどる（金の小さな鐘）
+      const bx = x + 14, by = y + TOWER.roofTop + 11;
+      c.fillStyle = '#c79b2c'; c.fillRect(bx, by, 2, 1); c.fillStyle = '#f0d45a'; c.fillRect(bx, by + 1, 2, 1); c.fillStyle = '#e9c055'; c.fillRect(bx, by + 2, 2, 1);
+      c.fillStyle = '#fff2b0'; c.fillRect(bx, by + 1, 1, 1);
     }
   }
   function drawTowerFx(c, x, y) {                       // 修復の瞬間：塔が光る（2.4秒）
@@ -9209,10 +9311,11 @@
     for (let n = 0; n < 8; n++) { const an = n / 8 * Math.PI * 2 + el, rr = 10 + el * 22; c.fillStyle = '#fff6c8'; c.fillRect(Math.round(cx + Math.cos(an) * rr), Math.round(cy + Math.sin(an) * rr * .8), 2, 2); }
     c.restore();
   }
-  function drawClockHands(c, cx, cy, frozen) {      // Ver. 1.51：frozen＝止まった時刻（10:10）のまま。時短の歯車の演出のあいだだけ回る
-    const d = frozen ? new Date(2000, 0, 1, 10, 10, 0) : new Date(), sp = spinP(), e = sp < 0 ? 0 : spinEase(sp);
+  let handOff = 0;                                      // Ver. 1.56：検品用の針の時刻ずらし（__clockseed.quests.handShift だけが動かす）
+  function drawClockHands(c, cx, cy, frozen, noTicks) {      // Ver. 1.51：frozen＝止まった時刻（10:10）のまま。時短の歯車の演出のあいだだけ回る
+    const d = frozen ? new Date(2000, 0, 1, 10, 10, 0) : new Date(Date.now() + handOff), sp = spinP(), e = sp < 0 ? 0 : spinEase(sp);
     const m = d.getMinutes() + d.getSeconds() / 60 + e * 60 * (towerSpin ? towerSpin.turns : 0), h = (d.getHours() % 12) + (d.getMinutes() + d.getSeconds() / 60) / 60 + e * 12;
-    if (!frozen) { c.fillStyle = PAL.F; for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; c.fillRect(cx + Math.round(5 * Math.sin(a)), cy - Math.round(5 * Math.cos(a)), 1, 1); } }   // 塔では文字盤の目盛りは drawTowerStage が描く
+    if (!frozen && !noTicks) { c.fillStyle = PAL.F; for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; c.fillRect(cx + Math.round(5 * Math.sin(a)), cy - Math.round(5 * Math.cos(a)), 1, 1); } }   // 塔では文字盤の目盛りは drawTowerStage が描く
     const end = (a, L) => [cx + Math.round(L * Math.sin(a)), cy - Math.round(L * Math.cos(a))];
     c.fillStyle = PAL.m;
     pixLine(c, cx, cy, ...end(m / 60 * 2 * Math.PI, 6));
@@ -9943,7 +10046,7 @@
       if (on !== (qh.style.display !== 'none')) { qh.style.display = on ? '' : 'none'; th.style.display = on ? '' : 'none'; $('subHud').classList.toggle('qOn', on); }
       if (on) { const t = questActiveN() + '/' + QUEST_ACTIVE_MAX; if ($('questHudNum').textContent !== t) $('questHudNum').textContent = t;
         const tt = towerStage() + '/' + TOWER_STAGES.length; if ($('towerHudNum').textContent !== tt) $('towerHudNum').textContent = tt;   // Ver. 1.51：時計塔のボタン（段階と「！」）
-        const bd = towerCanRepair(); if (bd !== ($('towerHudBadge').style.display !== 'none')) $('towerHudBadge').style.display = bd ? '' : 'none';
+        const cr = ceremonyReady(), bd = towerCanRepair() || cr; if (bd !== ($('towerHudBadge').style.display !== 'none')) $('towerHudBadge').style.display = bd ? '' : 'none'; th.classList.toggle('cer', cr);   // Ver. 1.56：式典を開けるときも「！」・ボタンが光る
         const qw = qh.offsetWidth + 14 + th.offsetWidth + 6 + 'px'; if (questHudW !== qw) { questHudW = qw; $('subHud').style.setProperty('--qw', qw); } } }   // Ver. 1.51：時計塔のボタンの幅＋すき間も出来事欄から差し引く（「！」は絵の上に重ねるので幅は変わらない）   // 帯の折り返しを Ver. 1.48 と同じにする（ボタンの幅＋すき間を出来事欄から差し引く）
     { const off = !!visit || tutActive(); if (off !== roadBtnOff) { roadBtnOff = off; $('roadHud').disabled = off; } if (off && roadMode) setRoadMode(false); if (off !== moveBtnOff) { moveBtnOff = off; $('moveHud').disabled = off; } if ((!!visit || (tutActive() && !plotBuildTut)) && moveMode) setMoveMode(false); if (off !== fenceBtnOff) { fenceBtnOff = off; $('fenceHud').disabled = off; } if (off && fenceMode) setFenceMode(false); if (off !== bridgeBtnOff) { bridgeBtnOff = off; $('bridgeHud').disabled = off; } if (off && bridgeMode) setBridgeMode(false); if ((!!visit || tutActive()) && plantMode) setPlantMode(null); if (off !== editBtnOff) { editBtnOff = off; $('editHud').disabled = off; } if (off && editBarOpen) setEditBar(false); const offB = !!visit || (tutActive() && !tutPlotBuildGuide()); if (offB !== buildBtnOff) { buildBtnOff = offB; $('buildHud').disabled = offB; } if (offB && $('buildPanel').style.display === 'flex') $('buildPanel').style.display = 'none'; }   // 拡張41：チュートリアルの畑づくり案内の間は、建設ボタンとパネルを開ける   // 見学中・チュートリアル中は道づくり・引越し・柵モードできない
 
@@ -13178,6 +13281,7 @@
     const Q = state.quests; if (!questOn() || !Q) return false;
     const k = Q.tower || 0; return k < TOWER_STAGES.length - 1 && towerStageMet(state, k + 1);
   }
+  let towerPanelFromTower = false;                    // Ver. 1.56：式典を開けるとき、塔をタップしたらパネル（ドリルへのボタンも出す）
   function towerPanelData() {                         // パネルの表示値（数は towerCounts・towerStageMet から。二重に持たない）
     const Q = state.quests || freshQuests(), c = towerCounts(state), k = Q.tower || 0, G = TOWER_STAGES[TOWER_STAGES.length - 1], N = TOWER_STAGES[k] || null;
     const needRes = S => (S.residents === 'all' ? c.total : S.residents);
@@ -13186,30 +13290,36 @@
     return { stage: k, max: TOWER_STAGES.length, name: k ? TOWER_STAGES[k - 1].name : '',
       bars: [{ key: 'lv', label: '町の発展', cur: c.lv, goal: G.lv }, { key: 'bundles', label: '博物館', cur: c.bundles, goal: G.bundles }, { key: 'residents', label: '住人の幸せ', cur: c.done, goal: c.total }],
       next: N ? { k: k + 1, name: N.name, lv: N.lv, bundles: N.bundles, residents: needRes(N), all: N.residents === 'all', short, met: towerStageMet(state, k + 1) } : null,
-      canRepair: towerCanRepair(), ceremonyNext: k === TOWER_STAGES.length - 1, reach: towerReach(state) };
+      canRepair: towerCanRepair(), ceremonyNext: k === TOWER_STAGES.length - 1, ceremonyReady: ceremonyReady(), done: !!Q.ceremony && k === TOWER_STAGES.length, fromTower: towerPanelFromTower, reach: towerReach(state) };
   }
   function towerPic(k, scale = 2) {                   // 段階 k の塔の絵（パネル用・検品用）
     const sp = SPR.tower, cv = document.createElement('canvas'); cv.width = sp.width * scale; cv.height = sp.height * scale;
     const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.scale(scale, scale); c.drawImage(sp, 0, 0); drawTowerStage(c, 0, 0, k);
-    if (k >= 4) drawClockHands(c, TOWER.faceCx, TOWER.faceCy, true);
+    if (k >= 4) drawClockHands(c, TOWER.faceCx, TOWER.faceCy, k < 5, true);
     return cv;
   }
   function renderTowerPanel(flash) {
     const D = towerPanelData(), pct = (a, b) => (b > 0 ? Math.max(0, Math.min(100, Math.round(a / b * 100))) : 0);
     let h = '<div class="twhead"><b>' + (D.stage ? '段階 ' + D.stage + '/' + D.max + '「' + D.name + '」' : 'まだ修復していません（段階 0/' + D.max + '）') + '</b>'
-      + (D.stage >= D.max - 1 ? '<span>あとは鐘だけ</span>' : '') + '</div><div id="twPicWrap"></div>';
+      + (D.done ? '<span class="twdone">★ 完成！ 時計塔がうごきだした</span>' : D.stage >= D.max - 1 ? '<span>あとは鐘だけ</span>' : '') + '</div><div id="twPicWrap"></div>';
     for (const b of D.bars) h += '<div class="twbar"><span>' + b.label + '</span><i><u style="width:' + pct(b.cur, b.goal) + '%"></u></i><em>'
       + (b.key === 'lv' ? 'Lv' + b.cur + ' / ' + b.goal : b.key === 'bundles' ? b.cur + ' / ' + b.goal + ' 束' : b.cur + ' / ' + b.goal + ' 人') + '</em></div>';
     if (D.next) {
       const N = D.next, S = N.short, lack = [S.lv ? 'Lv' + S.lv : '', S.bundles ? S.bundles + '束' : '', S.residents ? S.residents + '人' : ''].filter(Boolean);
       h += '<div class="twnext">つぎの段階「' + N.name + '」：Lv' + N.lv + '・' + N.bundles + '束・' + (N.all ? '住人の全員（' + N.residents + '人）' : N.residents + '人')
         + (lack.length ? ' ── <span class="short">あと ' + lack.join('・') + '</span>' : ' ── <span class="okk">そろいました</span>') + '</div>';
-      h += D.ceremonyNext ? '<button id="twRepair" class="tool pix" disabled>つぎは式典（近日）</button>'
+      h += D.ceremonyNext ? '<button id="twCeremony" class="tool pix' + (D.ceremonyReady ? ' act' : '') + '"' + (D.ceremonyReady ? '' : ' disabled') + '>式典を開く</button>'   // Ver. 1.56：段階5 は式典で修復する（条件がそろうまで押せない）
         : '<button id="twRepair" class="tool pix"' + (D.canRepair ? '' : ' disabled') + '>「' + N.name + '」を修復する</button>';
+      if (D.ceremonyNext && !D.ceremonyReady) h += '<p class="tnote">3つの条件がそろったら、式典を開けます</p>';
     }
+    if (D.done) h += '<button id="twReplay" class="tool pix">式典をもう一度見る</button>';
+    if (D.fromTower) h += '<button id="twDrill" class="tool pix">きょうのドリルをする</button>';
     $('towerBody').innerHTML = h;
     const cv = towerPic(D.stage); cv.id = 'twCanvas'; if (flash) cv.classList.add('flash'); $('twPicWrap').appendChild(cv);
-    if ($('twRepair') && !D.ceremonyNext) $('twRepair').onclick = () => { towerRepair(); };
+    if ($('twRepair')) $('twRepair').onclick = () => { towerRepair(); };
+    if ($('twCeremony')) $('twCeremony').onclick = () => { ceremonyOpen('panel'); };
+    if ($('twReplay')) $('twReplay').onclick = () => { ceremonyOpen('replay'); };
+    if ($('twDrill')) $('twDrill').onclick = () => { $('towerPanel').style.display = 'none'; openDrill(); };
   }
   function towerRepair() {                            // ［修復する］：tower を1つ上げてすぐ保存（品物・ゴールドは使わない）
     if (!towerCanRepair()) return false;
@@ -13219,8 +13329,157 @@
     if ($('towerPanel').style.display !== 'none') renderTowerPanel(true);
     return true;
   }
+  // ---------- Ver. 1.56（P5）：段階5の修復＝時計塔の式典 ----------
+  // 開くのはプレイヤーだけ（進み具合パネルの［式典を開く］／塔をタップ→パネル）。タップで進む・スキップ可・あとから見直せる（タイトル／パネル）。見学では開かない
+  // 終わり（最後まで・スキップ）で tower=5・ceremony=1・ミナの町の絵（qd09）を1つ。見直し（replay）はセーブを変えない
+  const CER_W = 320, CER_H = 212, CER_GY = 160;           // 式典の絵（等倍のドット。CSS で拡大）。CER_GY：広場の地面の線
+  const CER_STEP = { gather: '② 集合', wind: '③ ねじ巻き', bell: '④ 文字盤と鐘', mina: '⑤ ミナの絵', each: '⑥ みんなの一言', close: '⑦ これからも' };
+  let cer = null, cerRaf = 0; const cerLog = [];
+  const cerC = $('cerCv').getContext('2d');
+  function ceremonyReady() {                            // 式典を開ける：段階4 まで修復ずみ・段階5 の3条件（Lv15・6束・住人全員の3話目）がそろった・まだ式典をしていない
+    const Q = state.quests; return !!(questOn() && Q && Q.ceremony !== 1 && (Q.tower || 0) === TOWER_STAGES.length - 1 && towerStageMet(state, TOWER_STAGES.length));
+  }
+  const ceremonyDone = () => !!(state.quests && state.quests.ceremony === 1 && !visit);
+  const cerPeople = () => (state.quests && !visit ? state.quests.order.filter(rid => residentHouse(rid)) : []);   // 町にいる住人（越してきた順）
+  function cerBeats(people) {                           // 台詞（CEREMONY_LINES）から、この町の人数に合わせた場面の列をつくる
+    const L = CEREMONY_LINES, b = [], here = id => !id || id === 'G' || people.includes(id);
+    const add = (step, x) => { if (here(x.who)) b.push(Object.assign({ step }, x)); };
+    L.gather.forEach(x => add('gather', Object.assign({}, x, { t: x.t.replace('{n}', people.length) })));
+    L.wind.forEach(x => add('wind', x)); L.bell.forEach(x => add('bell', x)); L.mina.forEach(x => add('mina', x));
+    for (const rid of people) if (L.each[rid]) add('each', { who: rid, t: L.each[rid] });
+    L.close.forEach(x => add('close', x));
+    return b;
+  }
+  function ceremonyOpen(why) {                          // why：'panel'・'tower'・'replay'（タイトル／パネルからの見直し）・'debug'
+    if (cer || visit || !state.quests) return false;
+    const replay = why === 'replay' || ceremonyDone();
+    if (!replay && !ceremonyReady()) return false;
+    const people = cerPeople();
+    document.querySelectorAll('.overlay').forEach(e => { if (e.style.display === 'flex' && e.id !== 'titleConfirm') e.style.display = 'none'; });
+    $('towerPanel').style.display = 'none';
+    cer = { t0: performance.now() / 1000, why, replay, people, beats: cerBeats(people), i: -1, bt: 0, towerAt: 0, bellAt: 0, giftAt: 0, seen: {} };
+    $('cerRoster').innerHTML = ['R01', 'G', 'H'].concat(people.filter(r => r !== 'R01')).map(id => '<span data-id="' + id + '"><img src="' + iconURL('face_' + id) + '" alt="">' + charName(id) + '</span>').join('');
+    $('ceremony').style.display = 'flex'; cerLog.push({ did: 'open', why, replay, n: people.length, beats: cer.beats.length, at: Date.now() });
+    SND.start(); cerNext(); cerRaf = requestAnimationFrame(cerFrame); return true;
+  }
+  function cerNext() {                                  // タップ：つぎの場面へ（最後の場面のあとで終わる）
+    if (!cer) return false;
+    if (cer.i >= cer.beats.length - 1) { ceremonyEnd('end'); return true; }
+    cer.i++; cer.bt = performance.now() / 1000;
+    const B = cer.beats[cer.i], now = cer.bt;
+    if (B.fx === 'tower' && !cer.towerAt) { cer.towerAt = now; sfx('gliss'); }
+    if (B.fx === 'bell' && !cer.bellAt) { cer.bellAt = now; if (!cer.towerAt) cer.towerAt = now; sfx('towerbell'); }
+    if (B.fx === 'gift' && !cer.giftAt) { cer.giftAt = now; sfx('sr'); }
+    if (B.step === 'close' && B.card === 'end') sfx('fest');
+    cer.seen[B.step] = true;
+    const card = !!B.card;
+    $('cerCard').textContent = card ? B.t : ''; $('cerCard').className = card ? 'on ' + B.card : '';
+    $('cerBox').style.visibility = card ? 'hidden' : 'visible';
+    $('cerFace').style.display = B.who ? '' : 'none'; if (B.who) { $('cerFace').src = iconURL('face_' + B.who); $('cerFace').alt = charName(B.who); }
+    $('cerWho').textContent = B.who ? charName(B.who) : ''; $('cerText').textContent = B.t;
+    $('cerStep').textContent = '時計塔の式典　' + (CER_STEP[B.step] || '') + '　' + (cer.i + 1) + '/' + cer.beats.length;
+    $('cerRoster').style.display = B.step === 'gather' || B.step === 'each' ? '' : 'none';
+    $('cerRoster').querySelectorAll('span').forEach(s => s.classList.toggle('on', s.dataset.id === B.who));
+    return true;
+  }
+  function ceremonyEnd(how) {                           // how：'end'（最後まで）・'skip'
+    if (!cer) return false;
+    const C = cer; cer = null; cancelAnimationFrame(cerRaf); $('ceremony').style.display = 'none';
+    let first = false;
+    if (!C.replay && !visit && state.quests && state.quests.ceremony !== 1) {   // はじめての式典：段階5（完成）・クリア・ミナの町の絵
+      const Q = state.quests; Q.tower = TOWER_STAGES.length; Q.ceremony = 1; first = true;
+      state.qdecor.qd09 = Math.min(99, (state.qdecor.qd09 || 0) + 1);
+      save(); hudSig = ''; towerFx = { t0: performance.now() / 1000 };
+      toast('時計塔がうごきだしました！ 飾り「' + QD_NAMES.qd09 + '」をもらいました（飾りの倉庫から置けます）', 4200);
+      if (how === 'skip') setTimeout(() => toast(CEREMONY_LINES.close[CEREMONY_LINES.close.length - 1].t, 4200), 4400);   // スキップしても、つぎのおしらせは出す
+      titleClearSync();
+    }
+    cerLog.push({ did: 'end', how, first, replay: C.replay, beat: C.i, at: Date.now() });
+    return true;
+  }
+  $('cerSkip').onclick = e => { e.stopPropagation(); ceremonyEnd('skip'); };
+  $('ceremony').addEventListener('click', e => { if (!cer || e.target.closest('#cerSkip')) return; if (performance.now() / 1000 - cer.bt < .25) return; cerNext(); });
+  document.addEventListener('keydown', e => { if (cer && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); cerNext(); } }, true);
+  function cerSpots(n) {                                // 住人の立ち位置：塔の左右に2列（奥・手前）。越してきた順に、左の奥→右の奥→左の手前→右の手前
+    const out = [], perRow = Math.max(1, Math.ceil(n / 2)), half = Math.ceil(perRow / 2);
+    for (let k = 0; k < n; k++) {
+      const row = Math.floor(k / perRow), j = k % perRow, left = j < half, m = left ? j : j - half, cnt = left ? half : perRow - half;
+      const span = 104, gap = Math.min(19, span / Math.max(1, cnt)), stag = row ? gap / 2 : 0;
+      const x = left ? 116 - stag - (cnt - 1 - m) * gap : 204 + stag + m * gap;
+      out.push({ x: Math.round(x), y: CER_GY + 20 + row * 22 });
+    }
+    return out;
+  }
+  function cerFrame() {
+    if (!cer) return;
+    cerDraw(performance.now() / 1000);
+    cerRaf = requestAnimationFrame(cerFrame);
+  }
+  function cerDraw(now) {
+    const c = cerC, C = cer, t = now - C.t0, B = C.beats[C.i] || {};
+    c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false;
+    const gold = C.towerAt ? opClamp((now - C.towerAt) / 3) : 0;   // 夕方〜金色の空へ（3秒）
+    const DAY = [[150, 205, 240], [214, 236, 205]], GOLD = [[246, 160, 96], [255, 222, 150]];
+    const g = c.createLinearGradient(0, 0, 0, CER_GY); g.addColorStop(0, opRgb(opMix(DAY[0], GOLD[0], gold))); g.addColorStop(1, opRgb(opMix(DAY[1], GOLD[1], gold)));
+    c.fillStyle = g; c.fillRect(0, 0, CER_W, CER_H);
+    c.fillStyle = '#7fb04a'; c.fillRect(0, CER_GY, CER_W, CER_H - CER_GY); c.fillStyle = '#5c8c3a'; c.fillRect(0, CER_GY, CER_W, 2);
+    c.fillStyle = '#d8c49a'; c.fillRect(0, CER_GY + 6, CER_W, CER_H - CER_GY - 6);   // 広場の石だたみ
+    c.fillStyle = '#c4ad80'; for (let yy = CER_GY + 10; yy < CER_H; yy += 6) for (let xx = (yy >> 1) % 12; xx < CER_W; xx += 12) c.fillRect(xx, yy, 7, 1);
+    for (const [k, x] of [['oak', 22], ['pine', 300], ['oak', 270], ['pine', 52]]) { const s = SPR[k]; if (s) c.drawImage(s, x - (s.width >> 1), CER_GY + 2 - s.height); }
+    // 時計塔（2倍）。鐘の場面で段階5（完成：赤と金の文字盤・揺れる振り子・動く針・屋根の鐘）へ
+    const S = SPR.tower, TS = 2, TX = 160 - (S.width * TS >> 1), TY = CER_GY + 4 - S.height * TS, k = C.towerAt ? 5 : 4;
+    c.save(); c.translate(TX, TY); c.scale(TS, TS); c.drawImage(S, 0, 0); drawTowerStage(c, 0, 0, k); drawClockHands(c, TOWER.faceCx, TOWER.faceCy, k < 5, true);
+    const bel = C.bellAt ? now - C.bellAt : 99, ang = bel < 8 ? .5 * Math.sin(bel * 4.2) * Math.exp(-bel * .35) : 0;
+    if (C.bellAt || ceremonyDone() || C.replay) { c.drawImage(SPR.d_bellYoke, (S.width >> 1) - 6, 3); c.save(); c.translate(S.width >> 1, 4); c.rotate(ang); c.drawImage(SPR.d_bell, -5, 0); c.restore(); }   // 金の鐘（dc08 の絵）
+    c.restore();
+    if (C.towerAt) { const u = now - C.towerAt; if (u < 2.4) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = Math.min(1, u * 4) * (1 - u / 2.4); const gg = c.createRadialGradient(160, TY + TOWER.faceCy * TS, 0, 160, TY + TOWER.faceCy * TS, 60); gg.addColorStop(0, 'rgba(255,236,150,.95)'); gg.addColorStop(1, 'rgba(255,220,120,0)'); c.fillStyle = gg; c.fillRect(100, TY, 120, 140); c.restore(); } }
+    if (bel < 7) { for (let r = 0; r < 3; r++) { const u = ((bel + r * .6) % 1.8) / 1.8; c.strokeStyle = 'rgba(255,240,170,' + ((1 - u) * .9).toFixed(2) + ')'; c.lineWidth = 1; c.beginPath(); c.arc(160, TY + 14, 10 + u * 60, Math.PI * 1.02, Math.PI * 1.98); c.stroke(); } }
+    // 人：ハルじい・案内役・町長は塔の前、住人は左右に2列（集合の場面の最初は、外から歩いてくる）
+    const P = C.people.filter(r => r !== 'R01'), spots = cerSpots(P.length), walk = C.i === 0 ? opClamp((now - C.bt) / 2.4) : 1;
+    const hopOf = id => (B.who === id ? Math.round(Math.abs(Math.sin((now - C.bt) * 7)) * 2) : 0);
+    const people = P.map((id, n) => ({ id, x: spots[n].x, y: spots[n].y })).concat([{ id: 'R01', x: 146, y: CER_GY + 12 }, { id: 'G', x: 132, y: CER_GY + 13 }, { id: 'H', x: 176, y: CER_GY + 12 }]);
+    people.sort((a, b) => a.y - b.y);
+    for (const p of people) {
+      const from = p.x < 160 ? -14 : CER_W + 14, x = walk < 1 ? from + (p.x - from) * opClamp(walk * 1.4 - Math.abs(p.x - 160) / 400) : p.x;
+      const mv = walk < 1 && Math.abs(x - p.x) > .5, y = p.y - hopOf(p.id);
+      drawChar(c, p.id, x, y, mv ? (p.x < 160 ? 1 : -1) : p.x < 150 ? 1 : p.x > 170 ? -1 : 0, walkFrame(mv, now, 8));
+      if (B.who === p.id) { const top = y - charSprite(p.id).ay - 6; c.fillStyle = '#ffe14a'; c.fillRect(Math.round(x) - 2, top, 5, 1); c.fillRect(Math.round(x) - 1, top + 1, 3, 1); c.fillRect(Math.round(x), top + 2, 1, 1); }
+      if (p.id === 'R02' && C.giftAt) { const u = opClamp((now - C.giftAt) / .8), sp = SPR.d_qd09, gx = Math.round(x - sp.width), gy = Math.round(y - charSprite('R02').ay - 8 - sp.height * 2 * u); c.drawImage(sp, gx, gy, sp.width * 2, sp.height * 2); }
+    }
+    // 金色の紙ふぶき（鐘のあと）・夕方の色づけ（拡張38 の時間帯の色づけ「夕」と同じ色）
+    if (C.bellAt) for (let n = 0; n < 40; n++) { const ph = (n * 37 % 100) / 100, x = (n * 53 + Math.sin(now * 1.3 + n) * 8) % CER_W, y = ((now - C.bellAt) * (18 + n % 7 * 3) + ph * CER_H) % CER_H; c.fillStyle = ['#f6d55c', '#fff2b0', '#e98a2c', '#f6a9bd'][n % 4]; c.fillRect(Math.round(x), Math.round(y), 2, 1 + (n % 2)); }
+    if (gold > 0) { const T0 = BAND_TINT['夕']; c.fillStyle = 'rgba(' + T0[0] + ',' + T0[1] + ',' + T0[2] + ',' + (T0[3] * gold).toFixed(3) + ')'; c.fillRect(0, 0, CER_W, CER_H); }
+    if (B.card) { c.fillStyle = 'rgba(30,18,8,' + (.55 * opClamp((now - C.bt) / .8)).toFixed(2) + ')'; c.fillRect(0, 0, CER_W, CER_H); }
+  }
+  // タイトル：クリアの印・下の文（ロゴ画像に描かれた文は、板の地で覆って描きかえる）・式典の見直しボタン
+  let logoPatched = false;
+  function titleClearSync() {
+    const done = ceremonyDone();
+    $('titleScreen').classList.toggle('cleared', done);
+    $('titleSub').textContent = TITLE_SUB[done ? 1 : 0];
+    $('titleClear').style.display = done ? '' : 'none';
+    $('titleCeremony').style.display = done ? '' : 'none';
+    if (done) patchLogo();
+  }
+  function patchLogo() {
+    const img = $('titleLogoImg'); if (logoPatched) return;
+    const go = () => { try {
+      const W = img.naturalWidth, H = img.naturalHeight; if (!W || logoPatched) return;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.id = 'titleLogoCv'; cv.setAttribute('aria-hidden', 'true');
+      const c = cv.getContext('2d'), X = v => v * W / 1400, Y = v => v * H / 708; c.drawImage(img, 0, 0);
+      const y0 = Y(512), h = Y(76), x0 = X(372), x1 = X(1034), sx = X(1036), sw = X(216);   // もとの副題（x 385〜1019・y 525〜579）を、右どなりの字のない板で覆う（交互に左右反転してつなぐ）
+      for (let x = x0, n = 0; x < x1; x += sw, n++) { const w = Math.min(sw, x1 - x); c.save(); if (n % 2) { c.translate(x + w, 0); c.scale(-1, 1); c.drawImage(img, sx, y0, w, h, 0, y0, w, h); } else c.drawImage(img, sx, y0, w, h, x, y0, w, h); c.restore(); }
+      c.font = '900 ' + Math.round(Y(50)) + 'px "Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+      c.fillStyle = '#2a160a'; c.fillText(TITLE_SUB[1], X(702), Y(556));
+      c.lineWidth = Y(9); c.strokeStyle = '#3e2412'; c.strokeText(TITLE_SUB[1], X(702), Y(552));
+      c.fillStyle = '#fff3d2'; c.fillText(TITLE_SUB[1], X(702), Y(552));
+      img.after(cv); $('titleLogo').classList.add('patched'); logoPatched = true;
+    } catch (e) {} };
+    if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
+  }
+  $('titleCeremony').onclick = e => { e.stopPropagation(); ceremonyOpen('replay'); };
   try { $('towerHudImg').src = SPR.tower.toDataURL(); } catch (e) {}
-  $('towerHud').onclick = () => { if (!questOn()) return; renderTowerPanel(); $('towerPanel').style.display = 'flex'; };
+  $('towerHud').onclick = () => { if (!questOn()) return; towerPanelFromTower = false; renderTowerPanel(); $('towerPanel').style.display = 'flex'; };
   $('towerClose').onclick = () => { $('towerPanel').style.display = 'none'; };
   $('towerPanel').onclick = e => { if (e.target === $('towerPanel')) $('towerPanel').style.display = 'none'; };
   $('qlogClose').onclick = () => { $('qlogPanel').style.display = 'none'; };
@@ -13682,7 +13941,7 @@
       if (e.type === 'pointerup' && !moveMode && !roadMode && (gesture === 'farm' || (gesture === 'pan' && pan && pan.moved < 8))) { const w = toWorld(ex(e), ey(e)); heroGo(w.x, w.y); }   // Ver. 1.53：タップした場所へ町長が歩く（案内役がついてくる）
       gesture = null; mode = null; touched = new Set(); canvas.classList.remove('grabbing');
       if (tapped === 'mv') barSay('move', '引越しできるのは加工施設・家・木・飾り・畑・柵だけです（時計塔・広場などは動かせません）', 'warn');
-      else if (tapped === 'board') openOrders(); else if (tapped === 'bell') ringBell(); else if (tapped === 'tower') openDrill(); else if (tapped === 'mine') openMine(); else if (tapped === 'mtn') openMtn(); else if (tapped === 'cave') toast('洞窟の奥は暗くて、まだ先へは進めない', 2600); else if (tapped === 'fish') openFish(); else if (tapped === 'museum') openMuseum(); else if (tapped && tapped.startsWith('fac:')) openFac(tapped.slice(4)); else if (tapped === 'obj' && objTapSel) { if (!(objTapSel.t === 'house' && openResident(objTapSel.id))) openObjPanel(objTapSel); }
+      else if (tapped === 'board') openOrders(); else if (tapped === 'bell') ringBell(); else if (tapped === 'tower') { if (ceremonyReady()) { towerPanelFromTower = true; renderTowerPanel(); $('towerPanel').style.display = 'flex'; } else openDrill(); } else if (tapped === 'mine') openMine(); else if (tapped === 'mtn') openMtn(); else if (tapped === 'cave') toast('洞窟の奥は暗くて、まだ先へは進めない', 2600); else if (tapped === 'fish') openFish(); else if (tapped === 'museum') openMuseum(); else if (tapped && tapped.startsWith('fac:')) openFac(tapped.slice(4)); else if (tapped === 'obj' && objTapSel) { if (!(objTapSel.t === 'house' && openResident(objTapSel.id))) openObjPanel(objTapSel); }
     }
     else if (gesture === 'pinch' && ptrs.size === 1) { const [q] = ptrs.values(); startPan(q.x, q.y); }
   };
@@ -13801,7 +14060,18 @@
       advanceDay: (n = 1) => { qDayOff += n * 864e5; hudSig = ''; return questDay(); }, day: () => questDay(),
       stat: k => statVal(k), bump: (k, n) => { questStat(k, n); save(); return statVal(k); },
       tower: () => ({ reach: towerReach(state), counts: towerCounts(state), stages: TOWER_STAGES, tower: (state.quests || {}).tower || 0, panel: towerPanelData() }), sync: () => syncResidents(),
-      towerRepair: () => towerRepair(), towerPicURL: (k, sc = 4) => towerPic(k, sc).toDataURL(), towerPicSig: k => { const cv = towerPic(k, 1), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let h = 2166136261; for (let i = 0; i < d.length; i++) { h ^= d[i]; h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); },   // Ver. 1.51：検品用（段階の絵の指紋）
+      ceremony: {   // Ver. 1.56：式典（読み取り・進める・スキップ。条件は町の状態そのもの〔Lv・束・住人の3話目〕で作る）
+        info: () => ({ on: !!cer, ready: ceremonyReady(), done: ceremonyDone(), i: cer ? cer.i : -1, n: cer ? cer.beats.length : 0, beat: cer && cer.beats[cer.i] ? Object.assign({}, cer.beats[cer.i]) : null,
+          step: cer && cer.beats[cer.i] ? cer.beats[cer.i].step : '', why: cer ? cer.why : '', replay: cer ? cer.replay : false, people: cer ? cer.people.slice() : cerPeople(), towerOn: !!(cer && cer.towerAt), bellOn: !!(cer && cer.bellAt),
+          text: $('cerText').textContent, who: $('cerWho').textContent, card: $('cerCard').textContent, shown: $('ceremony').style.display === 'flex', roster: [...$('cerRoster').querySelectorAll('span')].map(e => e.dataset.id),
+          log: cerLog.slice(), title: { sub: $('titleSub').textContent, clear: $('titleClear').style.display !== 'none', replayBtn: $('titleCeremony').style.display !== 'none', logoPatched, cleared: $('titleScreen').classList.contains('cleared') } }),
+        beats: () => cerBeats(cerPeople()), lines: () => JSON.parse(JSON.stringify(CEREMONY_LINES)),
+        open: why => ceremonyOpen(why || 'debug'), next: () => cerNext(), skip: () => ceremonyEnd('skip'), toEnd: () => { let n = 0; while (cer && n++ < 200) cerNext(); return n; },
+        frameURL: () => { if (!cer) return null; cerDraw(performance.now() / 1000); return $('cerCv').toDataURL(); },
+        logoURL: () => { const cv = $('titleLogoCv'); try { return cv ? cv.toDataURL() : null; } catch (e) { return 'tainted'; } },
+      },
+      handShift: ms => { handOff += ms; return handOff; }, pendShift: ms => { pendOff += ms; return pendOff; },   // Ver. 1.56：検品専用：動く針の時刻をずらす（保存しない）
+      towerRepair: () => towerRepair(), towerPicURL: (k, sc = 4) => towerPic(k, sc).toDataURL(), towerPicSig: (k, part) => { const cv = towerPic(k, 1), R = { face: [TOWER.faceX, TOWER.faceTop, 15, 15], pend: [TOWER.faceCx - 3, TOWER.faceCy + 8, 7, 15], bell: [13, TOWER.roofTop + 10, 4, 4] }[part] || [0, 0, cv.width, cv.height], d = cv.getContext('2d').getImageData(...R).data; let h = 2166136261; for (let i = 0; i < d.length; i++) { h ^= d[i]; h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); },   // Ver. 1.51：検品用（段階の絵の指紋）。Ver. 1.56：part＝'face'（文字盤と針）・'pend'（振り子の窓）・'bell'（屋根窓）だけの指紋も取れる
       data: () => Object.fromEntries(Object.entries(QUEST_DATA).map(([rid, D]) => [rid, { name: D.name, face: D.face, ep2: D.ep2, ep3: D.ep3,
         eps: D.eps.map(q => ({ title: q.title, type: q.type, items: questItemsOf(q), need: q.need, answer: q.answer, stat: q.stat, n: q.n, museum: q.museum, have: q.have, donated: q.donated, to: q.to,
           lines: [].concat(q.offer, q.wait, q.done, q.wrong || []) })) }])),   // Ver. 1.50：検品用（全員の話の型・使う品・報酬）
@@ -14080,6 +14350,7 @@
     } catch (e) {}
     location.reload();
   }
+  titleClearSync();                                    // Ver. 1.56：式典を終えた町はクリアの印・下の文・見直しボタン
   if (INTRO) {
     if (HAD_SAVE) { $('titleContinue').style.display = ''; if (!state.tutorial.done) $('titleMode').textContent = 'チュートリアルの途中からつづきます'; if (state.terrainV >= 1) $('titleSeedNow').textContent = 'この町のseed：' + state.seed; }
     else { $('titleNew').classList.remove('tnew'); $('titleMode').textContent = 'チュートリアルではじめ方を覚えられます'; }

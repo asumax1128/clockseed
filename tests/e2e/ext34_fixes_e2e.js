@@ -36,7 +36,7 @@ const pixelAt = (pg, wx, wy) => pg.evaluate(([wx, wy]) => {
   {
     const [ctx, pg] = await bootRaw(b, s => { base(s); });
     const ver = await pg.locator('#titleScreen .tver').textContent();
-    ok(ver === 'Ver. 1.55', '[タイトル] Ver. 1.44 と出る', ver);
+    ok(ver === 'Ver. 1.56', '[タイトル] Ver. 1.44 と出る', ver);
     await ctx.close();
   }
   // ②：注文XPのスケール（小麦の注文を掲示板から開いて表示経験値を読む）

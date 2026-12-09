@@ -10,7 +10,7 @@ const ctx=await b.newContext({viewport:{width:1180,height:820}});
 const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
 // ① タイトル
 await pg.goto('file:///home/user/clockseed/index.html?debug=1');await pg.waitForTimeout(500);
-ok((await pg.locator('#titleScreen .tver').innerText())=== 'Ver. 1.55','[タイトル] Ver. 1.44 と出る');
+ok((await pg.locator('#titleScreen .tver').innerText())=== 'Ver. 1.56','[タイトル] Ver. 1.44 と出る');
 // ② 図鑑（所持扱いのセーブを用意）
 await pg.evaluate(()=>{const s=JSON.parse(localStorage.getItem('clockseed.save'));s.tutorial.done=true;s.tutorial.step=10;
   s.gacha.dex={sd01:1,dc14:1,hp11:1,cs09:1};s.gacha.items={sd01:1,dc14:1,hp11:1,cs09:1};localStorage.setItem('clockseed.save',JSON.stringify(s));});

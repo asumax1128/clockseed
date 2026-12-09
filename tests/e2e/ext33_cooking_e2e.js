@@ -30,7 +30,7 @@ const { chromium } = require('playwright');
   await pg.goto(url); await pg.waitForTimeout(600);
 
   // ===== ① データ =====
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.56', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.57', '① タイトルは Ver. 1.41');
   const C = await H('constants');
   ok(Object.keys(C.RECIPES).filter(k => !C.RECIPES[k].home).length === 50 && Object.keys(C.RECIPES).length === 54, '① レシピは50品（拡張43で+5）＋家庭のレシピ4品（Ver. 1.50）', Object.keys(C.RECIPES).length);
   ok(C.RECIPES.soup.building === 'kitchen' && C.RECIPES.soup.unlockLv === 3 && C.RECIPES.soup.ms === 600000 && C.RECIPES.soup.product.price === 180 && JSON.stringify(C.RECIPES.soup.inputs) === JSON.stringify({ carrot: 1, tomato: 1, potato: 1 }), '① 野菜スープ：キッチンLv3・にんじん+トマト+じゃがいも・10分・180G');

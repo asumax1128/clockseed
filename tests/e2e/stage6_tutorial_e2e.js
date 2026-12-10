@@ -92,7 +92,7 @@ for(const q of ['','?fast=10','?debug=0&fast=10','?debug=1&fast=10']){
   await fresh(q);if(await pg.isVisible('#titleScreen')){await pg.locator('#titleScreen').click({position:{x:30,y:200}});await pg.waitForTimeout(150);}   // 段階9：デバッグなしではタイトル画面が出る → タップで始める
   // Ver. 1.53：新しい町はオープニング → 案内役との出会い → 最初のおねがい。オープニングはスキップし、会話は閉じて進める
   if(await pg.isVisible('#opening')){await pg.locator('#opSkip').click();await pg.waitForTimeout(150);}
-  for(let k=0;k<20;k++){const bt=await pg.$('#guidePanel #gBtns button');if(!bt||!(await pg.isVisible('#guidePanel'))){if(k>3)break;await pg.waitForTimeout(300);continue;}await bt.click();await pg.waitForTimeout(250);}
+  for(let k=0;k<30;k++){const vis=await pg.isVisible('#guidePanel'),bt=await pg.$('#guidePanel #gBtns button');if(vis&&!bt&&await pg.$('#gTap')){await pg.locator('#gTap').click();await pg.waitForTimeout(250);continue;}if(!bt||!vis){if(k>3)break;await pg.waitForTimeout(300);continue;}await bt.click();await pg.waitForTimeout(250);}   // Ver. 1.59：おねがいはタップ送り（▼ をタップして最後まで送ってからボタン）
   const api=await pg.evaluate(()=>typeof window.__clockseed);
   await pg.locator('#palette [data-crop="wheat"]').click();
   const box=await pg.evaluate(()=>{const c=document.getElementById('world').getBoundingClientRect();return {w:c.width,h:c.height};});

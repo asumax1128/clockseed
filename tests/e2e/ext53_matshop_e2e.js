@@ -42,7 +42,7 @@ const fs = require('fs');
   {
     const html = fs.readFileSync('/home/user/clockseed/index.html', 'utf8');
     const pg = await boot(lv6(0));
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.59', '① タイトルは Ver. 1.57');
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.60', '① タイトルは Ver. 1.57');
     ok((await save(pg)).saveVersion === 26, '① セーブは v26 のまま');
     ok(html.split("var GAME_ID='clockseed';").length === 2, '① ビーコンの GAME_ID はちょうど1回');
     ok(/\(function\(\)\{try\{\nif\(location\.protocol==='file:'\|\|location\.hostname==='localhost'\|\|location\.hostname==='127\.0\.0\.1'\)return;\nvar GAME_ID='clockseed';/.test(html), '① ビーコンの先頭に file:// と localhost のガード');

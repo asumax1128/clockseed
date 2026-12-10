@@ -6533,7 +6533,11 @@
     const im = c.getImageData(0, 0, w0, h0), d = im.data; for (let i = 3; i < d.length; i += 4) d[i] = d[i] >= 128 ? 255 : 0;
     c.putImageData(im, 0, 0); cv.hi = hi; cv.hp = hp; return cv;
   }
-  function hiDerive(src, f) { const o = f(src, 1); if (src.hi) { o.hi = f(src.hi, src.hi.width / src.width); o.hp = src.hp; } return o; }   // 雪・葉の色・変種・金色：元の絵にも同じ加工（q＝元の絵の倍率）
+  function hiDerive(src, f) {                          // 雪・葉の色・変種・金色：元の絵にも同じ加工（q＝元の絵の倍率）。元の絵の加工は初めて描くときに作る（読み込みを重くしない）
+    const o = f(src, 1); if (!src.hi) return o;
+    let hi = null; o.hp = src.hp; Object.defineProperty(o, 'hi', { get: () => hi || (hi = f(src.hi, src.hi.width / src.width)), enumerable: true, configurable: true });
+    return o;
+  }
   CanvasRenderingContext2D.prototype.drawImage = function (im, a, b, c, d, e, f, g, h) {   // 枠の絵（.hi を持つ）は、元の解像度の絵を枠に合わせて描く（呼び出し側は今までどおり枠の座標で描ける）
     const hi = im && im.hi; if (!hi) return DRAW_RAW.apply(this, arguments);
     const w0 = im.width, h0 = im.height, hp = im.hp, n = arguments.length;
@@ -23352,11 +23356,11 @@
       p = c.find(q => !plotHit(q.x, q.y)) || c[0]; }
     return p;
   }
-  function stepAvoid(o, nx, ny) {                    // 次の位置へ。畑に入る軸だけ止めて縁に沿ってすべる。まったく進めなければ false
-    if (plotHit(o.x, o.y, 0)) { o.x = nx; o.y = ny; return true; }   // もう畑の上にいる（畑を作った直後など）ときは、そのまま出られる
-    if (!plotHit(nx, ny)) { o.x = nx; o.y = ny; return true; }
-    if (Math.abs(nx - o.x) > 1e-3 && !plotHit(nx, o.y)) { o.x = nx; return true; }
-    if (Math.abs(ny - o.y) > 1e-3 && !plotHit(o.x, ny)) { o.y = ny; return true; }
+  function stepAvoid(o, dx, dy, s) {                 // (dx,dy) の向きへ s だけ進む。畑に入る軸だけ止めて、残った軸は同じ速さで縁に沿ってすべる。まったく進めなければ false
+    const d = Math.hypot(dx, dy), k = d > 1e-6 ? Math.min(1, s / d) : 0, nx = o.x + dx * k, ny = o.y + dy * k;
+    if (plotHit(o.x, o.y, 0) || !plotHit(nx, ny)) { o.x = nx; o.y = ny; return true; }   // もう畑の上にいる（畑を作った直後など）ときは、そのまま出られる
+    if (Math.abs(dx) > .5) { const x = o.x + Math.sign(dx) * Math.min(Math.abs(dx), s); if (!plotHit(x, o.y)) { o.x = x; return true; } }
+    if (Math.abs(dy) > .5) { const y = o.y + Math.sign(dy) * Math.min(Math.abs(dy), s); if (!plotHit(o.x, y)) { o.y = y; return true; } }
     return false;
   }
   function heroGo(wx, wy) { if (!followOn()) return; if (!hero.init) heroInit(); const B = curBounds(); hero.tx = Math.max(B.x0 * T + 6, Math.min(B.x1 * T - 6, wx)); hero.ty = Math.max(B.y0 * T + 14, Math.min(B.y1 * T - 2, wy + 6));
@@ -23367,13 +23371,13 @@
     if (Math.hypot(hero.tx - hero.x, hero.ty - hero.y) <= .8 && plotHit(hero.x, hero.y, 0)) { const o = outOfPlot(hero.x, hero.y); hero.tx = o.x; hero.ty = o.y; }   // 畑の上で止まっていたら縁の外へ
     let dx = hero.tx - hero.x, dy = hero.ty - hero.y, d = Math.hypot(dx, dy);
     hero.moving = d > .8;
-    if (hero.moving) { const k = Math.min(1, HERO_SPD * dt / d), x0 = hero.x;
-      if (!stepAvoid(hero, hero.x + dx * k, hero.y + dy * k)) { hero.tx = hero.x; hero.ty = hero.y; hero.moving = false; }   // 正面が畑：縁で止まる（越えない）
+    if (hero.moving) { const x0 = hero.x;
+      if (!stepAvoid(hero, dx, dy, HERO_SPD * dt)) { hero.tx = hero.x; hero.ty = hero.y; hero.moving = false; }   // 正面が畑：縁で止まる（越えない）
       else if (Math.abs(hero.x - x0) > 1e-3 && Math.abs(dx) > .5) hero.dir = dx > 0 ? 1 : -1; }
     dx = hero.x - buddy.x; dy = hero.y - buddy.y; d = Math.hypot(dx, dy);             // 案内役は、町長から FOLLOW_GAP だけ離れたところまで追いかける（＝いつもうしろにいる）
     buddy.moving = d > FOLLOW_GAP + .8;
-    if (buddy.moving) { const k = Math.min(d - FOLLOW_GAP, BUDDY_SPD * dt) / d;
-      if (!stepAvoid(buddy, buddy.x + dx * k, buddy.y + dy * k)) buddy.moving = false;   // Ver. 1.60：案内役も畑を歩かない
+    if (buddy.moving) { const s = Math.min(d - FOLLOW_GAP, BUDDY_SPD * dt);
+      if (!stepAvoid(buddy, dx * (d - FOLLOW_GAP) / d, dy * (d - FOLLOW_GAP) / d, s)) buddy.moving = false;   // Ver. 1.60：案内役も畑を歩かない
       else if (Math.abs(dx) > .5) buddy.dir = dx > 0 ? 1 : -1; }
     else if (plotHit(buddy.x, buddy.y, 0)) { const o = outOfPlot(buddy.x, buddy.y), ex = o.x - buddy.x, ey = o.y - buddy.y, e = Math.hypot(ex, ey), k = Math.min(1, BUDDY_SPD * dt / Math.max(e, 1e-6));   // 止まる場所が畑なら、縁の外まで歩く
       buddy.x += ex * k; buddy.y += ey * k; buddy.moving = e > .8; if (Math.abs(ex) > .5) buddy.dir = ex > 0 ? 1 : -1; }

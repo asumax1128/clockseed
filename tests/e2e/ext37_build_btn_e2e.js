@@ -33,7 +33,7 @@ const pickSpot = (okSet, home) => { const t = okSet.map(v => v.split(',').map(Nu
   // ①② Lv1：全行ロック表示
   {
     const [ctx, pg] = await boot(b, s => { base(s); });
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.57', '[タイトル] Ver. 1.44 と出る');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.58', '[タイトル] Ver. 1.44 と出る');
     const order = await pg.evaluate(() => [...document.getElementById('subHud').children].map(e => e.id));
     ok(order.indexOf('buildHud') === order.indexOf('editHud') + 1, '[ボタン] 建設ボタンは編集ボタンの隣', order);
     await pg.click('#buildHud'); await pg.waitForTimeout(300);

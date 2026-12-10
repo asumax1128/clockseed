@@ -29,7 +29,7 @@ const { chromium } = require('playwright');
   const tapVer5 = async pg => { for (let i = 0; i < 5; i++) { await pg.locator('.tver').click(); await pg.waitForTimeout(60); } await pg.waitForTimeout(300); };
 
   let [ctx, pg] = await boot();
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.57', '① タイトルは Ver. 1.44');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.58', '① タイトルは Ver. 1.44');
   ok(await pg.locator('#devHud').isHidden(), '① 最初は「テスト」ボタンが見えない');
   // ===== ② 合言葉 =====
   pinAnswer = '9999';

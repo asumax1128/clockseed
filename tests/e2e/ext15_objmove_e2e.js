@@ -16,7 +16,7 @@ const H=(f,...a)=>pg.evaluate(([f,a])=>window.__clockseed[f](...a),[f,a]);
 const R=(f,...a)=>pg.evaluate(([f,a])=>window.__clockseed.reloc[f](...a),[f,a]);
 const st=()=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')));
 await pg.goto('file:///home/user/clockseed/index.html?debug=1');await pg.waitForTimeout(500);
-ok((await pg.locator('#titleScreen .tver').innerText())=== 'Ver. 1.58','[タイトル] Ver. 1.41 と出る');
+ok((await pg.locator('#titleScreen .tver').innerText())=== 'Ver. 1.59','[タイトル] Ver. 1.41 と出る');
 {const s=await pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')));s.tutorial.done=true;s.tutorial.step=10;
   s.gold=5000;s.townExp=870;s.gacha.items={dc01:1};s.gacha.dex={dc01:1};s.buildings.mill={startedAt:0,builtAt:1,jobs:[],lv:1};
   await ctx.addInitScript(v=>{if(sessionStorage.getItem('__mut')!=='1'){sessionStorage.setItem('__mut','1');localStorage.setItem('clockseed.save',v);}},JSON.stringify(s));}   // 離脱時の自動保存に上書きされないよう、次の読み込みの最初に入れる

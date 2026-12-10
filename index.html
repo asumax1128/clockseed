@@ -358,6 +358,9 @@
   #tutFace{width:32px;height:32px;image-rendering:pixelated;flex:0 0 auto;border:2px solid #5a3a22;background:#fff6e0;border-radius:4px}
   #guidePanel{z-index:60}#guidePanel .box{max-width:min(560px,calc(100vw - 24px))}#guidePanel .qtalk p{font-size:15px;line-height:1.5}
   #guidePanel .gnar{text-align:center;color:#7a5a30;font-size:13px;margin:4px 0}
+  #guidePanel .gtap{text-align:right;color:#7a5a30;font-size:12px;margin:6px 4px 0;cursor:pointer;animation:gtapB 1s ease-in-out infinite}@keyframes gtapB{50%{opacity:.45}}   /* Ver. 1.59：おねがいのタップ送り */
+  #guidePanel .box{cursor:pointer}#guidePanel #gBtns{cursor:default}
+  .qlog.qsub b{color:#35609c}#qlogSubHd{color:#35609c}   /* Ver. 1.59：その後のお願い（サブクエ）はおねがい帳で色を分ける */
   #opening{position:fixed;inset:0;z-index:95;background:#000;display:flex;align-items:center;justify-content:center}
   #opCv{width:min(100vw,calc(100vh * 16 / 9));height:auto;max-height:100vh;aspect-ratio:16/9;image-rendering:pixelated}
   #opText{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);width:min(88vw,720px);color:#fff6e0;text-align:center;font-size:clamp(16px,3.4vw,26px);line-height:1.6;text-shadow:0 2px 4px #000;opacity:0;transition:opacity .8s;pointer-events:none;white-space:pre-line}
@@ -933,7 +936,7 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.58</div>
+  <div class="tver">Ver. 1.59</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button><button id="titleOpening" class="pix sndbtn" style="display:none">▶ オープニング</button><button id="titleCeremony" class="pix sndbtn" style="display:none">▶ 式典をもう一度見る</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -3558,7 +3561,227 @@
         wait: ['特産ケーキセットは、ケーキ屋さんでつくれるよ'],
         done: ['わしが町長のとき、最後に止まったのが時計塔じゃった', 'あんたなら、また動かせる。たのんだぞ'] },
     ] },
+  };  // ---------- Ver. 1.59：住人のサブクエ（3話目を終えた住人からの、くり返しの小さなお願い） ----------
+  // 型は本編の5種。お届け以外を厚めに（重み：お届け3・なぞなぞ4・見せて4・町で体験6・手紙3＝20）。場所を条件にする型（博物館の寄贈・川の束）は作らない
+  // 品は like（その人の好み）から「いまの町で用意できる物」（questReqOk → itemAvailable）だけをえらぶ。無ければ SUBQ_BASIC から
+  // 台詞の {item}{n}{task}{to}{from} は組み立て時に入れる。同じ人の同じ型でも、回ごとに別の言い方を使う（v＝何回目か でまわす）
+  const SUBQ_W = { deliver: 3, riddle: 4, show: 4, stat: 6, letter: 3 };
+  const SUBQ_REWARD = { exp: 5, shards: 8, every: 3 };   // 経験値は固定値（倍率なし）。ゴールドは出さない。3回ごとに3話目の変種のストック（えらべる種の人は えらべる種）
+  const SUBQ_TITLE = { deliver: 'おすそわけ', riddle: 'なぞなぞ', show: '見せてほしい', stat: 'ちょっとした頼みごと', letter: '手紙をおねがい' };
+  const SUBQ_BASIC = ['wheat', 'carrot', 'potato', 'tomato', 'corn', 'strawberry', 'flour', 'juice', 'fries', 'bread', 'milk', 'egg'];
+  const SUBQ_RIDDLES = {
+    wheat: '風にゆれる金色の穂。粉になって、パンになる。なーんだ？', carrot: 'オレンジ色で、土の中。うさぎの大好物は、なーんだ？',
+    potato: '土の中でごろごろ。フライにすると、みんな大好き。なーんだ？', tomato: '赤くてまるくて、ソースにもなる夏の野菜は、なーんだ？',
+    corn: 'みどりの服に、きいろいつぶつぶ。ひげもはえてる、なーんだ？', strawberry: '赤い実に、つぶつぶのたね。ジャムにもなる、なーんだ？',
+    pumpkin: 'オレンジ色で、ずっしり大きい。パイにもなる、なーんだ？', grape: 'むらさきの小さな玉が、たくさん集まって房になる。なーんだ？',
+    sweetpotato: 'むらさきの皮で、焼くとあまい。秋の土の中の、なーんだ？', rice: '白いつぶつぶ。たいて、にぎって、おにぎりに。なーんだ？',
+    melon: 'あみめもようの、まるい実。ごちそうの果物は、なーんだ？', flour: '小麦をひいてできる、白い粉は、なーんだ？',
+    bread: 'ふっくら焼けて、朝ごはんにぴったり。粉からできる、なーんだ？', milk: '牛さんからもらう、白い飲みものは、なーんだ？',
+    egg: 'にわとりがうむ、まるくて白い、なーんだ？', honey: 'はちがあつめる、こがね色のあまいもの、なーんだ？',
+    apple: '赤くて、かじるとシャリッ。木になる実は、なーんだ？', peach: 'うすもも色で、うぶ毛があって、とってもあまい実は、なーんだ？',
+    wood: '木を切ってつくる、大工さんの材料は、なーんだ？', juice: 'にんじんをしぼってつくる、オレンジ色の飲みものは、なーんだ？',
+    cheese: '牛乳からつくる、黄色くて、ピザにのせるもの、なーんだ？', butter: '牛乳からつくる、パンにぬるととけるもの、なーんだ？',
+    onigiri: 'ごはんを、三角ににぎったもの、なーんだ？', yakiimo: 'さつまいもを、ほくほくに焼いたもの、なーんだ？',
+    fries: 'じゃがいもを細く切って、からっと揚げたもの、なーんだ？', soup: '野菜をことこと煮こんだ、あったかい一皿は、なーんだ？',
+    woodchair: '木でできていて、すわると楽になる、なーんだ？', charcoal: '木を焼いてつくる、まっ黒な燃料は、なーんだ？',
+    sjam: 'いちごをぐつぐつ煮つめた、あまくて赤いもの、なーんだ？', tsauce: 'トマトを煮つめてつくる、赤いソースは、なーんだ？',
   };
+  // 住人ごとの頼み方（各型2〜3通り＋お礼3通り＋手紙を受け取ったときの一言）。口調は本編の台詞に合わせる
+  const SUBQ_LINES = {
+    R01: { like: ['flour', 'bread', 'carrot', 'juice', 'wood', 'honey'],
+      deliver: ['町長さんや、{item}を{n}つ、わけてくれんかの。台所がさびしくてのう', 'すまんが、{item}を{n}つたのめるかい。孫にごちそうしてやりたいんじゃ'],
+      show: ['{item}が{n}つそろったところを、見せてくれんかの。目の保養じゃ', 'わしはもう、見るだけで十分じゃ。{item}を{n}つ、倉庫にそろえて見せておくれ'],
+      riddle: ['ひさしぶりに、なぞなぞじゃ。{q}', 'ほっほ、またひとつ思いついた。{q}'], wrong: ['ほっほ、それもうまそうじゃが、ちがうのう'],
+      stat: ['{task}ところを、見せてくれんかの。若いもんの元気は、ええもんじゃ', '{task}のを、たのめるかい。塔の歯車も、よろこぶじゃろう'],
+      letter: ['{to}に、この手紙をとどけてくれんかの。昔話を書いたんじゃ', '{to}へ、ちょっとした礼状じゃ。たのめるかい？'],
+      done: ['ありがとうよ。町長さんがおると、町がよう回るのう', 'ほっほ、助かったわい。歯車がひとつ、カチッとはまった気分じゃ', 'うむ、ありがとう。また、たのむかもしれんのう'],
+      recv: ['{from}からの手紙かい。ほっほ、うれしいのう'] },
+    R02: { like: ['tomato', 'corn', 'strawberry', 'carrot', 'grape', 'sjam'],
+      deliver: ['ねえ、{item}を{n}つ、もらえる？ 絵の具をつくりたいの', '{item}を{n}つ、わけてほしいな。いい色が出そうなんだ'],
+      show: ['{item}を{n}つならべたところを、絵にかきたいの。見せて！', '{item}が{n}つ、倉庫にそろったら見せてね。見るだけだよ'],
+      riddle: ['なぞなぞだよ。{q}', 'こんどのなぞなぞは、むずかしいよ？ {q}'], wrong: ['うーん、ちがうみたい。もういっかい！'],
+      stat: ['{task}ところ、スケッチしたいな。おねがい！', '{task}の、見てていい？ 絵のたねになるの'],
+      letter: ['{to}に、この絵をとどけてくれる？ ないしょで描いたの', '{to}へ、絵手紙をかいたの。とどけてくれる？'],
+      done: ['ありがとう！ 町の絵が、またひとつ進んだよ', 'やった！ いい色が出せそう', 'ありがとう。こんど、町長さんの絵もかくね'],
+      recv: ['{from}から？ わあ、なんだろう。ありがとう！'] },
+    R03: { like: ['milk', 'egg', 'potato', 'soup', 'flour', 'tomato', 'butter'],
+      deliver: ['町長さん、{item}を{n}つおねがいできる？ 今夜のごはんに使いたいのよ', '台所の{item}が切れちゃって。{n}つ、たのめるかしら'],
+      show: ['{item}が{n}つそろってるか、見せてちょうだい。献立を決めたいの', '{item}を{n}つ、倉庫にあるか見せてね。数えるだけよ'],
+      riddle: ['料理のなぞなぞよ。{q}', 'ちょっと休けい。なぞなぞよ。{q}'], wrong: ['あら、おしい。ちがうわね'],
+      stat: ['{task}のを、おねがいできるかしら。町のみんなの元気のためよ', '{task}ところ、見てみたいわ。台所から応援してる'],
+      letter: ['{to}に、おすそわけのメモをとどけてくれる？', '{to}へ、レシピを書いたの。とどけてちょうだい'],
+      done: ['ありがとう！ 今夜はごちそうよ', '助かったわ。町長さんも、ちゃんと食べてね', 'ありがと。台所が、にぎやかになったわ'],
+      recv: ['{from}から？ まあ、うれしい。ありがとうね'] },
+    R04: { like: ['wood', 'woodchair', 'woodbench', 'woodsign', 'charcoal', 'iron_tools'],
+      deliver: ['おう、{item}を{n}つたのむ。ちょいと直したい所があってな', '{item}が{n}つほしい。いい仕事をしてみせるぜ'],
+      show: ['{item}を{n}つ、そろえて見せてくれ。出来を見てやる', '{item}が{n}つあるか、見せてくれ。仕事の段取りを考える'],
+      riddle: ['大工のなぞなぞだ。{q}', 'ひとつ、なぞかけだ。{q}'], wrong: ['ちがうな。もうひとがんばりだ'],
+      stat: ['{task}のを、やってみてくれ。手を動かすのが一番だ', '{task}ところを見せてくれ。段取りがいいか見てやる'],
+      letter: ['{to}に、この見積もりをとどけてくれ', '{to}へ、手紙だ。……字はへただが、気持ちはこもってる'],
+      done: ['おう、ありがとよ。いい仕事だ', '助かった。町長さん、筋がいいぜ', 'よし。また、たのむかもしれん'],
+      recv: ['{from}からか。……おう、ありがとよ'] },
+    R05: { like: ['tomato', 'apple', 'honey', 'peach', 'milk', 'bread'],
+      deliver: ['{item}を{n}つ、いただけますか？ 本を読みながら、いただきたくて', 'あの……{item}を{n}つ、おねがいできますか'],
+      show: ['{item}が{n}つ並んだところ、本の挿し絵みたいで好きなんです。見せてください', '{item}を{n}つ、倉庫にそろえて見せていただけますか'],
+      riddle: ['本で読んだなぞなぞです。{q}', 'わたしからも、なぞなぞを。{q}'], wrong: ['ふふ、ちがいます。もういちど考えてみて'],
+      stat: ['{task}ところ、見せてもらえますか。物語のつづきみたいで', '{task}のを、おねがいできますか。そのあいだに一章読みます'],
+      letter: ['{to}に、この本の感想をとどけてもらえますか', '{to}へ、お手紙です。きちんと書けたかな……'],
+      done: ['ありがとうございます。きょうは、いい日になりました', 'たすかりました。本のしおりに、きょうの日付を書いておきます', 'ありがとう。また、お話しさせてくださいね'],
+      recv: ['{from}さんから？ ありがとうございます。あとで、ゆっくり読みますね'] },
+    R06: { like: ['strawberry', 'sjam', 'gcake', 'honey', 'peach', 'apple', 'melon'],
+      deliver: ['{item}、{n}つちょうだい！ おやつにするの！', 'ねえねえ、{item}を{n}つ！ おねがい！'],
+      show: ['{item}が{n}つあるの、見たい！ 見るだけ、がまんする！', '{item}を{n}つ、ならべて見せて！ わあってなりたいの'],
+      riddle: ['なぞなぞ！ {q}', 'ポポのなぞなぞ、わかるかな？ {q}'], wrong: ['ぶぶー！ ちがうよー'],
+      stat: ['{task}の、見ててもいい？ ポポ、おうえんする！', '{task}ところ、見たい！ かっこいいもん'],
+      letter: ['{to}に、おてがみとどけて！ ポポがかいたの！', '{to}へ、ないしょのおてがみ！ よろしくね'],
+      done: ['やったー！ ありがとう！', 'わーい！ 町長さん、だいすき！', 'ありがと！ またあそんでね！'],
+      recv: ['{from}から？ わーい、おてがみだ！'] },
+    R07: { like: ['pumpkin', 'ppie', 'kpudding', 'corn', 'potato', 'sweetpotato'],
+      deliver: ['{item}を{n}つ、たのめるか。畑のことは、まかせとけ', '{item}が{n}つほしい。うちの畑とくらべてみたいんでな'],
+      show: ['{item}を{n}つ、見せてくれ。育ちぐあいを見てやる', '{item}が{n}つそろったら、見せてくれ。目利きは得意だ'],
+      riddle: ['畑のなぞなぞだ。{q}', '四十年分のなぞなぞだ。{q}'], wrong: ['ちがうな。土をよく見ることだ'],
+      stat: ['{task}のを、やってみてくれ。土は、こたえてくれる', '{task}ところを見せてくれ。手つきを見たい'],
+      letter: ['{to}に、この種まきの覚え書きをとどけてくれ', '{to}へ、手紙だ。畑のことを書いた'],
+      done: ['うむ、ありがとう。いい実りだ', '助かった。四十年やっても、ひとの手はありがたいもんだ', 'ありがとよ。来年も、いい年になる'],
+      recv: ['{from}からか。……ありがとう、あとで読む'] },
+    R08: { like: ['honey', 'grape', 'gjam', 'milk', 'apple', 'strawberry'],
+      deliver: ['{item}を{n}つ、いただけますか。のどにやさしいものがほしくて', '{item}を{n}つ……新しい歌の、たねにしたいんです'],
+      show: ['{item}が{n}つ並んだところ、歌にしたいんです。見せてください', '{item}を{n}つ、そろえて見せてくださいね。音が聞こえる気がして'],
+      riddle: ['歌うように、なぞなぞを。{q}', 'ひとつ、なぞなぞです。{q}'], wrong: ['ちがうみたいです。もういちど、耳をすませて'],
+      stat: ['{task}ところの音を、聞かせてください', '{task}のを、おねがいできますか。そのリズムを歌にしたくて'],
+      letter: ['{to}に、この楽譜をとどけてくれますか', '{to}へ、歌の歌詞を書いた手紙です'],
+      done: ['ありがとう。きょうの歌ができました', 'うれしい。町長さんの歌も、いつかつくりますね', 'ありがとうございます。いいメロディーが浮かびました'],
+      recv: ['{from}さんから？ ありがとう。歌にしてもいいかな'] },
+    R09: { like: ['apple', 'melon', 'bread', 'onigiri', 'juice', 'egg'],
+      deliver: ['{item}を{n}つ、おねがいします！ 配達のあいまに食べたくて！', '町長さん、{item}を{n}つ！ 走りまわると、おなかがすくんです！'],
+      show: ['{item}が{n}つあるか、確認させてください！ 配達のときの目印にするので！', '{item}を{n}つ、そろえて見せてください！ 数はかぞえるのは得意です！'],
+      riddle: ['郵便屋のなぞなぞです！ {q}', 'ひとつ、なぞなぞです！ {q}'], wrong: ['ちがいました！ あて先まちがい、みたいなものですね！'],
+      stat: ['{task}ところ、見せてください！ 町の地図に書いておきます！', '{task}のを、おねがいします！ 町じゅうに知らせますから！'],
+      letter: ['ぼくの代わりに、{to}へ手紙をとどけてもらえますか！ 道がまだ……', '{to}への手紙、町長さんにたのめますか！ ぼく、迷っちゃって'],
+      done: ['ありがとうございます！ 町長さん、すごいです！', 'たすかりました！ 配達、がんばります！', 'ありがとうございます！ この恩は、手紙で返します！'],
+      recv: ['{from}さんから？ 手紙を受け取る側になるの、はじめてです！'] },
+    R10: { like: ['melon', 'corn', 'grape', 'pumpkin', 'peach', 'tomato'],
+      deliver: ['{item}を{n}つ、いただけますか。撮影の小道具にしたくて', '{item}を{n}つ、おねがいします。光のあたり方を見たいんです'],
+      show: ['{item}が{n}つ並んだところを、写真にとりたいんです。見せてください', '{item}を{n}つ、そろえて見せてください。いい一枚になりそう'],
+      riddle: ['写真のなぞなぞです。{q}', 'ファインダーごしに、なぞなぞを。{q}'], wrong: ['ピントがずれたみたいです。ちがいます'],
+      stat: ['{task}ところを、写真にとらせてください', '{task}のを、おねがいできますか。そのしゅんかんを撮りたくて'],
+      letter: ['{to}に、この写真をとどけてもらえますか', '{to}へ、焼き増しした写真です。おねがいします'],
+      done: ['ありがとう。いい写真がとれました', 'カシャッ。きょうの町長さん、いい顔でした', 'ありがとうございます。アルバムが一枚ふえました'],
+      recv: ['{from}さんから？ ありがとう。写真のお礼に、一枚とらせてください'] },
+    R11: { like: ['carrot', 'tomato', 'onigiri', 'corn', 'juice', 'apple'],
+      deliver: ['{item}を{n}つ、もらえる？ 川であそぶときのおべんとうにするんだ！', 'ねえ、{item}を{n}つ！ ためしてみたいことがあるんだ'],
+      show: ['{item}が{n}つあるところ、見てみたい！', '{item}を{n}つ、ならべて見せて！ どれがいちばん大きいかな'],
+      riddle: ['ぼくのなぞなぞ、とける？ {q}', 'なぞなぞだよ！ {q}'], wrong: ['ちがうよ！ でも、いいせんいってる！'],
+      stat: ['{task}ところ、見てみたいな！', '{task}の、いっしょにやろう！ 見てるだけだけど！'],
+      letter: ['{to}に、この手紙とどけて！ 川で見つけたもののこと、書いたんだ', '{to}へ、おてがみ！ よろしくね！'],
+      done: ['ありがとう！ 町って、たのしいね！', 'やった！ 町長さん、ありがとう！', 'ありがとう！ つぎはなにしようかな'],
+      recv: ['{from}から？ ありがとう！ 読んでみるね！'] },
+    R12: { like: ['peach', 'honey', 'applepie', 'sjam', 'flour', 'milk', 'egg'],
+      deliver: ['{item}を{n}つ、いただけるかしら。お菓子を焼きたくなってねえ', '町長さん、{item}を{n}つ、おねがいできる？ むかしの味を思い出したのよ'],
+      show: ['{item}が{n}つ並んでいるところ、見せてくださいな。お店をやってたころを思い出すの', '{item}を{n}つ、見せてくれる？ 見るだけで、しあわせなのよ'],
+      riddle: ['お菓子屋のなぞなぞですよ。{q}', 'ふふ、なぞなぞをひとつ。{q}'], wrong: ['あらあら、ちがいますよ'],
+      stat: ['{task}のを、おねがいできる？ おばあちゃん、応援してるわ', '{task}ところ、見せてくださいな'],
+      letter: ['{to}に、このお菓子のレシピをとどけてくれる？', '{to}へ、お礼の手紙を書いたのよ'],
+      done: ['ありがとうねえ。お茶にしましょう', 'まあ、うれしい。町長さんは、やさしいねえ', 'ありがとう。こんど、お菓子を焼いてあげるわね'],
+      recv: ['{from}から？ まあまあ、ありがとうねえ'] },
+    R13: { like: ['karaage', 'onigiri', 'charcoal', 'iron_bar', 'copper_bar', 'wood'],
+      deliver: ['{item}を{n}つ、たのめるっすか。仕事のあとに、ほしいんす', '町長さん、{item}を{n}つ……おねがいっす'],
+      show: ['{item}が{n}つ、そろってるとこ見たいっす', '{item}を{n}つ、見せてほしいっす。目の保養っす'],
+      riddle: ['鉱山で考えたなぞなぞっす。{q}', 'なぞなぞっす。{q}'], wrong: ['ちがうっす。おしいっす'],
+      stat: ['{task}の、おねがいできるっすか', '{task}とこ、見てみたいっす'],
+      letter: ['{to}に、手紙とどけてほしいっす。……照れくさいんで', '{to}へ、この手紙、たのむっす'],
+      done: ['ありがとうっす！ 元気出たっす', 'たすかったっす。町長さん、いい人っす', 'ありがとうっす。また掘ってくるっす'],
+      recv: ['{from}さんからっすか？ ありがとうっす'] },
+    R14: { like: ['tomato', 'corn', 'grape', 'strawberry', 'charcoal', 'pumpkin', 'peach'],
+      deliver: ['{item}を{n}つ、もらえる？ あたらしい色をつくるんだ', '{item}を{n}つ、たのむよ。この町の色を、もっとあつめたい'],
+      show: ['{item}が{n}つ並んだ色、見てみたいな', '{item}を{n}つ、そろえて見せて。色見本にしたいんだ'],
+      riddle: ['色のなぞなぞだよ。{q}', '旅先で聞いたなぞなぞ。{q}'], wrong: ['ちがう色だね。もういちど！'],
+      stat: ['{task}ところ、絵にしたいな', '{task}の、見せてくれる？ 町の色が動くところが好きなんだ'],
+      letter: ['{to}に、この色見本をとどけてくれる？', '{to}へ、旅の絵はがきだよ'],
+      done: ['ありがとう！ パレットが、にぎやかになった', 'いい色だ。この町に来てよかった', 'ありがとう。また、色をさがしにいこう'],
+      recv: ['{from}から？ ありがとう。いい色の封筒だね'] },
+    R15: { like: ['onigiri', 'milk', 'honey', 'rice', 'yakiimo', 'grape'],
+      deliver: ['{item}を{n}つ、いただけますか。夜の観測のおともに', '{item}を{n}つ……おねがいします。夜は長いので'],
+      show: ['{item}が{n}つ並んだところ、星座みたいに見えるかも。見せてください', '{item}を{n}つ、見せてください。数をかぞえるのが好きなんです'],
+      riddle: ['星を見ながら考えた、なぞなぞです。{q}', 'なぞなぞです。{q}'], wrong: ['ちがいます。星は、まだ出ていません'],
+      stat: ['{task}ところ、見ていてもいいですか', '{task}のを、おねがいします。そのあいだに、星図をかきます'],
+      letter: ['{to}に、この星図をとどけてもらえますか', '{to}へ、夜空のことを書いた手紙です'],
+      done: ['ありがとうございます。今夜は、よく晴れそうです', 'たすかりました。星がひとつ、ふえた気がします', 'ありがとう。また、夜にお話ししましょう'],
+      recv: ['{from}さんから？ ありがとうございます。星あかりで読みますね'] },
+    R16: { like: ['flour', 'bread', 'jambread', 'honeybread', 'butter', 'milk', 'egg'],
+      deliver: ['{item}を{n}つ、おねがいできますか。パンの練習をしたくて', '師匠に言われて……{item}を{n}つ、いただけますか'],
+      show: ['{item}が{n}つあるか、見せてください。材料の確認です', '{item}を{n}つ、そろえて見せてください。パンの段取りを考えます'],
+      riddle: ['パン屋のなぞなぞです。{q}', 'ひとつ、なぞなぞを。{q}'], wrong: ['ちがいます。焼きなおしですね'],
+      stat: ['{task}のを、おねがいできますか。焼きあがるまでに！', '{task}ところ、見せてください。いい勉強になります'],
+      letter: ['{to}に、この焼きたて案内をとどけてもらえますか', '{to}へ、お手紙です。家族からなんです'],
+      done: ['ありがとうございます！ いいパンが焼けそうです', 'たすかりました。こんど、焼きたてを持っていきますね', 'ありがとうございます。家族もよろこびます'],
+      recv: ['{from}さんから？ ありがとうございます。家族にも見せますね'] },
+    R17: { like: ['milk', 'butter', 'cheese', 'egg', 'carrot', 'corn'],
+      deliver: ['{item}を{n}つ、ちょうだい！ 牧場のみんなに見せたいの', '{item}を{n}つ、おねがい！ 牛さんもよろこぶの'],
+      show: ['{item}が{n}つ、あるか見せて！', '{item}を{n}つ、ならべて見せて！ 牧場の自慢にするの'],
+      riddle: ['牧場のなぞなぞなの！ {q}', 'なぞなぞ、いくよ！ {q}'], wrong: ['ちがうの！ もういっかい！'],
+      stat: ['{task}の、おねがい！ 牧場もいそがしいの', '{task}ところ、見たいの！'],
+      letter: ['{to}に、牧場のお知らせをとどけてほしいの', '{to}へ、おてがみ！ 牛さんの絵もかいたの'],
+      done: ['ありがとう！ 牧場のみんなも、よろこんでるの', 'やった！ 町長さん、ありがとう！', 'ありがとうなの！ また手伝ってね'],
+      recv: ['{from}から？ ありがとうなの！'] },
+    R18: { like: ['rice', 'egg', 'chicken', 'oyakodon', 'honey', 'apple', 'onigiri'],
+      deliver: ['{item}を{n}つ、たのめるかな。家族に晩ごはんをつくりたくてね', '{item}を{n}つ、おねがいできるかい。新しい料理をためしたいんだ'],
+      show: ['{item}が{n}つあるか、見せてもらえるかな。献立を考えたくてね', '{item}を{n}つ、そろえて見せてくれるかい'],
+      riddle: ['料理好きのなぞなぞだよ。{q}', 'こどもに出したなぞなぞなんだ。{q}'], wrong: ['ちがうなあ。もうひと味、考えてごらん'],
+      stat: ['{task}のを、おねがいできるかな。家族みんなで応援してるよ', '{task}ところを、見せてもらえるかい'],
+      letter: ['{to}に、このレシピをとどけてもらえるかな', '{to}へ、家族からの手紙なんだ。たのめるかい'],
+      done: ['ありがとう。今夜は家族でごちそうだ', 'たすかったよ。町長さんも、食べにおいで', 'ありがとう。いい料理ができそうだ'],
+      recv: ['{from}さんから？ ありがとう。家族で読むよ'] },
+    R19: { like: ['wood', 'iron_bar', 'copper_bar', 'woodsign', 'charcoal', 'iron_tools'],
+      deliver: ['{item}を{n}つ、たのむよ。発明に使うんだ', '{item}が{n}つ、ほしい。歯車の試作をするんだ'],
+      show: ['{item}が{n}つ、あるか見せて。設計図を描くから', '{item}を{n}つ、見せて。部品の寸法をはかりたい'],
+      riddle: ['発明家のなぞなぞ。{q}', 'なぞなぞ。歯車みたいに考えてみて。{q}'], wrong: ['ちがう。歯車がかみあってないよ'],
+      stat: ['{task}のを、やってみて。データをとりたいんだ', '{task}ところ、見せて。動きを観察したい'],
+      letter: ['{to}に、この設計図をとどけてくれる？', '{to}へ、発明の招待状。とどけて'],
+      done: ['ありがとう。試作品が一歩すすんだ', 'いいね。歯車が、カチッと回った', 'ありがとう。完成したら見せるよ'],
+      recv: ['{from}から？ ありがとう。暗号じゃないよね？'] },
+    R20: { like: ['onigiri', 'rice', 'charcoal', 'wood', 'kanroni', 'shioyaki'],
+      deliver: ['{item}を{n}つ、たのめるか。漁に出る前に、腹ごしらえだ', '{item}を{n}つ、わけてくれんか。家族が待っとる'],
+      show: ['{item}が{n}つ、あるか見せてくれ', '{item}を{n}つ、そろえて見せてくれ。漁師は目がいいんだ'],
+      riddle: ['海のなぞなぞ、いや、町のなぞなぞだ。{q}', 'なぞなぞだ。{q}'], wrong: ['ちがうな。網から逃げられたか'],
+      stat: ['{task}ところを、見せてくれ', '{task}のを、たのめるか。腕前を見たい'],
+      letter: ['{to}に、この手紙をとどけてくれんか', '{to}へ、とれた魚の話を書いた。たのむ'],
+      done: ['ありがとよ。きょうは大漁だ', '助かった。家族もよろこぶ', 'ありがとう。また、たのむかもしれん'],
+      recv: ['{from}からか。ありがとよ'] },
+    R21: { like: ['woodchair', 'wheat', 'cheese', 'apple', 'honey', 'peach'],
+      deliver: ['{item}を{n}つ、いただけますか。お店の準備に使いたくて', '{item}を{n}つ、おねがいできますか。布にあう色をさがしてるんです'],
+      show: ['{item}が{n}つ並んだところ、模様にしたいんです。見せてください', '{item}を{n}つ、見せてください。刺しゅうの図案にします'],
+      riddle: ['針仕事をしながら考えた、なぞなぞです。{q}', 'なぞなぞです。{q}'], wrong: ['ちがいます。ひと針もどりましょう'],
+      stat: ['{task}のを、おねがいできますか。そのあいだに、ひと針ぬいます', '{task}ところ、見せてください'],
+      letter: ['{to}に、この採寸のお知らせをとどけてもらえますか', '{to}へ、お手紙です。ていねいに書きました'],
+      done: ['ありがとうございます。いい服がぬえそうです', 'たすかりました。お店が開いたら、来てくださいね', 'ありがとうございます。糸が、すうっと通りました'],
+      recv: ['{from}さんから？ ありがとうございます'] },
+    R22: { like: ['egg', 'honeycake', 'juice', 'onigiri', 'apple', 'melon'],
+      deliver: ['{item}を{n}つ！ はしったら、おなかすいた！', '{item}を{n}つ、ちょうだい！ かけっこのごほうび！'],
+      show: ['{item}が{n}つあるの、見せて！', '{item}を{n}つ、ならべて見せて！ どっちがはやく見つけるか、きょうそう！'],
+      riddle: ['なぞなぞ！ はやく答えてね！ {q}', 'よーい、どん！ {q}'], wrong: ['ちがーう！ もういっかい！'],
+      stat: ['{task}の、どっちがはやいか、きょうそうしよう！', '{task}ところ、見せて！ ストップウォッチではかる！'],
+      letter: ['{to}に、手紙とどけて！ ぼくより、はやくね！', '{to}へ、ちょうせんじょう！ よろしく！'],
+      done: ['ありがとう！ 町長さん、はやい！', 'やったー！ 一等賞！', 'ありがとう！ またきょうそうしよう！'],
+      recv: ['{from}から？ はやっ！ ありがとう！'] },
+    R23: { like: ['melon', 'sweetpotato', 'rice', 'mjam', 'peach', 'apple', 'grape'],
+      deliver: ['{item}を{n}つ、いただけますか。観察記録をつけたくて', '{item}を{n}つ、おねがいします。標本にするんです'],
+      show: ['{item}が{n}つ、育ってるところを見たいんです', '{item}を{n}つ、そろえて見せてください。大きさをくらべます'],
+      riddle: ['植物のなぞなぞです。{q}', 'なぞなぞです。{q}'], wrong: ['ちがいます。観察が、もうすこしですね'],
+      stat: ['{task}ところ、記録させてください', '{task}のを、おねがいできますか。成長のデータがほしいんです'],
+      letter: ['{to}に、この押し花の手紙をとどけてもらえますか', '{to}へ、植物図鑑の写しです。おねがいします'],
+      done: ['ありがとうございます。いい記録がとれました', 'たすかりました。この町の植物は、元気ですね', 'ありがとうございます。図鑑が一ページふえました'],
+      recv: ['{from}さんから？ ありがとうございます。押し花にして、とっておきます'] },
+    R24: { like: ['cakeset', 'honey', 'apple', 'rice', 'bread', 'woodbench', 'pumpkin'],
+      deliver: ['{item}を{n}つ、たのめるかの。町長どうし、助けあいじゃ', '{item}を{n}つ、わけてくれんか。むかしの町を思い出したくての'],
+      show: ['{item}が{n}つあるか、見せてくれんか。町の暮らしぶりを見たいんじゃ', '{item}を{n}つ、そろえて見せてくれ。町の元気のしるしじゃ'],
+      riddle: ['元町長のなぞなぞじゃ。{q}', 'なぞなぞじゃ。{q}'], wrong: ['ちがうのう。まだまだじゃ'],
+      stat: ['{task}ところを、見せてくれんか。いまの町長の仕事ぶりを見たい', '{task}のを、たのめるかの'],
+      letter: ['{to}に、この手紙をとどけてくれんか。むかしの礼じゃ', '{to}へ、町の昔話を書いた。たのむ'],
+      done: ['ありがとう。いい町長じゃ', 'うむ、助かった。町は、まかせたぞ', 'ありがとう。わしのころより、にぎやかじゃ'],
+      recv: ['{from}からか。……ありがとう。町の人の字は、あたたかいのう'] },
+  };
+
   // ---------- Ver. 1.56（P5）：式典の台詞（ぜんぶここにまとめる。差し替えはこのブロックだけ） ----------
   // who：話す人（'G'＝案内役〈ハルじいの孫〉・'R01'…＝住人・''＝ナレーション）。each：住人ひとりずつの一言（3話目の話に答える。町にいる人だけが話す）
   const CEREMONY_LINES = {
@@ -3632,9 +3855,11 @@
       const ep = Number.isInteger(r.ep) ? Math.max(0, Math.min(3, r.ep)) : 0, base = {};
       if (r.base && typeof r.base === 'object') for (const [k, v] of Object.entries(r.base)) if (typeof k === 'string' && k.length < 40) base[k] = nat(v);
       Q.res[rid] = { hid: r.hid, ep, act: r.act === 1 && ep < 3 && QUEST_DATA[rid] ? 1 : 0, base, day: isDay(r.day) ? r.day : '' };
+      if (ep >= 3 && r.sq && typeof r.sq === 'object') Q.res[rid].sq = sanitizeSq(r.sq, isDay);   // Ver. 1.59：サブクエ（無いセーブは、あとで初期値を作る）
       Q.order.push(rid);
     }
     let act = 0; for (const rid of Q.order) { const r = Q.res[rid]; if (r.act) { if (act >= QUEST_ACTIVE_MAX) { r.act = 0; r.base = {}; } else act++; } }
+    for (const rid of Q.order) { const S = Q.res[rid].sq; if (S && S.act) { if (act >= QUEST_ACTIVE_MAX) { S.act = 0; S.base = {}; } else act++; } }   // Ver. 1.59：サブクエも合わせて3件まで
     const ds = dq.stats || {};
     for (const k of QUEST_STAT_KEYS) Q.stats[k] = nat(ds[k]);
     for (const m of ['harvest', 'craft']) if (ds[m] && typeof ds[m] === 'object') for (const [k, v] of Object.entries(ds[m])) if (ITEMS[k] && nat(v)) Q.stats[m][k] = nat(v);
@@ -3644,6 +3869,26 @@
     Q.ceremony = 0; if (Q.tower === TOWER_STAGES.length) Q.tower = TOWER_STAGES.length - 1;   // 段階5 は式典でだけ上がる（式典なしの 5 は 4 にもどす）
     if (s) { Q.tower = Math.min(Q.tower, towerReach(Object.assign({}, s, { quests: Q }))); if (Q.tower < TOWER_STAGES.length) Q.ceremony = 0; }
     return Q;
+  }
+  function freshSq() { return { n: 0, day: '', act: 0, base: {}, q: null, lt: '' }; }   // Ver. 1.59：住人のサブクエの状態（state.quests.res[rid].sq）
+  function sanitizeSq(x, isDay) {                       // Ver. 1.59：サブクエの読み込み時の修正（壊れたお願いは捨てる。引き受け中だったら取り消し）
+    const S = freshSq(); S.n = Math.min(99999, nat(x.n)); S.day = isDay(x.day) ? x.day : ''; S.lt = SUBQ_W[x.lt] ? x.lt : '';
+    const q = x.q, okItem = k => typeof k === 'string' && !!ITEMS[k], n = q && typeof q === 'object' ? nat(q.n) : 0;
+    let good = false;
+    if (q && typeof q === 'object' && SUBQ_W[q.type] && isDay(q.day)) {
+      if (q.type === 'deliver' || q.type === 'show') good = okItem(q.k) && n >= 1 && n <= 99;
+      else if (q.type === 'riddle') good = okItem(q.k) && !!SUBQ_RIDDLES[q.k];
+      else if (q.type === 'letter') good = QUEST_CAST.includes(q.to) && !!SUBQ_LINES[q.to];
+      else { const m = typeof q.stat === 'string' ? q.stat.split(':') : []; good = n >= 1 && n <= 99 && (q.stat === 'drill' || q.stat === 'fish' || ((m[0] === 'harvest' || m[0] === 'craft') && m.length === 2 && okItem(m[1]))); }
+    }
+    if (good) {
+      S.q = { type: q.type };                           // キーの並びは sqGen と同じ（読み込み直しても同じ形）
+      if (q.k) S.q.k = q.k; if (q.type === 'stat') S.q.stat = q.stat; if (q.type !== 'riddle' && q.type !== 'letter') S.q.n = n; if (q.type === 'letter') S.q.to = q.to;
+      S.q.v = nat(q.v); S.q.day = q.day;
+      S.act = x.act === 1 ? 1 : 0;
+      if (S.act && x.base && typeof x.base === 'object') for (const [k, v] of Object.entries(x.base)) if (k.length < 40) S.base[k] = nat(v);
+    }
+    return S;
   }
   function freshState() {
     const st = { saveVersion: SAVE_VERSION, seed: rollSeed(), terrainV: 3, mtn: { stage: 0, until: 0, startedAt: 0, skipMs: 0 }, plots: Array(MAX_PLOTS).fill(null),
@@ -24180,14 +24425,26 @@
     guideCur = guideQ.shift() || null; const P = $('guidePanel');
     if (!guideCur) { P.style.display = 'none'; return; }
     $('guideTitle').textContent = guideCur.title || GUIDE_NAME;
-    $('guideBody').innerHTML = guideCur.lines.map(([w, t]) => gLine(w, t)).join('') + '<div class="mact" id="gBtns"></div>';
-    for (const [label, fn, id] of (guideCur.btns || [['うん', null, 'gOk']])) {
-      const c = guideCur;
-      $('gBtns').appendChild(Object.assign(mkBtn(label, false, () => { guideNext(); if (fn) fn(c); save(); hudSig = ''; }), { id: id || '' }));
-    }
-    guideLog.push({ id: guideCur.id || '', title: guideCur.title || '', n: guideCur.lines.length });
+    guideCur.i = guideCur.tap ? 0 : guideCur.lines.length - 1;   // Ver. 1.59：tap＝1つずつ出してタップで送る（チュートリアルのおねがい）。ほかは従来どおり全部まとめて
+    guideRender();
+    guideLog.push({ id: guideCur.id || '', title: guideCur.title || '', n: guideCur.lines.length, tap: !!guideCur.tap });
     P.style.display = 'flex'; sfx('pop');
   }
+  function guideRender() {                            // いまの台詞（tap のときは i 番目だけ）。最後まで出したらボタンを出す
+    const c = guideCur, last = c.i >= c.lines.length - 1;
+    $('guideBody').innerHTML = (c.tap ? [c.lines[c.i]] : c.lines).map(([w, t]) => gLine(w, t)).join('') +
+      (last ? '<div class="mact" id="gBtns"></div>' : '<div id="gTap" class="gtap">▼ タップでつぎへ（' + (c.i + 1) + '/' + c.lines.length + '）</div>');
+    c.bt = performance.now();
+    if (!last) return;
+    for (const [label, fn, id] of (c.btns || [['うん', null, 'gOk']])) $('gBtns').appendChild(Object.assign(mkBtn(label, false, () => { guideNext(); if (fn) fn(c); save(); hudSig = ''; }), { id: id || '' }));
+  }
+  function guideTap(force) {                          // Ver. 1.59：タップ送り（式典の cerNext と同じく、出してすぐの二度押しは 0.2 秒無視する）
+    const c = guideCur; if (!c || !c.tap || c.i >= c.lines.length - 1) return false;
+    if (!force && performance.now() - c.bt < 200) return false;
+    c.i++; guideRender(); guideLog.push({ id: c.id || '', tapTo: c.i }); return true;
+  }
+  $('guidePanel').addEventListener('click', e => { if (e.target.closest('#gBtns')) return; guideTap(); });
+  document.addEventListener('keydown', e => { if (guideCur && guideCur.tap && guideCur.i < guideCur.lines.length - 1 && panelOpen('guidePanel') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); guideTap(); } }, true);
   const G_ = t => ['G', t];
   // 出会いの場面：オープニングの後（新しい町）／この版で初めて読み込んだ既存の町（孫が迎えに来る）
   function guideMeet() {
@@ -24210,8 +24467,8 @@
   function guideOffer(step) {                         // 手順に入ったときの「おねがい」（前の手順のお礼＋つぎの頼みごと）
     const R = GUIDE_REQS[step], P = GUIDE_REQS[step - 1], g = state.guide; if (!R) return;
     const lines = (P && g.seen === step - 1 && step > 1 ? P.done.map(G_) : []).concat(R.offer.map(G_));
-    g.seen = step;
-    guideTalk({ id: 'req' + step, title: 'おねがい ' + step + '/' + TUT_STEPS + '：' + R.title, lines, btns: [['まかせて', null, 'gAccept']] });
+    // Ver. 1.59：1つずつタップで送る。最後の台詞のあとの「まかせて」で、はじめて引き受けた（seen）ことにする。途中で閉じたり読み込み直したら、はじめから出し直す
+    guideTalk({ id: 'req' + step, title: 'おねがい ' + step + '/' + TUT_STEPS + '：' + R.title, lines, tap: true, btns: [['まかせて', () => { g.seen = Math.max(g.seen, step); guideLog.push({ id: 'req' + step + '-accept' }); }, 'gAccept']] });
   }
   function guideFinish() {                            // 最後のおねがいのお礼（チュートリアル完了の直後）
     const g = state.guide; if (g.seen > TUT_STEPS) return; g.seen = TUT_STEPS + 1;
@@ -24268,7 +24525,12 @@
     }
     if (moved) { save(); hudSig = ''; if (panelOpen('drillPanel') && !ds) renderDrillMenu(); if (panelOpen('gachaPanel')) renderGachaMenu(); }
     if (T.done) { bar.style.display = 'none'; tutMark(null); return null; }
-    const g = tutGuide(); Object.defineProperty(T, '_g', { value: g, enumerable: false, configurable: true, writable: true });
+    const g = tutGuide();
+    if (STORY && state.guide && state.guide.met && state.guide.seen < T.step) {   // Ver. 1.59：おねがいを最後まで送って「まかせて」を押すまでは、帯と目印を出さない（引き受ける前）
+      Object.defineProperty(T, '_g', { value: null, enumerable: false, configurable: true, writable: true });
+      bar.style.display = 'none'; tutMark(null); return g;
+    }
+    Object.defineProperty(T, '_g', { value: g, enumerable: false, configurable: true, writable: true });
     guideBarHead((STORY ? 'おねがい ' : '') + T.step + '/' + TUT_STEPS); $('tutText').textContent = g.text; $('tutSkip').textContent = 'スキップ'; bar.style.display = 'flex';
     tutMark(g.dom || null);
     return g;
@@ -26195,7 +26457,7 @@
   }
   function statVal(key) { const Q = state.quests; if (!Q) return 0; const [k, sub] = key.split(':'); return sub ? ((Q.stats[k] || {})[sub] || 0) : (Q.stats[k] || 0); }
   function curEp(rid) { const r = state.quests && state.quests.res[rid], D = QUEST_DATA[rid]; return r && D && r.ep < 3 ? D.eps[r.ep] : null; }
-  function questActiveN() { return state.quests ? state.quests.order.filter(rid => state.quests.res[rid].act).length : 0; }
+  function questActiveN() { return state.quests ? state.quests.order.filter(rid => { const r = state.quests.res[rid]; return r.act || (r.sq && r.sq.act); }).length : 0; }   // Ver. 1.59：サブクエも同じ上限で数える
   function questItemsOf(q) {                          // Ver. 1.50：話が使う品（お届け・なぞなぞの答え・見せる品・作る／とる品）。どれも注文に出せる品であることを「！」の前提にする
     const st = q.type === 'stat' ? q.stat.split(':') : [];
     return [].concat(q.type === 'deliver' ? Object.keys(q.need) : [], q.type === 'riddle' ? [q.answer] : [], q.type === 'show' && q.have ? Object.keys(q.have) : [],
@@ -26222,9 +26484,9 @@
     if (townLevel() < (o.minLv || 1) + r.ep) return false;             // 2話目は家のLv＋1、3話目は家のLv＋2
     return questReqOk(q.req, q);
   }
-  function questNeedText(q) {                         // 進み具合の一言（おねがい帳と台詞パネル）
+  function questNeedText(q, base) {                   // 進み具合の一言（おねがい帳と台詞パネル）。Ver. 1.59：base を渡すと体験型の控えにそれを使う（サブクエ）
     if (q.type === 'deliver') return Object.entries(q.need).map(([k, n]) => ITEMS[k].name + ' ' + Math.min(n, state.storage[k] || 0) + '/' + n).join('・');
-    if (q.type === 'stat') { const r = state.quests.res[state.quests.order.find(rid => curEp(rid) === q)] || { base: {} }; return '進み具合 ' + Math.min(q.n, Math.max(0, statVal(q.stat) - (r.base[q.stat] || 0))) + '/' + q.n; }
+    if (q.type === 'stat') { const r = base ? { base } : state.quests.res[state.quests.order.find(rid => curEp(rid) === q)] || { base: {} }; return '進み具合 ' + Math.min(q.n, Math.max(0, statVal(q.stat) - (r.base[q.stat] || 0))) + '/' + q.n; }
     if (q.type === 'show' && q.have) return Object.entries(q.have).map(([k, n]) => ITEMS[k].name + ' ' + Math.min(n, state.storage[k] || 0) + '/' + n).join('・') + '（見せるだけ。減りません）';
     if (q.type === 'show' && q.donated) return '博物館の寄贈 ' + Math.min(q.donated, museumCount()) + '/' + q.donated;
     if (q.type === 'show') { const b = MUSEUM_BUNDLES.find(x => x.id === q.museum); return b.name + 'の寄贈 ' + Math.min(q.n, b.items.filter(museumDonated).length) + '/' + q.n; }
@@ -26232,22 +26494,18 @@
     if (q.type === 'riddle') return '倉庫の品から答えをえらぶ';
     return null;
   }
-  function questReady(rid) {                          // 引き受け中の話の条件がそろったか（手紙は相手の家で完了するので false）
+  function questReady(rid) {                          // 引き受け中の話の条件がそろったか（手紙は相手の家で完了するので false）。判定は qReadyOf（Ver. 1.59：サブクエと共通）
     if (!questOn()) return false;
     const r = state.quests.res[rid], q = curEp(rid); if (!q || !r.act) return false;
-    if (q.type === 'deliver') return Object.entries(q.need).every(([k, n]) => (state.storage[k] || 0) >= n);
-    if (q.type === 'riddle') return true;                                // 話しかければ答えられる
-    if (q.type === 'stat') return statVal(q.stat) - (r.base[q.stat] || 0) >= q.n;
-    if (q.type === 'show' && q.have) return Object.entries(q.have).every(([k, n]) => (state.storage[k] || 0) >= n);   // 見せるだけ（減らさない）
-    if (q.type === 'show' && q.donated) return museumCount() >= q.donated;
-    if (q.type === 'show') { const b = MUSEUM_BUNDLES.find(x => x.id === q.museum); return b.items.filter(museumDonated).length >= q.n; }
-    return false;
+    return qReadyOf(q, r.base);
   }
   function letterFor(rid) { return state.quests ? state.quests.order.find(s => { const q = curEp(s); return state.quests.res[s].act && q && q.type === 'letter' && q.to === rid; }) || null : null; }
   function questMark(rid) {                           // 家の上の記号：new（！）／wait（…）／ready（♪）／letter（✉：手紙の届け先）
     if (!questOn() || !residentHouse(rid)) return null;
-    if (letterFor(rid)) return 'letter';
-    const r = state.quests.res[rid]; if (!curEp(rid)) return null;
+    if (letterFor(rid) || subLetterFor(rid)) return 'letter';
+    const r = state.quests.res[rid];
+    if (r.ep >= 3) { const s = sqOf(rid); return s && s.act ? (sqReady(rid) ? 'ready' : 'wait') : sqEligible(rid) ? 'new' : null; }   // Ver. 1.59：サブクエも同じ ！／…／♪
+    if (!curEp(rid)) return null;
     if (r.act) return questReady(rid) ? 'ready' : 'wait';
     return questGate(rid) ? 'new' : null;
   }
@@ -26290,6 +26548,108 @@
     return { rid, ep: epi + 1, exp: rw.exp, got };
   }
 
+  // ---------- Ver. 1.59：住人のサブクエ（エンジン） ----------
+  // 状態は住人ごとの state.quests.res[rid].sq ＝ { n：終えた回数, day：前のサブクエを終えた（やめた）日, act：引き受け中, base：体験型の控え, q：いまのお願い, lt：前の型 }
+  // q は組み立ての材料だけを持つ（{ type, k：品, n：数, stat, to：手紙の相手, v：台詞の番, day：決めた日 }）。台詞は SUBQ_LINES から毎回組み立てる
+  function sqRng(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } let a = h >>> 0;
+    return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const sqAvail = k => !!ITEMS[k] && !ITEMS[k].premium && !ITEMS[k].noOrder && itemAvailable(k, townLevel(), state.buildings, state.gacha);
+  const sqQty = (k, show, rnd) => { const p = ITEMS[k].price || 10, b = p <= 30 ? 3 : p <= 160 ? 2 : 1; return b + (show ? 1 : 0) + (b > 1 && rnd() < .5 ? 1 : 0); };
+  function sqTask(s) {                                  // 体験型の「することの文」（辞書形。台詞の {task} に入る）
+    if (s.stat === 'drill') return '時計塔でドリルを' + s.n + 'セットとく';
+    if (s.stat === 'fish') return '川で魚を' + s.n + 'ひき釣る';
+    const [k, sub] = s.stat.split(':'); return ITEMS[sub].name + 'を' + s.n + '回' + (k === 'harvest' ? '収穫する' : 'つくる');
+  }
+  function sqGen(rid, day, n, lt) {                     // その日・その回のお願いを決める（同じ日・同じ回なら同じ結果。前と同じ型は出にくくする）
+    const L = SUBQ_LINES[rid]; if (!L) return null;
+    const rnd = sqRng(rid + '|' + day + '|' + n), pick = a => a[Math.floor(rnd() * a.length)];
+    const liked = L.like.filter(sqAvail), pool = liked.length ? liked : SUBQ_BASIC.filter(sqAvail);
+    const others = state.quests.order.filter(s => s !== rid && QUEST_DATA[s] && residentHouse(s));
+    const pickBonus = (n + 1) % SUBQ_REWARD.every === 0 && QUEST_DATA[rid].ep3.seed === 'pick';   // えらべる種の回は、相手の家で終わる手紙にしない（その場で種をえらべるように）
+    const make = t => {
+      if (t === 'deliver' || t === 'show') { if (!pool.length) return null; const k = pick(pool); return { type: t, k, n: sqQty(k, t === 'show', rnd) }; }
+      if (t === 'riddle') { const a = [...new Set(liked.concat(SUBQ_BASIC))].filter(k => SUBQ_RIDDLES[k] && sqAvail(k)); return a.length ? { type: t, k: pick(a) } : null; }
+      if (t === 'letter') return others.length && !pickBonus ? { type: t, to: pick(others) } : null;
+      const opts = [{ stat: 'drill', n: 1 }];
+      if (townLevel() >= FISH_UNLOCK_LV) opts.push({ stat: 'fish', n: 2 });
+      const crops = pool.filter(k => CROPS[k]); if (crops.length) opts.push({ stat: 'harvest:' + pick(crops), n: 2 + Math.floor(rnd() * 2) });
+      const prods = pool.filter(k => ITEMS[k].recipe); if (prods.length) { const p = pick(prods); opts.push({ stat: 'craft:' + p, n: ITEMS[p].price > 300 ? 1 : 2 }); }
+      return Object.assign({ type: t }, pick(opts));
+    };
+    const types = Object.keys(SUBQ_W), w = types.map(t => SUBQ_W[t] * (t === lt ? .5 : 1)), tot = w.reduce((a, b) => a + b, 0);
+    for (let tries = 0; tries < 16; tries++) {
+      let x = rnd() * tot, i = 0; while (i < w.length - 1 && x >= w[i]) x -= w[i++];
+      const q = make(types[i]); if (q && questReqOk(null, sqQuest(rid, Object.assign({ v: n, day }, q)))) return Object.assign(q, { v: n, day });
+    }
+    return { type: 'stat', stat: 'drill', n: 1, v: n, day };
+  }
+  function sqQuest(rid, s) {                            // 材料 → 本編と同じ形の話（questItemsOf・questReqOk・questNeedText がそのまま使える）
+    if (!s) return null;
+    const L = SUBQ_LINES[rid], v = s.v || 0, at = a => a[v % a.length];
+    const fill = t => t.replace('{item}', s.k ? ITEMS[s.k].name : '').replace('{n}', s.n).replace('{q}', s.k ? SUBQ_RIDDLES[s.k] || '' : '')
+      .replace('{to}', s.to ? QUEST_DATA[s.to].name : '').replace('{task}', s.type === 'stat' ? sqTask(s) : '').replace('{from}', QUEST_DATA[rid].name);
+    const q = { sub: true, type: s.type, title: SUBQ_TITLE[s.type] };
+    if (s.type === 'deliver') q.need = { [s.k]: s.n };
+    if (s.type === 'show') q.have = { [s.k]: s.n };
+    if (s.type === 'riddle') q.answer = s.k;
+    if (s.type === 'stat') { q.stat = s.stat; q.n = s.n; }
+    if (s.type === 'letter') q.to = s.to;
+    q.offer = [fill(at(L[s.type]))]; q.wait = q.offer; q.wrong = L.wrong;
+    q.done = [s.type === 'letter' ? fill(at(SUBQ_LINES[s.to].recv)) : at(L.done)];   // 手紙は受け取った人の一言
+    return q;
+  }
+  const sqOf = rid => { const r = state.quests && state.quests.res[rid]; return r && r.ep >= 3 ? (r.sq || (r.sq = freshSq())) : null; };
+  const sqCur = rid => { const s = sqOf(rid); return s && s.act && s.q ? sqQuest(rid, s.q) : null; };
+  function sqEligible(rid) {                            // 「！」を出すか：3話目を終えた翌日以降・前のサブクエを終えた（やめた）翌日以降・同時に1件まで
+    if (!questOn() || !SUBQ_LINES[rid] || !residentHouse(rid)) return false;
+    const r = state.quests.res[rid], s = sqOf(rid); if (!s || s.act) return false;
+    const d = questDay(); if (!(d > (s.day > r.day ? s.day : r.day))) return false;
+    if (!s.q || !questReqOk(null, sqQuest(rid, s.q))) s.q = sqGen(rid, d, s.n, s.lt);
+    return !!s.q;
+  }
+  function qReadyOf(q, base) {                          // 条件がそろったか（本編・サブクエ共通。手紙は相手の家で終わるので false）
+    if (q.type === 'deliver') return Object.entries(q.need).every(([k, n]) => (state.storage[k] || 0) >= n);
+    if (q.type === 'riddle') return true;
+    if (q.type === 'stat') return statVal(q.stat) - ((base || {})[q.stat] || 0) >= q.n;
+    if (q.type === 'show' && q.have) return Object.entries(q.have).every(([k, n]) => (state.storage[k] || 0) >= n);
+    if (q.type === 'show' && q.donated) return museumCount() >= q.donated;
+    if (q.type === 'show') { const b = MUSEUM_BUNDLES.find(x => x.id === q.museum); return b.items.filter(museumDonated).length >= q.n; }
+    return false;
+  }
+  const sqReady = rid => { const q = sqCur(rid); return !!q && questOn() && qReadyOf(q, sqOf(rid).base); };
+  const sqNeedPick = rid => { const s = sqOf(rid); return !!(s && s.act && (s.n + 1) % SUBQ_REWARD.every === 0 && QUEST_DATA[rid].ep3.seed === 'pick' && seedPickList().length); };
+  function sqAccept(rid) {                              // 引き受ける（本編と合わせて3件まで）。戻り値 'ok' | 'full' | 'no'
+    if (!sqEligible(rid)) return 'no';
+    if (questActiveN() >= QUEST_ACTIVE_MAX) return 'full';
+    const s = sqOf(rid); s.act = 1; s.base = s.q.type === 'stat' ? { [s.q.stat]: statVal(s.q.stat) } : {};
+    save(); hudSig = ''; return 'ok';
+  }
+  function sqQuit(rid) {                                // やめる（破棄。罰なし。次のお願いは翌日以降）
+    const s = sqOf(rid); if (!s || !s.act) return false;
+    s.act = 0; s.base = {}; s.lt = s.q ? s.q.type : s.lt; s.q = null; s.day = questDay(); save(); hudSig = ''; return true;
+  }
+  const subLetterFor = rid => state.quests ? state.quests.order.find(s => { const r = state.quests.res[s]; return r.ep >= 3 && r.sq && r.sq.act && r.sq.q && r.sq.q.type === 'letter' && r.sq.q.to === rid; }) || null : null;
+  function sqComplete(rid, opt = {}) {                  // 終える：数を進める → ごほうび → gainExp（最後）→ save 1回
+    if (!questOn()) return null;
+    const s = sqOf(rid), q = sqCur(rid); if (!s || !q) return null;
+    if (q.type === 'letter') { if (opt.letterAt !== q.to) return null; } else if (!qReadyOf(q, s.base)) return null;
+    if (q.type === 'riddle' && !(opt.answer === q.answer && (state.storage[q.answer] || 0) > 0)) return null;
+    const n1 = s.n + 1, bonus = n1 % SUBQ_REWARD.every === 0, seed = QUEST_DATA[rid].ep3.seed;
+    if (bonus && sqNeedPick(rid) && !seedPickList().includes(opt.pick)) return null;
+    if (q.type === 'deliver') for (const [k, n] of Object.entries(q.need)) state.storage[k] -= n;
+    s.n = n1; s.act = 0; s.base = {}; s.lt = q.type; s.q = null; s.day = questDay();
+    state.drill.shards += SUBQ_REWARD.shards;
+    const got = ['町経験値+' + SUBQ_REWARD.exp, 'カケラ+' + SUBQ_REWARD.shards];
+    if (bonus) {
+      const sd = seed === 'pick' ? opt.pick : seed;
+      if (sd && VARIANTS[sd]) got.push(grantSeedStock(sd) === 'stock' ? ITEMS['v_' + sd].name + 'の植え付けストック×1' : 'カケラ+10（' + ITEMS['v_' + sd].name + 'は解放済み）');
+      else { state.drill.shards += 10; got.push('カケラ+10（えらべる種はもう残っていません）'); }
+    }
+    gainExp(SUBQ_REWARD.exp);
+    save();
+    return { rid, sub: true, n: n1, type: q.type, title: q.title, exp: SUBQ_REWARD.exp, got, bonus, done: q.done };
+  }
+
   // 家の上の記号（5×5 の点で描く）
   const QMARK_GLYPH = { new: ['..#..', '..#..', '..#..', '.....', '..#..'], wait: ['.....', '.....', '#.#.#', '.....', '.....'],
                         ready: ['..##.', '..#.#', '..#..', '###..', '##...'], letter: ['#####', '##.##', '#.#.#', '#...#', '#####'] };
@@ -26307,7 +26667,7 @@
   }
 
   // 台詞パネル（家をタップしたとき）
-  let qPanelRid = null, qPanelHid = null, qPanelMsg = null;
+  let qPanelRid = null, qPanelHid = null, qPanelMsg = null, qPick = null;   // qPick：Ver. 1.59 サブクエの3回目のお礼でえらんだ種
   function qFace(rid) { const D = QUEST_DATA[rid]; return D && SPR[D.face] ? '<img class="qface" src="' + iconURL(D.face) + '" alt="">' : ''; }
   const guideSays = () => STORY && !visit && !!state.guide && state.guide.met;
   function qSay(rid, lines, sub) {
@@ -26317,22 +26677,27 @@
   function openResident(hid) {                        // 家のタップ：住人の話（話のない家・見学・チュートリアル中は従来の家のパネル）
     const rid = residentAt(hid);
     if (!questOn() || !rid || !QUEST_DATA[rid]) return false;
-    qPanelRid = rid; qPanelHid = hid; qPanelMsg = null;
-    const sender = letterFor(rid);
+    qPanelRid = rid; qPanelHid = hid; qPanelMsg = null; qPick = null;
+    const sender = letterFor(rid), ssend = sender ? null : subLetterFor(rid);
     if (sender) {                                     // 手紙の届け先：相手の台詞で、差出人の話を終える
       const res = completeEp(sender, { letterAt: rid });
       if (res) { qPanelMsg = { letter: sender, res }; questDoneFx(res); }
+    } else if (ssend) {                               // Ver. 1.59：サブクエの手紙の届け先
+      const res = sqComplete(ssend, { letterAt: rid });
+      if (res) { qPanelMsg = { letter: ssend, res }; questDoneFx(res); }
     } else {
       const r = state.quests.res[rid], q = curEp(rid);
       if (q && r.act && questReady(rid) && q.type !== 'deliver' && q.type !== 'riddle' && !(r.ep === 2 && QUEST_DATA[rid].ep3.seed === 'pick' && seedPickList().length)) {
         const res = completeEp(rid); if (res) { qPanelMsg = { done: true, res }; questDoneFx(res); }   // 「♪」の家をタップすると終わる（お届け・なぞなぞはボタンで）
+      } else if (r.ep >= 3 && sqReady(rid) && !['deliver', 'riddle'].includes(sqCur(rid).type) && !sqNeedPick(rid)) {
+        const res = sqComplete(rid); if (res) { qPanelMsg = { done: true, res }; questDoneFx(res); }   // Ver. 1.59：サブクエも「♪」の家をタップすると終わる
       }
     }
     renderResident(); $('questPanel').style.display = 'flex'; return true;
   }
   function questDoneFx(res) {
     const D = QUEST_DATA[res.rid];
-    logEvent(D.name + 'の話「' + D.eps[res.ep - 1].title + '」（' + res.ep + '/3）：' + res.got.join('・'));
+    logEvent(res.sub ? D.name + 'のお願い「' + res.title + '」（' + res.n + '回目）：' + res.got.join('・') : D.name + 'の話「' + D.eps[res.ep - 1].title + '」（' + res.ep + '/3）：' + res.got.join('・'));
     sfx('fest'); toast(res.got.join('・'), 3200); hudSig = ''; buildPalette();
   }
   function renderResident() {
@@ -26342,17 +26707,42 @@
     const btns = [];
     if (M && M.letter) {
       const S = QUEST_DATA[M.letter];
-      h += '<p class="tnote">' + S.name + 'の手紙をとどけました。</p>' + qSay(rid, S.eps[M.res.ep - 1].done) + '<p class="qgot">' + M.res.got.join('・') + '</p>';
+      h += '<p class="tnote">' + S.name + 'の手紙をとどけました。</p>' + qSay(rid, M.res.sub ? M.res.done : S.eps[M.res.ep - 1].done) + '<p class="qgot">' + M.res.got.join('・') + '</p>';
+    } else if (M && M.done && M.res.sub) {
+      h += qSay(rid, M.res.done, 'その後のお願い：' + M.res.title + '（' + M.res.n + '回目）') + '<p class="qgot">' + M.res.got.join('・') + '</p>';
     } else if (M && M.done) {
       const ge = D.eps[M.res.ep - 1].guide;
       h += qSay(rid, D.eps[M.res.ep - 1].done, D.eps[M.res.ep - 1].title + '（' + M.res.ep + '/3）') + (ge && ge.done && guideSays() ? ge.done.map(l => gLine('G', l)).join('') : '') + '<p class="qgot">' + M.res.got.join('・') + '</p>';
     } else if (M && M.wrong) {
-      h += qSay(rid, q.wrong || ['うーん、ちがうみたい。でも、ありがとう']);
+      h += qSay(rid, (q || sqCur(rid) || {}).wrong || ['うーん、ちがうみたい。でも、ありがとう']);
     } else if (M && M.full) {
       h += '<p class="tnote">おねがい帳がいっぱいです（同時に' + QUEST_ACTIVE_MAX + '件まで）。</p>';
     }
     if (!M || M.wrong || M.full) {
-      if (q && r.act) {
+      if (r.ep >= 3 && SUBQ_LINES[rid]) {               // Ver. 1.59：3話目を終えた住人の「その後のお願い」（サブクエ）
+        const s = sqOf(rid), sq = sqCur(rid);
+        if (sq) {
+          const nt = questNeedText(sq, s.base), rd = sqReady(rid), np = sqNeedPick(rid);
+          if (!(M && M.wrong)) h += qSay(rid, sq.wait, 'その後のお願い：' + sq.title);
+          if (nt) h += '<p class="tnote">' + nt + '</p>';
+          if (np && rd) h += '<p class="tnote">' + (s.n + 1) + '回目のお礼に、ほしい変種の種をえらんでね' + (qPick ? '（えらんだ種：' + ITEMS['v_' + qPick].name + '）' : '') + '</p><div class="qpick">' +
+            seedPickList().map(sd => '<button class="tool pix' + (qPick === sd ? ' act' : '') + '" data-qseed="' + sd + '">' + iconImg('v_' + sd) + '<span>' + ITEMS['v_' + sd].name + '</span></button>').join('') + '</div>';
+          if (sq.type === 'deliver' && rd && (!np || qPick)) btns.push(['わたす', 'qGive', () => { const res = sqComplete(rid, { pick: qPick }); if (res) { qPanelMsg = { done: true, res }; qPick = null; questDoneFx(res); renderResident(); } }]);
+          if (sq.type === 'riddle' && (!np || qPick)) {
+            const own = Object.keys(state.storage).filter(k => state.storage[k] > 0 && ITEMS[k] && !ITEMS[k].premium);
+            h += '<div class="qpick">' + (own.length ? own.map(k => '<button class="tool pix" data-qans="' + k + '">' + iconImg(k) + '<span>' + ITEMS[k].name + '</span></button>').join('') : '<span class="tnote">倉庫に品がありません</span>') + '</div>';
+          }
+          btns.push(['やめる', 'qQuit', () => { sqQuit(rid); qPanelMsg = null; qPick = null; renderResident(); }]);
+        } else if (sqEligible(rid)) {
+          const o = sqQuest(rid, s.q), sd = QUEST_DATA[rid].ep3.seed, nb = (s.n + 1) % SUBQ_REWARD.every === 0;
+          h += qSay(rid, o.offer, 'その後のお願い：' + o.title);
+          h += '<p class="tnote">お礼：町経験値+' + SUBQ_REWARD.exp + '・カケラ×' + SUBQ_REWARD.shards + (nb ? '・' + (sd === 'pick' ? 'えらべる種×1' : ITEMS['v_' + sd].name + 'の植え付けストック×1') : '') + '</p>';
+          btns.push(['ひきうける', 'qAccept', () => { const a = sqAccept(rid); qPanelMsg = a === 'full' ? { full: true } : null; renderResident(); }]);
+          btns.push(['またこんど', 'qLater', () => { $('questPanel').style.display = 'none'; }]);
+        } else if (!M || !M.full) {
+          h += '<div class="qrow">' + qFace(rid) + '<div class="qtalk"><b>' + D.name + '</b><p class="tnote">（いつも町を見守ってくれている）</p></div></div>';
+        }
+      } else if (q && r.act) {
         const nt = questNeedText(q);
         if (!(M && M.wrong)) h += qSay(rid, q.wait, q.title + '（' + (r.ep + 1) + '/3）');
         if (nt) h += '<p class="tnote">' + nt + '</p>';
@@ -26380,23 +26770,33 @@
     const hb = mkBtn('家のこと（引越し）', false, () => { $('questPanel').style.display = 'none'; const o = statics.find(x => x.house && x.id === qPanelHid); if (o) openObjPanel({ t: 'house', id: o.id, o }); });
     hb.id = 'qHouse'; $('qBtns').appendChild(hb);
     body.querySelectorAll('[data-qans]').forEach(b => b.onclick = () => {
-      const res = completeEp(rid, { answer: b.dataset.qans });
+      const res = r.ep >= 3 ? sqComplete(rid, { answer: b.dataset.qans, pick: qPick }) : completeEp(rid, { answer: b.dataset.qans });
       if (res) { qPanelMsg = { done: true, res }; questDoneFx(res); } else qPanelMsg = { wrong: true };
       renderResident();
     });
-    body.querySelectorAll('[data-qseed]').forEach(b => b.onclick = () => { const res = completeEp(rid, { pick: b.dataset.qseed }); if (res) { qPanelMsg = { done: true, res }; questDoneFx(res); } renderResident(); });
+    body.querySelectorAll('[data-qseed]').forEach(b => b.onclick = () => { if (r.ep >= 3) {   // Ver. 1.59：サブクエのお礼の種（見せて・体験はえらんだら終わる。お届け・なぞなぞは、えらんでから わたす／答える）
+        qPick = b.dataset.qseed; const sq = sqCur(rid);
+        if (sq && (sq.type === 'show' || sq.type === 'stat')) { const res = sqComplete(rid, { pick: qPick }); if (res) { qPanelMsg = { done: true, res }; qPick = null; questDoneFx(res); } }
+        renderResident(); return; }
+      const res = completeEp(rid, { pick: b.dataset.qseed }); if (res) { qPanelMsg = { done: true, res }; questDoneFx(res); } renderResident(); });
   }
   $('questClose').onclick = () => { $('questPanel').style.display = 'none'; };
 
   // おねがい帳（引き受け中の話・もらった飾り）
   function renderQlog() {
     const Q = state.quests, body = $('qlogBody'); let h = '';
-    const act = Q.order.filter(rid => Q.res[rid].act);
-    h += '<p class="tnote">引き受け中 ' + act.length + '/' + QUEST_ACTIVE_MAX + '件。期限はありません。</p>';
+    const act = Q.order.filter(rid => Q.res[rid].act), subs = Q.order.filter(rid => Q.res[rid].ep >= 3 && Q.res[rid].sq && Q.res[rid].sq.act);
+    h += '<p class="tnote">引き受け中 ' + questActiveN() + '/' + QUEST_ACTIVE_MAX + '件（その後のお願いも合わせて）。期限はありません。</p>';
     for (const rid of act) {
       const q = curEp(rid), nt = questNeedText(q), rd = questReady(rid);
       h += '<div class="qlog">' + qFace(rid) + '<div><b>' + QUEST_DATA[rid].name + '「' + q.title + '」</b>' + (rd ? '<span class="qok">♪ 話しかけよう</span>' : '') +
         '<p>' + q.wait[q.wait.length - 1] + '</p>' + (nt ? '<small>' + nt + '</small>' : '') + '</div><button class="tool pix" data-qquit="' + rid + '">やめる</button></div>';
+    }
+    if (subs.length) h += '<h4 id="qlogSubHd">その後のお願い</h4>';   // Ver. 1.59：サブクエは見出しで分ける
+    for (const rid of subs) {
+      const q = sqCur(rid), nt = questNeedText(q, Q.res[rid].sq.base), rd = sqReady(rid);
+      h += '<div class="qlog qsub">' + qFace(rid) + '<div><b>' + QUEST_DATA[rid].name + '「' + q.title + '」</b>' + (rd ? '<span class="qok">♪ 話しかけよう</span>' : '') +
+        '<p>' + q.wait[q.wait.length - 1] + '</p>' + (nt ? '<small>' + nt + '</small>' : '') + '</div><button class="tool pix" data-qsquit="' + rid + '">やめる</button></div>';
     }
     const dec = Object.keys(state.qdecor).filter(k => state.qdecor[k] > 0);
     if (dec.length) h += '<h4>もらった飾り</h4><p>' + dec.map(k => QD_NAMES[k] + ' ×' + state.qdecor[k]).join('・') + '</p><p><button class="tool pix" id="qlogDecor">飾りの倉庫をひらく（町に置く）</button></p>';
@@ -26406,6 +26806,7 @@
     body.innerHTML = h;
     if ($('qlogDecor')) $('qlogDecor').onclick = () => { $('qlogPanel').style.display = 'none'; openDecorStore(); };
     body.querySelectorAll('[data-qquit]').forEach(b => b.onclick = () => { questQuit(b.dataset.qquit); renderQlog(); });
+    body.querySelectorAll('[data-qsquit]').forEach(b => b.onclick = () => { sqQuit(b.dataset.qsquit); renderQlog(); });
   }
   $('questHud').onclick = () => { if (!questOn()) return; renderQlog(); $('qlogPanel').style.display = 'flex'; };
   // ---------- Ver. 1.51：時計塔の復活（進み具合パネル・修復） ----------
@@ -27207,8 +27608,30 @@
       data: () => Object.fromEntries(Object.entries(QUEST_DATA).map(([rid, D]) => [rid, { name: D.name, face: D.face, ep2: D.ep2, ep3: D.ep3,
         eps: D.eps.map(q => ({ title: q.title, type: q.type, items: questItemsOf(q), need: q.need, answer: q.answer, stat: q.stat, n: q.n, museum: q.museum, have: q.have, donated: q.donated, to: q.to,
           lines: [].concat(q.offer, q.wait, q.done, q.wrong || []) })) }])),   // Ver. 1.50：検品用（全員の話の型・使う品・報酬）
-      setEp: (rid, ep) => { const r = state.quests && state.quests.res[rid]; if (!r) return false; r.ep = ep; r.act = 0; r.base = {}; r.day = ''; hudSig = ''; return true; },   // 検品専用：話の進み具合を直接置く（保存しない）
+      setEp: (rid, ep, day) => { const r = state.quests && state.quests.res[rid]; if (!r) return false; r.ep = ep; r.act = 0; r.base = {}; r.day = day || ''; hudSig = ''; return true; },   // Ver. 1.59：day＝その話を終えた日（サブクエの「翌日以降」の検品用）   // 検品専用：話の進み具合を直接置く（保存しない）
       reqOk: rid => { const q = curEp(rid); return q ? questReqOk(q.req, q) : null; },
+      sub: {   // Ver. 1.59：住人のサブクエ（読み取り・操作・型の配分の実測）
+        st: rid => { const r = state.quests && state.quests.res[rid]; return r && r.sq ? JSON.parse(JSON.stringify(r.sq)) : null; },
+        q: rid => { const s = sqOf(rid); return s && s.q ? JSON.parse(JSON.stringify(Object.assign({ raw: s.q }, sqQuest(rid, s.q), { items: questItemsOf(sqQuest(rid, s.q)) }))) : null; },
+        eligible: rid => sqEligible(rid), ready: rid => sqReady(rid), needPick: rid => sqNeedPick(rid), mark: rid => questMark(rid),
+        accept: rid => sqAccept(rid), quit: rid => sqQuit(rid), complete: (rid, opt) => sqComplete(rid, opt), letterFor: rid => subLetterFor(rid),
+        sample: (rids, N = 200) => {                    // いまの町で、住人ごとに N 回ぶん（前の型をつないで）お願いを作り、型の数と「用意できない品」を数える
+          const cnt = Object.fromEntries(Object.keys(SUBQ_W).map(t => [t, 0])), bad = [], lines = new Set();
+          for (const rid of rids) { let lt = ''; for (let i = 0; i < N; i++) { const s = sqGen(rid, '2099-01-' + String(1 + (i % 28)).padStart(2, '0') + '#' + i, i, lt), q = sqQuest(rid, s); cnt[s.type]++; lt = s.type; lines.add(q.offer[0]);
+            if (!questReqOk(null, q) || questItemsOf(q).some(k => !itemAvailable(k, townLevel(), state.buildings, state.gacha))) bad.push(rid + ':' + JSON.stringify(s)); } }
+          return { cnt, bad: bad.slice(0, 20), nBad: bad.length, distinctLines: lines.size };
+        },
+        lines: () => Object.fromEntries(Object.entries(SUBQ_LINES).map(([rid, L]) => [rid, { deliver: L.deliver.length, show: L.show.length, riddle: L.riddle.length, stat: L.stat.length, letter: L.letter.length, done: L.done.length, recv: L.recv.length, like: L.like.slice() }])),
+        weights: () => Object.assign({}, SUBQ_W), reward: () => Object.assign({}, SUBQ_REWARD),
+        fulfill: rid => {                               // 検品専用：引き受け中のサブクエの条件をそろえる（品は倉庫に足す・体験はカウンタを進める）。完了に渡す opt を返す（保存しない）
+          const q = sqCur(rid); if (!q) return null;
+          if (q.need) for (const [k, n] of Object.entries(q.need)) state.storage[k] = Math.max(state.storage[k] || 0, n);
+          if (q.have) for (const [k, n] of Object.entries(q.have)) state.storage[k] = Math.max(state.storage[k] || 0, n);
+          if (q.type === 'riddle') state.storage[q.answer] = Math.max(state.storage[q.answer] || 0, 1);
+          if (q.type === 'stat') questStat(q.stat, q.n);
+          hudSig = ''; return q.type === 'riddle' ? { answer: q.answer } : q.type === 'letter' ? { letterAt: q.to } : {};
+        },
+      },
       qd: () => ({ ids: QD_IDS, names: QD_NAMES, own: Object.fromEntries(QD_IDS.map(id => [id, decorOwn(id)])), placed: Object.fromEntries(QD_IDS.map(id => [id, decorPlaced(id)])), stored: Object.fromEntries(QD_IDS.map(id => [id, decorStored(id)])) }),
       home: () => Object.keys(RECIPES).filter(k => RECIPES[k].home).map(k => ({ k, home: RECIPES[k].home, building: RECIPES[k].building, inputs: RECIPES[k].inputs, price: RECIPES[k].product.price,
         known: homeKnown(k), inFac: facRecipes(RECIPES[k].building).includes(k), avail: itemAvailable(k, townLevel(), state.buildings, state.gacha), inCatalog: museumCats().some(c => c.items.includes(k)) })),
@@ -27521,10 +27944,13 @@
       region: Object.assign({}, REGION_TEXT), houses: LAYOUT.houses.map(h => h.lv), lvExp: TOWN_LV_EXP.slice() }),
     gainExp: n => gainExp(n),
     // Ver. 1.53：案内役・オープニング・ついて歩く姿
-    guide: () => ({ name: GUIDE_NAME, story: STORY, st: JSON.parse(JSON.stringify(state.guide)), talk: guideCur ? { id: guideCur.id || '', title: guideCur.title || '', lines: guideCur.lines.map(l => l.slice()), btns: (guideCur.btns || [['うん']]).map(b => b[0]) } : null,
+    guide: () => ({ name: GUIDE_NAME, story: STORY, st: JSON.parse(JSON.stringify(state.guide)), talk: guideCur ? { id: guideCur.id || '', title: guideCur.title || '', lines: guideCur.lines.map(l => l.slice()), btns: (guideCur.btns || [['うん']]).map(b => b[0]), tap: !!guideCur.tap, i: guideCur.i, shown: [...$('guideBody').querySelectorAll('.qtalk p')].map(e => e.textContent), hasBtns: !!$('gBtns') } : null,
       open: panelOpen('guidePanel'), queue: guideQ.length, log: guideLog.slice(), reqs: JSON.parse(JSON.stringify(GUIDE_REQS)), mill: JSON.parse(JSON.stringify(GUIDE_MILL)),
       bar: { shown: $('tutBar').style.display !== 'none', step: $('tutStep').textContent, text: $('tutText').textContent, face: $('tutFace').style.display !== 'none', skip: $('tutSkip').textContent }, buildOn: guideBuildOn() }),
     guideBuildCheck: () => guideBuildCheck(),
+    tutorialJump: step => { const T = state.tutorial; if (step > TUT_STEPS) { T.step = TUT_STEPS + 1; T.done = true; tutFinished(T); } else { T.done = false; T.step = step; tutEnter(T); } save(); hudSig = ''; return { step: T.step, done: T.done }; },   // Ver. 1.59：検品専用（チュートリアルの手順を直接進める）
+    guideTap: force => guideTap(force),   // Ver. 1.59：おねがいのタップ送り（force＝0.2秒の二度押しよけを無視）
+    guideToEnd: () => { let n = 0; while (guideCur && guideCur.tap && guideTap(true)) n++; return n; },
     charArt: {   // Ver. 1.55：人の絵（顔グラ・町の姿）の検品
       ids: () => CHAR_IDS.slice(),
       crowd: k => crowdId(k),

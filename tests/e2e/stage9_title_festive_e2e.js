@@ -219,7 +219,7 @@ log('--- チュートリアル：タイトル画面から通し ---');
   async function gfxSkip(){for(let k=0;k<30&&(await H(pg,'gachaFx')).active;k++){await pg.mouse.click(10,400);await pg.waitForTimeout(60);}}
   // Ver. 1.53：新しい町はオープニング → 案内役との出会い → おねがいの会話。オープニングはスキップ、会話は「まかせて」などで閉じる
   async function story(){if(await pg.isVisible('#opening')){await pg.locator('#opSkip').click();await pg.waitForTimeout(200);}
-    for(let k=0;k<20;k++){if(await pg.isVisible('#guidePanel')){await pg.locator('#guidePanel #gBtns button').first().click();await pg.waitForTimeout(200);continue;}
+    for(let k=0;k<40;k++){if(await pg.isVisible('#guidePanel')){if(await pg.$('#gTap')){await pg.locator('#gTap').click();await pg.waitForTimeout(250);continue;}await pg.locator('#guidePanel #gBtns button').first().click();await pg.waitForTimeout(200);continue;}   // Ver. 1.59：おねがいはタップ送り
       const g=await H(pg,'guide'),t=await H(pg,'tutorial');if(g.st.met&&(t.done||g.st.seen>=t.step))break;
       if(await pg.evaluate(()=>[...document.querySelectorAll('.overlay')].some(e=>e.style.display==='flex')))break;await pg.waitForTimeout(200);}}
   async function closeCeleb(){for(const id of ['lvPanel','tutDonePanel'])if(await pg.isVisible('#'+id)){await pg.locator('#'+id).click({position:{x:10,y:10}});await pg.waitForTimeout(120);}await story();}
@@ -230,7 +230,8 @@ log('--- チュートリアル：タイトル画面から通し ---');
     await pg.waitForTimeout(250);await gfxSkip();}
   async function answer5(){for(let k=0;k<5;k++){const i=await H(pg,'drillAnswerIndex');await pg.locator('.choice').nth(i).click();await pg.waitForTimeout(1000);await pg.waitForFunction(()=>document.querySelector('.dres')||document.querySelector('.choice:not([disabled])'),null,{timeout:5000});}}
   const close=async id=>{await closeCeleb();if(await pg.isVisible('#'+id)){const c=await pg.$('#'+id+' .panelhd button');if(c)await c.click();await pg.waitForTimeout(150);}};
-  async function skipAll(){const c=await H(pg,'towerCenter');await closeOver(null);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(200);await pg.locator('#drillSkipBtn').click();await pg.waitForTimeout(150);
+  async function skipAll(){await story();const c=await H(pg,'towerCenter');await closeOver(null);   // Ver. 1.59：おねがいの会話（タップ送り）が出ていたら先に送る
+    await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(200);await pg.locator('#drillSkipBtn').click();await pg.waitForTimeout(150);
     for(const row of await pg.locator('#skipList .srow').all()){const bm=row.locator('button',{hasText:'最大まで'});if(await bm.isEnabled().catch(()=>false)){await bm.click();await pg.waitForTimeout(120);}}
     await closeOver(null);}
   async function until(step,max=24){for(let k=0;k<max;k++){const t=await tut();if(t.done||t.step>=step)return;

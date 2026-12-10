@@ -55,7 +55,7 @@ const fs = require('fs');
   // ===== ① 版・セーブ・ビーコン =====
   {
     const pg = await boot('1');
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.59', '① タイトルは Ver. 1.57');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.60', '① タイトルは Ver. 1.57');
     const s = await save(pg);
     ok(s.saveVersion === 26 && s.quests.tower === 0 && s.quests.ceremony === 0, '① セーブは v26 のまま・tower 0・ceremony 0 から', s.saveVersion);
     ok(html.split("var GAME_ID='clockseed';").length === 2, '① ビーコンの GAME_ID はちょうど1回');

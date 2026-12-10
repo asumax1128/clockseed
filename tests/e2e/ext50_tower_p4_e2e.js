@@ -55,7 +55,7 @@ const fs = require('fs');
     const n = (html.match(/var GAME_ID='clockseed';/g) || []).length;
     ok(n === 1, '① 集計ビーコン（GAME_ID=\'clockseed\'）がちょうど1回ある', n);
     const pg = await boot('1');
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.59', '① タイトルは Ver. 1.57');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.60', '① タイトルは Ver. 1.57');
     const s = await save(pg);
     ok(s.saveVersion === 26 && s.quests && s.quests.tower === 0, '① セーブは v26 のまま・tower 0 から', s.saveVersion);
     const st = (await T(pg)).stages;
@@ -135,7 +135,7 @@ const fs = require('fs');
     // 町の画面：塔のまわりの画素（世界のキャンバスから読む）。同じ段階で2回読んだ揺らぎより、段階ごとの違いが大きいこと
     await H(pg, 'camSet', (await H(pg, 'towerPos')).x, (await H(pg, 'towerPos')).y, 3); await pg.waitForTimeout(300);
     const grab = () => pg.evaluate(() => { const C = window.__clockseed, cv = document.getElementById('world'), r = cv.getBoundingClientRect(), p = C.towerCenter(), sx = cv.width / r.width;
-      const x = Math.round((p.x - r.x - 40) * sx), y = Math.round((p.y - r.y - 60) * sx), w = Math.round(80 * sx), h = Math.round(130 * sx);
+      const x = Math.round((p.x - r.x - 40) * sx), y = Math.round((p.y - r.y - 110) * sx), w = Math.round(80 * sx), h = Math.round(180 * sx);   // Ver. 1.60：新しい塔の文字盤は根元から約17ドット上（窓を上へ広げた）
       return Array.from(cv.getContext('2d').getImageData(x, y, w, h).data); });
     const diff = (a, c) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - c[i]) + Math.abs(a[i + 1] - c[i + 1]) + Math.abs(a[i + 2] - c[i + 2]) > 40) n++; return n; };
     const px = [await grab()]; await pg.waitForTimeout(250); const noise = diff(px[0], await grab());

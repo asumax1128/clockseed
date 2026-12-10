@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
   const H = (f, ...a) => pg.evaluate(([f, a]) => window.__clockseed[f](...a), [f, a]);
   const seasonAt = (y, m, d, h = 12) => H('fishCond', new Date(y, m, d, h, 0).getTime()).then(c => c.season);
 
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.60', '③ タイトルは Ver. 1.44');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.61', '③ タイトルは Ver. 1.44');
   ok(await seasonAt(2026, 10, 29, 23) === '秋', '① 11月29日（日）は秋（前の週）', await seasonAt(2026, 10, 29, 23));
   ok(await seasonAt(2026, 10, 30, 0) === '冬', '① 11月30日（月）0時から冬');
   ok(await seasonAt(2026, 11, 6, 23) === '冬', '① 12月6日（日）いっぱいは冬');

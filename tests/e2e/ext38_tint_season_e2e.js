@@ -35,7 +35,7 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
   // ①② 夏の昼と夜（色味）
   {
     const [ctx, pg] = await bootAt(b, '2026-12-14T12:00:00', town);
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.60' || (await pg.locator('.tver').first().innerText()) === 'Ver. 1.60', '[タイトル] Ver. 1.44 と出る');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.61' || (await pg.locator('.tver').first().innerText()) === 'Ver. 1.61', '[タイトル] Ver. 1.44 と出る');
     const noon = await H(pg, 'tint');
     ok(near(noon[3], 0, 0.01), '[色味] 昼は色味ゼロ', noon);
     await pg.screenshot({ path: OUT + 'ext38_summer_noon.png' });

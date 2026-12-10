@@ -32,7 +32,7 @@ const { chromium } = require('playwright');
 
   // ===== ① データと注文の除外 =====
   let [ctx, pg] = await boot(s => { s.townExp = 1550; s.buildings.kitchen = built(); });
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.60', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.61', '① タイトルは Ver. 1.41');
   const C = await H(pg, 'constants');
   ok(['shioyaki', 'kanroni', 'meuniere'].every(k => C.RECIPES[k] && C.RECIPES[k].building === 'kitchen'), '① 魚料理3品はキッチンのレシピ');
   ok(['dojou', 'oikawa', 'funa', 'wakasagi', 'koi', 'ayu', 'namazu', 'bass', 'nijimasu', 'unagi'].every(k => C.ITEMS[k] && C.ITEMS[k].price > 0), '① 魚10種が単価つきで登録されている');

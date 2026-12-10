@@ -34,7 +34,7 @@ const { chromium } = require('playwright');
   // ===== ①②③ 新規の町 → 上限だけ増える → 作る → 植える =====
   {
     let [ctx, pg] = await bootFresh();
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.60', '① タイトルは Ver. 1.41');
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.61', '① タイトルは Ver. 1.41');
     ok((await H(pg, 'plotCap')) === 6, '① 新規の町の上限は6区画', await H(pg, 'plotCap'));
     ok(await pg.evaluate(() => [0, 1, 2, 3, 4, 5].every(i => window.__clockseed.plotBuiltAt(i))), '① 最初の6区画は作ってある');
     // レベルを2へ（上限9）＋お金を用意

@@ -43,7 +43,7 @@ const fs = require('fs');
   // ---------- ① 版・セーブ・ビーコン ----------
   const html = fs.readFileSync('/home/user/clockseed/index.html', 'utf8');
   const pg0 = await boot();
-  ok((await pg0.textContent('.tver')).trim() === 'Ver. 1.60', '① タイトルの版が Ver. 1.60', await pg0.textContent('.tver'));
+  ok((await pg0.textContent('.tver')).trim() === 'Ver. 1.61', '① タイトルの版が Ver. 1.61', await pg0.textContent('.tver'));
   ok((await pg0.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).saveVersion)) === 26, '① セーブは v26 のまま');
   ok(html.split("var GAME_ID='clockseed';").length - 1 === 1, '① 集計ビーコン（GAME_ID）がちょうど1回');
   console.log('参考 読み込み（スクリプト実行完了まで）', pg0.loadMs, 'ms');
@@ -56,6 +56,7 @@ const fs = require('fs');
     const W = window.__clockseed.world160, out = [];
     for (const k of Object.keys(J)) {
       const a = J[k], sp = W.spr(W.target(k)), hi = sp && sp.hi;
+      if (/^(bakery|d_dc14_\d)$/.test(W.target(k))) continue;   // Ver. 1.61：パン屋と世界樹（5段階）は world161 の絵に差しかえ（ext58 で検品）
       if (!hi || hi !== W.art(k)) { out.push(k + ':no-hi'); continue; }
       const w = a.rows[0].length, h = a.rows.length; if (hi.width !== w || hi.height !== h) { out.push(k + ':size'); continue; }
       const d = hi.getContext('2d').getImageData(0, 0, w, h).data; let bad = 0;
@@ -101,8 +102,9 @@ const fs = require('fs');
   ok(S[1].pend !== S[2].pend, '④ 段階2で振り子が描かれる');
   ok(S[3].face !== S[4].face, '④ 段階4で針が描かれる');
   ok(S[4].face !== S[5].face && S[4].bell !== S[5].bell, '④ 段階5で赤と金の文字盤（金の縁）と鐘が描かれる');
+  // Ver. 1.61：針は時刻で動くので、文字盤の地の4か所のどれかが赤ならよい
   const red = await pg0.evaluate(() => { const Q = window.__clockseed.quests, T = window.__clockseed.world160.tower(); return new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
-    const at = (x, y) => Array.from(g.getImageData(x * 4 + 1, y * 4 + 1, 1, 1).data.slice(0, 3)); res({ rim: at(T.cx - T.R, T.cy), in: at(T.cx - 2, T.cy + 2) }); }; im.src = Q.towerPicURL(5, 4); }); });
+    const at = (x, y) => Array.from(g.getImageData(x * 4 + 1, y * 4 + 1, 1, 1).data.slice(0, 3)); res({ rim: at(T.cx - T.R, T.cy), in: [[-2, 2], [2, 2], [-2, -2], [2, -2]].map(([dx, dy]) => at(T.cx + dx, T.cy + dy)).find(c => c[0] > 170 && c[1] < 110) || at(T.cx - 2, T.cy + 2) }); }; im.src = Q.towerPicURL(5, 4); }); });
   ok(red.rim[0] > 200 && red.rim[1] > 150 && red.rim[2] < 140, '④ 段階5：文字盤の縁が金', JSON.stringify(red.rim));
   ok(red.in[0] > 170 && red.in[1] < 110, '④ 段階5：文字盤の地が赤', JSON.stringify(red.in));
   ok(errs.length === e0, '④ 塔の各段階の描画で JS エラーなし', errs.slice(e0).join(' | '));

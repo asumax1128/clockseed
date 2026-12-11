@@ -100,7 +100,7 @@ const pixelAt = (pg, wx, wy) => pg.evaluate(([wx, wy]) => {
     const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 3410; });
     const ry = await pg.evaluate(() => window.__clockseed.terrain().riverRowAt(34));   // Ver1.44：畑の帯の外は行18〜24で蛇行する
     await H(pg, 'camSet', 34 * 16 + 8, ry * 16 + 8, 2); await pg.waitForTimeout(400);
-    const w = await pixelAt(pg, 34 * 16 + 8, ry * 16 + 8);
+    const w = await pixelAt(pg, 34 * 16 + 8, ry * 16 + 8);   // Ver. 1.63：水面テクスチャ（平均 69,135,183）は前の水色より暗いので、霞ごしの青の下限を 150→120 に
     ok(w[2] > 150 && w[2] > w[0] + 50, '[川] Lv9で東の区画の川（行' + ry + '）が水になっている', w);
     const ry35 = await pg.evaluate(() => window.__clockseed.terrain().riverRowAt(35)); await H(pg, 'camSet', 35 * 16 + 8, ry35 * 16 + 8, 2); await pg.waitForTimeout(300);
     const br = await pixelAt(pg, 35 * 16 + 8, ry35 * 16 + 8);
@@ -113,7 +113,7 @@ const pixelAt = (pg, wx, wy) => pg.evaluate(([wx, wy]) => {
     const ry = await pg.evaluate(() => window.__clockseed.terrain().riverRowAt(34));
     await H(pg, 'camSet', 34 * 16 + 8, ry * 16 + 8, 2); await pg.waitForTimeout(400);
     const w = await pixelAt(pg, 34 * 16 + 8, ry * 16 + 8);
-    ok(w[2] > 150 && w[2] > w[0] + 50, '[川] Ver. 1.47：地形は最初から見えるので、Lv8 でも区画の先の川は水', w);
+    ok(w[2] > 120 && w[2] > w[0] + 50, '[川] Ver. 1.47：地形は最初から見えるので、Lv8 でも区画の先の川は水', w);
     await ctx.close();
   }
   // ⑦：ロゴ→確認→タイトル

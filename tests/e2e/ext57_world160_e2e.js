@@ -43,7 +43,7 @@ const fs = require('fs');
   // ---------- ① 版・セーブ・ビーコン ----------
   const html = fs.readFileSync('/home/user/clockseed/index.html', 'utf8');
   const pg0 = await boot();
-  ok((await pg0.textContent('.tver')).trim() === 'Ver. 1.61', '① タイトルの版が Ver. 1.61', await pg0.textContent('.tver'));
+  ok((await pg0.textContent('.tver')).trim() === 'Ver. 1.62', '① タイトルの版が Ver. 1.61', await pg0.textContent('.tver'));
   ok((await pg0.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).saveVersion)) === 26, '① セーブは v26 のまま');
   ok(html.split("var GAME_ID='clockseed';").length - 1 === 1, '① 集計ビーコン（GAME_ID）がちょうど1回');
   console.log('参考 読み込み（スクリプト実行完了まで）', pg0.loadMs, 'ms');
@@ -56,7 +56,7 @@ const fs = require('fs');
     const W = window.__clockseed.world160, out = [];
     for (const k of Object.keys(J)) {
       const a = J[k], sp = W.spr(W.target(k)), hi = sp && sp.hi;
-      if (/^(bakery|d_dc14_\d)$/.test(W.target(k))) continue;   // Ver. 1.61：パン屋と世界樹（5段階）は world161 の絵に差しかえ（ext58 で検品）
+      if (/^(bakery|d_dc14_\d|tower)$/.test(W.target(k))) continue;   // Ver. 1.61：パン屋と世界樹（5段階）は world161 の絵に差しかえ（ext58 で検品）。Ver. 1.62：時計塔は world162 の絵に差しかえ（ext59 で検品）
       if (!hi || hi !== W.art(k)) { out.push(k + ':no-hi'); continue; }
       const w = a.rows[0].length, h = a.rows.length; if (hi.width !== w || hi.height !== h) { out.push(k + ':size'); continue; }
       const d = hi.getContext('2d').getImageData(0, 0, w, h).data; let bad = 0;
@@ -91,20 +91,21 @@ const fs = require('fs');
   const tw = await pg0.evaluate(() => {
     const Q = window.__clockseed.quests, W = window.__clockseed.world160, T = W.tower(), sp = W.spr('tower'), hi = sp.hi;
     const kx = hi.width / sp.width, ky = hi.height / sp.hp, top = sp.height - sp.hp;
-    const nx = Math.floor((T.cx + .5) * kx), ny = Math.floor((T.cy + .5 - top) * ky), d = hi.getContext('2d').getImageData(nx, ny, 1, 1).data;
+    const nx = Math.floor(T.cx * kx), ny = Math.floor((T.cy - top) * ky),   // Ver. 1.62：中心は枠の上の連続した座標
+          d = hi.getContext('2d').getImageData(nx, ny, 1, 1).data;
     const sig = {}; for (let k = 0; k <= 5; k++) { Q.towerPicURL(k, 4); sig[k] = { face: Q.towerPicSig(k, 'face'), pend: Q.towerPicSig(k, 'pend'), bell: Q.towerPicSig(k, 'bell') }; }
     return { T, onFace: [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join(''), sig };
   });
-  ok(tw.onFace === 'f4ecd9', '④ 文字盤の中心は新しい絵の無地の文字盤（#f4ecd9）の上', JSON.stringify(tw.T), tw.onFace);
-  ok(tw.T.R >= 5 && tw.T.R <= 6, '④ 文字盤の半径（表示の枠で5〜6ドット）', tw.T.R);
+  ok(tw.onFace === 'f5ecd9', '④ 文字盤の中心は新しい絵の無地の文字盤（Ver. 1.62 の塔は #f5ecd9）の上', JSON.stringify(tw.T), tw.onFace);
+  ok(tw.T.R >= 3 && tw.T.R <= 4, '④ 文字盤の半径（表示の枠で3〜4ドット。Ver. 1.62 の塔は文字盤が小さく、上の絵は半ドットで描く）', tw.T.R);
   const S = tw.sig;
   ok(S[0].face !== S[1].face, '④ 段階0（汚れ）と段階1（目盛り）で文字盤が変わる');
   ok(S[1].pend !== S[2].pend, '④ 段階2で振り子が描かれる');
   ok(S[3].face !== S[4].face, '④ 段階4で針が描かれる');
   ok(S[4].face !== S[5].face && S[4].bell !== S[5].bell, '④ 段階5で赤と金の文字盤（金の縁）と鐘が描かれる');
-  // Ver. 1.61：針は時刻で動くので、文字盤の地の4か所のどれかが赤ならよい
+  // Ver. 1.61：針は時刻で動くので、文字盤の地の4か所のどれかが赤ならよい。Ver. 1.62：座標は枠の上の連続した値（半ドットの格子）で読む
   const red = await pg0.evaluate(() => { const Q = window.__clockseed.quests, T = window.__clockseed.world160.tower(); return new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
-    const at = (x, y) => Array.from(g.getImageData(x * 4 + 1, y * 4 + 1, 1, 1).data.slice(0, 3)); res({ rim: at(T.cx - T.R, T.cy), in: [[-2, 2], [2, 2], [-2, -2], [2, -2]].map(([dx, dy]) => at(T.cx + dx, T.cy + dy)).find(c => c[0] > 170 && c[1] < 110) || at(T.cx - 2, T.cy + 2) }); }; im.src = Q.towerPicURL(5, 4); }); });
+    const at = (x, y) => Array.from(g.getImageData(Math.floor(x * 4), Math.floor(y * 4), 1, 1).data.slice(0, 3)); res({ rim: at(T.cx - T.R, T.cy), in: [[-2, 2], [2, 2], [-2, -2], [2, -2]].map(([dx, dy]) => at(T.cx + dx, T.cy + dy)).find(c => c[0] > 170 && c[1] < 110) || at(T.cx - 2, T.cy + 2) }); }; im.src = Q.towerPicURL(5, 4); }); });
   ok(red.rim[0] > 200 && red.rim[1] > 150 && red.rim[2] < 140, '④ 段階5：文字盤の縁が金', JSON.stringify(red.rim));
   ok(red.in[0] > 170 && red.in[1] < 110, '④ 段階5：文字盤の地が赤', JSON.stringify(red.in));
   ok(errs.length === e0, '④ 塔の各段階の描画で JS エラーなし', errs.slice(e0).join(' | '));
@@ -134,7 +135,7 @@ const fs = require('fs');
       const d = g.getImageData(0, 0, c.width, c.height).data; let bottom = -1, l = 1e9, r = -1; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3]) { bottom = y; l = Math.min(l, x); r = Math.max(r, x); }
       out[k] = { bottom: bottom - 40, h: sp.height, l, r, w: sp.width }; }
     return out; });
-  const badF = Object.entries(foot).filter(([, v]) => v.bottom !== v.h - 1 || v.l > 1 || v.r < v.w - 2).map(([k, v]) => k + ':' + JSON.stringify(v));
+  const badF = Object.entries(foot).filter(([k, v]) => v.bottom !== v.h - 1 || (k !== 'tower' && (v.l > 1 || v.r < v.w - 2)))   // Ver. 1.62：新しい塔の絵（world162）は左右に透明の余白があるので、塔は足もとだけ見る.map(([k, v]) => k + ':' + JSON.stringify(v));
   ok(badF.length === 0, '⑥ 絵は枠の下端（足もと）にそろい、幅は枠いっぱい（幅基準）', badF.join(' '));
   await pg0.context().close();
 

@@ -55,7 +55,7 @@ const fs = require('fs');
   // ===== ① 版・セーブ・ビーコン =====
   {
     const pg = await boot('1');
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.61', '① タイトルは Ver. 1.57');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.62', '① タイトルは Ver. 1.57');
     const s = await save(pg);
     ok(s.saveVersion === 26 && s.quests.tower === 0 && s.quests.ceremony === 0, '① セーブは v26 のまま・tower 0・ceremony 0 から', s.saveVersion);
     ok(html.split("var GAME_ID='clockseed';").length === 2, '① ビーコンの GAME_ID はちょうど1回');
@@ -243,7 +243,7 @@ const fs = require('fs');
     await reload(pg, 'file:///home/user/clockseed/index.html?debug=1'); await pg.waitForTimeout(1500);
     const I = await CE(pg, 'info');
     ok(await pg.locator('#titleScreen').isVisible() && await pg.locator('#titleClear').isVisible() && await pg.locator('#titleCeremony').isVisible(), '⑤ タイトル：クリアの印と［式典をもう一度見る］');
-    ok(I.title.sub === '時計塔がうごきだした街' && I.title.cleared && I.title.logoPatched, '⑤ タイトル：下の文「時計塔がうごきだした街」（ロゴ画像の文も描きかえ）', I.title.sub, I.title.logoPatched);
+    ok(I.title.sub === '時計塔がうごきだした街' && I.title.cleared && (I.title.logoClear || I.title.logoPatched), '⑤ タイトル：下の文「時計塔がうごきだした街」（ロゴはクリア版の画像。Ver. 1.62）', I.title.sub, I.title.logoClear, I.title.logoPatched);
     await pg.screenshot({ path: O + '219_title_clear.png' });
     await pg.locator('#titleCeremony').click(); await pg.waitForTimeout(400);
     const J = await CE(pg, 'info'); ok(J.on && J.replay, '⑦ タイトルから式典を見直せる');

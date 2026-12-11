@@ -205,7 +205,19 @@ log('--- 時短：時計塔の歯車と針 ---');
   ok(s9.spinLog.length===1&&s9.spinLog[0].ms===600000&&s9.spin&&s9.spin.p>0&&s9.spin.p<1,'[時短 −10分] 時計塔の歯車と針のアニメーションが動く（'+s9.spin.dur+'秒・長針 '+s9.spin.turns+'周）');
   ok(cls,'[時短] スキップのパネルの小さな時計（歯車と針）も回る');
   ok(dMid>200,'[時短] 動いている最中は、時計塔の絵が変わる（歯車・光・早回しの針。違う画素 '+dMid+'個）');
-  ok(!s9b.spin&&dAfter<dMid*0.2,'[時短] 終わると、いまの時刻を指す元の絵に戻る（動いている最中は違う画素 '+dMid+'個 → 終わったあとは '+dAfter+'個）');
+  // Ver. 1.63：物差しの修正。効果前と効果後のスクリーンショットを、時計塔の絵の不透明な画素（縁を1ドット削る）だけで比べる。
+  //  切り抜きには塔の後ろを歩く住人（屋根の上・鐘楼の開口からのぞく）や掲示板の砂時計も入り、それが実行ごとの差（545〜1202画素）の元だったため
+  const towerDiff=async(A,B)=>pg.evaluate(async([a,b,clip])=>{const H=window.__clockseed,load=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u;});
+    const [x,y]=await Promise.all([load('data:image/png;base64,'+a),load('data:image/png;base64,'+b)]);const cv=document.createElement('canvas');cv.width=x.width;cv.height=x.height;const c=cv.getContext('2d');
+    c.drawImage(x,0,0);const d1=c.getImageData(0,0,cv.width,cv.height).data;c.clearRect(0,0,cv.width,cv.height);c.drawImage(y,0,0);const d2=c.getImageData(0,0,cv.width,cv.height).data;
+    const S=H.world160.spr('tower'),hi=S.hi,hd=hi.getContext('2d').getImageData(0,0,hi.width,hi.height).data;
+    const o=H.worldToScreen(0,0),k=H.worldToScreen(1,0).x-o.x,tc=H.towerCenter(),left=tc.x-(S.width>>1)*k,top=tc.y+30*k-S.height*k,q=S.hw/hi.width,E=Math.round(1/q);
+    const A=(u,v)=>u>=0&&v>=0&&u<hi.width&&v<hi.height&&hd[(v*hi.width+u)*4+3]>0;
+    let n=0,m=0;for(let j=0;j<cv.height;j++)for(let i=0;i<cv.width;i++){const u=Math.floor((clip.x+i+.5-left-S.hx*k)/(q*k)),v=Math.floor((clip.y+j+.5-top-S.hy*k)/(q*k));
+      if(!(A(u,v)&&A(u-E,v-E)&&A(u+E,v-E)&&A(u-E,v+E)&&A(u+E,v+E)))continue;m++;const p=(j*cv.width+i)*4;if(Math.abs(d1[p]-d2[p])+Math.abs(d1[p+1]-d2[p+1])+Math.abs(d1[p+2]-d2[p+2])>30)n++;}
+    return {n,m};},[A.toString('base64'),B.toString('base64'),clip]);
+  const tMid=await towerDiff(before,mid),tAfter=await towerDiff(before,after),TOL=Math.max(5,Math.round(tAfter.m*0.01));   // 許容値：塔の画素の1%（実測は効果後 0画素・効果中 約490画素／993画素）
+  ok(!s9b.spin&&tAfter.m>500&&tMid.n>100&&tAfter.n<=TOL,'[時短] 終わると、いまの時刻を指す元の絵に戻る（塔の絵 '+tAfter.m+'画素のうち、動いている最中は違う画素 '+tMid.n+'個 → 終わったあとは '+tAfter.n+'個・許容 '+TOL+'個）');
   // 1回の時短で長針が回る周の数（−1分＝1周 … 最大4周）
   const g=await st(pg);ok(g.drill.stock===3600-600,'[時短] ストックの消費は従来どおり（'+(3600-g.drill.stock)+'秒）');
   await pg.context().close();

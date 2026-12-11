@@ -35,7 +35,7 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
   // ①② 夏の昼と夜（色味）
   {
     const [ctx, pg] = await bootAt(b, '2026-12-14T12:00:00', town);
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.62' || (await pg.locator('.tver').first().innerText()) === 'Ver. 1.62', '[タイトル] Ver. 1.44 と出る');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.63' || (await pg.locator('.tver').first().innerText()) === 'Ver. 1.63', '[タイトル] Ver. 1.44 と出る');
     const noon = await H(pg, 'tint');
     ok(near(noon[3], 0, 0.01), '[色味] 昼は色味ゼロ', noon);
     await pg.screenshot({ path: OUT + 'ext38_summer_noon.png' });
@@ -57,7 +57,8 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
     await ctx.close();
   }
   // ③④ 季節と地面・川
-  const expectMode = { winter: [237, 241, 242], spring: [143, 188, 88], summer: [134, 181, 82], autumn: [179, 160, 84] };
+  // Ver. 1.63：地面は草地テクスチャ（docs/terrain.json）。期待値は各季節の草地テクスチャの平均色（夏＝テクスチャそのまま、春・秋＝夏との差を足す、冬＝雪色 #edf1f2）
+  const expectMode = { winter: [237, 241, 242], spring: [117, 156, 68], summer: [108, 149, 62], autumn: [153, 128, 64] };
   for (const [dt, en] of [['2026-11-30T12:00:00', 'winter'], ['2026-12-07T12:00:00', 'spring'], ['2026-12-14T12:00:00', 'summer'], ['2026-12-21T12:00:00', 'autumn']]) {
     const [ctx, pg] = await bootAt(b, dt, town);
     ok((await H(pg, 'seasonEn')) === en, '[季節] ' + dt.slice(0, 10) + ' は ' + en, await H(pg, 'seasonEn'));
@@ -66,7 +67,7 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
     ok(near(top[0], exp[0], 6) && near(top[1], exp[1], 6) && near(top[2], exp[2], 6), '[地面] ' + en + ' の最頻色は季節の草色', { top, exp });
     const ryv = await pg.evaluate(() => window.__clockseed.terrain().riverRowAt(6)); const river = await H(pg, 'groundPx', 100, ryv * 16 + 8);   // Ver1.44：川の行は seed で±1動く
     if (en === 'winter') ok(near(river[0], 195, 25) && near(river[1], 220, 20) && near(river[2], 238, 15), '[川] 冬は氷色', river);
-    if (en === 'summer') ok(near(river[0], 94, 25) && near(river[1], 167, 20) && near(river[2], 214, 15), '[川] 夏は水色', river);
+    if (en === 'summer') ok(near(river[0], 69, 25) && near(river[1], 135, 20) && near(river[2], 183, 15), '[川] 夏は水色', river);   // Ver. 1.63：水面テクスチャの平均色 (69,135,183)
     if (en === 'winter') await pg.screenshot({ path: OUT + 'ext38_winter_noon.png' });
     if (en === 'spring') await pg.screenshot({ path: OUT + 'ext38_spring_noon.png' });
     if (en === 'autumn') await pg.screenshot({ path: OUT + 'ext38_autumn_noon.png' });

@@ -1,7 +1,8 @@
 // Ver. 1.63「地面テクスチャ（docs/terrain.json の6種）」の通しテスト（Ver. 1.63 実装指示）
 //  ① 版（Ver. 1.63・セーブ v26 のまま・GAME_ID はちょうど1回）
-//  ② 埋め込みの6テクスチャが docs/terrain.json と一致。草地・土・石畳・舗装・水面・畑の土のマスの地面（2倍解像度）がテクスチャの画素そのもの（反転は3×3マスの単位ごと）
+//  ② 埋め込みの7テクスチャが docs/terrain.json と一致。草地・土・石畳・舗装・水面・畑の土のマスの地面（2倍解像度）がテクスチャの画素そのもの（反転は3×3マスの単位ごと）
 //     川は2倍解像度の層の深い所もテクスチャ。畑の区画の絵（植え付け済み／空き）も畑の土テクスチャ
+//     岩山の2倍解像度の層の表面は terr_rock（明るさの段の色＋テクスチャの濃淡×0.7）
 //  ③ 季節：草地は季節で見た目が変わる（春・秋は夏との差、冬は雪色）。冬の川は氷の色
 //  ④ 舗装の白線はつながる向きに引く（東西・南北・交差）
 //  ⑤ 川の岸は水面テクスチャの上に描く（岸の土色の帯＋水色の線は現行のまま。2倍の層でも岸寄りは泡・浅瀬の色）
@@ -58,7 +59,7 @@ const fs = require('fs'), cp = require('child_process');
 
   // ---------- ② テクスチャの一致と使われ方 ----------
   const keys = await H(pg, 'terrain163.keys');
-  ok(JSON.stringify(keys) === JSON.stringify(Object.keys(TJ)) && keys.length === 6, '② 埋め込みのテクスチャは6種（' + keys.join('・') + '）');
+  ok(JSON.stringify(keys) === JSON.stringify(Object.keys(TJ)) && keys.length === 7 && keys.includes('terr_rock'), '② 埋め込みのテクスチャは7種（' + keys.join('・') + '）');
   for (const k of Object.keys(TJ)) {
     const a = await H(pg, 'terrain163.art', k), t = TJ[k];
     ok(JSON.stringify(a) === JSON.stringify(t) && t.rows.length === 96 && t.rows.every(r => r.length === 96) && Object.keys(t.pal).length <= 24, '② ' + k + ' は docs/terrain.json と同じ（96×96・' + Object.keys(t.pal).length + '色）');
@@ -99,6 +100,19 @@ const fs = require('fs'), cp = require('child_process');
       for (let y = 8; y < im.h - 8; y++) for (let x = 8; x < im.w - 8; x++) { const o = (y * im.w + x) * 4; n++; if (P.some(c => same(c, [im.d[o], im.d[o + 1], im.d[o + 2]]))) hit++; }
       ok(im.w === 64 && hit / n >= .97, '② 畑の区画の絵（' + name + '）は2倍解像度で、土は畑の土テクスチャ（' + Math.round(hit / n * 100) + '%）');
     }
+  }
+  { // 岩山：2倍解像度の層の表面の画素 ＝ 明るさの段の色 PAL[t] ＋（terr_rock の画素 − テクスチャの平均）×0.7（輪郭線・苔は除く）
+    const PAL = ['#222731', '#39414f', '#525d6e', '#6e7a8c', '#8f9bab', '#b4bfcc', '#dce3eb'].map(hx), R = TJ.terr_rock, RM = [0, 0, 0]; let nn = 0;
+    for (const row of R.rows) for (const ch of row) { const c = hx(R.pal[ch]); for (let k = 0; k < 3; k++) RM[k] += c[k]; nn++; } for (let k = 0; k < 3; k++) RM[k] = Math.round(RM[k] / nn);
+    const rk = (tiles[TILE.ROCK] || []).filter(([x, y]) => inner(TILE.ROCK, x, y));
+    const pts = []; for (let n = 0; n < 600; n++) { const [x, y] = rk[(n * 7919) % rk.length]; pts.push([x * 16 + 1 + (n * 37 % 28) / 2, y * 16 + 1 + (n * 53 % 28) / 2]); }
+    const got = await pg.evaluate(P => P.map(([a, c]) => window.__clockseed.terrain163.hiAt(a, c)), pts);
+    const fl = await pg.evaluate(P => P.map(([a, c]) => window.__clockseed.terrain163.flip(Math.floor(a / 16), Math.floor(c / 16))), pts);
+    const fits = (px, X, Y, f) => PAL.some(P => { const q = texel('rock', X, Y, f); return [0, 1, 2].every(k => Math.abs(px[k] - Math.max(0, Math.min(255, Math.round(P[k] + (q[k] - RM[k]) * .7)))) <= 1); });
+    let hit = 0, ctl = 0, n = 0;
+    for (let i = 0; i < pts.length; i++) { const px = got[i]; if (!px) continue; n++; const X = Math.floor(pts[i][0] * 2), Y = Math.floor(pts[i][1] * 2);
+      if (fits(px, X, Y, fl[i])) hit++; if (fits(px, X + 37, Y + 21, fl[i])) ctl++; }
+    ok(rk.length > 20 && n > 500 && hit / n >= .75 && ctl / n < .25, '② 岩山の表面は terr_rock（岩山の内側 ' + n + '点のうち ' + Math.round(hit / n * 100) + '% が「段の色＋岩肌テクスチャの濃淡」。ずらしたテクスチャでは ' + Math.round(ctl / n * 100) + '%）');
   }
   await pg.screenshot({ path: O + '264_terrain_summer.png' });
 

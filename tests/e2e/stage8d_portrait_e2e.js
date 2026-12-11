@@ -140,7 +140,8 @@ const notice=pg=>pg.evaluate(()=>{const n=document.getElementById('rotateNotice'
  for(const [w,h] of [[1180,820],[1024,768],[768,1024]]){
    const snap=async u=>{const pg=await boot(w,h,save(5),{mobile:false,u});const tp=await H(pg,'towerPos');await H(pg,'lookAt',tp.x,tp.y,1.2);const tc=await H(pg,'towerCenter');await pg.mouse.click(tc.x,tc.y);await pg.waitForTimeout(400);
      const vis=await pg.evaluate(()=>['.dstat','.tstats','.setnote','#drillStartBtn','.lvbtn span','.lvbtn small','.sphead small','.spbtns small'].map(s=>[s,[...document.querySelectorAll('#drillBody '+s)].some(e=>e.offsetParent!==null&&getComputedStyle(e).display!=='none')]));
-     await pg.addStyleTag({content:'.lvgrid{display:none!important}.gbox{display:none!important}'});await pg.waitForTimeout(100);   // ドリルの段階再編（難度ボタン A〜F）と拡張8（ガチャが専用パネルへ）だけが main との違い（それを隠して比べる。6つの並びは drill_tiers_e2e、ガチャの分離は ext8_gacha_split_e2e で確かめる）
+     await pg.addStyleTag({content:'.lvgrid{display:none!important}.gbox{display:none!important}#drillBody img{visibility:hidden!important}'});await pg.waitForTimeout(100);   // Ver. 1.61：アイテムのアイコンを差しかえたので、アイコンの絵は隠して比べる（枠と並びは同じ。絵は ext58 で確かめる）
+       // ドリルの段階再編（難度ボタン A〜F）と拡張8（ガチャが専用パネルへ）だけが main との違い（それを隠して比べる。6つの並びは drill_tiers_e2e、ガチャの分離は ext8_gacha_split_e2e で確かめる）
      const text=await pg.evaluate(()=>document.getElementById('drillBody').innerText.replace(/\s+/g,' ').trim());
      const png=await pg.locator('#drillPanel .box').screenshot({animations:'disabled'});
      await pg.addStyleTag({content:'.lvgrid{display:grid!important}'});await pg.locator('.lvbtn').nth(2).click();await pg.waitForTimeout(200);const sel=await pg.evaluate(()=>({sel:document.querySelector('.lvbtn.sel b')?.textContent,started:!!document.querySelector('.dq-prompt')}));

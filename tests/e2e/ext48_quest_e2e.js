@@ -44,7 +44,7 @@ const { chromium } = require('playwright');
   // ===== ① 版 =====
   {
     const pg = await boot('1');
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.60', '① タイトルは Ver. 1.57');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.61', '① タイトルは Ver. 1.57');
     const s = await save(pg);
     ok(s.saveVersion === 26 && s.quests && Array.isArray(s.quests.order) && s.quests.tower === 0 && s.quests.ceremony === 0 && s.quests.stats.fish === 0 && s.quests.stats.drill === 0, '① セーブ v26・quests の形', s.saveVersion);
     ok(JSON.stringify(s.qdecor) === '{}' && Array.isArray(s.qrecipe) && s.qrecipe.length === 0, '① qdecor・qrecipe は空');

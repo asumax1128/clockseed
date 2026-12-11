@@ -63,7 +63,7 @@ const fs = require('fs');
   // ===== ① 版・セーブ・ビーコン =====
   {
     const pg = await boot('1');
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.60', '① タイトルは Ver. 1.59');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.61', '① タイトルは Ver. 1.59');
     ok((await save(pg)).saveVersion === 26, '① セーブは v26 のまま');
     ok((html.match(/var GAME_ID='clockseed';/g) || []).length === 1, '① ビーコンの GAME_ID はちょうど1回');
     await pg.context().close();

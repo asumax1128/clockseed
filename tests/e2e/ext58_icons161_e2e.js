@@ -46,7 +46,7 @@ const fs = require('fs');
   // ---------- ① 版・セーブ・ビーコン ----------
   const html = fs.readFileSync('/home/user/clockseed/index.html', 'utf8');
   const pg0 = await boot();
-  ok((await pg0.textContent('.tver')).trim() === 'Ver. 1.61', '① タイトルの版が Ver. 1.61', await pg0.textContent('.tver'));
+  ok((await pg0.textContent('.tver')).trim() === 'Ver. 1.62', '① タイトルの版が Ver. 1.62', await pg0.textContent('.tver'));
   ok((await pg0.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).saveVersion)) === 26, '① セーブは v26 のまま');
   ok(html.split("var GAME_ID='clockseed';").length - 1 === 1, '① 集計ビーコン（GAME_ID）がちょうど1回');
   console.log('参考 読み込み（スクリプト実行完了まで）', pg0.loadMs, 'ms');
@@ -60,13 +60,12 @@ const fs = require('fs');
     return out;
   }, [IC, CMP]);
   ok(Object.keys(IC).length === 66 && ic.bad.length === 0, '② docs/icons161.json の66点すべてが、ゲーム内に焼いた絵と画素単位で一致', ic.bad.slice(0, 6).join(' '));
-  ok(ic.used.length === 66 && ic.notGame.length === 0, '② 66点すべてがゲームの ic_* で、すべて差しかえている', '差しかえ ' + ic.used.length + '／ゲームにない ' + ic.notGame.join(' '));
-  ok(ic.allGame.length === 93 && ic.allGame.filter(k => !IC[k]).sort().join() === KEEP.slice().sort().join(), '② ゲームの ic_* は93点＝差しかえ66点＋今の絵のまま27点', ic.allGame.length, ic.allGame.filter(k => !IC[k]).join(' '));
+  ok(Object.keys(IC).every(k => ic.used.includes(k)) && ic.notGame.length === 0, '② 66点すべてがゲームの ic_* で、すべて差しかえている（Ver. 1.62 からは残り27点も）', '差しかえ ' + ic.used.length + '／ゲームにない ' + ic.notGame.join(' '));
+  ok(ic.allGame.length === 93 && ic.allGame.filter(k => !IC[k]).sort().join() === KEEP.slice().sort().join(), '② ゲームの ic_* は93点＝1.61 の66点＋残り27点（Ver. 1.62 で差しかえ）', ic.allGame.length, ic.allGame.filter(k => !IC[k]).join(' '));
   const keep = await pg0.evaluate(K => { const W = window.__clockseed.world160, I = window.__clockseed.icons161, bad = [];
-    for (const k of K) { const sp = W.spr(k), o = I.orig(k); if (!sp || sp.hi || sp.width !== o.width || sp.height !== o.height) { bad.push(k + ':hi'); continue; }
-      const x = sp.getContext('2d').getImageData(0, 0, o.width, o.height).data, y = o.getContext('2d').getImageData(0, 0, o.width, o.height).data; for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) { bad.push(k); break; } }
+    for (const k of K) { const sp = W.spr(k), o = I.orig(k); if (!sp || !sp.hi || sp.hi !== I.art(k) || sp.width !== o.width || sp.height !== o.height) bad.push(k); }   // Ver. 1.62：残り27点も新しい絵（icons162）に。絵の一致は ext59 で確かめる
     return bad; }, KEEP);
-  ok(keep.length === 0, '② 残り27点は今の絵のまま（元の 12×12 のドット絵と画素単位で同じ・差しかえの絵を持たない）', keep.join(' '));
+  ok(keep.length === 0, '② 残り27点は Ver. 1.62 で新しい絵に差しかえ（枠 12×12 はそのまま。絵の一致は ext59）', keep.join(' '));
   ok(ic.wrongSpr.length === 0, '② 差しかえたアイコンは新しい絵（元の解像度）で描かれる', ic.wrongSpr.join(' '));
   ok(ic.box.length === 0, '② アイコンの表示の枠は 12×12 のまま', ic.box.join(' '));
   const fit = await pg0.evaluate(() => { const W = window.__clockseed.world160, out = []; for (const k of ['ic_wheat', 'ic_unagi', 'ic_milk', 'ic_shioyaki', 'ic_hourglass'].filter(k => W.spr(k))) { const s = W.spr(k); out.push([k, +s.hx.toFixed(2), +s.hy.toFixed(2), +s.hw.toFixed(2), +s.hh.toFixed(2)]); } return out; });

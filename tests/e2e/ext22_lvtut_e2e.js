@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
     return [pg, rows];
   }
 
-  { const pg = await boot(null); ok(await pg.locator('.tver').innerText() === 'Ver. 1.61', '① タイトルは Ver. 1.41'); await pg.context().close(); }
+  { const pg = await boot(null); ok(await pg.locator('.tver').innerText() === 'Ver. 1.62', '① タイトルは Ver. 1.41'); await pg.context().close(); }
 
   let [pg, rows] = await levelUpTo(3);
   let sp = rows.find(r => r.ck === '特殊ドリル');

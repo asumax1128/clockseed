@@ -9,6 +9,7 @@
 //  ⑧ タイトルの seed 入力で、その seed の町が始まる。既存の町はタイトルに seed が出る
 //  ⑨ JS エラー 0
 const { chromium } = require('playwright');
+const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(id); if (!e || e.offsetParent) return; const bar = e.closest('#editBar'), menu = e.closest('#menuPanel'); if (bar && bar.style.display !== 'flex') document.getElementById('editHud').click(); if (menu && menu.style.display !== 'flex') document.getElementById('menuHud').click(); }, id);   // Ver. 1.64：建設・道・橋・柵・引越しは「つくる」の中、図鑑・交換掲示板は「メニュー」の中。押す前に入れ物を開く
 (async () => {
   const b = await chromium.launch();
   const URL = 'file:///home/user/clockseed/index.html?debug=1&intro=0';
@@ -39,7 +40,7 @@ const { chromium } = require('playwright');
   // ===== ① 新しい町は v23 =====
   {
     const pg = await boot('2');
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.63', '① タイトルは Ver. 1.41');
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.64', '① タイトルは Ver. 1.41');
     const s = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
     ok(s.saveVersion === 26 && s.seed === 2 && s.terrainV === 3, '① セーブv25・seed=2・terrainV=3（Ver. 1.47：全面地形）', s.saveVersion, s.seed, s.terrainV);
     await pg.context().close();
@@ -116,7 +117,7 @@ const { chromium } = require('playwright');
     ok(await pg.locator('#museumPanel').isHidden(), '⑦ 未建設では博物館は開かない');
     if (await pg.locator('#facPanel').isVisible()) { await pg.locator('#facClose').click(); await pg.waitForTimeout(200); }   // 未建設タップは施設パネル（建設案内）が開くので閉じる
     // 建設パネルから建てる
-    await pg.locator('#buildHud').click(); await pg.waitForTimeout(300);
+    await UI164(pg,'buildHud').then(()=>pg.locator('#buildHud').click()); await pg.waitForTimeout(300);
     ok(await pg.locator('#brow_museum').count() === 1, '⑦ 建設パネルに博物館の行がある');
     await pg.locator('#brow_museum .act').first().click(); await pg.waitForTimeout(300);   // 場所を選ぶ
     const tile = await pg.evaluate(() => window.__clockseed.reloc.tile('museum'));

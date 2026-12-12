@@ -1,4 +1,5 @@
 const {chromium}=require('playwright');
+const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(id); if (!e || e.offsetParent) return; const bar = e.closest('#editBar'), menu = e.closest('#menuPanel'); if (bar && bar.style.display !== 'flex') document.getElementById('editHud').click(); if (menu && menu.style.display !== 'flex') document.getElementById('menuHud').click(); }, id);   // Ver. 1.64：建設・道・橋・柵・引越しは「つくる」の中、図鑑・交換掲示板は「メニュー」の中。押す前に入れ物を開く
 (async()=>{
 const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1180,height:820},deviceScaleFactor:2});
 const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
@@ -19,7 +20,7 @@ const base=(o={})=>Object.assign({saveVersion:11,plots:Array(24).fill(null),stor
   drill:{stock:100,shards:40,shardHalf:0,tickets:1,streak:2,stats:{},day:'2026-11-27',dayCount:3,spDay:'',spCount:0},gacha:gacha({})},o);
 const norm=x=>Array.isArray(x)?x.map(norm):(x&&typeof x==='object')?Object.fromEntries(Object.keys(x).sort().map(k=>[k,norm(x[k])])):x;
 const same=(a,b)=>JSON.stringify(norm(a))===JSON.stringify(norm(b));
-const openTrade=async()=>{await pg.locator('#tradeHud').click();await pg.waitForTimeout(150);};
+const openTrade=async()=>{await UI164(pg,'tradeHud').then(()=>pg.locator('#tradeHud').click());await pg.waitForTimeout(150);};
 // ===== 1. version 10 → 11 =====
 const v10=base({saveVersion:10,townExp:1900,gold:4321,storage:Object.assign(storage({wheat:5}),{v_sd01:3}),plots:[{crop:'wheat',plantedAt:T-1000,readyAt:T+119000,v:'sd01'}].concat(Array(23).fill(null)),
   gacha:gacha({sd01:1,dc01:2,dc14:1,hp06:1,cs01:2}),buffs:{fert:1,fertPlus:0,double:2,boost:1},helpers:{keeperDay:'2026-11-26',peddlerDay:'',peddler:null,crowSeen:[]},decor:{treeAt:T-10*864e5},

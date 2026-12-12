@@ -11,6 +11,7 @@
 //  ⑩ モード中は通常操作ができず、出ると戻る
 //  ⑪ スマホ縦・スクリーンショット
 const {chromium}=require('playwright');
+const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(id); if (!e || e.offsetParent) return; const bar = e.closest('#editBar'), menu = e.closest('#menuPanel'); if (bar && bar.style.display !== 'flex') document.getElementById('editHud').click(); if (menu && menu.style.display !== 'flex') document.getElementById('menuHud').click(); }, id);   // Ver. 1.64：建設・道・橋・柵・引越しは「つくる」の中、図鑑・交換掲示板は「メニュー」の中。押す前に入れ物を開く
 (async()=>{
 const b=await chromium.launch();
 const URLQ='file:///home/user/clockseed/index.html?debug=1&intro=0',O='/home/user/clockseed/screenshots/';
@@ -54,13 +55,13 @@ async function pick(pg,t,id,pred=()=>true){
   for(const k of list){const [x,y]=k.split(',').map(Number);if(!pred(x,y))continue;await H(pg,'camSet',x*16+8,y*16+8,1.6);await pg.waitForTimeout(60);const c=await R(pg,'tileScreen',x,y);if(await onCanvas(pg,c))return [x,y];}
   return null;}
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-const enter=async pg=>{await pg.locator('#editHud').click();await pg.waitForTimeout(120);await pg.locator('#moveHud').click();await pg.waitForTimeout(200);};
+const enter=async pg=>{await pg.locator('#editHud').click();await pg.waitForTimeout(120);await UI164(pg,'moveHud').then(()=>pg.locator('#moveHud').click());await pg.waitForTimeout(200);};
 
 // ===== ① 引越しモード =====
 log('--- 引越しモード ---');
 {
   const pg=await boot(base(LV8));const btn=pg.locator('#editHud'),mbtn=pg.locator('#moveHud');
-  ok(await btn.isVisible()&&(await btn.innerText())==='編集'&&await btn.isEnabled()&&(await btn.getAttribute('aria-pressed'))==='false','[ボタン] 上の帯に「編集」のボタン');
+  ok(await btn.isVisible()&&(await btn.innerText())==='つくる'&&await btn.isEnabled()&&(await btn.getAttribute('aria-pressed'))==='false','[ボタン] 上の帯に「編集」のボタン');
   await btn.click();await pg.waitForTimeout(150);
   const rects=await pg.evaluate(()=>['roadHud','moveHud'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return {id,mid:Math.round(r.top+r.height/2),left:Math.round(r.left),h:Math.round(r.height)};}));
   const road=rects.find(r=>r.id==='roadHud'),mv=rects.find(r=>r.id==='moveHud');
@@ -76,7 +77,7 @@ log('--- 引越しモード ---');
   ok(!(await R(pg,'mode'))&&!(await pg.isVisible('#moveBar'))&&(await mbtn.getAttribute('aria-pressed'))==='false','[終わる] ボタンでモードを出られる');
   // 道づくりとは同時に入らない
   await enter(pg);
-  await pg.locator('#editHud').click();await pg.waitForTimeout(120);await pg.locator('#roadHud').click();await pg.waitForTimeout(200);
+  await pg.locator('#editHud').click();await pg.waitForTimeout(120);await UI164(pg,'roadHud').then(()=>pg.locator('#roadHud').click());await pg.waitForTimeout(200);
   ok(!(await R(pg,'mode'))&&await pg.evaluate(()=>window.__clockseed.road.mode()),'[道づくり] 道づくりに入ると、引越しモードは終わる');
   await enter(pg);
   ok(await R(pg,'mode')&&!await pg.evaluate(()=>window.__clockseed.road.mode()),'[道づくり] 引越しに入ると、道づくりモードは終わる');
@@ -351,7 +352,7 @@ log('--- 見た目 ---');
   const dT=await pick(pg,'tree',tr.id,(x,y)=>x>=17&&x<=22&&y>=11&&y<=16);if(dT){await liftObj(pg,tr.id);await tapTile(pg,dT[0],dT[1]);}
   await pg.locator('#moveExit').click();await H(pg,'camSet',22*16,9*16,1.5);await pg.waitForTimeout(500);
   await pg.screenshot({path:O+'171_town_rearranged.png'});await pg.context().close();
-  const pp=await boot(s,{vp:{width:390,height:844},dsf:2,touch:true});await pp.locator('#editHud').tap();await pp.waitForTimeout(150);await pp.locator('#moveHud').tap();await pp.waitForTimeout(300);
+  const pp=await boot(s,{vp:{width:390,height:844},dsf:2,touch:true});await pp.locator('#editHud').tap();await pp.waitForTimeout(150);await UI164(pp,'moveHud').then(()=>pp.locator('#moveHud').tap());await pp.waitForTimeout(300);
   await H(pp,'camSet',22*16,7*16,1.4);await pp.waitForTimeout(300);
   const tc=await R(pp,'facScreen','jam');await pp.touchscreen.tap(tc.x,tc.y);await pp.waitForTimeout(300);
   const lay=await pp.evaluate(()=>{const g=id=>document.getElementById(id).getBoundingClientRect();const bar=g('moveBar'),hud=g('editHud'),ex=g('moveExit'),ca=g('moveCancel');return {bar:[bar.left,bar.right,bar.bottom],W:innerWidth,H:innerHeight,sw:document.documentElement.scrollWidth,hudL:hud.left,hudR:hud.right,hudH:hud.height,exH:ex.height,caH:ca.height,top:g('topBand').bottom};});

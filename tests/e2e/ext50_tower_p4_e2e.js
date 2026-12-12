@@ -8,6 +8,7 @@
 //  ⑦ 修復できるようになると、ボタンに「！」が出る（修復すると消える）
 //  ⑧ 見学モード・チュートリアル中はボタンが出ず、パネルを開けない。JS エラー 0
 const { chromium } = require('playwright');
+const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(id); if (!e || e.offsetParent) return; const bar = e.closest('#editBar'), menu = e.closest('#menuPanel'); if (bar && bar.style.display !== 'flex') document.getElementById('editHud').click(); if (menu && menu.style.display !== 'flex') document.getElementById('menuHud').click(); }, id);   // Ver. 1.64：建設・道・橋・柵・引越しは「つくる」の中、図鑑・交換掲示板は「メニュー」の中。押す前に入れ物を開く
 const fs = require('fs');
 (async () => {
   const b = await chromium.launch();
@@ -55,7 +56,7 @@ const fs = require('fs');
     const n = (html.match(/var GAME_ID='clockseed';/g) || []).length;
     ok(n === 1, '① 集計ビーコン（GAME_ID=\'clockseed\'）がちょうど1回ある', n);
     const pg = await boot('1');
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.63', '① タイトルは Ver. 1.57');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.64', '① タイトルは Ver. 1.57');
     const s = await save(pg);
     ok(s.saveVersion === 26 && s.quests && s.quests.tower === 0, '① セーブは v26 のまま・tower 0 から', s.saveVersion);
     const st = (await T(pg)).stages;
@@ -190,7 +191,7 @@ const fs = require('fs');
     await doneN(pg, 7);
     ok(await pg.locator('#towerHud').isVisible(), '⑧ 自分の町では時計塔のボタンが出る');
     await openPanel(pg); await pg.locator('#towerClose').click();
-    await pg.locator('#tradeHud').click(); await pg.waitForTimeout(150);
+    await UI164(pg,'tradeHud').then(()=>pg.locator('#tradeHud').click()); await pg.waitForTimeout(150);
     await pg.locator('#townIssue').click(); await pg.waitForTimeout(100);
     const code = await pg.locator('#townCode').inputValue();
     await pg.locator('#visitInput').fill(code); await pg.locator('#visitGo').click(); await pg.waitForTimeout(400);

@@ -45,7 +45,7 @@ const MEASURE=()=>{
   window.scrollTo(120,0);if(window.scrollX!==0||document.scrollingElement.scrollLeft!==0)P.push('ページが横にずれる scrollX='+window.scrollX);
   if(topB.left<0||topB.right>iw+0.5)P.push('上の帯が幅からはみ出す');
   if(botB.left<0||botB.right>iw+0.5||botB.bottom>ih+0.5)P.push('下の帯が画面からはみ出す');
-  const items=[['#town',1],['#gold',1],['#bgmBtn',1],['#seBtn',1],['#warehouse',1],['#drillHud',1],['#dexHud',1],['#tradeHud',1],['#logLine',1],['#tutBar',0],['#tutSkip',0],['#zoomIn',1],['#zoomOut',1]];
+  const items=[['#town',1],['#gold',1],['#bgmBtn',1],['#seBtn',1],['#warehouse',1],['#drillHud',1],['#menuHud',1],['#editHud',1],['#logLine',1],['#tutBar',0],['#tutSkip',0],['#zoomIn',1],['#zoomOut',1]];
   const sizes={};
   for(const [sel,must] of items){const e=q(sel);if(!e||getComputedStyle(e).display==='none'||R(e).width===0){if(must&&sel!=='#tutBar')P.push(sel+' が表示されていない');continue;}
     const r=R(e);sizes[sel]=[Math.round(r.width),Math.round(r.height)];
@@ -182,11 +182,11 @@ for(const [w,h,name,key] of SIZES){
    ok(Math.abs(zi.zoom-zi.min)<1e-6&&a.y>=vp.top-0.5&&c.y<=vp.bottom+0.5,'['+tag+'] 最小ズームで町全体が町の帯の縦に収まる（拡張26：横はパンで見る。倍率 '+zi.zoom.toFixed(3)+'）');}
   await pg.screenshot({path:O+'82_mobile_'+key+'_zoom_min.png'});
   // 3-8 ログ履歴
-  await tapSel(pg,'#logLine');ok(await vis(pg,'#logPanel'),'['+tag+'] ログ：出来事の1行をタップ→履歴が開く');await panelFit(pg,'#logPanel .box','出来事の履歴',tag);
+  await tapSel(pg,'#menuHud');await tapSel(pg,'#logHistBtn');ok(await vis(pg,'#logPanel'),'['+tag+'] ログ：メニュー→「出来事の履歴」で履歴が開く（Ver. 1.64：出来事の行のタップは塔の進み具合へ）');await panelFit(pg,'#logPanel .box','出来事の履歴',tag);
   await pg.screenshot({path:O+'87_mobile_'+key+'_log_history.png'});await tapSel(pg,'#logClose');ok(!await vis(pg,'#logPanel'),'['+tag+'] 履歴を×で閉じられる');
   // 3-9 そのほかのパネル：倉庫・交換掲示板・時短・植える選択・スキップ確認
   await tapSel(pg,'#warehouse');await panelFit(pg,'#warehousePanel .box','倉庫（売却）',tag);await tapSel(pg,'#warehouseClose');
-  {const pT=await boot(w,h,rich({townExp:7470}),2);await tapSel(pT,'#tradeHud');await panelFit(pT,'#tradePanel .box','交換掲示板',tag);await tapSel(pT,'#tradeClose');await pT.context().close();}   // Ver. 1.52：交換掲示板は Lv16 から
+  {const pT=await boot(w,h,rich({townExp:7470}),2);await tapSel(pT,'#menuHud');await tapSel(pT,'#tradeHud');await panelFit(pT,'#tradePanel .box','交換掲示板',tag);await tapSel(pT,'#tradeClose');await pT.context().close();}   // Ver. 1.52：交換掲示板は Lv16 から
   await tapSel(pg,'#drillHud');await tapSel(pg,'#drillSkipBtn');await pg.waitForTimeout(200);if(await vis(pg,'#skipPanel')){await panelFit(pg,'#skipPanel .box','時短を使う',tag);await tapSel(pg,'#skipClose');}await pg.evaluate(()=>{document.getElementById('drillPanel').style.display='none';});
   await pg.evaluate(()=>{document.getElementById('palette').querySelectorAll('.tool.sel').forEach(e=>e.classList.remove('sel'));});
   await pg.context().close();
@@ -227,10 +227,11 @@ for(const [w,h,name,key] of SIZES){
    const snap=async u=>{const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:1});await ctx.addInitScript(s=>{if(!sessionStorage.getItem('__booted')){sessionStorage.setItem('__booted','1');localStorage.clear();localStorage.setItem('clockseed.save',s);}},JSON.stringify(Object.assign({},sv,{seenAt:Date.now()})));
      const pg=await ctx.newPage();await pg.goto(u);await pg.waitForTimeout(900);
      await pg.evaluate(()=>{const t=document.getElementById('titleScreen');if(t&&getComputedStyle(t).display!=='none'){const c=document.getElementById('titleContinue');if(c)c.click();}});await pg.waitForTimeout(500);   // タイトル画面のまま撮ると背景の町の構図比べになってしまうので、ゲーム画面の上の帯を比べる
-     await pg.addStyleTag({content:'#roadHud,#moveHud,#fenceHud,#gachaHud,#editHud,#buildHud,#questHud,#towerHud,#editBar,#logLine,#stocks{display:none!important}#topBand img{visibility:hidden!important}'});await pg.waitForTimeout(150);   // Ver. 1.61：アイテムのアイコンを差しかえたので、上の帯のアイコンの絵は隠して比べる（枠と並びは同じ。絵は ext58 で確かめる）
+     await pg.addStyleTag({content:'#dexHud,#tradeHud,#menuHud,#roadHud,#moveHud,#fenceHud,#gachaHud,#editHud,#buildHud,#questHud,#towerHud,#editBar,#logLine,#stocks{display:none!important}#topBand img{visibility:hidden!important}'});await pg.waitForTimeout(150);   // Ver. 1.61：アイテムのアイコンを差しかえたので、上の帯のアイコンの絵は隠して比べる（枠と並びは同じ。絵は ext58 で確かめる）
        // 拡張4・8・37・Ver. 1.49（おねがい帳）・Ver. 1.51（時計塔）：「道づくり」「引越し」「ガチャ」「建設」ボタンだけが main との違い（それを外して比べる）。拡張40：新レシピ8つで倉庫の「加工品」合計が増えるため、倉庫の中身（#stocks）も外して比べる
      const rects=await pg.evaluate(()=>{const o={};// 拡張26：#world・ズームボタンは下の帯（1行化で高さが変わる）に付随して動くので比べない
-       for(const sel of ['#topBand','#town','#gold','#warehouse','#drillHud','#dexHud','#tradeHud','#logLine','#bgmBtn','#seBtn']){const e=document.querySelector(sel);if(!e){o[sel]=null;continue;}const r=e.getBoundingClientRect();o[sel]=[r.left,r.top,r.right,r.bottom].map(x=>Math.round(x*10)/10);}
+       for(const sel of ['#topBand','#town','#gold','#warehouse','#drillHud','#logLine','#bgmBtn','#seBtn'])   // Ver. 1.64：図鑑・交換掲示板はメニューへ移したので、比べる部品からも外す（上で両方とも隠す）
+      {const e=document.querySelector(sel);if(!e){o[sel]=null;continue;}const r=e.getBoundingClientRect();o[sel]=[r.left,r.top,r.right,r.bottom].map(x=>Math.round(x*10)/10);}
        return o;});
      const topR=rects['#topBand'],botR=await pg.evaluate(()=>{const r=document.querySelector('#botBand').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom];});   // 下の帯は拡張26で意図的に変えたので、比べる部品には入れず、切り抜き用にだけ測る
      const a=await pg.screenshot({clip:{x:0,y:0,width:w,height:topR[3]},animations:'disabled'}),c=await pg.screenshot({clip:{x:0,y:botR[1],width:w,height:h-botR[1]},animations:'disabled'});

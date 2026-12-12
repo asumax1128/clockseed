@@ -1,4 +1,5 @@
 const {chromium}=require('playwright');
+const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(id); if (!e || e.offsetParent) return; const bar = e.closest('#editBar'), menu = e.closest('#menuPanel'); if (bar && bar.style.display !== 'flex') document.getElementById('editHud').click(); if (menu && menu.style.display !== 'flex') document.getElementById('menuHud').click(); }, id);   // Ver. 1.64：建設・道・橋・柵・引越しは「つくる」の中、図鑑・交換掲示板は「メニュー」の中。押す前に入れ物を開く
 (async()=>{
 const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1180,height:820},deviceScaleFactor:2});
 const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
@@ -33,8 +34,8 @@ await load(base({gacha:gacha(Object.fromEntries(DC.filter(k=>k!=='dc04').map(k=>
 {const c=await pg.evaluate(()=>window.__clockseed.boardCenter());await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(200);}
 let a=await st();const note=(await pg.locator('#orderCharm').innerText()).replace(/\s+/g,' ');await pg.locator('.orow').first().locator('.tool',{hasText:'納品'}).click();
 log('[charm 36点] note:',note,'| 小麦粉(20) exp +',(await st()).townExp-a.townExp,'(25)');await pg.locator('#ordersClose').click();
-await load(base({gacha:gacha(all)}));await pg.locator('#dexHud').click();await pg.locator('.dextabs button',{hasText:'飾り'}).click();log('[dex charm 38点]',(await pg.locator('#dexCharm').innerText()).replace(/\s+/g,' '));await pg.locator('#dexClose').click();
-await load(base({gacha:gacha(Object.fromEntries(DC.filter(k=>k!=='dc04'&&k!=='dc01').map(k=>[k,1])))}));await pg.locator('#dexHud').click();await pg.locator('.dextabs button',{hasText:'飾り'}).click();log('[dex charm 35点]',(await pg.locator('#dexCharm').innerText()).replace(/\s+/g,' '));await pg.locator('#dexClose').click();
+await load(base({gacha:gacha(all)}));await UI164(pg,'dexHud').then(()=>pg.locator('#dexHud').click());await pg.locator('.dextabs button',{hasText:'飾り'}).click();log('[dex charm 38点]',(await pg.locator('#dexCharm').innerText()).replace(/\s+/g,' '));await pg.locator('#dexClose').click();
+await load(base({gacha:gacha(Object.fromEntries(DC.filter(k=>k!=='dc04'&&k!=='dc01').map(k=>[k,1])))}));await UI164(pg,'dexHud').then(()=>pg.locator('#dexHud').click());await pg.locator('.dextabs button',{hasText:'飾り'}).click();log('[dex charm 35点]',(await pg.locator('#dexCharm').innerText()).replace(/\s+/g,' '));await pg.locator('#dexClose').click();
 
 // ===== 2. version 9 → 10 =====
 const v9=base({saveVersion:9,townExp:2000,gold:999,storage:Object.assign(storage({wheat:4,flour:2}),{v_sd01:3}),buildings:blds(['mill','kitchen']),orders:[{crop:'flour',qty:2},{crop:'wheat',qty:4},{crop:'v_sd01',qty:2}],orderIds:['a','b','c'],nextOrder:{crop:'carrot',qty:5},

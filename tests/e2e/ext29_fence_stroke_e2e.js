@@ -5,6 +5,7 @@
 //  ④ 柵の上を続けてなぞれば今までどおり片付け／タップ単体でも1枚片付く
 //  ⑤ 道モードでも速いなぞりで間が埋まる
 const { chromium } = require('playwright');
+const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(id); if (!e || e.offsetParent) return; const bar = e.closest('#editBar'), menu = e.closest('#menuPanel'); if (bar && bar.style.display !== 'flex') document.getElementById('editHud').click(); if (menu && menu.style.display !== 'flex') document.getElementById('menuHud').click(); }, id);   // Ver. 1.64：建設・道・橋・柵・引越しは「つくる」の中、図鑑・交換掲示板は「メニュー」の中。押す前に入れ物を開く
 (async () => {
 const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])if(await pg.isVisible('#'+id)){await pg.click('#'+id);await pg.waitForTimeout(120);}};   // Ver. 1.46：なぞり設置は仮置き → 帯の確定ボタンで適用
   const b = await chromium.launch();
@@ -33,13 +34,13 @@ const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])
     return null;
   }, n);
 
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.63', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.64', '① タイトルは Ver. 1.41');
 
   // ===== ② 補間：5マスを一気に飛ばす =====
   const row = await freeRow(5);
   ok(!!row, '② 置ける空き地が横に5マスある', JSON.stringify(row));
   await pg.locator('#editHud').click(); await pg.waitForTimeout(150);
-  await pg.locator('#fenceHud').click(); await pg.waitForTimeout(250);
+  await UI164(pg,'fenceHud').then(()=>pg.locator('#fenceHud').click()); await pg.waitForTimeout(250);
   const g0 = await gold(); const w0 = await wood();
   let p = await scr(row[0][0], row[0][1]); await pg.mouse.move(p.x, p.y); await pg.mouse.down();
   p = await scr(row[4][0], row[4][1]); await pg.mouse.move(p.x, p.y); await pg.mouse.up(); await pg.waitForTimeout(300); await okPend(pg);
@@ -62,7 +63,7 @@ const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])
   ok(!!found, '③ 柵の隣に空き地が2マスある', JSON.stringify(found));
   const { A, B, C } = found;
   await pg.locator('#editHud').click(); await pg.waitForTimeout(150);
-  await pg.locator('#fenceHud').click(); await pg.waitForTimeout(250);
+  await UI164(pg,'fenceHud').then(()=>pg.locator('#fenceHud').click()); await pg.waitForTimeout(250);
   const g1 = await gold(); const w1 = await wood();
   p = await scr(A[0], A[1]); await pg.mouse.move(p.x, p.y); await pg.mouse.down();
   p = await scr(B[0], B[1]); await pg.mouse.move(p.x, p.y, { steps: 2 });
@@ -75,7 +76,7 @@ const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])
 
   // ===== ④ 柵の上を続けてなぞる＝片付け／タップ＝1枚片付け =====
   await pg.locator('#editHud').click(); await pg.waitForTimeout(150);
-  await pg.locator('#fenceHud').click(); await pg.waitForTimeout(250);
+  await UI164(pg,'fenceHud').then(()=>pg.locator('#fenceHud').click()); await pg.waitForTimeout(250);
   const g2 = await gold();
   p = await scr(row2[0][0], row2[0][1]); await pg.mouse.move(p.x, p.y); await pg.mouse.down();
   p = await scr(row2[1][0], row2[1][1]); await pg.mouse.move(p.x, p.y, { steps: 3 }); await pg.mouse.up(); await pg.waitForTimeout(300); await okPend(pg);
@@ -88,7 +89,7 @@ const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])
 
   // ===== ⑤ 道の補間 =====
   await pg.locator('#editHud').click(); await pg.waitForTimeout(150);
-  await pg.locator('#roadHud').click(); await pg.waitForTimeout(250);
+  await UI164(pg,'roadHud').then(()=>pg.locator('#roadHud').click()); await pg.waitForTimeout(250);
   await pg.evaluate(() => window.__clockseed.camSet(26 * 16, 11 * 16, 1.2)); await pg.waitForTimeout(250);   // 拡張42：seed地形で空き地の場所が変わるので、東の野原を画面に入れてから探す
   const roadFree = await pg.evaluate(() => {
     for (let y = 6; y <= 16; y++) {

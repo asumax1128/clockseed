@@ -8,6 +8,7 @@
 //  ⑥ JS エラー 0
 //  検品用の画像（コミットしない）：screenshots/250_icons_warehouse.png・251_icons_dex.png・252_bakery_smoke.png
 const { chromium } = require('playwright');
+const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(id); if (!e || e.offsetParent) return; const bar = e.closest('#editBar'), menu = e.closest('#menuPanel'); if (bar && bar.style.display !== 'flex') document.getElementById('editHud').click(); if (menu && menu.style.display !== 'flex') document.getElementById('menuHud').click(); }, id);   // Ver. 1.64：建設・道・橋・柵・引越しは「つくる」の中、図鑑・交換掲示板は「メニュー」の中。押す前に入れ物を開く
 const fs = require('fs');
 (async () => {
   const b = await chromium.launch();
@@ -46,7 +47,7 @@ const fs = require('fs');
   // ---------- ① 版・セーブ・ビーコン ----------
   const html = fs.readFileSync('/home/user/clockseed/index.html', 'utf8');
   const pg0 = await boot();
-  ok((await pg0.textContent('.tver')).trim() === 'Ver. 1.63', '① タイトルの版が Ver. 1.63', await pg0.textContent('.tver'));
+  ok((await pg0.textContent('.tver')).trim() === 'Ver. 1.64', '① タイトルの版が Ver. 1.64', await pg0.textContent('.tver'));
   ok((await pg0.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).saveVersion)) === 26, '① セーブは v26 のまま');
   ok(html.split("var GAME_ID='clockseed';").length - 1 === 1, '① 集計ビーコン（GAME_ID）がちょうど1回');
   console.log('参考 読み込み（スクリプト実行完了まで）', pg0.loadMs, 'ms');
@@ -120,7 +121,7 @@ const fs = require('fs');
   ok(await pg.locator('#ordersPanel').isVisible(), '⑤ 注文掲示板が開く');
   ok((await pg.$$eval('#orderList img', x => x.filter(i => i.complete && i.naturalWidth > 0).length)) > 0, '⑤ 注文にアイコンが出る');
   await pg.locator('#ordersClose').click(); await pg.waitForTimeout(200);
-  await pg.locator('#dexHud').click(); await pg.waitForTimeout(400);
+  await UI164(pg,'dexHud').then(()=>pg.locator('#dexHud').click()); await pg.waitForTimeout(400);
   ok(await pg.locator('#dexPanel').isVisible(), '⑤ 図鑑が開く');
   ok((await pg.$$eval('#dexPanel img', x => x.filter(i => i.complete && i.naturalWidth > 0).length)) > 0, '⑤ 図鑑にアイコンが出る');
   await pg.screenshot({ path: O + '251_icons_dex.png' });

@@ -4,6 +4,7 @@
 //  ③ 10連の2個目以降（pop）も空から落ちる分だけ時間がかかる（カードまで約1.05秒）
 //  ④ 「スキップ」ボタン：10連で表示され、押すと一気に結果一覧へ。単発では出ない
 const { chromium } = require('playwright');
+const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(id); if (!e || e.offsetParent) return; const bar = e.closest('#editBar'), menu = e.closest('#menuPanel'); if (bar && bar.style.display !== 'flex') document.getElementById('editHud').click(); if (menu && menu.style.display !== 'flex') document.getElementById('menuHud').click(); }, id);   // Ver. 1.64：建設・道・橋・柵・引越しは「つくる」の中、図鑑・交換掲示板は「メニュー」の中。押す前に入れ物を開く
 (async () => {
   const b = await chromium.launch();
   const url = 'file:///home/user/clockseed/index.html?debug=1&intro=0';
@@ -30,7 +31,7 @@ const { chromium } = require('playwright');
   };
 
   let [ctx, pg] = await boot();
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.63', '① タイトルは Ver. 1.44');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.64', '① タイトルは Ver. 1.44');
   await pg.evaluate(() => document.getElementById('gachaHud').click()); await pg.waitForTimeout(200);
 
   // ===== ② 集合は時間で進まない =====
@@ -92,7 +93,7 @@ const { chromium } = require('playwright');
     ok(await H(pg, 'devInstant'), '⑤ 即完成をONにできる');
     await pg.locator('#devClose').click(); await pg.waitForTimeout(200);
     // 建物：粉ひき所の建設がすぐ終わる
-    await pg.locator('#buildHud').click(); await pg.waitForTimeout(300);
+    await UI164(pg,'buildHud').then(()=>pg.locator('#buildHud').click()); await pg.waitForTimeout(300);
     await pg.evaluate(() => document.querySelector('#brow_mill button').click()); await pg.waitForTimeout(300);
     await pg.evaluate(() => { const H = window.__clockseed, home = H.reloc.home().mill; H.reloc.place(home.tx, home.ty); }); await pg.waitForTimeout(800);
     let sv = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));

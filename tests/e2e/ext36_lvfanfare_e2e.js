@@ -2,6 +2,7 @@
 //  ② 終われば「タップで閉じる」に戻って閉じられる ③ 作物・施設・レシピの行に詳しい説明が付く
 //  ④ 直近のレベルアップがセーブされ、図鑑の「見直す」から演出なしで読み返せる ⑤ チュートリアル中は今までどおりすぐ閉じられる
 const { chromium } = require('playwright');
+const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(id); if (!e || e.offsetParent) return; const bar = e.closest('#editBar'), menu = e.closest('#menuPanel'); if (bar && bar.style.display !== 'flex') document.getElementById('editHud').click(); if (menu && menu.style.display !== 'flex') document.getElementById('menuHud').click(); }, id);   // Ver. 1.64：建設・道・橋・柵・引越しは「つくる」の中、図鑑・交換掲示板は「メニュー」の中。押す前に入れ物を開く
 (async () => {
   const b = await chromium.launch();
   const URL = 'file:///home/user/clockseed/index.html?debug=1';
@@ -77,7 +78,7 @@ const { chromium } = require('playwright');
     await pg2.evaluate(n => { const s = JSON.parse(localStorage.getItem('clockseed.save')); s.lvNote = n; localStorage.setItem('clockseed.save', JSON.stringify(s)); }, note);
     await pg2.reload(); await pg2.waitForTimeout(700);
     await pg2.locator('#titleScreen').click({ position: { x: 30, y: 200 } }); await pg2.waitForTimeout(200);
-    await pg2.locator('#dexHud').click(); await pg2.locator('#dexLvReview').waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});   // 直し回：重いときに 300ms では間に合わないことがある
+    await UI164(pg2,'dexHud').then(()=>pg2.locator('#dexHud').click()); await pg2.locator('#dexLvReview').waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});   // 直し回：重いときに 300ms では間に合わないことがある
     ok(await pg2.locator('#dexLvReview').isVisible(), '④ 図鑑に「直近のレベルアップを見直す」ボタンが出る');
     await pg2.locator('#dexLvReview').click(); await pg2.waitForTimeout(300);
     const s9 = await H(pg2, 'stage9');

@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
     return [pg, rows];
   }
 
-  { const pg = await boot(null); ok(await pg.locator('.tver').innerText() === 'Ver. 1.63', '① タイトルは Ver. 1.41'); await pg.context().close(); }
+  { const pg = await boot(null); ok(await pg.locator('.tver').innerText() === 'Ver. 1.64', '① タイトルは Ver. 1.41'); await pg.context().close(); }
 
   let [pg, rows] = await levelUpTo(3);
   let sp = rows.find(r => r.ck === '特殊ドリル');
@@ -54,7 +54,7 @@ const { chromium } = require('playwright');
 
   [pg, rows] = await levelUpTo(16);
   let tr = rows.find(r => r.ck === '交換掲示板'), rd8 = rows.find(r => r.ck === '道');
-  ok(!!tr && tr.desc === '上の「交換掲示板」ボタンから開けます', '⑤ Lv16 交換掲示板に開き方の説明', JSON.stringify(tr));
+  ok(!!tr && tr.desc === '上の「メニュー」の「交換掲示板」から開けます', '⑤ Lv16 交換掲示板に開き方の説明', JSON.stringify(tr));
   ok(!!rd8 && rd8.name === '道路', '⑤ Lv16 道路の行', JSON.stringify(rd8));
   await pg.context().close();
 

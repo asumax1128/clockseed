@@ -49,7 +49,7 @@ const { chromium } = require('playwright');
     const pg = await boot('4');
     const ver = await pg.evaluate(() => (document.querySelector('.tver') || {}).textContent);
     const s = await save(pg);
-    ok(ver === 'Ver. 1.63' && s.saveVersion === 26, '① Ver. 1.46・セーブ v25', ver, s.saveVersion);
+    ok(ver === 'Ver. 1.64' && s.saveVersion === 26, '① Ver. 1.46・セーブ v25', ver, s.saveVersion);
     await pg.context().close();
   }
 
@@ -85,7 +85,7 @@ const { chromium } = require('playwright');
   {
     const pg = await boot(null, s => { s.tutorial.step = 7; s.tutorial.done = false; s.gold = 5000; s.townExp = 40; });
     let tut = await H(pg, 'tutorial');
-    ok(tut.step === 7 && tut.dom === '#buildHud', '③ 手順7の案内は建設ボタン', tut.text);
+    ok(tut.step === 7 && ['#editHud', '#buildHud'].includes(tut.dom), '③ 手順7の案内は建設ボタン', tut.text);
     ok(await R(pg, 'enterBuild', 'bakery') === false && !(await R(pg, 'mode')), '③ 案内していない施設（パン屋）は配置モードに入れない');
     await pg.evaluate(() => document.querySelector('#buildHud').click()); await pg.waitForTimeout(350);
     tut = await H(pg, 'tutorial');

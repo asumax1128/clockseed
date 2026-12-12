@@ -29,7 +29,10 @@ const wh=async()=>{await pg.locator('#warehouse').click();await pg.waitForTimeou
 const whRow=(rows,name)=>rows.find(r=>r.startsWith(name+' ')||r.startsWith(name+'変種'));
 const toastTxt=()=>pg.evaluate(()=>{const e=document.getElementById('toast');return e.style.display==='block'?e.textContent:'';});
 const openSkip=async()=>{const c=await pg.evaluate(()=>window.__clockseed.towerCenter());await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(150);await pg.locator('.dacts button',{hasText:'時短を使う'}).click();await pg.waitForTimeout(200);};
-const dexUse=async(id)=>{await UI164(pg,'dexHud').then(()=>pg.locator('#dexHud').click());await pg.waitForTimeout(150);await pg.locator('.dextabs button',{hasText:'消耗品'}).click();await pg.locator('.dexcard[data-id="'+id+'"] button').click();await pg.waitForTimeout(100);const t=await toastTxt();await pg.locator('#dexClose').click();return t;};
+// Ver. 1.64：図鑑は「メニュー」の中。閉じていたら開いて、図鑑のボタンが見えるまで待ってから押す（開かなければメニューのボタンを実際に押す）
+const openDexBtn=async()=>{log('   [menu] before dex: menu '+(await pg.isVisible('#menuPanel')?'open':'closed')+', dexHud '+(await pg.isVisible('#dexHud')?'visible':'hidden'));
+  await UI164(pg,'dexHud');if(!(await pg.locator('#dexHud').isVisible().catch(()=>false)))await pg.locator('#menuHud').click();await pg.locator('#dexHud').waitFor({state:'visible',timeout:10000});};
+const dexUse=async(id)=>{await openDexBtn();await pg.locator('#dexHud').click();await pg.waitForTimeout(150);await pg.locator('.dextabs button',{hasText:'消耗品'}).click();await pg.locator('.dexcard[data-id="'+id+'"] button').click();await pg.waitForTimeout(100);const t=await toastTxt();await pg.locator('#dexClose').click();return t;};
 
 // ===== 1. version 7 → 8 の移行 =====
 const v7={saveVersion:7,plots:[P('wheat',T-200000,120000),null,Object.assign(P('carrot',T-10000,240000),{skipMs:30000}),null,null,null,P('grape',T-1000,2700000)].concat(Array(17).fill(null)),

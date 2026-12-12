@@ -205,7 +205,19 @@ log('--- 時短：時計塔の歯車と針 ---');
   ok(s9.spinLog.length===1&&s9.spinLog[0].ms===600000&&s9.spin&&s9.spin.p>0&&s9.spin.p<1,'[時短 −10分] 時計塔の歯車と針のアニメーションが動く（'+s9.spin.dur+'秒・長針 '+s9.spin.turns+'周）');
   ok(cls,'[時短] スキップのパネルの小さな時計（歯車と針）も回る');
   ok(dMid>200,'[時短] 動いている最中は、時計塔の絵が変わる（歯車・光・早回しの針。違う画素 '+dMid+'個）');
-  ok(!s9b.spin&&dAfter<dMid*0.2,'[時短] 終わると、いまの時刻を指す元の絵に戻る（動いている最中は違う画素 '+dMid+'個 → 終わったあとは '+dAfter+'個）');
+  // Ver. 1.63：物差しの修正。効果前と効果後のスクリーンショットを、時計塔の絵の不透明な画素（縁を1ドット削る）だけで比べる。
+  //  切り抜きには塔の後ろを歩く住人（屋根の上・鐘楼の開口からのぞく）や掲示板の砂時計も入り、それが実行ごとの差（545〜1202画素）の元だったため
+  const towerDiff=async(A,B)=>pg.evaluate(async([a,b,clip])=>{const H=window.__clockseed,load=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u;});
+    const [x,y]=await Promise.all([load('data:image/png;base64,'+a),load('data:image/png;base64,'+b)]);const cv=document.createElement('canvas');cv.width=x.width;cv.height=x.height;const c=cv.getContext('2d');
+    c.drawImage(x,0,0);const d1=c.getImageData(0,0,cv.width,cv.height).data;c.clearRect(0,0,cv.width,cv.height);c.drawImage(y,0,0);const d2=c.getImageData(0,0,cv.width,cv.height).data;
+    const S=H.world160.spr('tower'),hi=S.hi,hd=hi.getContext('2d').getImageData(0,0,hi.width,hi.height).data;
+    const o=H.worldToScreen(0,0),k=H.worldToScreen(1,0).x-o.x,tc=H.towerCenter(),left=tc.x-(S.width>>1)*k,top=tc.y+30*k-S.height*k,q=S.hw/hi.width,E=Math.round(1/q);
+    const A=(u,v)=>u>=0&&v>=0&&u<hi.width&&v<hi.height&&hd[(v*hi.width+u)*4+3]>0;
+    let n=0,m=0;for(let j=0;j<cv.height;j++)for(let i=0;i<cv.width;i++){const u=Math.floor((clip.x+i+.5-left-S.hx*k)/(q*k)),v=Math.floor((clip.y+j+.5-top-S.hy*k)/(q*k));
+      if(!(A(u,v)&&A(u-E,v-E)&&A(u+E,v-E)&&A(u-E,v+E)&&A(u+E,v+E)))continue;m++;const p=(j*cv.width+i)*4;if(Math.abs(d1[p]-d2[p])+Math.abs(d1[p+1]-d2[p+1])+Math.abs(d1[p+2]-d2[p+2])>30)n++;}
+    return {n,m};},[A.toString('base64'),B.toString('base64'),clip]);
+  const tMid=await towerDiff(before,mid),tAfter=await towerDiff(before,after),TOL=Math.max(5,Math.round(tAfter.m*0.01));   // 許容値：塔の画素の1%（実測は効果後 0画素・効果中 約490画素／993画素）
+  ok(!s9b.spin&&tAfter.m>500&&tMid.n>100&&tAfter.n<=TOL,'[時短] 終わると、いまの時刻を指す元の絵に戻る（塔の絵 '+tAfter.m+'画素のうち、動いている最中は違う画素 '+tMid.n+'個 → 終わったあとは '+tAfter.n+'個・許容 '+TOL+'個）');
   // 1回の時短で長針が回る周の数（−1分＝1周 … 最大4周）
   const g=await st(pg);ok(g.drill.stock===3600-600,'[時短] ストックの消費は従来どおり（'+(3600-g.drill.stock)+'秒）');
   await pg.context().close();
@@ -230,8 +242,13 @@ log('--- チュートリアル：タイトル画面から通し ---');
     await pg.waitForTimeout(250);await gfxSkip();}
   async function answer5(){for(let k=0;k<5;k++){const i=await H(pg,'drillAnswerIndex');await pg.locator('.choice').nth(i).click();await pg.waitForTimeout(1000);await pg.waitForFunction(()=>document.querySelector('.dres')||document.querySelector('.choice:not([disabled])'),null,{timeout:5000});}}
   const close=async id=>{await closeCeleb();if(await pg.isVisible('#'+id)){const c=await pg.$('#'+id+' .panelhd button');if(c)await c.click();await pg.waitForTimeout(150);}};
-  async function skipAll(){await story();const c=await H(pg,'towerCenter');await closeOver(null);   // Ver. 1.59：おねがいの会話（タップ送り）が出ていたら先に送る
-    await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(200);await pg.locator('#drillSkipBtn').click();await pg.waitForTimeout(150);
+  // Ver. 1.63：手順6は、タップ送りの会話（おねがい 6/9）が story() の後から出て時計塔へのタップを覆うことがある（1.62 からのテスト側のタイミング競合）。
+  //  手順6だけ、タップの前に会話が出ていないか少し待って確かめ、出ていたら送って閉じる。タップが会話に取られたときも、送ってからタップし直す
+  async function settleTalk(){let quiet=0;for(let k=0;k<20&&quiet<4;k++){await pg.waitForTimeout(250);if(await pg.isVisible('#guidePanel')){await story();quiet=0;}else quiet++;}}
+  async function skipAll(){await story();const s6=(await tut()).step===6;if(s6)await settleTalk();const c=await H(pg,'towerCenter');await closeOver(null);   // Ver. 1.59：おねがいの会話（タップ送り）が出ていたら先に送る
+    await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(200);
+    if(s6)for(let k=0;k<3&&!(await pg.isVisible('#drillSkipBtn'))&&(await pg.isVisible('#guidePanel'));k++){await story();await settleTalk();const c2=await H(pg,'towerCenter');await pg.mouse.click(c2.x,c2.y);await pg.waitForTimeout(200);}
+    await pg.locator('#drillSkipBtn').click();await pg.waitForTimeout(150);
     for(const row of await pg.locator('#skipList .srow').all()){const bm=row.locator('button',{hasText:'最大まで'});if(await bm.isEnabled().catch(()=>false)){await bm.click();await pg.waitForTimeout(120);}}
     await closeOver(null);}
   async function until(step,max=24){for(let k=0;k<max;k++){const t=await tut();if(t.done||t.step>=step)return;

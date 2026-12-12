@@ -196,10 +196,10 @@
   .mrow .short{color:#b8503c}
   .mact{margin-top:10px;display:flex;justify-content:center}
   #subHud{display:flex;gap:0 6px;align-items:center;flex-wrap:wrap}
-  #drillHud,#dexHud,#gachaHud{display:flex;align-items:center;gap:12px;padding:3px 12px;font-weight:bold;font-size:15px;
+  #drillHud,#dexHud,#menuHud,#gachaHud{display:flex;align-items:center;gap:12px;padding:3px 12px;font-weight:bold;font-size:15px;
     cursor:pointer;border:0;font-family:inherit;color:inherit;touch-action:manipulation}
-  #drillHud span,#dexHud span,#gachaHud span{display:flex;align-items:center;gap:4px}
-  #drillHud img,#dexHud img,#gachaHud img{width:20px;height:20px}
+  #drillHud span,#dexHud span,#menuHud span,#gachaHud span{display:flex;align-items:center;gap:4px}
+  #drillHud img,#dexHud img,#menuHud img,#gachaHud img{width:20px;height:20px}
   #drillHud.pulse{animation:hudpulse .6s ease-out}
   @keyframes hudpulse{40%{background:#fff0b8;transform:scale(1.06)}}
   .dbox{width:min(700px,95vw)}
@@ -526,11 +526,12 @@
     #warehouse>*{flex-shrink:0}#warehouse .ttl{font-size:12px}#warehouse .stock img,.stock img{width:20px;height:20px}
     #drillHud{order:5;flex:1 0 auto;min-height:40px;gap:6px;padding:2px 8px;font-size:12px;justify-content:center}
     #dexHud{order:6;flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:13px}
+    #menuHud{order:6;flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:13px}
     #gachaHud{order:7;flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:13px}
     #tradeHud{order:8;flex:0 1 auto;min-width:0;min-height:40px;padding:2px 8px;font-size:12px;white-space:normal;line-height:1.15;text-align:center}#tradeHud.locked{font-size:10px}
     #roadHud,#moveHud,#fenceHud,#bridgeHud,#editHud,#buildHud,#questHud,#towerHud{flex:0 0 auto;min-height:40px;padding:2px 8px;font-size:12px}
     #tradeHud .tlk{display:block;font-size:9px;opacity:.85}
-    #drillHud img,#dexHud img,#gachaHud img{width:16px;height:16px}#drillHud span,#dexHud span,#gachaHud span{gap:2px}
+    #drillHud img,#dexHud img,#menuHud img,#gachaHud img{width:16px;height:16px}#drillHud span,#dexHud span,#menuHud span,#gachaHud span{gap:2px}
     #logLine{order:8;flex:1 1 100%;max-width:none;min-width:0;min-height:40px;font-size:13px;padding:2px 10px}
     #visitBar{order:0;flex:1 1 100%;align-self:auto;flex-wrap:wrap;gap:6px 10px;padding:6px 10px;font-size:14px}#visitBar .tool{min-height:40px}
     #moveBar{order:30;flex:1 1 100%}#editBar{order:29;flex:1 1 100%}
@@ -578,7 +579,7 @@
   @media (max-height:520px) and (min-width:601px){
     #topBrk{display:block;order:5;flex:1 1 100%;height:0}
     #town{order:1}#gold{order:2}#warehouse{order:3;flex:1 1 0}#sndBtns{order:4}
-    #drillHud{order:6;flex:0 0 auto}#dexHud{order:7}#gachaHud{order:8}#tradeHud{order:9}#editHud{order:9}#buildHud{order:9}#questHud{order:9}#towerHud{order:9}#logLine{order:10;flex:1 1 0}
+    #drillHud{order:6;flex:0 0 auto}#dexHud{order:7}#menuHud{order:7}#gachaHud{order:8}#tradeHud{order:9}#editHud{order:9}#buildHud{order:9}#questHud{order:9}#towerHud{order:9}#logLine{order:10;flex:1 1 0}
     #palette .tool small{display:none}#palette .tool{min-height:42px;padding:2px 10px 2px 6px}
     #tutBar{padding:3px 8px 3px 10px;font-size:13px}
     #zoomBtns{flex-direction:row}
@@ -607,6 +608,19 @@
   /* Ver. 1.52：スマホ縦は交換掲示板を出来事の行に固定する。ドリルの数字の桁や「町Lv16で解放」の表示で、交換掲示板がドリルの行に入ったり出たりして上の帯の高さ（＝町の帯の位置）が変わらないように */
   @media (max-width:600px) and (min-height:521px){#topBrk2{display:block;order:8;flex:1 1 100%;height:0}#logLine{flex:1 1 0}}
 
+  /* ===== Ver. 1.64：UI再編。「つくる」のサブバーは下の帯、図鑑・交換掲示板・出来事の履歴は「メニュー」の中、時計塔は「塔 k/5」のチップ ===== */
+  #botBand>#editBar{flex-wrap:wrap;justify-content:center;gap:6px 8px;margin:4px 6px 2px;max-width:calc(100vw - 12px)}
+  #editBar>button{min-height:44px;padding:6px 14px;font-size:14px;font-weight:bold}
+  #editHud[aria-pressed="true"]{background:#ffd98a;box-shadow:inset 0 0 0 2px #a8541a}
+  #towerHudImg{display:none}#towerHud .twl{font-weight:bold}
+  #menuList{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  #menuList>button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:6px 14px;font-size:15px;font-weight:bold;width:100%;border:0;font-family:inherit;color:inherit;cursor:pointer}
+  #menuList>button,#menuList>#tradeHud{order:0;flex:none;margin:0}#menuList #dexHud .dxl{display:inline}#botBand>#editBar{order:0}
+  #menuList>button span{display:flex;align-items:center;gap:4px}#menuList #dexHud img{width:20px;height:20px}
+  #menuList #tradeHud.locked{opacity:.6;font-size:13px}
+  .menubox{width:min(360px,calc(100vw - 24px))}
+  #logLine.goal{background:#eef7dc}
+  @media (max-width:600px),(max-height:520px){#editBar>.rbt{display:none}#editBar>button{flex:1 1 auto;padding:4px 8px;font-size:13px}#editHud,#questHud,#towerHud{order:7}}
   /* ===== 段階8d：スマホは縦画面。スマホ（8c と同じ条件）を横向きにしたら、ゲームの上に案内を出して操作できなくする ===== */
   #rotateNotice{display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;background:#241509f4;color:#fff6e0;touch-action:none;user-select:none;-webkit-user-select:none;padding:12px}
   .rn-box{display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,36px);max-width:100%}
@@ -754,30 +768,26 @@
       <span><img class="px" data-icon="ic_shard" alt="カケラ"><span id="dhShards">0</span></span>
       <span><img class="px" data-icon="ic_ticket" alt="チケット"><span id="dhTickets">0</span></span>
     </button>
-    <button id="dexHud" class="pix" title="図鑑（変種の種・町の飾り・お手伝い・消耗品）">
-      <span><img class="px" data-icon="ic_book" alt="図鑑"><span class="dxl">図鑑</span> <span id="dexHudNum">0/50</span></span>
-    </button>
+    <button id="menuHud" class="pix" aria-haspopup="dialog" title="メニュー（図鑑・交換掲示板・出来事の履歴）"><span><img class="px" data-icon="ic_book" alt=""><span class="dxl">メニュー</span></span></button>
     <button id="gachaHud" class="pix" title="ガチャ（カケラで引く）">
       <span><img class="px" data-icon="ic_shard" alt="ガチャ"><span class="dxl">ガチャ</span></span>
     </button>
     <button id="devHud" class="pix" style="display:none" title="テストモード（実機テスト用）"><span>テスト</span></button>
-    <span id="topBrk2" aria-hidden="true"></span><button id="tradeHud" class="pix" title="交換掲示板（町のコード・変種のギフト）"><span id="tradeHudText">交換掲示板</span></button>
-    <button id="editHud" class="pix" aria-pressed="false" title="町の編集（道づくり・柵・引越し）"><span>編集</span></button>
-    <button id="buildHud" class="pix" title="施設の建設（建てられる施設の一覧から場所を選んで建てる）"><span>建設</span></button>
+    <span id="topBrk2" aria-hidden="true"></span>    <button id="editHud" class="pix" aria-pressed="false" aria-controls="editBar" title="つくる（建設・道・橋・柵・引越し）"><span>つくる</span></button>
     <button id="questHud" class="pix" style="display:none" title="おねがい帳（住人から引き受けた話）"><span>おねがい帳 <span id="questHudNum">0/3</span></span></button>
-    <button id="towerHud" class="pix" style="display:none" title="時計塔の復活（修復の進み具合）"><span><img id="towerHudImg" alt=""><span id="towerHudNum">0/5</span></span><b id="towerHudBadge" style="display:none">！</b></button>
-    <button id="logLine" class="pix" title="最近の出来事（タップで履歴）"><span class="lgi">▸</span><span id="logText">出来事がここに流れます</span></button>
+    <button id="towerHud" class="pix" style="display:none" title="時計塔の復活（修復の進み具合）"><span><img id="towerHudImg" alt=""><span class="twl">塔</span> <span id="towerHudNum">0/5</span></span><b id="towerHudBadge" style="display:none">！</b></button>
+    <button id="logLine" class="pix" title="つぎの目標・最近の出来事（タップで塔の進み具合）"><span class="lgi">▸</span><span id="logText">出来事がここに流れます</span></button>
     <span id="sndBtns"><button id="bgmBtn" class="pix sndbtn" aria-pressed="true" title="BGM（音楽）のオン・オフ">♪ BGM</button><button id="seBtn" class="pix sndbtn" aria-pressed="true" title="効果音のオン・オフ">♬ <span class="sfull">効果音</span><span class="sshort">SE</span></button></span>
   </div>
 <div id="buffLine" class="pix" style="display:none"></div>
 <span id="topBrk" aria-hidden="true"></span>
 <div id="visitBar" class="pix" style="display:none"><span id="visitText"></span><button class="tool pix act" id="visitEnd">見学を終わる</button></div>
-<div id="editBar" class="pix" style="display:none"><span class="rbt"><b>町の編集</b></span><button id="roadHud" class="pix" aria-pressed="false" title="道づくり（草地に道を敷く・1マス10G）"><span id="roadHudText">道づくり</span></button><button id="fenceHud" class="pix" aria-pressed="false" title="柵モード（なぞって一気に置く・片付ける）"><span id="fenceHudText">柵</span></button><button id="bridgeHud" class="pix" aria-pressed="false" title="橋づくり（川のマスに橋を架ける）"><span id="bridgeHudText">橋</span></button><button id="moveHud" class="pix" aria-pressed="false" title="引越し（施設・家・木・飾り・畑を別の空き地へ動かす）"><span id="moveHudText">引越し</span></button></div>
 <div id="moveBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b id="moveBarTitle">引越しモード中</b><small id="moveBarTip"></small></span><span id="moveBarGold" class="rbg"></span><button id="moveFence" class="tool pix" style="display:none">柵を買う（10G）</button><button id="moveStow" class="tool pix" style="display:none">しまう（無料）</button><button id="movePlotOk" class="tool pix act" style="display:none">ここに作る</button><button id="moveCancel" class="tool pix" style="display:none">やめる</button><button id="moveExit" class="tool pix act">引越しを終わる</button></div>
 </div>
 <canvas id="world" aria-label="みんなのときまきタウンの町（畑と時計塔）"></canvas>
 <div id="zoomBtns"><button id="zoomIn" class="pix" aria-label="拡大">＋</button><button id="zoomOut" class="pix" aria-label="縮小">−</button></div>
 <div id="botBand" class="band">
+<div id="editBar" class="pix" role="toolbar" aria-label="つくる" style="display:none"><span class="rbt"><b>つくる</b></span><button id="buildHud" class="pix" title="施設の建設（建てられる施設の一覧から場所を選んで建てる）"><span>建設</span></button><button id="roadHud" class="pix" aria-pressed="false" title="道づくり（草地に道を敷く・1マス10G）"><span id="roadHudText">道づくり</span></button><button id="bridgeHud" class="pix" aria-pressed="false" title="橋づくり（川のマスに橋を架ける）"><span id="bridgeHudText">橋</span></button><button id="fenceHud" class="pix" aria-pressed="false" title="柵モード（なぞって一気に置く・片付ける）"><span id="fenceHudText">柵</span></button><button id="moveHud" class="pix" aria-pressed="false" title="引越し（施設・家・木・飾り・畑を別の空き地へ動かす）"><span id="moveHudText">引越し</span></button></div>
 <div id="tutBar" class="pix" style="display:none"><img id="tutFace" alt="" style="display:none"><span id="tutStep"></span><span id="tutText"></span><button id="tutSkip">スキップ</button></div>
   <div id="palette"></div>
 </div>
@@ -790,6 +800,10 @@
   <div id="popupVarWrap" style="display:none"><div class="vlabel">変種（ガチャで解放した種）</div><div class="row" id="popupVar"></div></div>
   <div id="popupMoveWrap" class="pmove"><small>この畑は場所を動かせます（空の畑だけ・<span id="popupMoveCost">10</span>G）</small><button id="popupMove" class="tool pix">この畑を動かす</button></div>
   <button class="cancel" id="popupCancel">やめる</button>
+</div></div>
+<div id="menuPanel" class="overlay"><div class="box pix menubox">
+  <div class="panelhd"><b>メニュー</b><button id="menuClose" aria-label="閉じる">×</button></div>
+  <div id="menuList"><button id="dexHud" class="pix" title="図鑑（変種の種・町の飾り・お手伝い・消耗品）"><span><img class="px" data-icon="ic_book" alt="図鑑"><span class="dxl">図鑑</span> <span id="dexHudNum">0/50</span></span></button><button id="tradeHud" class="pix" title="交換掲示板（町のコード・変種のギフト）"><span id="tradeHudText">交換掲示板</span></button><button id="logHistBtn" class="pix" title="最近の出来事の履歴"><span>出来事の履歴</span></button></div>
 </div></div>
 <div id="tradePanel" class="overlay"><div class="box pix tradebox">
   <div class="panelhd"><b>交換掲示板</b><button id="tradeClose" aria-label="閉じる">×</button></div>
@@ -936,7 +950,7 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.63</div>
+  <div class="tver">Ver. 1.64</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button><button id="titleOpening" class="pix sndbtn" style="display:none">▶ オープニング</button><button id="titleCeremony" class="pix sndbtn" style="display:none">▶ 式典をもう一度見る</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -4865,12 +4879,13 @@
   // 記録：作物の完成・加工の完成・建設／進化の完成・納品できる注文が出た・町のレベルアップ。ログ自体はセーブしない。
   // 起動時：前回最後に開いていた時刻（state.seenAt）より後に終わっていた作物・加工・建設・進化を「留守中」としてまとめて出す
   const LOG_MAX = 30, LOG = [];
+  const GOAL_EV_MS = 4000; let goalEvUntil = 0, goalMode = 'event';   // Ver. 1.64：出来事は4秒だけ見せて、つぎの目標に戻す
   const hhmm = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   function logEvent(text, at, away) {
     LOG.push({ text, at: at || now(), away: !!away });
     while (LOG.length > LOG_MAX) LOG.shift();
     const el = $('logText'); el.textContent = text; el.classList.remove('flow'); void el.offsetWidth; el.classList.add('flow');
-    $('logLine').classList.toggle('away', !!away);
+    $('logLine').classList.toggle('away', !!away); $('logLine').classList.remove('goal'); goalMode = 'event'; goalEvUntil = performance.now() + GOAL_EV_MS;
     if ($('logPanel').style.display === 'flex') renderLog();
   }
   function renderLog() {
@@ -4878,7 +4893,9 @@
       (e.away ? '<span class="lw">留守中</span>' : '') + '<span class="lx">' + e.text + '</span></div>').join('') : '<div class="hint">まだ出来事はありません</div>';
     $('logCount').textContent = LOG.length + ' / ' + LOG_MAX + '件';
   }
-  $('logLine').onclick = () => { renderLog(); $('logPanel').style.display = 'flex'; };
+  function openLogHist() { renderLog(); $('logPanel').style.display = 'flex'; }
+  $('logLine').onclick = () => { if (typeof goalTowerOk === 'function' && goalTowerOk()) $('towerHud').click(); else openLogHist(); };   // Ver. 1.64：行のタップは塔の進み具合。履歴は「メニュー」→「出来事の履歴」
+  $('logHistBtn').onclick = openLogHist;
   $('logClose').onclick = () => { $('logPanel').style.display = 'none'; };
   $('logPanel').addEventListener('pointerdown', e => { if (e.target === $('logPanel')) $('logPanel').style.display = 'none'; });
   // いま「できている」もの（キー：開始時刻つきで一意）
@@ -23733,6 +23750,7 @@
     drawFacChips(t);
     drawMoveTags();
     drawDistrictTag();
+    goalTick(performance.now());
     { const on = questOn() && state.quests.order.some(rid => QUEST_DATA[rid]), qh = $('questHud');   // Ver. 1.49：おねがい帳（話のある住人が町にいるときだけ）
       const th = $('towerHud');
       if (on !== (qh.style.display !== 'none')) { qh.style.display = on ? '' : 'none'; th.style.display = on ? '' : 'none'; $('subHud').classList.toggle('qOn', on); }
@@ -23740,7 +23758,7 @@
         const tt = towerStage() + '/' + TOWER_STAGES.length; if ($('towerHudNum').textContent !== tt) $('towerHudNum').textContent = tt;   // Ver. 1.51：時計塔のボタン（段階と「！」）
         const cr = ceremonyReady(), bd = towerCanRepair() || cr; if (bd !== ($('towerHudBadge').style.display !== 'none')) $('towerHudBadge').style.display = bd ? '' : 'none'; th.classList.toggle('cer', cr);   // Ver. 1.56：式典を開けるときも「！」・ボタンが光る
         const qw = qh.offsetWidth + 14 + th.offsetWidth + 6 + 'px'; if (questHudW !== qw) { questHudW = qw; $('subHud').style.setProperty('--qw', qw); } } }   // Ver. 1.51：時計塔のボタンの幅＋すき間も出来事欄から差し引く（「！」は絵の上に重ねるので幅は変わらない）   // 帯の折り返しを Ver. 1.48 と同じにする（ボタンの幅＋すき間を出来事欄から差し引く）
-    { const off = !!visit || tutActive(); if (off !== roadBtnOff) { roadBtnOff = off; $('roadHud').disabled = off; } if (off && roadMode) setRoadMode(false); if (off !== moveBtnOff) { moveBtnOff = off; $('moveHud').disabled = off; } if ((!!visit || (tutActive() && !plotBuildTut)) && moveMode) setMoveMode(false); if (off !== fenceBtnOff) { fenceBtnOff = off; $('fenceHud').disabled = off; } if (off && fenceMode) setFenceMode(false); if (off !== bridgeBtnOff) { bridgeBtnOff = off; $('bridgeHud').disabled = off; } if (off && bridgeMode) setBridgeMode(false); if ((!!visit || tutActive()) && plantMode) setPlantMode(null); if (off !== editBtnOff) { editBtnOff = off; $('editHud').disabled = off; } if (off && editBarOpen) setEditBar(false); const offB = !!visit || (tutActive() && !tutPlotBuildGuide()); if (offB !== buildBtnOff) { buildBtnOff = offB; $('buildHud').disabled = offB; } if (offB && $('buildPanel').style.display === 'flex') $('buildPanel').style.display = 'none'; }   // 拡張41：チュートリアルの畑づくり案内の間は、建設ボタンとパネルを開ける   // 見学中・チュートリアル中は道づくり・引越し・柵モードできない
+    { const off = !!visit || tutActive(); if (off !== roadBtnOff) { roadBtnOff = off; $('roadHud').disabled = off; } if (off && roadMode) setRoadMode(false); if (off !== moveBtnOff) { moveBtnOff = off; $('moveHud').disabled = off; } if ((!!visit || (tutActive() && !plotBuildTut)) && moveMode) setMoveMode(false); if (off !== fenceBtnOff) { fenceBtnOff = off; $('fenceHud').disabled = off; } if (off && fenceMode) setFenceMode(false); if (off !== bridgeBtnOff) { bridgeBtnOff = off; $('bridgeHud').disabled = off; } if (off && bridgeMode) setBridgeMode(false); if ((!!visit || tutActive()) && plantMode) setPlantMode(null); const offB = !!visit || (tutActive() && !tutPlotBuildGuide()); if (offB !== editBtnOff) { editBtnOff = offB; $('editHud').disabled = offB; } if (offB && editBarOpen) setEditBar(false); if (offB !== buildBtnOff) { buildBtnOff = offB; $('buildHud').disabled = offB; } if (offB && $('buildPanel').style.display === 'flex') $('buildPanel').style.display = 'none'; }   // 拡張41：チュートリアルの畑づくり案内の間は、建設ボタンとパネルを開ける   // 見学中・チュートリアル中は道づくり・引越し・柵モードできない
 
     watchEvents(t);                                    // 出来事のログ（お手伝いの自動受け取りより先に見る）
     if (!visit) helperTick(t);                         // 見学中はお手伝い（自動の受け取り・通知）も止める
@@ -24589,6 +24607,11 @@
   function openTrade() { if (!tradeUnlocked() || visit) return; renderTrade(); $('tradePanel').style.display = 'flex'; }
   $('tradeHud').onclick = openTrade;
   $('tradeClose').onclick = () => { $('tradePanel').style.display = 'none'; };
+  // Ver. 1.64：メニュー（図鑑・交換掲示板・出来事の履歴）。ボタンの id と動きはそのまま、置き場所だけここへ
+  $('menuHud').onclick = () => { $('menuPanel').style.display = 'flex'; };
+  $('menuClose').onclick = () => { $('menuPanel').style.display = 'none'; };
+  $('menuList').addEventListener('click', e => { if (e.target.closest('button')) $('menuPanel').style.display = 'none'; }, true);
+  $('menuPanel').addEventListener('pointerdown', e => { if (e.target === $('menuPanel')) $('menuPanel').style.display = 'none'; });
 
   // ---------- 見学モード：既存の町の描画をそのまま使い、コードの町（仮の state）を表示する ----------
   function visitState(d) {
@@ -24601,7 +24624,7 @@
     return v;
   }
   function enterVisit(d) {
-    for (const id of ['tradePanel', 'popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'decorStorePanel', 'matShopPanel', 'buildPanel', 'questPanel', 'qlogPanel', 'towerPanel']) $(id).style.display = 'none';
+    for (const id of ['tradePanel', 'menuPanel', 'popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'decorStorePanel', 'matShopPanel', 'buildPanel', 'questPanel', 'qlogPanel', 'towerPanel']) $(id).style.display = 'none';
     setRoadMode(false); setMoveMode(false);
     ds = null; selected = null; selectedV = null; mode = null;
     visit = { real: state, data: d, cam: Object.assign({}, cam) };
@@ -24645,12 +24668,13 @@
     if (firstUnbuiltPlot() >= 0) {
       if ($('buildPanel').style.display === 'flex') return { text: '「畑」の「場所を選ぶ」を押そう', dom: '#buildPlotBtn', buildPlot: true };
       if (state.gold < PLOT_BUILD_COST) return { text: '畑を作るには' + PLOT_BUILD_COST + 'Gいる。注文を納品してお金をためよう', buildPlot: true };
-      return { text: '畑がいっぱい！「建設」から畑を作ろう', dom: '#buildHud', buildPlot: true };
+      return { text: '畑がいっぱい！「つくる」の「建設」から畑を作ろう', dom: buildDom(), buildPlot: true };
     }
     return { text: '畑がいっぱい。どれか収穫できるまで待とう' };
   };
   // ドリルの案内：時計塔 → 5問セットを始める
   const drillGuide = text => (ds && ds.i < ds.set.length ? { text: '5問に答えよう（' + (ds.i + 1) + '/5）' } : panelOpen('drillPanel') ? { text, dom: isCompact() ? '.lvbtn[data-lv="A"]' : '#drillStartBtn' } : { text, world: towerPt() });
+  const buildDom = () => $('editBar').style.display === 'flex' ? '#buildHud' : '#editHud';   // Ver. 1.64：建設は「つくる」の中。閉じていればまず「つくる」を光らせる
   function tutGuide() {
     const T = state.tutorial, st = state.storage, mill = state.buildings.mill;
     switch (T.step) {
@@ -24706,7 +24730,7 @@
   // 製粉所を建てる案内（チュートリアルの手順7と、Lv2の建設のおねがいで共通）。Ver. 1.45：場所を選んで建てる
   function millGuide() {
     return moveMode && moveSel && moveSel.build && moveSel.id === 'mill' ? { text: '製粉所を建てる場所のマスをタップしよう（好きな草地に建てられます）', buildFac: true, fac: 'mill' }
-      : panelOpen('buildPanel') ? { text: '製粉所の「場所を選ぶ」を押して、建てる場所を決めよう', dom: '#brow_mill', buildFac: true, fac: 'mill' } : { text: '町Lv2で製粉所が建てられる！ 上の「建設」から場所を選んで建てよう', dom: '#buildHud', buildFac: true, fac: 'mill' };
+      : panelOpen('buildPanel') ? { text: '製粉所の「場所を選ぶ」を押して、建てる場所を決めよう', dom: '#brow_mill', buildFac: true, fac: 'mill' } : { text: '町Lv2で製粉所が建てられる！ 下の「つくる」→「建設」から場所を選んで建てよう', dom: buildDom(), buildFac: true, fac: 'mill' };
   }
 
   // ---------- Ver. 1.53：案内役（ハルの孫）のおねがい ----------
@@ -24720,12 +24744,12 @@
     4: { type: 'deliver', title: '小麦をとどけて', offer: ['実った小麦をタップして収穫しよう。それから注文掲示板で、小麦の注文に納品してね', '町に残ってる人たちが、待ってるんだ'], done: ['とどいた！ お礼のお金ももらえたね', 'つぎは にんじん も植えておこう'] },
     5: { type: 'show', title: 'ガチャを引いて', offer: ['ガチャが開いたよ！ チュートリアルチケットを3枚もらったから、上の「ガチャ」で引いてみて'], done: ['なにが出たかな？ 種や肥料は、町づくりの助けになるよ'] },
     6: { type: 'deliver', title: 'にんじんで町Lv2', offer: ['にんじんを育てて、注文に納品しよう。そうしたら町Lv2になるはず！'], done: ['町Lv2になった！ 町が、ちょっとだけにぎやかになったね'] },
-    7: { type: 'stat', title: '製粉所を建てて', offer: ['町Lv2で製粉所が建てられる！ じいちゃんは「粉ひき小屋」って呼んでた', '上の「建設」をひらいて、製粉所の「場所を選ぶ」→ 建てる場所をタップしてね'], done: ['工事がはじまった！ 町に、新しい建物がふえるんだ'] },
+    7: { type: 'stat', title: '製粉所を建てて', offer: ['町Lv2で製粉所が建てられる！ じいちゃんは「粉ひき小屋」って呼んでた', '下の「つくる」→「建設」をひらいて、製粉所の「場所を選ぶ」→ 建てる場所をタップしてね'], done: ['工事がはじまった！ 町に、新しい建物がふえるんだ'] },
     8: { type: 'stat', title: 'もう1セットのドリル', offer: ['工事を早めるのにも時短が役に立つよ。もう1セット、ドリル5問に挑戦しよう！'], done: ['また歯車が回った！ 塔が、すこしずつ目をさましてる'] },
     9: { type: 'deliver', title: '小麦粉づくり', offer: ['製粉所ができたら、小麦から小麦粉を作ってみよう。小麦が足りなければ、また植えてね'], done: ['小麦粉ができた！ これでパンが焼ける……じいちゃん、よろこぶだろうな', 'あとは町長さんの思うように、町を育てていこう。ぼく、ずっとそばにいるからね'] },
   };
   const GUIDE_MILL = { type: 'stat', title: '製粉所を建てて',
-    offer: ['町長さん、ちょっといい？ この町には、まだ加工の建物がひとつもないんだ', '町Lv2なら製粉所が建てられる。じいちゃんは「粉ひき小屋」って呼んでた。小麦を粉にできれば、町の人もパンが焼けるよ', '建てる手順は、ぼくが教えるね。上の「建設」→ 製粉所の「場所を選ぶ」→ 建てる場所をタップ、だよ'],
+    offer: ['町長さん、ちょっといい？ この町には、まだ加工の建物がひとつもないんだ', '町Lv2なら製粉所が建てられる。じいちゃんは「粉ひき小屋」って呼んでた。小麦を粉にできれば、町の人もパンが焼けるよ', '建てる手順は、ぼくが教えるね。下の「つくる」→「建設」→ 製粉所の「場所を選ぶ」→ 建てる場所をタップ、だよ'],
     done: ['工事がはじまった！ 小麦粉ができたら、パン屋もきっと戻ってくるね'] };
   const guideLog = [];
   const guideQ = []; let guideCur = null;
@@ -25567,7 +25591,7 @@
   }
   $('skipClose').onclick = () => { $('skipPanel').style.display = 'none'; };
 
-  for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'buildPanel']) {
+  for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'menuPanel', 'buildPanel']) {
     const el = $(id);
     el.addEventListener('pointerdown', e => { if (e.target === el) { el.style.display = 'none'; if (id === 'popup') popupPlot = -1; if (id === 'drillPanel') { ds = null; returnToSkip(); } } });
   }
@@ -25601,11 +25625,11 @@
     const plots = plotsForLevel(lv) - plotsForLevel(lv - 1);
     if (plots) add('畑', 'plots', '上限 +' + plots + '区画（全部で' + plotsForLevel(lv) + '区画まで作れます）', 'ic_sprout', lv === 2 ? '畑は「建設」メニューから作ります。空いている草地なら、どこにでも作れます' : null);   // 拡張28／拡張41：Lv2で自由配置を案内
     Object.keys(SP_UNLOCK).filter(k => SP_UNLOCK[k] === lv).forEach(k => add('特殊ドリル', k, k === 'FXF' ? 'FACTOR×FACTOR' : 'テンパズル', null, '時計塔のドリルから遊べます')) ;
-    if (TRADE_LV === lv) add('交換掲示板', 'trade', '町のコード・変種のギフトを交換できる', null, '上の「交換掲示板」ボタンから開けます');
+    if (TRADE_LV === lv) add('交換掲示板', 'trade', '町のコード・変種のギフトを交換できる', null, '上の「メニュー」の「交換掲示板」から開けます');
     if (FISH_UNLOCK_LV === lv) add('釣り', 'fishing', '釣り', null, '川辺の看板をタップ。竿を仕掛けて10分で引き上げられます');   // 拡張22：段階9の一覧に無かった仕組み＋やり方
     if (MINE_UNLOCK_LV === lv) add('採掘', 'mining', '採掘', null, '岩山の麓の鉱山をタップ。岩盤を掘ると鉱石が手に入ります');
     if (lv === 2) add('林業', 'forestry', '植樹と伐採', null, '「建設」から苗木を植えられます。町の木や育てた木は、タップして伐採すると丸太が手に入ります');   // 拡張43
-    if (lv === RIVER.lv) add('橋', 'bridge', '橋づくり', null, '「編集」の「橋」から、川に橋を架けられます。橋を架けると、川の向こうの土地も使えるようになります');   // 拡張43
+    if (lv === RIVER.lv) add('橋', 'bridge', '橋づくり', null, '「つくる」の「橋」から、川に橋を架けられます。橋を架けると、川の向こうの土地も使えるようになります');   // 拡張43
     if (lv === 6) add('橋', 'stonebridge', '石の橋', null, '「橋」で石の橋が選べます。木の橋を選んでタップすると、石の橋に架け替えられます');   // 拡張43
     if (MUSEUM_UNLOCK_LV === lv) add('博物館', 'museum', '博物館', null, '「建設」から建てられます。作った物や採った物を寄贈して、町の図鑑を埋められます');   // 拡張24／拡張42：施設化
     ROAD_TYPES.forEach((rt, ri) => { if (ri > 0 && rt.unlockLv === lv) add('道', 'road' + ri, rt.name, null, '「道づくり」で選べます'); });
@@ -25870,7 +25894,7 @@
     document.body.classList.toggle('roadmode', on); $('roadBar').style.display = on ? 'flex' : 'none'; $('roadHud').setAttribute('aria-pressed', String(on));
     if (on) {
       renderRoadTypes(); roadTip();
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'museumPanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'menuPanel', 'museumPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
       barSay('road', '草地をなぞって道を仮置き → 指を離したら「敷く」で確定（' + ROAD_TYPES[roadType].name + '・1マス' + ROAD_TYPES[roadType].cost + 'G）');
     } else toast('道づくりモードを終わりました', 1800);
@@ -26077,7 +26101,7 @@
     if (on) setEditBar(false);
     document.body.classList.toggle('fencemode', on); $('fenceBar').style.display = on ? 'flex' : 'none'; $('fenceHud').setAttribute('aria-pressed', String(on));
     if (on) {
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'matShopPanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'menuPanel', 'decorStorePanel', 'matShopPanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
       barSay('fence', '草地をなぞって柵を仮置き → 指を離したら「置く」で確定（1マス木材×1）。自分の柵をなぞると片付けます（無料・すぐ）');
     } else toast('柵モードを終わりました', 1800);
@@ -26141,7 +26165,7 @@
     if (on) setEditBar(false);
     document.body.classList.toggle('bridgemode', on); $('bridgeBar').style.display = on ? 'flex' : 'none'; $('bridgeHud').setAttribute('aria-pressed', String(on));
     if (on) {
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'matShopPanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'menuPanel', 'decorStorePanel', 'matShopPanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
       renderBridgeMats(); bridgeTip();
       barSay('bridge', '川のマスをタップ（なぞる）で橋を架けます（' + BRIDGE_MATS[bridgeMat].name + '・1マス ' + BRIDGE_MATS[bridgeMat].itemName + '×1）');
@@ -26187,7 +26211,7 @@
       setRoadMode(false); setFenceMode(false); setBridgeMode(false); setMoveMode(false);
       pendDrop(); plantMode = { sp }; plStroke = null;
       $('plantBar').style.display = 'flex';
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'matShopPanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel', 'buildPanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'menuPanel', 'decorStorePanel', 'matShopPanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel', 'buildPanel']) { $(id).style.display = 'none'; }
       plantBarUpdate();
       barSay('plant', '草地をなぞって' + TREE_SP[sp].name + 'を仮置き → 指を離したら「植える」で確定（お金はその時に払います）');
       return true;
@@ -26384,7 +26408,7 @@
     if (on) setEditBar(false);
     document.body.classList.toggle('movemode', on); $('moveBar').style.display = on ? 'flex' : 'none'; $('moveHud').setAttribute('aria-pressed', String(on));
     if (on) {
-      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'decorStorePanel', 'matShopPanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel']) { $(id).style.display = 'none'; }
+      for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'menuPanel', 'decorStorePanel', 'matShopPanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
       barSay('move', '動かしたい加工施設・家・木・飾り・畑・柵をタップしてください');
     } else toast(wasBuild === 'fac' ? '建設をやめました（お金は減っていません）' : wasBuild === 'plot' ? '畑づくりをやめました（お金は減っていません）' : '引越しモードを終わりました', 1800);
@@ -27344,6 +27368,34 @@
   }
   $('titleCeremony').onclick = e => { e.stopPropagation(); ceremonyOpen('replay'); };
   try { $('towerHudImg').src = SPR.tower.toDataURL(); } catch (e) {}
+  // ---------- Ver. 1.64：つぎの目標バー（出来事の行を共用）：①カナタのおねがい ②塔のつぎの段階でいちばん近い条件 ③住人の「！」 ----------
+  function goalTowerOk() { return questOn() && $('towerHud').style.display !== 'none'; }
+  function goalText() {
+    if (visit) return null;
+    if (tutActive()) { const R = GUIDE_REQS[state.tutorial.step]; return R ? GUIDE_NAME + 'のおねがい：' + R.title : null; }
+    if (guideBuildOn()) return GUIDE_NAME + 'のおねがい：' + GUIDE_MILL.title;
+    if (!questOn()) return null;
+    const D = towerPanelData();
+    if (D.next) {
+      const N = D.next, S = N.short, k = N.k;
+      if (N.met || D.canRepair) return '時計塔を段階' + k + 'に修復できる！（タップで見る）';
+      const c = [['bundles', S.bundles, N.bundles], ['residents', S.residents, N.residents], ['lv', S.lv, N.lv]].filter(x => x[1] > 0)
+        .sort((a, b) => a[1] / Math.max(1, a[2]) - b[1] / Math.max(1, b[2]))[0];
+      if (c) return c[0] === 'bundles' ? 'あと束' + c[1] + 'つで塔が段階' + k + 'にすすむ' : c[0] === 'residents' ? 'あと住人' + c[1] + '人の幸せで塔が段階' + k + 'にすすむ' : 'あと町Lvを' + c[1] + 'つ上げると塔が段階' + k + 'にすすむ';
+    } else if (D.ceremonyReady) return '時計塔の式典をひらける！（タップで見る）';
+    const rid = state.quests.order.find(r => QUEST_DATA[r] && questMark(r) === 'new');
+    if (rid) return QUEST_DATA[rid].name + 'が話したそう（家の上の「！」）';
+    return null;
+  }
+  let goalTickAt = 0, goalCur = null;
+  function goalTick(t, force) {
+    if (!force && t - goalTickAt < 250) return; goalTickAt = t;
+    if (!force && performance.now() < goalEvUntil) return;
+    const g = goalText(); goalCur = g;
+    const el = $('logText'), line = $('logLine');
+    if (g) { if (goalMode !== 'goal' || el.textContent !== g) { el.textContent = g; line.classList.remove('away'); line.classList.add('goal'); if (goalMode !== 'goal') { el.classList.remove('flow'); void el.offsetWidth; el.classList.add('flow'); } goalMode = 'goal'; } }
+    else if (goalMode === 'goal') { const e = LOG[LOG.length - 1]; el.textContent = e ? e.text : '出来事がここに流れます'; line.classList.toggle('away', !!(e && e.away)); line.classList.remove('goal'); goalMode = 'event'; }
+  }
   $('towerHud').onclick = () => { if (!questOn()) return; towerPanelFromTower = false; renderTowerPanel(); $('towerPanel').style.display = 'flex'; };
   $('towerClose').onclick = () => { $('towerPanel').style.display = 'none'; };
   $('towerPanel').onclick = e => { if (e.target === $('towerPanel')) $('towerPanel').style.display = 'none'; };
@@ -27620,7 +27672,7 @@
       list.appendChild(row);
     }
   }
-  function openBuild() { renderBuild(); $('buildPanel').style.display = 'flex'; }
+  function openBuild() { setEditBar(false); renderBuild(); $('buildPanel').style.display = 'flex'; }
   $('buildHud').onclick = () => openBuild();
   $('buildClose').onclick = () => { $('buildPanel').style.display = 'none'; };
   $('moveExit').onclick = () => setMoveMode(false);
@@ -27881,8 +27933,9 @@
     drillShow: (type, seed) => { let a = (seed >>> 0) || 1; const rng = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
       const pb = DRILL.generate(type, rng); ds = { kind: 'set', level: DRILL.TYPES[type].level || type[0], set: [pb], i: 0, results: [], locked: false };
       $('drillPanel').style.display = 'flex'; renderDrillQ(); return { prompt: pb.prompt, labels: pb.choices.map(c => c.label), answer: pb.answer }; },
-    log: () => LOG.map(e => ({ text: e.text, at: e.at, away: e.away })),
-    logLine: () => $('logText').textContent,
+    log: () => LOG.map(e => ({ text: e.text, at: e.at, away: e.away })), logNote: t => logEvent(String(t)),   // Ver. 1.64：検品用（出来事を1つ流す）
+    logLine: () => (LOG.length ? LOG[LOG.length - 1].text : $('logText').textContent),
+    goal: () => ({ text: goalText(), shown: $('logText').textContent, mode: goalMode, evLeft: Math.max(0, goalEvUntil - performance.now()), towerOk: goalTowerOk() }),
     plotNames: () => PLOT_NAMES.slice(),
     facInfo: k => { const b = state.buildings[k]; return { lv: facLv(k), evolving: evolving(k), block: evoBlock(k), cost2: evoCost(k, 2), cost3: evoCost(k, 3), up: b && b.up ? Object.assign({}, b.up) : null, jobs: jobsOf(k).map(j => Object.assign({}, j)), slots: slotsOf(k), free: slotsFree(k), pop: facPop[k] != null }; },
     chips: () => chipInfo.map(c => Object.assign({}, c, { y: c.y + CY0 })),

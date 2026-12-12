@@ -4,6 +4,7 @@
 //  ④ 所持金不足：ボタンは「あと○G 必要」で無効 ⑤ 建設中は「建設中」・完成は「完成」
 //  ⑥ ×ボタンと外側タップで閉じる ⑦ チュートリアル中は建設ボタンが無効
 const { chromium } = require('playwright');
+const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(id); if (!e || e.offsetParent) return; const bar = e.closest('#editBar'), menu = e.closest('#menuPanel'); if (bar && bar.style.display !== 'flex') document.getElementById('editHud').click(); if (menu && menu.style.display !== 'flex') document.getElementById('menuHud').click(); }, id);   // Ver. 1.64：建設・道・橋・柵・引越しは「つくる」の中、図鑑・交換掲示板は「メニュー」の中。押す前に入れ物を開く
 const URL = 'file:///home/user/clockseed/index.html?debug=1&intro=0';
 const fails = [];
 const ok = (c, m, x) => { if (c) console.log('  合格 ' + m); else { fails.push(m); console.log('  不合格 ' + m + (x !== undefined ? ' :: ' + JSON.stringify(x) : '')); } };
@@ -33,10 +34,10 @@ const pickSpot = (okSet, home) => { const t = okSet.map(v => v.split(',').map(Nu
   // ①② Lv1：全行ロック表示
   {
     const [ctx, pg] = await boot(b, s => { base(s); });
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.63', '[タイトル] Ver. 1.44 と出る');
-    const order = await pg.evaluate(() => [...document.getElementById('subHud').children].map(e => e.id));
-    ok(order.indexOf('buildHud') === order.indexOf('editHud') + 1, '[ボタン] 建設ボタンは編集ボタンの隣', order);
-    await pg.click('#buildHud'); await pg.waitForTimeout(300);
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.64', '[タイトル] Ver. 1.44 と出る');
+    const order = await pg.evaluate(() => [...document.getElementById('editBar').querySelectorAll('button')].map(e => e.id));
+    ok(order[0] === 'buildHud', '[ボタン] 建設ボタンは「つくる」のサブバーの先頭（Ver. 1.64：上の帯の編集ボタンの隣から移設）', order);
+    await UI164(pg,'buildHud').then(()=>pg.click('#buildHud')); await pg.waitForTimeout(300);
     ok(await pg.isVisible('#buildPanel'), '[パネル] 建設ボタンでパネルが開く');
     ok((await pg.locator('#buildList .brow').count()) === 15, '[パネル] Lv1では畑＋施設14行で15行ある（植樹の区切りはLv2から出る）');
     ok((await pg.locator('#buildList .brow:not(#brow_plot)').count()) === 14, '[パネル] Lv1では施設だけで14行ある');
@@ -51,7 +52,7 @@ const pickSpot = (okSet, home) => { const t = okSet.map(v => v.split(',').map(Nu
   // ③④⑤ Lv2：場所を選ぶ→配置→建設開始／表示切替
   {
     const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 40; s.gold = 500; });
-    await pg.click('#buildHud'); await pg.waitForTimeout(300);
+    await UI164(pg,'buildHud').then(()=>pg.click('#buildHud')); await pg.waitForTimeout(300);
     ok((await pg.locator('#buildList .brow').count()) === 20, '[パネル] Lv2では畑＋植樹（区切り＋4行）＋施設14行で20行ある');
     ok((await pg.locator('#buildList .brow:not(#brow_plot)').count()) === 19, '[パネル] Lv2では畑以外で19行ある');
     ok((await pg.locator('#buildGold').innerText()).includes('500'), '[一覧] 所持金が表示される');
@@ -70,7 +71,7 @@ const pickSpot = (okSet, home) => { const t = okSet.map(v => v.split(',').map(Nu
     sv = await save(pg);
     ok(r === 'moved' && !!sv.buildings.mill && sv.gold === 400, '[配置] 置くと建設開始・建設費を払う', { r, gold: sv.gold });
     // 建設中の表示
-    await pg.click('#buildHud'); await pg.waitForTimeout(300);
+    await UI164(pg,'buildHud').then(()=>pg.click('#buildHud')); await pg.waitForTimeout(300);
     ok((await pg.locator('#brow_mill').innerText()).includes('建設中'), '[一覧] 建設中は「建設中」と出る');
     // ⑥ 外側タップで閉じる
     await pg.click('#buildPanel', { position: { x: 4, y: 4 } }); await pg.waitForTimeout(200);
@@ -80,7 +81,7 @@ const pickSpot = (okSet, home) => { const t = okSet.map(v => v.split(',').map(Nu
   // ④ 所持金不足
   {
     const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 40; s.gold = 50; });
-    await pg.click('#buildHud'); await pg.waitForTimeout(300);
+    await UI164(pg,'buildHud').then(()=>pg.click('#buildHud')); await pg.waitForTimeout(300);
     const btn = pg.locator('#buildBtn_mill');
     ok((await btn.innerText()).includes('あと50G 必要'), '[不足] ボタンに不足額が出る');
     ok(await btn.isDisabled(), '[不足] ボタンは押せない');
@@ -89,7 +90,7 @@ const pickSpot = (okSet, home) => { const t = okSet.map(v => v.split(',').map(Nu
   // ⑤ 完成の表示
   {
     const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 40; s.gold = 500; s.buildings.mill = { startedAt: Date.now() - 7200000, builtAt: Date.now() - 3600000, jobs: [], lv: 1 }; });
-    await pg.click('#buildHud'); await pg.waitForTimeout(300);
+    await UI164(pg,'buildHud').then(()=>pg.click('#buildHud')); await pg.waitForTimeout(300);
     ok((await pg.locator('#brow_mill').innerText()).includes('完成'), '[一覧] 完成した施設は「完成」と出る');
     ok((await pg.locator('#brow_mill button').count()) === 0, '[一覧] 完成した施設に建設ボタンはない');
     await ctx.close();

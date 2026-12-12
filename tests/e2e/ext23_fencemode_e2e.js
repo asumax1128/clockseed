@@ -6,6 +6,7 @@
 //  ⑤ 実際のマウスなぞりでも置ける／道・引越しモードとは同時に入らない
 //  ⑥ ゴールド不足では途中から置けない
 const { chromium } = require('playwright');
+const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(id); if (!e || e.offsetParent) return; const bar = e.closest('#editBar'), menu = e.closest('#menuPanel'); if (bar && bar.style.display !== 'flex') document.getElementById('editHud').click(); if (menu && menu.style.display !== 'flex') document.getElementById('menuHud').click(); }, id);   // Ver. 1.64：建設・道・橋・柵・引越しは「つくる」の中、図鑑・交換掲示板は「メニュー」の中。押す前に入れ物を開く
 (async () => {
 const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])if(await pg.isVisible('#'+id)){await pg.click('#'+id);await pg.waitForTimeout(120);}};   // Ver. 1.46：なぞり設置は仮置き → 帯の確定ボタンで適用
   const b = await chromium.launch();
@@ -26,7 +27,7 @@ const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])
   const wood = () => pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).storage.wood || 0);
   const nFences = async () => (await R(pg, 'fences')).length;
 
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.63', '① タイトルは Ver. 1.41');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.64', '① タイトルは Ver. 1.41');
   ok(await pg.locator('#editHud').isVisible(), '① 「編集」ボタンが見える');
   await pg.locator('#editHud').click(); await pg.waitForTimeout(150);
   ok(await pg.locator('#fenceHud').isVisible(), '① 編集バーに「柵」ボタンが見える');
@@ -43,7 +44,7 @@ const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])
   ok(free.length === 3, '① 置ける空き地が3マスある', JSON.stringify(free));
 
   // ===== ② なぞり設置 =====
-  await pg.locator('#fenceHud').click(); await pg.waitForTimeout(250);
+  await UI164(pg,'fenceHud').then(()=>pg.locator('#fenceHud').click()); await pg.waitForTimeout(250);
   ok(await FM(pg, 'mode') && await pg.locator('#fenceBar').isVisible(), '② 柵モードに入りバーが出る');
   await R(pg, 'clearFenceLog');
   await FM(pg, 'resetStroke');
@@ -77,11 +78,11 @@ const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])
   await pg.mouse.move(p1.x, p1.y); await pg.mouse.down(); await pg.mouse.move(p2.x, p2.y, { steps: 6 }); await pg.mouse.up(); await pg.waitForTimeout(250); await okPend(pg);
   ok(await R(pg, 'fenceAt', free[0][0], free[0][1]) && await R(pg, 'fenceAt', free[1][0], free[1][1]), '⑤ マウスのなぞりで2枚置ける');
   await pg.locator('#editHud').click(); await pg.waitForTimeout(120);
-  await pg.locator('#roadHud').click(); await pg.waitForTimeout(250);
+  await UI164(pg,'roadHud').then(()=>pg.locator('#roadHud').click()); await pg.waitForTimeout(250);
   ok(!(await FM(pg, 'mode')) && await pg.evaluate(() => window.__clockseed.road.mode()), '⑤ 道づくりに入ると柵モードを抜ける');
   await pg.locator('#roadExit').click(); await pg.waitForTimeout(200);
   await pg.locator('#editHud').click(); await pg.waitForTimeout(120);
-  await pg.locator('#fenceHud').click(); await pg.waitForTimeout(200);
+  await UI164(pg,'fenceHud').then(()=>pg.locator('#fenceHud').click()); await pg.waitForTimeout(200);
   await FM(pg, 'resetStroke');
   for (const [x, y] of [free[0], free[1]]) await FM(pg, 'act', x, y);   // ⑤で置いた2枚を片付ける
   ok(await nFences() === n0, '⑤ 後片付けで枚数が戻る');
@@ -90,7 +91,7 @@ const okPend=async pg=>{for(const id of ['roadOk','fenceOk','plantOk','moveOk'])
   await pg.evaluate(() => { const sv = JSON.parse(localStorage.getItem('clockseed.save')); sv.storage.wood = 1; localStorage.setItem('clockseed.save', JSON.stringify(sv)); });   // 拡張43：柵の不足は木材で見る
   await pg.goto(url); await pg.waitForTimeout(600);
   await pg.locator('#editHud').click(); await pg.waitForTimeout(120);
-  await pg.locator('#fenceHud').click(); await pg.waitForTimeout(250);
+  await UI164(pg,'fenceHud').then(()=>pg.locator('#fenceHud').click()); await pg.waitForTimeout(250);
   await R(pg, 'clearFenceLog');
   await FM(pg, 'resetStroke');
   for (const [x, y] of free.slice(0, 2)) await FM(pg, 'act', x, y);

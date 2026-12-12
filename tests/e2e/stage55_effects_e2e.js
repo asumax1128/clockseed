@@ -1,4 +1,5 @@
 const {chromium}=require('playwright');
+const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(id); if (!e || e.offsetParent) return; const bar = e.closest('#editBar'), menu = e.closest('#menuPanel'); if (bar && bar.style.display !== 'flex') document.getElementById('editHud').click(); if (menu && menu.style.display !== 'flex') document.getElementById('menuHud').click(); }, id);   // Ver. 1.64：建設・道・橋・柵・引越しは「つくる」の中、図鑑・交換掲示板は「メニュー」の中。押す前に入れ物を開く
 (async()=>{
 const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1180,height:820},deviceScaleFactor:2});
 const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
@@ -28,7 +29,7 @@ const wh=async()=>{await pg.locator('#warehouse').click();await pg.waitForTimeou
 const whRow=(rows,name)=>rows.find(r=>r.startsWith(name+' ')||r.startsWith(name+'変種'));
 const toastTxt=()=>pg.evaluate(()=>{const e=document.getElementById('toast');return e.style.display==='block'?e.textContent:'';});
 const openSkip=async()=>{const c=await pg.evaluate(()=>window.__clockseed.towerCenter());await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(150);await pg.locator('.dacts button',{hasText:'時短を使う'}).click();await pg.waitForTimeout(200);};
-const dexUse=async(id)=>{await pg.locator('#dexHud').click();await pg.waitForTimeout(150);await pg.locator('.dextabs button',{hasText:'消耗品'}).click();await pg.locator('.dexcard[data-id="'+id+'"] button').click();await pg.waitForTimeout(100);const t=await toastTxt();await pg.locator('#dexClose').click();return t;};
+const dexUse=async(id)=>{await UI164(pg,'dexHud').then(()=>pg.locator('#dexHud').click());await pg.waitForTimeout(150);await pg.locator('.dextabs button',{hasText:'消耗品'}).click();await pg.locator('.dexcard[data-id="'+id+'"] button').click();await pg.waitForTimeout(100);const t=await toastTxt();await pg.locator('#dexClose').click();return t;};
 
 // ===== 1. version 7 → 8 の移行 =====
 const v7={saveVersion:7,plots:[P('wheat',T-200000,120000),null,Object.assign(P('carrot',T-10000,240000),{skipMs:30000}),null,null,null,P('grape',T-1000,2700000)].concat(Array(17).fill(null)),

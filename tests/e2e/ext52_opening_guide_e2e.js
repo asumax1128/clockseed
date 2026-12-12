@@ -9,6 +9,7 @@
 //  ⑧ 見学モードでは案内役のおねがいが出ない
 //  ⑨ JS エラー 0
 const { chromium } = require('playwright');
+const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(id); if (!e || e.offsetParent) return; const bar = e.closest('#editBar'), menu = e.closest('#menuPanel'); if (bar && bar.style.display !== 'flex') document.getElementById('editHud').click(); if (menu && menu.style.display !== 'flex') document.getElementById('menuHud').click(); }, id);   // Ver. 1.64：建設・道・橋・柵・引越しは「つくる」の中、図鑑・交換掲示板は「メニュー」の中。押す前に入れ物を開く
 const fs = require('fs');
 (async () => {
   const b = await chromium.launch();
@@ -43,7 +44,7 @@ const fs = require('fs');
   {
     const html = fs.readFileSync('/home/user/clockseed/index.html', 'utf8');
     ok((html.match(/var GAME_ID='clockseed';/g) || []).length === 1, '① 集計ビーコン（GAME_ID）がちょうど1回');
-    ok(html.includes('<div class="tver">Ver. 1.63</div>'), '① タイトルの版が Ver. 1.57（Ver. 1.57 で更新）');
+    ok(html.includes('<div class="tver">Ver. 1.64</div>'), '① タイトルの版が Ver. 1.57（Ver. 1.57 で更新）');
     const pg = await boot(URL);
     const s = await save(pg);
     ok(s.saveVersion === 26, '① セーブは v26 のまま', s.saveVersion);
@@ -68,7 +69,7 @@ const fs = require('fs');
     const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     await pg.goto(BASE); await pg.evaluate(() => localStorage.clear()); await pg.goto(BASE); await pg.waitForTimeout(700);
     const O = (m, ...a) => pg.evaluate(([m, a]) => window.__clockseed.opening[m](...a), [m, a]);
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.63' && await pg.locator('#titleOpening').isVisible(), '② タイトル：Ver. 1.57・「オープニング」ボタン');
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.64' && await pg.locator('#titleOpening').isVisible(), '② タイトル：Ver. 1.57・「オープニング」ボタン');
     await pg.locator('#titleNew').click({ force: true }); await pg.waitForTimeout(400);
     let o = await O('info');
     ok(o.on && o.why === 'new' && await pg.locator('#opening').isVisible(), '② 「はじめから」でオープニングが始まる', JSON.stringify(o.log));
@@ -157,7 +158,7 @@ const fs = require('fs');
     await pg.locator('#gAccept').click(); await pg.waitForTimeout(400);
     let gg = await G(pg);
     ok(gg.st.build === 1 && gg.bar.shown && gg.bar.text.includes('建設') && gg.bar.skip === 'あとで', '⑤ 「まかせて」→ 帯で手順を案内（建設を開く）', gg.bar.text);
-    await pg.locator('#buildHud').click(); await pg.waitForTimeout(300);
+    await UI164(pg,'buildHud').then(()=>pg.locator('#buildHud').click()); await pg.waitForTimeout(300);
     gg = await G(pg); ok(gg.bar.text.includes('場所を選ぶ'), '⑤ 建設パネル → 製粉所の「場所を選ぶ」', gg.bar.text);
     await pg.locator('#brow_mill button').first().click(); await pg.waitForTimeout(300);
     gg = await G(pg); ok(gg.bar.text.includes('タップ'), '⑤ 場所えらび → 建てる場所をタップ', gg.bar.text);
@@ -232,7 +233,7 @@ const fs = require('fs');
   // ===== ⑧ 見学モードでは出さない =====
   {
     const pg = await boot(URL, s => { s.tutorial.done = true; s.tutorial.step = 10; s.townExp = LV[15]; s.gold = 0; s.buildings = {}; s.guide = { met: true, opening: true, seen: 10, build: 0, r01: false }; });
-    await pg.locator('#tradeHud').click(); await pg.waitForTimeout(150);
+    await UI164(pg,'tradeHud').then(()=>pg.locator('#tradeHud').click()); await pg.waitForTimeout(150);
     await pg.locator('#townIssue').click(); await pg.waitForTimeout(100);
     const code = await pg.locator('#townCode').inputValue();
     await pg.locator('#visitInput').fill(code); await pg.locator('#visitGo').click(); await pg.waitForTimeout(400);

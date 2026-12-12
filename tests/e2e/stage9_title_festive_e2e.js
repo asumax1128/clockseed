@@ -116,10 +116,10 @@ function expectRows(lv){const r=[];
   for(const [k,n,l,b,ins,price,mus] of DATA.recipes)if(l===lv&&!mus){const es=Object.entries(ins);r.push('レシピ:'+n+(es.length?'材料は'+es.map(([ik,nn])=>DATA.itemNames[ik]+'×'+nn).join('＋'):'材料はいりません')+'。1個'+price+'Gで、町の注文にも出ます');}
   const d=DATA.plots[lv-1]-(lv>1?DATA.plots[lv-2]:DATA.plots[0]);if(d)r.push('畑:上限 +'+d+'区画（全部で'+DATA.plots[lv-1]+'区画まで作れます）'+(lv===2?'畑は「建設」メニューから作ります。空いている草地なら、どこにでも作れます':''));   // 拡張41：Lv2だけ自由配置の説明が付く
   for(const [k,l] of Object.entries(DATA.sp))if(l===lv)r.push('特殊ドリル:'+(k==='FXF'?'FACTOR×FACTOR':'テンパズル')+'時計塔のドリルから遊べます');   // 拡張22：やり方の説明が名前と同じspanに入る
-  if(DATA.trade===lv)r.push('交換掲示板:町のコード・変種のギフトを交換できる上の「交換掲示板」ボタンから開けます');
+  if(DATA.trade===lv)r.push('交換掲示板:町のコード・変種のギフトを交換できる上の「メニュー」の「交換掲示板」から開けます');
   if(lv===2)r.push('林業:植樹と伐採「建設」から苗木を植えられます。町の木や育てた木は、タップして伐採すると丸太が手に入ります');   // 拡張43
   if(lv===5)r.push('釣り:釣り川辺の看板をタップ。竿を仕掛けて10分で引き上げられます');
-  if(lv===5)r.push('橋:橋づくり「編集」の「橋」から、川に橋を架けられます。橋を架けると、川の向こうの土地も使えるようになります');   // 拡張43
+  if(lv===5)r.push('橋:橋づくり「つくる」の「橋」から、川に橋を架けられます。橋を架けると、川の向こうの土地も使えるようになります');   // 拡張43
   if(lv===6)r.push('採掘:採掘岩山の麓の鉱山をタップ。岩盤を掘ると鉱石が手に入ります');
   if(lv===6)r.push('橋:石の橋「橋」で石の橋が選べます。木の橋を選んでタップすると、石の橋に架け替えられます');   // 拡張43
   if(lv===6)r.push('博物館:博物館「建設」から建てられます。作った物や採った物を寄贈して、町の図鑑を埋められます');   // 拡張24／拡張42：施設化
@@ -228,28 +228,33 @@ log('--- チュートリアル：タイトル画面から通し ---');
 {
   const pg=await boot(1180,820,null,{url:URL+'&fast=4'});
   const tut=()=>H(pg,'tutorial');
-  async function gfxSkip(){for(let k=0;k<30&&(await H(pg,'gachaFx')).active;k++){await pg.mouse.click(10,400);await pg.waitForTimeout(60);}}
+  async function gfxSkip(){for(let k=0;k<30&&(await H(pg,'gachaFx')).active;k++){await mclk(10,400);await pg.waitForTimeout(60);}}
   // Ver. 1.53：新しい町はオープニング → 案内役との出会い → おねがいの会話。オープニングはスキップ、会話は「まかせて」などで閉じる
   async function story(){if(await pg.isVisible('#opening')){await pg.locator('#opSkip').click();await pg.waitForTimeout(200);}
     for(let k=0;k<40;k++){if(await pg.isVisible('#guidePanel')){if(await pg.$('#gTap')){await pg.locator('#gTap').click();await pg.waitForTimeout(250);continue;}await pg.locator('#guidePanel #gBtns button').first().click();await pg.waitForTimeout(200);continue;}   // Ver. 1.59：おねがいはタップ送り
       const g=await H(pg,'guide'),t=await H(pg,'tutorial');if(g.st.met&&(t.done||g.st.seen>=t.step))break;
       if(await pg.evaluate(()=>[...document.querySelectorAll('.overlay')].some(e=>e.style.display==='flex')))break;await pg.waitForTimeout(200);}}
-  async function closeCeleb(){for(const id of ['lvPanel','tutDonePanel'])if(await pg.isVisible('#'+id)){await pg.locator('#'+id).click({position:{x:10,y:10}});await pg.waitForTimeout(120);}await story();}
-  async function closeOver(sel){for(const id of ['ordersPanel','facPanel','drillPanel','gachaPanel','skipPanel'])if(await pg.isVisible('#'+id)){const inside=sel?await pg.evaluate(([id,sel])=>{const e=document.querySelector(sel);return !!(e&&e.closest('#'+id));},[id,sel]):false;if(!inside){await pg.locator('#'+id+' .panelhd button').click();await pg.waitForTimeout(120);}}}
+  // Ver. 1.64：チュートリアル通しのクリックはすべて clk／mclk を通す。クリックの前に、おねがいの会話（#guidePanel）が出ていたら送って閉じ、
+  //  出る直前（まだ受けていない手順があり、ほかの画面が閉じている＝案内の見回り 0.4秒ごとに出る）なら出るのを待って送る。1.63 の手順6だけの特例を共通化
+  async function calm(){let quiet=0;for(let k=0;k<30&&quiet<2;k++){if(await pg.isVisible('#guidePanel')){await story();quiet=0;continue;}
+      const pend=await pg.evaluate(()=>{const H=window.__clockseed,g=H.guide(),t=H.tutorial(),ov=[...document.querySelectorAll('.overlay')].some(e=>e.style.display==='flex')||document.querySelector('#opening')&&getComputedStyle(document.querySelector('#opening')).display!=='none';
+        return !ov&&!H.reloc.mode()&&!t.done&&(!g.st.met||g.st.seen<t.step);});
+      if(pend)quiet=0;else quiet++;await pg.waitForTimeout(pend?250:120);}}
+  const clk=async(sel,opt)=>{await calm();await pg.locator(sel).first().click(opt);};
+  const mclk=async(x,y)=>{await calm();await pg.mouse.click(x,y);};
+  async function closeCeleb(){for(const id of ['lvPanel','tutDonePanel'])if(await pg.isVisible('#'+id)){await clk('#'+id,{position:{x:10,y:10}});await pg.waitForTimeout(120);}await story();}
+  async function closeOver(sel){for(const id of ['ordersPanel','facPanel','drillPanel','gachaPanel','skipPanel'])if(await pg.isVisible('#'+id)){const inside=sel?await pg.evaluate(([id,sel])=>{const e=document.querySelector(sel);return !!(e&&e.closest('#'+id));},[id,sel]):false;if(!inside){await clk('#'+id+' .panelhd button');await pg.waitForTimeout(120);}}}
   async function follow(){await closeCeleb();if(await pg.evaluate(()=>{const R=window.__clockseed.reloc,sel=R.sel();if(!R.mode()||!sel||sel.id!=='mill')return false;const h=R.home().mill;R.place(h.tx,h.ty);return true;})){await pg.waitForTimeout(400);return;}   // Ver. 1.45：チュートリアルでも製粉所は場所を選んで置く
-    await closeOver((await tut()).dom||null);await story();const t=await tut();if(t.dom){const inner=pg.locator(t.dom+' button').first();if(await inner.count())await inner.click();else await pg.locator(t.dom).first().click();}
-    else if(t.world){if(/製粉所/.test(t.text)){const f=await H(pg,'facCenter','mill');await pg.mouse.click(f.x,f.y);}else if(/時計塔|ドリル5問|ガチャ/.test(t.text)){const f=await H(pg,'towerCenter');await pg.mouse.click(f.x,f.y);}else await pg.mouse.click(t.world.x,t.world.y+14);}
+    await closeOver((await tut()).dom||null);await story();await calm();const t=await tut();if(t.dom){if(await pg.locator(t.dom+' button').count())await clk(t.dom+' button');else await clk(t.dom);}
+    else if(t.world){if(/製粉所/.test(t.text)){const f=await H(pg,'facCenter','mill');await mclk(f.x,f.y);}else if(/時計塔|ドリル5問|ガチャ/.test(t.text)){const f=await H(pg,'towerCenter');await mclk(f.x,f.y);}else await mclk(t.world.x,t.world.y+14);}
     await pg.waitForTimeout(250);await gfxSkip();}
-  async function answer5(){for(let k=0;k<5;k++){const i=await H(pg,'drillAnswerIndex');await pg.locator('.choice').nth(i).click();await pg.waitForTimeout(1000);await pg.waitForFunction(()=>document.querySelector('.dres')||document.querySelector('.choice:not([disabled])'),null,{timeout:5000});}}
-  const close=async id=>{await closeCeleb();if(await pg.isVisible('#'+id)){const c=await pg.$('#'+id+' .panelhd button');if(c)await c.click();await pg.waitForTimeout(150);}};
-  // Ver. 1.63：手順6は、タップ送りの会話（おねがい 6/9）が story() の後から出て時計塔へのタップを覆うことがある（1.62 からのテスト側のタイミング競合）。
-  //  手順6だけ、タップの前に会話が出ていないか少し待って確かめ、出ていたら送って閉じる。タップが会話に取られたときも、送ってからタップし直す
-  async function settleTalk(){let quiet=0;for(let k=0;k<20&&quiet<4;k++){await pg.waitForTimeout(250);if(await pg.isVisible('#guidePanel')){await story();quiet=0;}else quiet++;}}
-  async function skipAll(){await story();const s6=(await tut()).step===6;if(s6)await settleTalk();const c=await H(pg,'towerCenter');await closeOver(null);   // Ver. 1.59：おねがいの会話（タップ送り）が出ていたら先に送る
-    await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(200);
-    if(s6)for(let k=0;k<3&&!(await pg.isVisible('#drillSkipBtn'))&&(await pg.isVisible('#guidePanel'));k++){await story();await settleTalk();const c2=await H(pg,'towerCenter');await pg.mouse.click(c2.x,c2.y);await pg.waitForTimeout(200);}
-    await pg.locator('#drillSkipBtn').click();await pg.waitForTimeout(150);
-    for(const row of await pg.locator('#skipList .srow').all()){const bm=row.locator('button',{hasText:'最大まで'});if(await bm.isEnabled().catch(()=>false)){await bm.click();await pg.waitForTimeout(120);}}
+  async function answer5(){for(let k=0;k<5;k++){const i=await H(pg,'drillAnswerIndex');await clk('.choice >> nth='+i);await pg.waitForTimeout(1000);await pg.waitForFunction(()=>document.querySelector('.dres')||document.querySelector('.choice:not([disabled])'),null,{timeout:5000});}}
+  const close=async id=>{await closeCeleb();if(await pg.isVisible('#'+id)){const c=await pg.$('#'+id+' .panelhd button');if(c)await clk('#'+id+' .panelhd button');await pg.waitForTimeout(150);}};
+  // Ver. 1.63 の手順6の特例（会話がタップを覆う競合）は、Ver. 1.64 で上の calm（全クリック共通）にまとめた
+  async function skipAll(){await story();await closeOver(null);const c=await H(pg,'towerCenter');await mclk(c.x,c.y);await pg.waitForTimeout(200);
+    for(let k=0;k<3&&!(await pg.isVisible('#drillSkipBtn'))&&(await pg.isVisible('#guidePanel'));k++){const c2=await H(pg,'towerCenter');await mclk(c2.x,c2.y);await pg.waitForTimeout(200);}   // それでも会話に取られたら、送ってから押し直す（全手順）
+    await clk('#drillSkipBtn');await pg.waitForTimeout(150);
+    for(const row of await pg.locator('#skipList .srow').all()){const bm=row.locator('button',{hasText:'最大まで'});if(await bm.isEnabled().catch(()=>false)){await calm();await bm.click();await pg.waitForTimeout(120);}}
     await closeOver(null);}
   async function until(step,max=24){for(let k=0;k<max;k++){const t=await tut();if(t.done||t.step>=step)return;
     if(/5問に答えよう/.test(t.text)){await answer5();continue;}
@@ -284,7 +289,7 @@ log('--- チュートリアル：タイトル画面から通し ---');
   ok(s9.tutDone.goal==='次の目標：注文を納品して、町Lv'+(lvNow+1)+'を目指そう','[チュートリアル完了] 次の目標を1行で：「'+s9.tutDone.goal+'」');
   ok(/自由に町を育てよう/.test(s9.tutDone.sub),'[チュートリアル完了] 「'+s9.tutDone.sub+'」');
   await pg.screenshot({path:O+'115_tutorial_complete.png'});
-  await pg.locator('#tutDonePanel').click({position:{x:10,y:10}});await pg.waitForTimeout(120);
+  await clk('#tutDonePanel',{position:{x:10,y:10}});await pg.waitForTimeout(120);
   ok(!(await S9(pg)).tutDoneOpen&&!(await pg.isVisible('#tutBar')),'[チュートリアル完了] タップで閉じて、通常プレイへ');
   await close('facPanel');
   await pg.context().close();

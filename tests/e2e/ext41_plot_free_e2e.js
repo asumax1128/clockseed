@@ -7,6 +7,7 @@
 //  ⑥ Lv2の解放紹介にだけ「どこにでも作れます」の説明が付く
 //  ⑦ チュートリアル手順9の詰まり再現（全畑が他作物で満杯・製粉所完成・121G）→畑づくりへ案内され、最後まで進める
 const { chromium } = require('playwright');
+const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(id); if (!e || e.offsetParent) return; const bar = e.closest('#editBar'), menu = e.closest('#menuPanel'); if (bar && bar.style.display !== 'flex') document.getElementById('editHud').click(); if (menu && menu.style.display !== 'flex') document.getElementById('menuHud').click(); }, id);   // Ver. 1.64：建設・道・橋・柵・引越しは「つくる」の中、図鑑・交換掲示板は「メニュー」の中。押す前に入れ物を開く
 (async () => {
   const b = await chromium.launch();
   const url = 'file:///home/user/clockseed/index.html?debug=1&intro=0';
@@ -47,7 +48,7 @@ const { chromium } = require('playwright');
     await setSave(pg, s => { s.townExp = 40; s.gold = 1000; s.tutorial.done = true; s.tutorial.step = 10; });
     await reload(pg);
     ok((await H(pg, 'plotCap')) === 9, '① Lv2で上限は9区画');
-    await pg.locator('#buildHud').click(); await pg.waitForTimeout(350);
+    await UI164(pg,'buildHud').then(()=>pg.locator('#buildHud').click()); await pg.waitForTimeout(350);
     ok(await pg.locator('#brow_plot').isVisible(), '① 建設パネルに畑の行がある');
     ok((await pg.locator('#brow_plot').innerText()).includes('あと3区画作れます'), '① 残り3区画と表示される');
     ok((await pg.locator('#buildList .brow').count()) === 20, '① 行は畑＋植樹＋施設14で20行', await pg.locator('#buildList .brow').count());   // 拡張43：製材所と植樹の行が増えた
@@ -80,7 +81,7 @@ const { chromium } = require('playwright');
     await clickPlot(pg, 8);
     ok(!(await pg.locator('#plotBuildPanel').isVisible()), '④ 未建設の畑の元の位置をタップしてもパネルは開かない');
     ok(!(await save(pg)).plotWip[8], '④ タップでは工事は始まらない');
-    await pg.locator('#buildHud').click(); await pg.waitForTimeout(300);
+    await UI164(pg,'buildHud').then(()=>pg.locator('#buildHud').click()); await pg.waitForTimeout(300);
     await pg.locator('#buildPlotBtn').click(); await pg.waitForTimeout(300);
     ok((await R(pg, 'plotBuild')) === 7, '④ 次の対象は7番');
     const home8 = await R(pg, 'plotHome', 8);
@@ -88,7 +89,7 @@ const { chromium } = require('playwright');
     sv = await save(pg);
     ok(sv.plotWip && sv.plotWip[7] && sv.plotPos[7].tx === home8[0] && sv.plotPos[7].ty === home8[1], '④ 7番が8番の元の位置で工事中');
     // ⑤ キャンセルと上限
-    await pg.locator('#buildHud').click(); await pg.waitForTimeout(300);
+    await UI164(pg,'buildHud').then(()=>pg.locator('#buildHud').click()); await pg.waitForTimeout(300);
     const gBefore = (await save(pg)).gold;
     await pg.locator('#buildPlotBtn').click(); await pg.waitForTimeout(300);
     ok((await R(pg, 'plotBuild')) === 8, '⑤ 次の対象は8番');
@@ -97,7 +98,7 @@ const { chromium } = require('playwright');
     ok(sv.gold === gBefore && !sv.plotWip[8], '⑤ キャンセルでは払わず、工事も始まらない');
     await setSave(pg, s => { s.plotWip[7].readyAt = Date.now() - 1000; s.plotBuilt[8] = true; });
     await reload(pg);
-    await pg.locator('#buildHud').click(); await pg.waitForTimeout(300);
+    await UI164(pg,'buildHud').then(()=>pg.locator('#buildHud').click()); await pg.waitForTimeout(300);
     ok((await pg.locator('#brow_plot').innerText()).includes('上限まで作ってあります'), '⑤ 上限まで作ると行が変わる');
     ok((await pg.locator('#buildPlotBtn').count()) === 0, '⑤ 上限ではボタンが無い');
     await pg.locator('#buildClose').click(); await pg.waitForTimeout(150);
@@ -109,7 +110,7 @@ const { chromium } = require('playwright');
     let [ctx, pg] = await bootFresh();
     await setSave(pg, s => { s.townExp = 40; s.gold = 50; s.tutorial.done = true; s.tutorial.step = 10; });
     await reload(pg);
-    await pg.locator('#buildHud').click(); await pg.waitForTimeout(300);
+    await UI164(pg,'buildHud').then(()=>pg.locator('#buildHud').click()); await pg.waitForTimeout(300);
     const btn = pg.locator('#buildPlotBtn');
     ok((await btn.innerText()).includes('あと50G 必要'), '⑤b お金が足りないと不足額が出る', await btn.innerText());
     ok(await btn.isDisabled(), '⑤b ボタンは押せない');
@@ -142,7 +143,7 @@ const { chromium } = require('playwright');
     await pg.locator('#palette [data-crop="wheat"]').click(); await pg.waitForTimeout(700);
     ok((await pg.locator('#tutText').innerText()).includes('畑がいっぱい'), '⑦ 満杯では畑づくりへ案内が変わる', await pg.locator('#tutText').innerText());
     ok(!(await pg.locator('#buildHud').isDisabled()), '⑦ 案内の間は建設ボタンが押せる');
-    await pg.locator('#buildHud').click(); await pg.waitForTimeout(350);
+    await UI164(pg,'buildHud').then(()=>pg.locator('#buildHud').click()); await pg.waitForTimeout(350);
     ok(await pg.locator('#buildPlotBtn').isVisible(), '⑦ 建設パネルが開いて畑のボタンがある');
     await pg.locator('#buildPlotBtn').click(); await pg.waitForTimeout(400);
     ok((await R(pg, 'plotBuild')) === 6, '⑦ チュートリアル中でも場所選びに入れる');

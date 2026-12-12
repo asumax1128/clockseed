@@ -5,6 +5,7 @@
 //  ④ スマホの縮小下限は「縦が全て入る倍率」：最小時は縦パンできず、横パンだけできる
 //  ⑤ PCの縮小下限は従来どおり（縦横どちらも入る倍率）
 const { chromium } = require('playwright');
+const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(id); if (!e || e.offsetParent) return; const bar = e.closest('#editBar'), menu = e.closest('#menuPanel'); if (bar && bar.style.display !== 'flex') document.getElementById('editHud').click(); if (menu && menu.style.display !== 'flex') document.getElementById('menuHud').click(); }, id);   // Ver. 1.64：建設・道・橋・柵・引越しは「つくる」の中、図鑑・交換掲示板は「メニュー」の中。押す前に入れ物を開く
 (async () => {
   const b = await chromium.launch();
   const url = 'file:///home/user/clockseed/index.html?debug=1&intro=0';
@@ -24,7 +25,7 @@ const { chromium } = require('playwright');
 
   // ===== PC =====
   let [ctx, pg] = await boot({ width: 1180, height: 820 }, 2770);   // Lv8
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.63', '① タイトルは Ver. 1.44');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.64', '① タイトルは Ver. 1.44');
   if (await pg.locator('#titleScreen').isVisible()) { await pg.evaluate(() => document.getElementById('titleContinue').click()); await pg.waitForTimeout(500); }
   // ② パレット1行
   const pal = await pg.evaluate(() => {
@@ -40,15 +41,15 @@ const { chromium } = require('playwright');
   ok(await pg.locator('#editBar').isHidden() && await pg.locator('#roadHud').isHidden(), '③ 最初は編集バーも「道づくり」も見えない');
   await pg.locator('#editHud').click(); await pg.waitForTimeout(200);
   ok(await pg.locator('#editBar').isVisible() && await pg.locator('#roadHud').isVisible() && await pg.locator('#fenceHud').isVisible() && await pg.locator('#moveHud').isVisible(), '③ 編集バーに道・柵・引越しが並ぶ');
-  await pg.locator('#roadHud').click(); await pg.waitForTimeout(250);
+  await UI164(pg,'roadHud').then(()=>pg.locator('#roadHud').click()); await pg.waitForTimeout(250);
   ok(await pg.evaluate(() => window.__clockseed.road.mode()) && !(await H(pg, 'editBar')).open, '③ 道づくりに入ると編集バーは閉じる');
   await pg.locator('#roadExit').click(); await pg.waitForTimeout(200);
   await pg.locator('#editHud').click(); await pg.waitForTimeout(150);
-  await pg.locator('#fenceHud').click(); await pg.waitForTimeout(250);
+  await UI164(pg,'fenceHud').then(()=>pg.locator('#fenceHud').click()); await pg.waitForTimeout(250);
   ok(await pg.evaluate(() => window.__clockseed.fmode.mode()), '③ 編集バーから柵モードに入れる');
   await pg.locator('#fenceExit').click(); await pg.waitForTimeout(200);
   await pg.locator('#editHud').click(); await pg.waitForTimeout(150);
-  await pg.locator('#moveHud').click(); await pg.waitForTimeout(250);
+  await UI164(pg,'moveHud').then(()=>pg.locator('#moveHud').click()); await pg.waitForTimeout(250);
   ok(await pg.evaluate(() => window.__clockseed.reloc.mode()), '③ 編集バーから引越しモードに入れる');
   await pg.locator('#moveExit').click(); await pg.waitForTimeout(200);
   // ⑤ PCの縮小下限は全体フィット

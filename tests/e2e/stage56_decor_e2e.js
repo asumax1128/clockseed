@@ -1,4 +1,5 @@
 const {chromium}=require('playwright');
+const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(id); if (!e || e.offsetParent) return; const bar = e.closest('#editBar'), menu = e.closest('#menuPanel'); if (bar && bar.style.display !== 'flex') document.getElementById('editHud').click(); if (menu && menu.style.display !== 'flex') document.getElementById('menuHud').click(); }, id);   // Ver. 1.64：建設・道・橋・柵・引越しは「つくる」の中、図鑑・交換掲示板は「メニュー」の中。押す前に入れ物を開く
 (async()=>{
 const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1180,height:820},deviceScaleFactor:2});
 const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
@@ -81,7 +82,7 @@ await load(base({storage:storage({wheat:9}),gacha:gacha({dc01:1,dc02:1,dc03:1,dc
 log('[charm ceil] wheat 10 ×1.05 → exp +',(await st()).townExp-a.townExp,'(11)');await pg.locator('#ordersClose').click();
 // 図鑑の飾りタブ
 await load(base({gacha:gacha(Object.assign(Object.fromEntries(DC.map(k=>[k,1])),{dc01:3,dc05:2})),decor:{treeAt:T-20*864e5}}));
-await pg.locator('#dexHud').click();await pg.locator('.dextabs button',{hasText:'飾り'}).click();await pg.waitForTimeout(250);
+await UI164(pg,'dexHud').then(()=>pg.locator('#dexHud').click());await pg.locator('.dextabs button',{hasText:'飾り'}).click();await pg.waitForTimeout(250);
 log('[dex] charm line',(await pg.locator('#dexCharm').innerText()).replace(/\s+/g,' '),'| decor icons individual',await pg.$$eval('.dexcard img',x=>new Set(x.map(i=>i.src)).size),'distinct of',await pg.$$eval('.dexcard img',x=>x.length));
 await pg.screenshot({path:O+'13_dex_decor_tab.png'});
 await pg.locator('.dextabs button',{hasText:'お手伝い'}).click();log('[dex] other tabs have no charm line',!(await pg.isVisible('#dexCharm')));await pg.locator('#dexClose').click();

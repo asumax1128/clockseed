@@ -8,6 +8,7 @@
 //  ⑤ 倉庫・注文・図鑑が開ける ⑥ JS エラー 0
 //  検品用の画像（コミットしない）：screenshots/260_tower162_stages.png・261_title_normal.png・262_title_clear.png・263_tower162_town.png
 const { chromium } = require('playwright');
+const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(id); if (!e || e.offsetParent) return; const bar = e.closest('#editBar'), menu = e.closest('#menuPanel'); if (bar && bar.style.display !== 'flex') document.getElementById('editHud').click(); if (menu && menu.style.display !== 'flex') document.getElementById('menuHud').click(); }, id);   // Ver. 1.64：建設・道・橋・柵・引越しは「つくる」の中、図鑑・交換掲示板は「メニュー」の中。押す前に入れ物を開く
 const fs = require('fs');
 (async () => {
   const b = await chromium.launch();
@@ -57,7 +58,7 @@ const fs = require('fs');
   // ---------- ① 版・セーブ・ビーコン ----------
   const html = fs.readFileSync('/home/user/clockseed/index.html', 'utf8');
   const pg0 = await boot();
-  ok((await pg0.textContent('.tver')).trim() === 'Ver. 1.63', '① タイトルの版が Ver. 1.63', await pg0.textContent('.tver'));
+  ok((await pg0.textContent('.tver')).trim() === 'Ver. 1.64', '① タイトルの版が Ver. 1.64', await pg0.textContent('.tver'));
   ok((await pg0.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).saveVersion)) === 26, '① セーブは v26 のまま');
   ok(html.split("var GAME_ID='clockseed';").length - 1 === 1, '① 集計ビーコン（GAME_ID）がちょうど1回');
 
@@ -172,7 +173,7 @@ const fs = require('fs');
     const bc = await H(pg, 'boardCenter'); await pg.mouse.click(bc.x, bc.y); await pg.waitForTimeout(400);
     ok(await pg.locator('#ordersPanel').isVisible(), '⑤ 注文掲示板が開く');
     await pg.locator('#ordersClose').click(); await pg.waitForTimeout(200);
-    await pg.locator('#dexHud').click(); await pg.waitForTimeout(400);
+    await UI164(pg,'dexHud').then(()=>pg.locator('#dexHud').click()); await pg.waitForTimeout(400);
     ok(await pg.locator('#dexPanel').isVisible(), '⑤ 図鑑が開く');
     await pg.locator('#dexClose').click(); await pg.waitForTimeout(200);
     await pg.locator('#towerHud').click(); await pg.waitForTimeout(300);

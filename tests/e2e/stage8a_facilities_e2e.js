@@ -133,7 +133,7 @@ const sounds=async pg=>(await H(pg,'sound')).log.filter(x=>x.played).map(x=>x.na
   const bc=await H(pg,'boardCenter');await pg.mouse.click(bc.x,bc.y);await pg.waitForTimeout(250);await pg.locator('#orderList .orow',{hasText:'小麦'}).first().locator('.tool',{hasText:'納品'}).click();await pg.waitForTimeout(300);await pg.locator('#ordersClose').click();
   L=(await H(pg,'log')).map(e=>e.text);ok(L.includes('町がLv6になった'),'[ログ] 「町がLv6になった」',L.slice(-2).join('／'));
   await pg.screenshot({path:O+'66_log_line.png',clip:{x:0,y:0,width:1180,height:200}});
-  await pg.locator('#logLine').click();await pg.waitForTimeout(200);const rows=await pg.locator('#logList .logrow').count();
+  await pg.locator('#menuHud').click();await pg.locator('#logHistBtn').click();await pg.waitForTimeout(200);const rows=await pg.locator('#logList .logrow').count();
   ok(await pg.isVisible('#logPanel')&&rows===L.length&&(await pg.locator('#logList .logrow').first().innerText()).includes(L[L.length-1]),'[履歴] タップで履歴（新しい順・'+rows+'件）');
   await pg.screenshot({path:O+'67_log_history.png'});await pg.context().close();}
 // 留守中：前回開いていた時刻より後に終わったものだけ、起動時にまとめて。30件で止まる
@@ -146,7 +146,7 @@ const sounds=async pg=>(await H(pg,'sound')).log.filter(x=>x.played).map(x=>x.na
   ok(L[0].at<=L[L.length-1].at&&L.every((e,i)=>!i||L[i-1].at<=e.at)&&!L.some(e=>/^(川\d|[A-D]\d)の畑/.test(e.text)&&e.at<seen),'[留守中] 古い順に並び、留守の前に終わっていたものは出さない');
   ok(/留守のあいだに 36件/.test(toast),'[留守中] お知らせ「留守のあいだに36件…」',toast);
   ok(L.some(e=>e.text==='製粉所で小麦粉ができた')&&L.some(e=>e.text==='ケーキ屋が完成した'),'[留守中] 加工・建設のお知らせも含む');
-  await pg.locator('#logLine').click();await pg.waitForTimeout(150);ok(await pg.locator('#logList .logrow').count()===30&&await pg.locator('#logList .lw').count()===30,'[履歴] 30件・「留守中」の印');
+  await pg.locator('#menuHud').click();await pg.locator('#logHistBtn').click();await pg.waitForTimeout(150);ok(await pg.locator('#logList .logrow').count()===30&&await pg.locator('#logList .lw').count()===30,'[履歴] 30件・「留守中」の印');
   await pg.context().close();
   // 留守中に何も終わっていなければ、何も出さない（前回の続き）
   const s2=base({seenAt:T0()-1000});s2.plots[0]={crop:'wheat',plantedAt:T0()-9e6,readyAt:T0()-60000};pg=await boot(s2);ok((await H(pg,'log')).length===0,'[留守中] 前回開いていたときにもうできていたものは出さない');await pg.context().close();}

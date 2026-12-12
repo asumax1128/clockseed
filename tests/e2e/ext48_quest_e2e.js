@@ -12,6 +12,7 @@
 //  ⑪ 読み込み時の修正（sanitize）と塔の段階の判定（TOWER_STAGES）
 //  ⑫ JS エラー 0
 const { chromium } = require('playwright');
+const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(id); if (!e || e.offsetParent) return; const bar = e.closest('#editBar'), menu = e.closest('#menuPanel'); if (bar && bar.style.display !== 'flex') document.getElementById('editHud').click(); if (menu && menu.style.display !== 'flex') document.getElementById('menuHud').click(); }, id);   // Ver. 1.64：建設・道・橋・柵・引越しは「つくる」の中、図鑑・交換掲示板は「メニュー」の中。押す前に入れ物を開く
 (async () => {
   const b = await chromium.launch();
   const URL = 'file:///home/user/clockseed/index.html?debug=1&intro=0';
@@ -44,7 +45,7 @@ const { chromium } = require('playwright');
   // ===== ① 版 =====
   {
     const pg = await boot('1');
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.63', '① タイトルは Ver. 1.57');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.64', '① タイトルは Ver. 1.57');
     const s = await save(pg);
     ok(s.saveVersion === 26 && s.quests && Array.isArray(s.quests.order) && s.quests.tower === 0 && s.quests.ceremony === 0 && s.quests.stats.fish === 0 && s.quests.stats.drill === 0, '① セーブ v26・quests の形', s.saveVersion);
     ok(JSON.stringify(s.qdecor) === '{}' && Array.isArray(s.qrecipe) && s.qrecipe.length === 0, '① qdecor・qrecipe は空');
@@ -79,7 +80,7 @@ const { chromium } = require('playwright');
   {
     const pg = await boot('1', town(7470));
     ok((await Q(pg, 'mark', 'R01')) === 'new' && await pg.locator('#questHud').isVisible(), '④ 自分の町では R01 に「！」・おねがい帳のボタンが出る');
-    await pg.locator('#tradeHud').click(); await pg.waitForTimeout(150);
+    await UI164(pg,'tradeHud').then(()=>pg.locator('#tradeHud').click()); await pg.waitForTimeout(150);
     await pg.locator('#townIssue').click(); await pg.waitForTimeout(100);
     const code = await pg.locator('#townCode').inputValue();
     await pg.locator('#visitInput').fill(code); await pg.locator('#visitGo').click(); await pg.waitForTimeout(400);

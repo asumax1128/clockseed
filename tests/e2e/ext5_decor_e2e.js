@@ -6,6 +6,7 @@
 //  ⑤ 保存・再読み込みで残る／v17 のセーブは今までどおりの置き方で読み込む／壊れた保存
 //  ⑥ 町の魅力は今までと変わらない（持っている種類で数える。しまっても・倉庫にあっても数える）
 const {chromium}=require('playwright');
+const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(id); if (!e || e.offsetParent) return; const bar = e.closest('#editBar'), menu = e.closest('#menuPanel'); if (bar && bar.style.display !== 'flex') document.getElementById('editHud').click(); if (menu && menu.style.display !== 'flex') document.getElementById('menuHud').click(); }, id);   // Ver. 1.64：建設・道・橋・柵・引越しは「つくる」の中、図鑑・交換掲示板は「メニュー」の中。押す前に入れ物を開く
 const fs=require('fs'),cp=require('child_process');
 (async()=>{
 const b=await chromium.launch();
@@ -36,7 +37,7 @@ async function tapTile(pg,tx,ty){await H(pg,'camSet',tx*16+8,ty*16+8,1.6);await 
 async function liftDecor(pg,key){const q=(await R(pg,'decor')).list.find(d=>d.key===key);await H(pg,'camSet',q.x,q.y-8,1.6);await pg.waitForTimeout(150);const c=await R(pg,'decorScreen',key);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(120);
   const sel=await R(pg,'sel');if(!sel||sel.t!=='decor'||sel.id!==key.split('#')[0]){const [id,k]=key.split('#');await R(pg,'select','decor',id,Number(k));await pg.waitForTimeout(80);}}   // 拡張43で確認：seed で家の絵が飾りに重なるとクリックが家に届くことがあるので、選べていなければフックで持ち上げる
 async function pick(pg,t,id,k,pred=()=>true){const list=await R(pg,'ok',t,id,k);for(const kk of list){const [x,y]=kk.split(',').map(Number);if(!pred(x,y))continue;await H(pg,'camSet',x*16+8,y*16+8,1.6);await pg.waitForTimeout(60);const c=await R(pg,'tileScreen',x,y);if(await onCanvas(pg,c))return [x,y];}return null;}
-const enter=async pg=>{await pg.locator('#editHud').click();await pg.waitForTimeout(120);await pg.locator('#moveHud').click();await pg.waitForTimeout(200);};
+const enter=async pg=>{await pg.locator('#editHud').click();await pg.waitForTimeout(120);await UI164(pg,'moveHud').then(()=>pg.locator('#moveHud').click());await pg.waitForTimeout(200);};
 const charm=pg=>H(pg,'decorInfo').then(d=>d.charm);
 const decor=pg=>R(pg,'decor');
 
@@ -149,7 +150,7 @@ log('--- 飾りの倉庫 ---');
   await pg.screenshot({path:O+'172_decor_store.png'});
   await pg.locator('#decorStoreClose').click();await pg.waitForTimeout(150);
   // 図鑑の画面から開く
-  await pg.locator('#dexHud').click();await pg.waitForTimeout(250);
+  await UI164(pg,'dexHud').then(()=>pg.locator('#dexHud').click());await pg.waitForTimeout(250);
   ok(await pg.locator('#dexDecorStore').isVisible()&&/未配置 3個/.test(await pg.innerText('#dexDecorStore')),'[入口2] 図鑑の画面に「飾りの倉庫（未配置 3個）」のボタンがある');
   await pg.locator('#dexDecorStore').click();await pg.waitForTimeout(250);ok(await pg.isVisible('#decorStorePanel')&&!await pg.isVisible('#dexPanel'),'[入口2] 図鑑から飾りの倉庫が開く');
   // 置く → 配置モード

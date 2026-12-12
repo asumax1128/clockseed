@@ -41,8 +41,8 @@ await close('gachaPanel');
 t=await tut();log('   ['+t.step+'] '+t.text);
 await follow();await follow();await follow();t=await tut();s=await st();log('[after 6] step',t.step,'| level',t.level,'exp',s.townExp,'| plots',t.plots,'| gold',s.gold);
 await close('ordersPanel');
-// 7 製粉所を建てる
-await follow();await follow();await pg.evaluate(()=>{const H=window.__clockseed;if(H.reloc.mode()){const h=H.reloc.home().mill;H.reloc.place(h.tx,h.ty);}});await pg.waitForTimeout(500);/* Ver. 1.45：チュートリアルでも場所を選んで置く */t=await tut();s=await st();log('[after 7] step',t.step,'| mill',!!s.buildings.mill,'| gold',s.gold);await close('facPanel');
+// 7 製粉所を建てる（Ver. 1.64：建設は「つくる」の中。案内は「つくる」→「建設」→ 製粉所の行）
+await follow();if((await tut()).dom==='#buildHud')await follow();await follow();await pg.evaluate(()=>{const H=window.__clockseed;if(H.reloc.mode()){const h=H.reloc.home().mill;H.reloc.place(h.tx,h.ty);}});await pg.waitForTimeout(500);/* Ver. 1.45：チュートリアルでも場所を選んで置く */t=await tut();s=await st();log('[after 7] step',t.step,'| mill',!!s.buildings.mill,'| gold',s.gold);await close('facPanel');
 // 8 ドリル5問（2セット目）
 await follow();await follow();await answer5();t=await tut();log('[after 8] step',t.step,'sets',t.sets,'shards',t.shards);
 await close('drillPanel');

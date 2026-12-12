@@ -3,6 +3,7 @@
 //  ③ 置けない場所は理由つきで断られ、配置モードのまま ④ やめる→未課金でモード終了 ⑤ ホーム位置なら facPos に書かない
 //  ⑥ 牧場は放牧地が追従する ⑦ 再読み込みしても場所と建設が残る
 const { chromium } = require('playwright');
+const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(id); if (!e || e.offsetParent) return; const bar = e.closest('#editBar'), menu = e.closest('#menuPanel'); if (bar && bar.style.display !== 'flex') document.getElementById('editHud').click(); if (menu && menu.style.display !== 'flex') document.getElementById('menuHud').click(); }, id);   // Ver. 1.64：建設・道・橋・柵・引越しは「つくる」の中、図鑑・交換掲示板は「メニュー」の中。押す前に入れ物を開く
 const URL = 'file:///home/user/clockseed/index.html?debug=1&intro=0';
 const fails = [];
 const ok = (c, m, x) => { if (c) console.log('  合格 ' + m); else { fails.push(m); console.log('  不合格 ' + m + (x !== undefined ? ' :: ' + JSON.stringify(x) : '')); } };
@@ -32,7 +33,7 @@ const pickSpot = (okSet, home) => { const t = okSet.map(v => v.split(',').map(Nu
   // ①②⑦：製粉所を好きな場所に建てる（UIのボタンから）
   {
     const [ctx, pg] = await boot(b, s => { base(s); s.townExp = 40; s.gold = 500; });
-    await pg.click('#buildHud'); await pg.waitForTimeout(300);
+    await UI164(pg,'buildHud').then(()=>pg.click('#buildHud')); await pg.waitForTimeout(300);
     ok(await pg.isVisible('#buildPanel'), '[UI] 建設パネルが開く');
     ok((await pg.locator('#brow_mill').innerText()).includes('場所を選ぶ'), '[UI] 建設パネルに製粉所の「場所を選ぶ」がある');
     await pg.evaluate(() => document.querySelector('#brow_mill button').click()); await pg.waitForTimeout(300);

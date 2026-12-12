@@ -52,7 +52,7 @@ const fs = require('fs'), cp = require('child_process');
   // ---------- ① 版・セーブ・ビーコン ----------
   const html = fs.readFileSync('/home/user/clockseed/index.html', 'utf8');
   const pg = await boot(SEASON.summer, SAVE);
-  ok((await pg.textContent('.tver')).trim() === 'Ver. 1.63', '① タイトルの版が Ver. 1.63', await pg.textContent('.tver'));
+  ok((await pg.textContent('.tver')).trim() === 'Ver. 1.64', '① タイトルの版が Ver. 1.64', await pg.textContent('.tver'));
   ok((await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).saveVersion)) === 26, '① セーブは v26 のまま');
   ok(html.split("var GAME_ID='clockseed';").length - 1 === 1, '① 集計ビーコン（GAME_ID）がちょうど1回');
   ok(fs.existsSync('/home/user/clockseed/docs/terrain.json'), '① docs/terrain.json（正本）がある');

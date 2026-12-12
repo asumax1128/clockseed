@@ -242,8 +242,13 @@ log('--- チュートリアル：タイトル画面から通し ---');
     await pg.waitForTimeout(250);await gfxSkip();}
   async function answer5(){for(let k=0;k<5;k++){const i=await H(pg,'drillAnswerIndex');await pg.locator('.choice').nth(i).click();await pg.waitForTimeout(1000);await pg.waitForFunction(()=>document.querySelector('.dres')||document.querySelector('.choice:not([disabled])'),null,{timeout:5000});}}
   const close=async id=>{await closeCeleb();if(await pg.isVisible('#'+id)){const c=await pg.$('#'+id+' .panelhd button');if(c)await c.click();await pg.waitForTimeout(150);}};
-  async function skipAll(){await story();const c=await H(pg,'towerCenter');await closeOver(null);   // Ver. 1.59：おねがいの会話（タップ送り）が出ていたら先に送る
-    await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(200);await pg.locator('#drillSkipBtn').click();await pg.waitForTimeout(150);
+  // Ver. 1.63：手順6は、タップ送りの会話（おねがい 6/9）が story() の後から出て時計塔へのタップを覆うことがある（1.62 からのテスト側のタイミング競合）。
+  //  手順6だけ、タップの前に会話が出ていないか少し待って確かめ、出ていたら送って閉じる。タップが会話に取られたときも、送ってからタップし直す
+  async function settleTalk(){let quiet=0;for(let k=0;k<20&&quiet<4;k++){await pg.waitForTimeout(250);if(await pg.isVisible('#guidePanel')){await story();quiet=0;}else quiet++;}}
+  async function skipAll(){await story();const s6=(await tut()).step===6;if(s6)await settleTalk();const c=await H(pg,'towerCenter');await closeOver(null);   // Ver. 1.59：おねがいの会話（タップ送り）が出ていたら先に送る
+    await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(200);
+    if(s6)for(let k=0;k<3&&!(await pg.isVisible('#drillSkipBtn'))&&(await pg.isVisible('#guidePanel'));k++){await story();await settleTalk();const c2=await H(pg,'towerCenter');await pg.mouse.click(c2.x,c2.y);await pg.waitForTimeout(200);}
+    await pg.locator('#drillSkipBtn').click();await pg.waitForTimeout(150);
     for(const row of await pg.locator('#skipList .srow').all()){const bm=row.locator('button',{hasText:'最大まで'});if(await bm.isEnabled().catch(()=>false)){await bm.click();await pg.waitForTimeout(120);}}
     await closeOver(null);}
   async function until(step,max=24){for(let k=0;k<max;k++){const t=await tut();if(t.done||t.step>=step)return;

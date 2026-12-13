@@ -95,7 +95,7 @@ const { chromium } = require('playwright');
     tut = await H(pg, 'tutorial');
     let s = await save(pg);
     ok(await R(pg, 'mode') && sel && sel.id === 'mill' && !(s.buildings || {}).mill, '③「場所を選ぶ」で配置モードに入り、まだ建設は始まらない', JSON.stringify(sel));
-    ok(m.title === '建設の場所えらび中' && tut.text.includes('場所') && tut.text.includes('タップ'), '③ 配置中は場所選びの案内', tut.text);
+    ok(m.title === '建設の場所えらび中' && /場所|マス/.test(tut.text) && tut.text.includes('タップ'), '③ 配置中は場所選びの案内（Ver. 1.66：カナタの声「…マスをタップしてね」）', tut.text);
     const home = await pg.evaluate(() => window.__clockseed.reloc.home().mill);
     const at = await placeSomewhere(pg, home); await pg.waitForTimeout(400);
     s = await save(pg);

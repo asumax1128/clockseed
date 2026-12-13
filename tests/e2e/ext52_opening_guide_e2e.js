@@ -44,7 +44,7 @@ const fs = require('fs');
   {
     const html = fs.readFileSync('/home/user/clockseed/index.html', 'utf8');
     ok((html.match(/var GAME_ID='clockseed';/g) || []).length === 1, '① 集計ビーコン（GAME_ID）がちょうど1回');
-    ok(html.includes('<div class="tver">Ver. 1.64</div>'), '① タイトルの版が Ver. 1.57（Ver. 1.57 で更新）');
+    ok(html.includes('<div class="tver">Ver. 1.65</div>'), '① タイトルの版が Ver. 1.57（Ver. 1.57 で更新）');
     const pg = await boot(URL);
     const s = await save(pg);
     ok(s.saveVersion === 26, '① セーブは v26 のまま', s.saveVersion);
@@ -56,10 +56,10 @@ const fs = require('fs');
     const pg2 = await boot(URL, s => { delete s.guide; s.tutorial.done = true; s.tutorial.step = 10; s.townExp = LV[2]; });
     const g2 = await waitTalk(pg2, 'meet');
     ok(g2.st.met === false && g2.talk && g2.talk.id === 'meet' && g2.talk.lines.some(l => l[1].includes('鐘の音')), '① guide の無い既存の町は、読み込みで出会いの場面（孫が迎えに来る）', JSON.stringify(g2.talk && g2.talk.lines[1]));
-    await pg2.locator('#gMeet').click(); await pg2.waitForTimeout(200);
+    await H(pg2, 'guideToEnd'); await pg2.locator('#gMeet').click(); await pg2.waitForTimeout(200);
     ok((await save(pg2)).guide.met === true, '① 出会いの後は met=true で保存');
     await pg2.goto(URL); await pg2.waitForTimeout(1200);
-    ok(!(await G(pg2)).talk, '① 再読み込みで出会いはもう出ない');
+    { const gg = await G(pg2); ok(!gg.talk, '① 再読み込みで出会いはもう出ない', gg.talk && gg.talk.id, gg.talk && gg.talk.i); }
     await pg2.context().close();
   }
 
@@ -69,7 +69,7 @@ const fs = require('fs');
     const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     await pg.goto(BASE); await pg.evaluate(() => localStorage.clear()); await pg.goto(BASE); await pg.waitForTimeout(700);
     const O = (m, ...a) => pg.evaluate(([m, a]) => window.__clockseed.opening[m](...a), [m, a]);
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.64' && await pg.locator('#titleOpening').isVisible(), '② タイトル：Ver. 1.57・「オープニング」ボタン');
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.65' && await pg.locator('#titleOpening').isVisible(), '② タイトル：Ver. 1.57・「オープニング」ボタン');
     await pg.locator('#titleNew').click({ force: true }); await pg.waitForTimeout(400);
     let o = await O('info');
     ok(o.on && o.why === 'new' && await pg.locator('#opening').isVisible(), '② 「はじめから」でオープニングが始まる', JSON.stringify(o.log));
@@ -84,7 +84,7 @@ const fs = require('fs');
     ok(!o.on && !(await pg.locator('#opening').isVisible()) && o.log.some(l => l.did === 'end' && l.how === 'skip'), '② スキップで町へ');
     const g = await waitTalk(pg, 'meet');
     ok(g.talk && g.talk.id === 'meet' && g.st.opening === true, '② スキップ後は案内役との出会い', JSON.stringify(g.st));
-    await pg.locator('#gMeet').click();
+    await H(pg, 'guideToEnd'); await pg.locator('#gMeet').click();
     const g1 = await waitTalk(pg, 'req1');
     ok(g1.talk && g1.talk.id === 'req1' && g1.talk.btns[0] === 'まかせて', '② 出会いの後に最初のおねがい（畑）', g1.talk && g1.talk.title);
     await H(pg, 'guideToEnd'); await pg.locator('#gAccept').click();   // Ver. 1.59：おねがいはタップ送り（最後まで送ってから「まかせて」） await pg.waitForTimeout(200);
@@ -105,7 +105,7 @@ const fs = require('fs');
   // ===== ③ 案内役がついて歩く ＋ ④ 植える・収穫する =====
   {
     const pg = await boot(URL);
-    await waitTalk(pg, 'meet'); await pg.locator('#gMeet').click();
+    await waitTalk(pg, 'meet'); await H(pg, 'guideToEnd'); await pg.locator('#gMeet').click();
     await waitTalk(pg, 'req1'); await H(pg, 'guideToEnd'); await pg.locator('#gAccept').click();   // Ver. 1.59：おねがいはタップ送り（最後まで送ってから「まかせて」） await pg.waitForTimeout(300);
     let m = await H(pg, 'guideMap');
     ok(m.on && Math.abs(m.dist - m.gap) < 2, '③ 案内役が町に現れる（町長のそば）', m.dist.toFixed(1));
@@ -155,7 +155,7 @@ const fs = require('fs');
     await pg.evaluate(() => window.__clockseed.pend.setGold(160));
     const g = await waitTalk(pg, 'mill');
     ok(g.talk && g.talk.id === 'mill' && g.talk.btns.join('/') === 'まかせて/あとで' && g.talk.lines.some(l => l[1].includes('製粉所')), '⑤ お金が増えたら判定し直して、建設のおねがい', g.talk && g.talk.title);
-    await pg.locator('#gAccept').click(); await pg.waitForTimeout(400);
+    await H(pg, 'guideToEnd'); await pg.locator('#gAccept').click(); await pg.waitForTimeout(400);
     let gg = await G(pg);
     ok(gg.st.build === 1 && gg.bar.shown && gg.bar.text.includes('建設') && gg.bar.skip === 'あとで', '⑤ 「まかせて」→ 帯で手順を案内（建設を開く）', gg.bar.text);
     await UI164(pg,'buildHud').then(()=>pg.locator('#buildHud').click()); await pg.waitForTimeout(300);
@@ -167,7 +167,7 @@ const fs = require('fs');
     ok(!!s.buildings.mill, '⑤ 製粉所を建てられた');
     const gd = await waitTalk(pg, 'mill-done');
     ok(gd.talk && gd.talk.id === 'mill-done' && gd.st.build === 2, '⑤ 建てるとお礼（おねがい完了）');
-    await pg.locator('#gOk').click(); await pg.waitForTimeout(200);
+    await H(pg, 'guideToEnd'); await pg.locator('#gOk').click(); await pg.waitForTimeout(200);
     ok((await save(pg)).guide.build === 2 && !(await G(pg)).bar.shown, '⑤ 完了は保存され、帯は消える');
     await pg.context().close();
   }
@@ -175,7 +175,7 @@ const fs = require('fs');
     const pg = await boot(URL, lv2(500));
     const g = await waitTalk(pg, 'mill');
     ok(g.talk && g.talk.id === 'mill', '⑤ Lv2以上・施設なしの既存の町は読み込みで判定');
-    await pg.locator('#gLater').click(); await pg.waitForTimeout(300);
+    await H(pg, 'guideToEnd'); await pg.locator('#gLater').click(); await pg.waitForTimeout(300);
     ok((await save(pg)).guide.build === 3, '⑤ 「あとで」は記録される（build=3）');
     await pg.goto(URL); await pg.waitForTimeout(1600);
     { const g2 = await G(pg), s2 = await save(pg); ok(!g2.talk && !g2.bar.shown && s2.guide.build === 3, '⑤ 「あとで」の後は再読み込みでも出ない', JSON.stringify({ talk: g2.talk && g2.talk.id, bar: g2.bar.shown, build: s2.guide.build, lv: s2.townExp })); }

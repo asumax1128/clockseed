@@ -34,7 +34,7 @@ const pickSpot = (okSet, home) => { const t = okSet.map(v => v.split(',').map(Nu
   // ①② Lv1：全行ロック表示
   {
     const [ctx, pg] = await boot(b, s => { base(s); });
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.64', '[タイトル] Ver. 1.44 と出る');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.65', '[タイトル] Ver. 1.44 と出る');
     const order = await pg.evaluate(() => [...document.getElementById('editBar').querySelectorAll('button')].map(e => e.id));
     ok(order[0] === 'buildHud', '[ボタン] 建設ボタンは「つくる」のサブバーの先頭（Ver. 1.64：上の帯の編集ボタンの隣から移設）', order);
     await UI164(pg,'buildHud').then(()=>pg.click('#buildHud')); await pg.waitForTimeout(300);

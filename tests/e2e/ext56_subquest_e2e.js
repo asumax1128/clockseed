@@ -63,7 +63,7 @@ const fs = require('fs');
   // ===== ① 版・セーブ・ビーコン =====
   {
     const pg = await boot('1');
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.64', '① タイトルは Ver. 1.59');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.65', '① タイトルは Ver. 1.59');
     ok((await save(pg)).saveVersion === 26, '① セーブは v26 のまま');
     ok((html.match(/var GAME_ID='clockseed';/g) || []).length === 1, '① ビーコンの GAME_ID はちょうど1回');
     await pg.context().close();
@@ -216,13 +216,13 @@ const fs = require('fs');
     await tp.evaluate(() => localStorage.clear()); await tp.goto(GURL); await tp.waitForTimeout(800);
     const G = () => H(tp, 'guide');
     const waitTalk = async (id, ms = 4000) => { for (let k = 0; k < ms / 100; k++) { const g = await G(); if (g.talk && (!id || g.talk.id === id)) return g; await tp.waitForTimeout(100); } return G(); };
-    let g = await waitTalk('meet'); ok(g.talk && g.talk.id === 'meet' && !g.talk.tap && g.talk.hasBtns, '⑧ 出会いの場面は従来どおり（まとめて表示）');
-    await tp.locator('#gMeet').click(); await tp.waitForTimeout(200);
+    let g = await waitTalk('meet'); ok(g.talk && g.talk.id === 'meet' && g.talk.tap && !g.talk.hasBtns, '⑧ 出会いの場面もタップ送り（Ver. 1.65：まとめて出ていたのを直した）');
+    await H(tp, 'guideToEnd'); await tp.locator('#gMeet').click(); await tp.waitForTimeout(200);
     g = await waitTalk('req1');
     ok(g.talk && g.talk.tap && g.talk.i === 0 && g.talk.shown.length === 1 && g.talk.hasBtns === (g.talk.lines.length === 1) && g.st.seen === 0, '⑧ おねがい1：1つめの台詞だけを出す（台詞が1つなので「まかせて」も出る。まだ引き受けていない）', JSON.stringify({ i: g.talk.i, n: g.talk.lines.length, shown: g.talk.shown, seen: g.st.seen }));
     ok(!(await G()).bar.shown, '⑧ 引き受ける前は、案内の帯を出さない');
     // おねがい2 まで進めて、2つ以上の台詞があるおねがいでタップ送りを確かめる
-    await tp.locator('#gAccept').click(); await tp.waitForTimeout(300);
+    await H(tp, 'guideToEnd'); await tp.locator('#gAccept').click(); await tp.waitForTimeout(300);
     g = await G(); ok(g.st.seen === 1 && g.bar.shown, '⑧ 「まかせて」で引き受けて、案内の帯が出る', g.st.seen);
     // 手順を進める（小麦を植える → 次のおねがい2）
     await tp.evaluate(() => { const C = window.__clockseed; });
@@ -259,15 +259,15 @@ const fs = require('fs');
       await tp.waitForTimeout(250);   // 出してすぐの 0.2 秒は二度押しよけで送らない（式典と同じ）
       let taps = 0; while (!(await G()).talk.hasBtns && taps < 10) { await tp.locator('#gTap').click(); await tp.waitForTimeout(240); taps++; }
       g = await G(); ok(g.talk.hasBtns && taps === g.talk.lines.length - 1 && g.st.seen === step - 1, '⑧ おねがい' + step + '：' + g.talk.lines.length + 'つの台詞を ' + taps + '回のタップで送った（まだ引き受け前）');
-      await tp.locator('#gAccept').click(); await tp.waitForTimeout(250);
+      await H(tp, 'guideToEnd'); await tp.locator('#gAccept').click(); await tp.waitForTimeout(250);
       ok((await G()).st.seen === step, '⑧ おねがい' + step + 'を引き受けた'); seenIds.push('req' + step);
     }
     ok(seenIds.length === 9, '⑧ おねがい9件ともタップ送り（' + seenIds.join(',') + '）');
     // チュートリアルを終える → 最後のお礼（fin）が出て、おわる
     await H(tp, 'tutorialJump', 10).catch(() => null);
     g = await waitTalk('fin', 5000);
-    ok(g.talk && g.talk.id === 'fin' && !g.talk.tap, '⑧ チュートリアルの最後のお礼（従来どおり）');
-    if (g.talk) { await tp.locator('#gOk').click(); await tp.waitForTimeout(200); }
+    ok(g.talk && g.talk.id === 'fin' && g.talk.tap, '⑧ チュートリアルの最後のお礼（Ver. 1.65：2行なのでタップ送り）');
+    if (g.talk) { await H(tp, 'guideToEnd'); await tp.locator('#gOk').click(); await tp.waitForTimeout(200); }
     const t = await H(tp, 'tutorial');
     ok(t.done && (await G()).st.seen === 10, '⑧ チュートリアルを最後まで完走', JSON.stringify({ done: t.done, seen: (await G()).st.seen }));
     await tp.context().close();

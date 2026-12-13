@@ -24842,48 +24842,48 @@
     let i = -1; for (let j = 0; j < activePlots(); j++) if (plotBuiltAt(j) && !state.plots[j]) { i = j; break; }
     if (i >= 0) return { text, world: plotPt(i) };
     // 拡張41：作ってある空き畑が無いときは、畑づくりへ案内する（更地は「空き」に数えない）
-    if (moveSel && moveSel.build && moveSel.t === 'plot') return { text: '好きな草地をタップして、畑の場所を決めよう', buildPlot: true };
-    if (state.plotWip && Object.keys(state.plotWip).length) return { text: '畑を作っています。できたら植えよう', buildPlot: true };
+    if (moveSel && moveSel.build && moveSel.t === 'plot') return { text: '好きな草地をタップして、畑の場所を決めてね', buildPlot: true };
+    if (state.plotWip && Object.keys(state.plotWip).length) return { text: 'いま畑を作ってるよ。できたら植えようね', buildPlot: true };
     if (firstUnbuiltPlot() >= 0) {
-      if ($('buildPanel').style.display === 'flex') return { text: '「畑」の「場所を選ぶ」を押そう', dom: '#buildPlotBtn', buildPlot: true };
-      if (state.gold < PLOT_BUILD_COST) return { text: '畑を作るには' + PLOT_BUILD_COST + 'Gいる。注文を納品してお金をためよう', buildPlot: true };
-      return { text: '畑がいっぱい！「つくる」の「建設」から畑を作ろう', dom: buildDom(), buildPlot: true };
+      if ($('buildPanel').style.display === 'flex') return { text: '「畑」の「場所を選ぶ」を押してみて', dom: '#buildPlotBtn', buildPlot: true };
+      if (state.gold < PLOT_BUILD_COST) return { text: '畑を作るには' + PLOT_BUILD_COST + 'Gいるんだ。注文に納品して、お金をためようよ', buildPlot: true };
+      return { text: '畑がいっぱいだね！「つくる」の「建設」から畑を作ってみて', dom: buildDom(), buildPlot: true };
     }
-    return { text: '畑がいっぱい。どれか収穫できるまで待とう' };
+    return { text: '畑がいっぱいだね。どれか収穫できるまで、ちょっと待とう' };
   };
   // ドリルの案内：時計塔 → 5問セットを始める
-  const drillGuide = text => (ds && ds.i < ds.set.length ? { text: '5問に答えよう（' + (ds.i + 1) + '/5）' } : panelOpen('drillPanel') ? { text, dom: isCompact() ? '.lvbtn[data-lv="A"]' : '#drillStartBtn' } : { text, world: towerPt() });
+  const drillGuide = text => (ds && ds.i < ds.set.length ? { text: '5問に答えてみて（' + (ds.i + 1) + '/5）' } : panelOpen('drillPanel') ? { text, dom: isCompact() ? '.lvbtn[data-lv="A"]' : '#drillStartBtn' } : { text, world: towerPt() });
   const buildDom = () => $('editBar').style.display === 'flex' ? '#buildHud' : '#editHud';   // Ver. 1.64：建設は「つくる」の中。閉じていればまず「つくる」を光らせる
   function tutGuide() {
     const T = state.tutorial, st = state.storage, mill = state.buildings.mill;
     switch (T.step) {
-      case 1: return plantGuide('wheat', '小麦をえらんで、畑に植えよう');
-      case 2: return drillGuide('時計塔でドリル5問（難度A）に挑戦しよう');
-      case 3: { const i = firstPlot(p => p && p.crop === 'wheat'), text = '時計塔の「時短を使う」で、小麦を「最大まで」進めよう';
+      case 1: return plantGuide('wheat', '下の作物から小麦をえらんで、畑に植えてみて！');
+      case 2: return drillGuide('時計塔をタップして、ドリル5問（難度A）に挑戦してみて！');
+      case 3: { const i = firstPlot(p => p && p.crop === 'wheat'), text = '時計塔の「時短を使う」で、小麦を「最大まで」進めてみて！';
         if (panelOpen('skipPanel')) return { text, dom: '#skipList .srow[data-id="plot:' + i + '"] .bmax' };
         return panelOpen('drillPanel') && (!ds || ds.i >= ds.set.length) ? { text, dom: '#drillSkipBtn' } : { text, world: towerPt() }; }
       case 4: {
         const r = readyPlot('wheat');
-        if (!T.flags.d1 && st.wheat < 3 && r >= 0) return { text: '育った小麦をタップして収穫しよう', world: plotPt(r) };
-        if (!T.flags.d1) return panelOpen('ordersPanel') ? { text: '小麦の注文を納品しよう', dom: deliverSel('wheat') } : { text: '注文掲示板で、小麦の注文を納品しよう', world: boardPt() };
-        return plantGuide('carrot', '次は にんじん を植えよう'); }
-      case 5: if (panelOpen('gachaPanel')) return { text: 'ガチャが解放！ チュートリアルチケットで引いてみよう', dom: '#gachaTicketBtn' };
-        if (panelOpen('drillPanel')) return { text: 'ガチャが解放！ パネルを閉じて、上のメニューの「ガチャ」を開いてみよう', dom: '#drillClose' };
-        return { text: 'ガチャが解放！ 上のメニューの「ガチャ」から、チケットで引いてみよう', dom: '#gachaHud' };
+        if (!T.flags.d1 && st.wheat < 3 && r >= 0) return { text: '小麦が実ったよ！ タップして収穫してみて', world: plotPt(r) };
+        if (!T.flags.d1) return panelOpen('ordersPanel') ? { text: '小麦の注文に納品してあげて！', dom: deliverSel('wheat') } : { text: '注文掲示板で、小麦の注文に納品してあげて！', world: boardPt() };
+        return plantGuide('carrot', 'つぎは にんじん を植えてみようよ'); }
+      case 5: if (panelOpen('gachaPanel')) return { text: 'ガチャが開いたよ！ チュートリアルチケットで引いてみて', dom: '#gachaTicketBtn' };
+        if (panelOpen('drillPanel')) return { text: 'ガチャが開いたよ！ パネルを閉じて、上のメニューの「ガチャ」を開いてみて', dom: '#drillClose' };
+        return { text: 'ガチャが開いたよ！ 上のメニューの「ガチャ」から、チケットで引いてみて', dom: '#gachaHud' };
       case 6: {
-        if (st.carrot >= 3) return panelOpen('ordersPanel') ? { text: 'にんじんの注文を納品すると、町Lv2に！', dom: deliverSel('carrot') } : { text: 'にんじんの注文を納品すると、町Lv2に！', world: boardPt() };
-        const r = readyPlot('carrot'); if (r >= 0) return { text: '育った にんじん を収穫しよう', world: plotPt(r) };
-        if (!hasCrop('carrot')) return plantGuide('carrot', 'にんじんを植えよう');
-        return { text: 'にんじんが育つのを待とう（時計塔の「時短を使う」でも進められます）' }; }
+        if (st.carrot >= 3) return panelOpen('ordersPanel') ? { text: 'にんじんの注文に納品したら、町Lv2になるよ！', dom: deliverSel('carrot') } : { text: 'にんじんの注文に納品したら、町Lv2になるよ！', world: boardPt() };
+        const r = readyPlot('carrot'); if (r >= 0) return { text: 'にんじんが実ったよ！ 収穫してみて', world: plotPt(r) };
+        if (!hasCrop('carrot')) return plantGuide('carrot', 'にんじんを植えてみようよ');
+        return { text: 'にんじんが育つのを、いっしょに待とう（時計塔の「時短を使う」でも進められるよ）' }; }
       case 7: return millGuide();
-      case 8: return drillGuide('もう1セット、ドリル5問に挑戦しよう');
+      case 8: return drillGuide('もう1セット、ドリル5問に挑戦してみて！');
       case 9: {
         const r = readyPlot('wheat');
-        if (st.wheat < 2 && r >= 0) return { text: '育った小麦を収穫しよう（小麦粉の材料）', world: plotPt(r) };
-        if (st.wheat < 2 && !hasCrop('wheat')) return plantGuide('wheat', '小麦粉の材料に、小麦を植えよう');
-        if (st.wheat < 2) return { text: '小麦が育つのを待とう（時短でも進められます）' };
-        if (bState('mill') !== 'built') return { text: '製粉所の完成を待とう（時計塔の「時短を使う」で早められます）' };
-        return panelOpen('facPanel') ? { text: '製粉所で小麦粉を作ろう', dom: '#facJob_flour' } : { text: '製粉所をタップして、小麦粉を作ろう', world: millPt() }; }
+        if (st.wheat < 2 && r >= 0) return { text: '小麦が実ったよ！ 収穫してね（小麦粉の材料になるんだ）', world: plotPt(r) };
+        if (st.wheat < 2 && !hasCrop('wheat')) return plantGuide('wheat', '小麦粉の材料に、小麦を植えてみようよ');
+        if (st.wheat < 2) return { text: '小麦が育つのを、いっしょに待とう（時短でも進められるよ）' };
+        if (bState('mill') !== 'built') return { text: '製粉所ができるのを待とう（時計塔の「時短を使う」で早められるよ）' };
+        return panelOpen('facPanel') ? { text: '製粉所で、小麦粉を作ってみて！', dom: '#facJob_flour' } : { text: '製粉所をタップして、小麦粉を作ってみて！', world: millPt() }; }
     }
     return { text: '' };
   }
@@ -24908,26 +24908,27 @@
   }
   // 製粉所を建てる案内（チュートリアルの手順7と、Lv2の建設のおねがいで共通）。Ver. 1.45：場所を選んで建てる
   function millGuide() {
-    return moveMode && moveSel && moveSel.build && moveSel.id === 'mill' ? { text: '製粉所を建てる場所のマスをタップしよう（好きな草地に建てられます）', buildFac: true, fac: 'mill' }
-      : panelOpen('buildPanel') ? { text: '製粉所の「場所を選ぶ」を押して、建てる場所を決めよう', dom: '#brow_mill', buildFac: true, fac: 'mill' } : { text: '町Lv2で製粉所が建てられる！ 下の「つくる」→「建設」から場所を選んで建てよう', dom: buildDom(), buildFac: true, fac: 'mill' };
+    return moveMode && moveSel && moveSel.build && moveSel.id === 'mill' ? { text: '製粉所を建てたいマスをタップしてね（好きな草地に建てられるよ）', buildFac: true, fac: 'mill' }
+      : panelOpen('buildPanel') ? { text: '製粉所の「場所を選ぶ」を押して、建てる場所を決めてね', dom: '#brow_mill', buildFac: true, fac: 'mill' } : { text: '町Lv2になったから、製粉所が建てられるよ！ 下の「つくる」→「建設」から場所を選んで建ててみて', dom: buildDom(), buildFac: true, fac: 'mill' };
   }
 
   // ---------- Ver. 1.53：案内役（ハルの孫）のおねがい ----------
   // 主人公（町長）は話さない。案内役がいつもそばにいて、困りごとを「おねがい」として頼む。
   // 進み具合と守り（ガチャのロック・道づくりの封鎖など）は従来のチュートリアルの手順（state.tutorial）をそのまま使い、見せ方だけを案内役の頼みごとにした。
   // type は住人のおねがいの5種類（deliver／riddle／show／stat／letter）に合わせた分類（おねがい帳の書式・報告用）。
+  // Ver. 1.66：goal＝目標バーに出すカナタの声（title はおねがいの見出し）
   const GUIDE_REQS = {
-    1: { type: 'show', title: '畑に小麦を', offer: ['まずは畑からだね。下の作物から小麦をえらんで、畑をタップして植えてみて！'], done: ['芽が出た！ この町に、畑が帰ってきたよ'] },
-    2: { type: 'stat', title: '時計塔のドリル', offer: ['じいちゃんが言ってた。時計塔の中でドリルを解くと、歯車が回って「時短」の力がたまるんだって', '時計塔をタップして、ドリル5問（難度A）に挑戦してみて！'], done: ['いま、塔の中で歯車がカチッて鳴った！ 時短の力がたまったよ'] },
-    3: { type: 'stat', title: '時短で育てる', offer: ['たまった時短で、作物を一気に育てられるんだ。時計塔の「時短を使う」で、小麦を「最大まで」進めてみて！'], done: ['もう実った！ 時計塔の力って、やっぱりすごいや'] },
-    4: { type: 'deliver', title: '小麦をとどけて', offer: ['実った小麦をタップして収穫しよう。それから注文掲示板で、小麦の注文に納品してね', '町に残ってる人たちが、待ってるんだ'], done: ['とどいた！ お礼のお金ももらえたね', 'つぎは にんじん も植えておこう'] },
-    5: { type: 'show', title: 'ガチャを引いて', offer: ['ガチャが開いたよ！ チュートリアルチケットを3枚もらったから、上の「ガチャ」で引いてみて'], done: ['なにが出たかな？ 種や肥料は、町づくりの助けになるよ'] },
-    6: { type: 'deliver', title: 'にんじんで町Lv2', offer: ['にんじんを育てて、注文に納品しよう。そうしたら町Lv2になるはず！'], done: ['町Lv2になった！ 町が、ちょっとだけにぎやかになったね'] },
-    7: { type: 'stat', title: '製粉所を建てて', offer: ['町Lv2で製粉所が建てられる！ じいちゃんは「粉ひき小屋」って呼んでた', '下の「つくる」→「建設」をひらいて、製粉所の「場所を選ぶ」→ 建てる場所をタップしてね'], done: ['工事がはじまった！ 町に、新しい建物がふえるんだ'] },
-    8: { type: 'stat', title: 'もう1セットのドリル', offer: ['工事を早めるのにも時短が役に立つよ。もう1セット、ドリル5問に挑戦しよう！'], done: ['また歯車が回った！ 塔が、すこしずつ目をさましてる'] },
-    9: { type: 'deliver', title: '小麦粉づくり', offer: ['製粉所ができたら、小麦から小麦粉を作ってみよう。小麦が足りなければ、また植えてね'], done: ['小麦粉ができた！ これでパンが焼ける……じいちゃん、よろこぶだろうな', 'あとは町長さんの思うように、町を育てていこう。ぼく、ずっとそばにいるからね'] },
+    1: { type: 'show', goal: '畑に小麦を植えてみよう！', title: '畑に小麦を', offer: ['まずは畑からだね。下の作物から小麦をえらんで、畑をタップして植えてみて！'], done: ['芽が出た！ この町に、畑が帰ってきたよ'] },
+    2: { type: 'stat', goal: '時計塔で、ドリル5問に挑戦してみよう！', title: '時計塔のドリル', offer: ['じいちゃんが言ってた。時計塔の中でドリルを解くと、歯車が回って「時短」の力がたまるんだって', '時計塔をタップして、ドリル5問（難度A）に挑戦してみて！'], done: ['いま、塔の中で歯車がカチッて鳴った！ 時短の力がたまったよ'] },
+    3: { type: 'stat', goal: '時短の力で、小麦を一気に育ててみよう！', title: '時短で育てる', offer: ['たまった時短で、作物を一気に育てられるんだ。時計塔の「時短を使う」で、小麦を「最大まで」進めてみて！'], done: ['もう実った！ 時計塔の力って、やっぱりすごいや'] },
+    4: { type: 'deliver', goal: '小麦を収穫して、注文にとどけよう！', title: '小麦をとどけて', offer: ['実った小麦をタップして収穫しよう。それから注文掲示板で、小麦の注文に納品してね', '町に残ってる人たちが、待ってるんだ'], done: ['とどいた！ お礼のお金ももらえたね', 'つぎは にんじん も植えておこう'] },
+    5: { type: 'show', goal: 'ガチャを引いてみよう！', title: 'ガチャを引いて', offer: ['ガチャが開いたよ！ チュートリアルチケットを3枚もらったから、上の「ガチャ」で引いてみて'], done: ['なにが出たかな？ 種や肥料は、町づくりの助けになるよ'] },
+    6: { type: 'deliver', goal: 'にんじんを育てて、町をLv2にしよう！', title: 'にんじんで町Lv2', offer: ['にんじんを育てて、注文に納品しよう。そうしたら町Lv2になるはず！'], done: ['町Lv2になった！ 町が、ちょっとだけにぎやかになったね'] },
+    7: { type: 'stat', goal: '製粉所を建ててみよう！', title: '製粉所を建てて', offer: ['町Lv2で製粉所が建てられる！ じいちゃんは「粉ひき小屋」って呼んでた', '下の「つくる」→「建設」をひらいて、製粉所の「場所を選ぶ」→ 建てる場所をタップしてね'], done: ['工事がはじまった！ 町に、新しい建物がふえるんだ'] },
+    8: { type: 'stat', goal: 'もう1セット、ドリルに挑戦しよう！', title: 'もう1セットのドリル', offer: ['工事を早めるのにも時短が役に立つよ。もう1セット、ドリル5問に挑戦しよう！'], done: ['また歯車が回った！ 塔が、すこしずつ目をさましてる'] },
+    9: { type: 'deliver', goal: '製粉所で、小麦粉を作ってみよう！', title: '小麦粉づくり', offer: ['製粉所ができたら、小麦から小麦粉を作ってみよう。小麦が足りなければ、また植えてね'], done: ['小麦粉ができた！ これでパンが焼ける……じいちゃん、よろこぶだろうな', 'あとは町長さんの思うように、町を育てていこう。ぼく、ずっとそばにいるからね'] },
   };
-  const GUIDE_MILL = { type: 'stat', title: '製粉所を建てて',
+  const GUIDE_MILL = { type: 'stat', title: '製粉所を建てて', goal: '町に製粉所を建ててみよう！',
     offer: ['町長さん、ちょっといい？ この町には、まだ加工の建物がひとつもないんだ', '町Lv2なら製粉所が建てられる。じいちゃんは「粉ひき小屋」って呼んでた。小麦を粉にできれば、町の人もパンが焼けるよ', '建てる手順は、ぼくが教えるね。下の「つくる」→「建設」→ 製粉所の「場所を選ぶ」→ 建てる場所をタップ、だよ'],
     done: ['工事がはじまった！ 小麦粉ができたら、パン屋もきっと戻ってくるね'] };
   const guideLog = [];
@@ -27581,19 +27582,19 @@
   function goalTowerOk() { return questOn() && $('towerHud').style.display !== 'none'; }
   function goalText() {
     if (visit) return null;
-    if (tutActive()) { const R = GUIDE_REQS[state.tutorial.step]; return R ? GUIDE_NAME + 'のおねがい：' + R.title : null; }
-    if (guideBuildOn()) return GUIDE_NAME + 'のおねがい：' + GUIDE_MILL.title;
+    if (tutActive()) { const R = GUIDE_REQS[state.tutorial.step]; return R ? (R.goal || GUIDE_NAME + 'のおねがい：' + R.title) : null; }
+    if (guideBuildOn()) return GUIDE_MILL.goal;
     if (!questOn()) return null;
     const D = towerPanelData();
     if (D.next) {
       const N = D.next, S = N.short, k = N.k;
-      if (N.met || D.canRepair) return '時計塔を段階' + k + 'に修復できる！（タップで見る）';
+      if (N.met || D.canRepair) return '時計塔を段階' + k + 'に直せるよ！ タップして見てみて';
       const c = [['bundles', S.bundles, N.bundles], ['residents', S.residents, N.residents], ['lv', S.lv, N.lv]].filter(x => x[1] > 0)
         .sort((a, b) => a[1] / Math.max(1, a[2]) - b[1] / Math.max(1, b[2]))[0];
-      if (c) return c[0] === 'bundles' ? 'あと束' + c[1] + 'つで塔が段階' + k + 'にすすむ' : c[0] === 'residents' ? 'あと住人' + c[1] + '人の幸せで塔が段階' + k + 'にすすむ' : 'あと町Lvを' + c[1] + 'つ上げると塔が段階' + k + 'にすすむ';
-    } else if (D.ceremonyReady) return '時計塔の式典をひらける！（タップで見る）';
+      if (c) return c[0] === 'bundles' ? 'あと束' + c[1] + 'つで、塔が段階' + k + 'にすすむよ！' : c[0] === 'residents' ? 'あと住人' + c[1] + '人を幸せにしたら、塔が段階' + k + 'にすすむよ！' : 'あと町Lvを' + c[1] + 'つ上げたら、塔が段階' + k + 'にすすむよ！';
+    } else if (D.ceremonyReady) return '時計塔の式典がひらけるよ！ タップして見てみて';
     const rid = state.quests.order.find(r => QUEST_DATA[r] && questMark(r) === 'new');
-    if (rid) return QUEST_DATA[rid].name + 'が話したそう（家の上の「！」）';
+    if (rid) return QUEST_DATA[rid].name + 'が、なにか話したそうにしてるよ（家の上の「！」）';
     return null;
   }
   let goalTickAt = 0, goalCur = null;

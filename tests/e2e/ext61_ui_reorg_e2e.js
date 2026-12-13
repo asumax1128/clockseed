@@ -101,10 +101,10 @@ const fs = require('fs');
     // ---------- ③ 目標バー：塔の条件・出来事の切り替えと自動復帰・タップで塔のパネル ----------
     let g = await settle(pg);
     const tw = await H(pg, 'quests.tower'), P = tw.panel;
-    ok(/^あと.+で塔が段階\d にすすむ$|^あと.+で塔が段階\dにすすむ$|^時計塔を段階\dに修復できる|^あと町Lvを/.test(g.text) && g.shown === g.text && g.mode === 'goal', '③ チュートリアル後は塔のつぎの段階の条件を出す「' + g.shown + '」');
+    ok(/^あと.+、塔が段階\dにすすむよ！$|^時計塔を段階\dに直せるよ|^あと町Lvを/.test(g.text) && g.shown === g.text && g.mode === 'goal', '③ チュートリアル後は塔のつぎの段階の条件を出す「' + g.shown + '」');
     if (P.next) { const S = P.next.short, k = P.next.k;
       const c = [['bundles', S.bundles, P.next.bundles], ['residents', S.residents, P.next.residents], ['lv', S.lv, P.next.lv]].filter(x => x[1] > 0).sort((a, b) => a[1] / Math.max(1, a[2]) - b[1] / Math.max(1, b[2]))[0];
-      const want = P.next.met ? '時計塔を段階' + k + 'に修復できる！（タップで見る）' : c[0] === 'bundles' ? 'あと束' + c[1] + 'つで塔が段階' + k + 'にすすむ' : c[0] === 'residents' ? 'あと住人' + c[1] + '人の幸せで塔が段階' + k + 'にすすむ' : 'あと町Lvを' + c[1] + 'つ上げると塔が段階' + k + 'にすすむ';
+      const want = P.next.met ? '時計塔を段階' + k + 'に直せるよ！ タップして見てみて' : c[0] === 'bundles' ? 'あと束' + c[1] + 'つで、塔が段階' + k + 'にすすむよ！' : c[0] === 'residents' ? 'あと住人' + c[1] + '人を幸せにしたら、塔が段階' + k + 'にすすむよ！' : 'あと町Lvを' + c[1] + 'つ上げたら、塔が段階' + k + 'にすすむよ！';   // Ver. 1.66：カナタの声
       ok(g.text === want, '③ いちばん近い条件（足りない割合がいちばん小さいもの）', g.text, want); }
     await H(pg, 'logNote', 'テストの出来事'); await pg.waitForTimeout(150);
     let g2 = await H(pg, 'goal');
@@ -150,7 +150,7 @@ const fs = require('fs');
     const c5 = await chip();
     ok(c5.sv === 5 && c5.num === '5/5', '⑤ 式典のあとはチップ「' + c5.txt + '」・セーブ 5', c5);
     const g = await settle(pg), marks = await pg.evaluate(() => { const Q = window.__clockseed.quests, s = JSON.parse(localStorage.getItem('clockseed.save')); return (s.quests.order || []).map(r => Q.mark(r)); });
-    ok(marks.includes('new') ? /が話したそう（家の上の「！」）$/.test(g.text || '') : g.text === null, '③ 塔が終わったら住人の「！」（なければ出来事の行にもどる）「' + g.text + '」', marks.filter(Boolean).length);
+    ok(marks.includes('new') ? /が、なにか話したそうにしてるよ（家の上の「！」）$/.test(g.text || '') : g.text === null, '③ 塔が終わったら住人の「！」（なければ出来事の行にもどる）「' + g.text + '」', marks.filter(Boolean).length);
     await pg.context().close();
   }
 
@@ -159,7 +159,7 @@ const fs = require('fs');
     const s = town(10); s.townExp = 400; s.tutorial.done = false; s.tutorial.step = 7; s.guide = { met: true, opening: true, seen: 7, build: 0, r01: false };
     delete s.buildings.mill;
     const pg = await boot(s); const g = await settle(pg);
-    ok(g.text === 'カナタのおねがい：製粉所を建てて' && g.shown === g.text, '③ チュートリアル中はカナタのおねがいを出す「' + g.shown + '」');
+    ok(g.text === '製粉所を建ててみよう！' && g.shown === g.text, '③ チュートリアル中はカナタのおねがいを出す（Ver. 1.66：カナタの声）「' + g.shown + '」');
     const t1 = await H(pg, 'tutorial');
     ok(t1.dom === '#editHud' && await pg.locator('#editHud').isEnabled() && await pg.evaluate(() => document.getElementById('editHud').classList.contains('tut-hl')), '③ 製粉所の案内はまず「つくる」を光らせる', t1.dom);
     await pg.click('#editHud'); await pg.waitForTimeout(400);
@@ -174,7 +174,7 @@ const fs = require('fs');
     const pg = await boot(s); await pg.waitForTimeout(500);
     const t = await H(pg, 'tutorial'), hl = await pg.evaluate(() => document.getElementById('gachaHud').classList.contains('tut-hl'));
     ok(t.dom === '#gachaHud' && hl, '④ ガチャの光る案内（チュートリアル手順5）は従来どおり', t.dom);
-    const g = await settle(pg); ok(/^カナタのおねがい：ガチャを引いて$/.test(g.text || ''), '③ 手順5の目標「' + g.text + '」');
+    const g = await settle(pg); ok(/^ガチャを引いてみよう！$/.test(g.text || ''), '③ 手順5の目標「' + g.text + '」');
     await pg.context().close();
   }
 

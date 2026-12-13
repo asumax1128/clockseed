@@ -950,7 +950,7 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.65</div>
+  <div class="tver">Ver. 1.66</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button><button id="titleOpening" class="pix sndbtn" style="display:none">▶ オープニング</button><button id="titleCeremony" class="pix sndbtn" style="display:none">▶ 式典をもう一度見る</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -4947,7 +4947,7 @@
   // 記録：作物の完成・加工の完成・建設／進化の完成・納品できる注文が出た・町のレベルアップ。ログ自体はセーブしない。
   // 起動時：前回最後に開いていた時刻（state.seenAt）より後に終わっていた作物・加工・建設・進化を「留守中」としてまとめて出す
   const LOG_MAX = 30, LOG = [];
-  const GOAL_EV_MS = 4000; let goalEvUntil = 0, goalMode = 'event';   // Ver. 1.64：出来事は4秒だけ見せて、つぎの目標に戻す
+  const GOAL_EV_MS = 2000; let goalEvUntil = 0, goalMode = 'event';   // Ver. 1.64：出来事は数秒だけ見せて、つぎの目標に戻す（Ver. 1.66：4秒 → 2秒）
   const hhmm = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   function logEvent(text, at, away) {
     LOG.push({ text, at: at || now(), away: !!away });

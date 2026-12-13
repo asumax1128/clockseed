@@ -145,7 +145,11 @@ log('--- 新区画の畑 ---');
   const x2=await X(p2),inD=(e,D)=>{const r=D.rect;const tx=Math.floor(e.x/16),ty=Math.floor(e.y/16);return tx>=r.x0&&tx<r.x1&&ty>=r.y0&&ty<r.y1;};
   const off=wl.filter(e=>!main.has(Math.floor(e.x/16)+','+Math.floor(e.y/16)));
   const f0=wl.filter(e=>e.id==='folk0'),f1=wl.filter(e=>e.id==='folk1');
-  ok(wl.length>50&&off.length===0,'[住人] 町の人の歩いた '+wl.length+' 点はすべて道のマスの上（新区画の道も含む）');
+  // Ver. 1.65：道の上に看板・塔がかかっているところは、物に重ならないよう道の外を少しだけ回る（道から2マス以内・物に重ならない）
+  const sol2=(await p2.evaluate(()=>window.__clockseed.nav.solids())),hit2=(x,y)=>sol2.some(r=>x>r.x+2&&x<r.x+r.w-2&&y>r.y+2&&y<r.y+r.h-2);
+  const blocked=road.main.filter(t=>{const[tx,ty]=t.split(',').map(Number);return hit2(tx*16+8,ty*16+8);}).map(t=>t.split(',').map(Number));
+  const detour=e=>{const tx=Math.floor(e.x/16),ty=Math.floor(e.y/16);return blocked.some(([bx,by])=>Math.max(Math.abs(bx-tx),Math.abs(by-ty))<=2)&&!hit2(e.x,e.y);};
+  ok(wl.length>50&&off.every(detour)&&off.length<=wl.length*.05,'[住人] 町の人の歩いた '+wl.length+' 点は道のマスの上（新区画の道も含む。道にかかる看板・塔をよける '+off.length+' 点だけ道のすぐ外）',blocked.map(b=>b.join(',')).join(' '));
   ok(f0.length>0&&f1.length>0&&!x2.open.some(D=>D.roads&&D.roads.length),'[住人] Ver. 1.45：区画の道は廃止。区画の住人も道の網（町の道・自分の道）の上を歩いて広場へ集まる');
   ok(f0.length&&Math.floor(f0[f0.length-1].x/16)<=6&&f1.length&&Math.floor(f1[f1.length-1].x/16)<=6,'[住人] 最後は広場のそばに着く');
   await p2.context().close();

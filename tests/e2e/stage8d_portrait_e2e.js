@@ -135,7 +135,7 @@ const notice=pg=>pg.evaluate(()=>{const n=document.getElementById('rotateNotice'
 {log('--- タブレットのドリルメニュー（main と比較）---');
  const mainFile=path.join(os.tmpdir(),'clockseed_main_8d_index.html');
  try{fs.copyFileSync('/home/user/clockseed/title-logo.webp',path.join(os.tmpdir(),'title-logo.webp'));}catch(e){}   // main のコピーを /tmp で開くので、ロゴ画像も隣に置く（読み込めないエラーを出さない）
- /* Ver. 1.66：ストック上限 12時間（表示「/ 720:00」）だけは main 側もそろえて比べる */ try{fs.writeFileSync(mainFile,cp.execSync('git show origin/main:index.html',{cwd:'/home/user/clockseed',maxBuffer:64e6}).toString().replace('const DRILL_STOCK_MAX = 10800;','const DRILL_STOCK_MAX = 43200;'));}catch(e){log('main の index.html を用意できません',e.message);}
+ /* Ver. 1.66：ストック上限 12時間（値と表示「/ 12時間」）だけは main 側もそろえて比べる */ try{fs.writeFileSync(mainFile,cp.execSync('git show origin/main:index.html',{cwd:'/home/user/clockseed',maxBuffer:64e6}).toString().replace('const DRILL_STOCK_MAX = 10800;','const DRILL_STOCK_MAX = 43200;').split('fmtStock(DRILL_STOCK_MAX)').join("(DRILL_STOCK_MAX / 3600 + '時間')"));}catch(e){log('main の index.html を用意できません',e.message);}
  const mainUrl='file://'+mainFile+'?debug=1&intro=0';
  for(const [w,h] of [[1180,820],[1024,768],[768,1024]]){
    const snap=async u=>{const pg=await boot(w,h,save(5),{mobile:false,u});const tp=await H(pg,'towerPos');await H(pg,'lookAt',tp.x,tp.y,1.2);const tc=await H(pg,'towerCenter');await pg.mouse.click(tc.x,tc.y);await pg.waitForTimeout(400);

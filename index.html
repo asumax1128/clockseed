@@ -24001,6 +24001,7 @@
   // ---------- HUD（ゴールド・町Lv・経験値ゲージ・倉庫） ----------
   let hudSig = '';
   const fmtStock = sec => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');   // 時短ストック（分:秒。上限は180:00）
+  const fmtStockMax = () => (DRILL_STOCK_MAX % 3600 ? fmtStock(DRILL_STOCK_MAX) : DRILL_STOCK_MAX / 3600 + '時間');   // Ver. 1.66：上限の表示は「12時間」（ストック量は分:秒のまま）
   const stockEls = {};                  // 倉庫表示（品目定義から生成。旧テスト互換のID：sWheat / stockPotato など）
   for (const k of ITEM_KEYS) {
     const cap = k[0].toUpperCase() + k.slice(1), wrap = document.createElement('span');
@@ -24385,7 +24386,7 @@
   const drillOpen = () => $('drillPanel').style.display === 'flex';
   function statusHtml() {
     const D = state.drill;
-    return '<div class="dstat"><span title="時短ストック">' + icon('ic_hourglass') + fmtStock(D.stock) + ' / ' + fmtStock(DRILL_STOCK_MAX) + '</span>' +
+    return '<div class="dstat"><span title="時短ストック">' + icon('ic_hourglass') + fmtStock(D.stock) + ' / ' + fmtStockMax() + '</span>' +
       '<span title="ガチャのカケラ">' + icon('ic_shard') + 'カケラ ' + D.shards + '</span>' +
       '<span title="即完了チケット">' + icon('ic_ticket') + 'チケット ' + D.tickets + '枚</span>' +
       '<span>連続正解 ' + D.streak + '</span><span>今日 ' + (D.day === localDay() ? D.dayCount : 0) + '問</span></div>';
@@ -25693,7 +25694,7 @@
     const rows = drillRates().map(r => '<span>' + r.name + ' あと' + qLeft(n.short, r.sec) + '問</span>').join('');
     return '<div class="sguide" id="skipGuide"><b>ドリルで ' + fmtTime(n.short * 1000) + 'ぶん かせげるよ</b>' +
       '<small>' + (g.cut === 'max' ? '完了' : '−' + fmtTime(n.ms)) + 'まで ストック ' + fmtStock(n.cost) + '（いま ' + fmtStock(D.stock) + '）。足りない分は ドリル' + qLeft(n.short, DRILL_REWARD[drillLevel] ? DRILL_REWARD[drillLevel].sec : DRILL_REWARD.A.sec) + '問ぶん（' + (DRILL_REWARD[drillLevel] ? drillLevel : 'A') + '）</small>' +
-      '<div class="sgq">' + rows + '</div>' + (big ? '<small>稼げる分だけ進められます（ストックは最大' + fmtStock(DRILL_STOCK_MAX) + '）</small>' : '') +
+      '<div class="sgq">' + rows + '</div>' + (big ? '<small>稼げる分だけ進められます（ストックは最大' + fmtStockMax() + '）</small>' : '') +
       '<div class="sgbtns"><button class="tool pix act" id="sgDrill">ドリルへ</button><button class="tool pix" id="sgClose">あとで</button></div></div>';
   }
   function showSkipGuide(panel, id, cut, extra) {   // extra：{ i, fac }
@@ -25851,7 +25852,7 @@
     if (!force && t - skipTickAt < 250) return;
     skipTickAt = t;
     const D = state.drill, stockMs = D.stock * 1000;
-    $('skipHead').innerHTML = '<div class="shead"><span>' + icon('ic_hourglass') + 'ストック ' + fmtStock(D.stock) + ' / ' + fmtStock(DRILL_STOCK_MAX) + '</span>' +
+    $('skipHead').innerHTML = '<div class="shead"><span>' + icon('ic_hourglass') + 'ストック ' + fmtStock(D.stock) + ' / ' + fmtStockMax() + '</span>' +
       '<span>' + icon('ic_ticket') + '即完了チケット ' + D.tickets + '枚</span></div>';
     for (const tm of list) {
       const r = skipRows[tm.id]; if (!r) continue;

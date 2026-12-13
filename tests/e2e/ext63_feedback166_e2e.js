@@ -97,6 +97,9 @@ const fs = require('fs');
   let bCode;
   { const pg = await boot(SB); const h = await H(pg, 'help'); bCode = h.myTown; ok(h.max === 43200, 'D ストックの上限は 43,200秒（12時間）', h.max);
     const d = await pg.evaluate(c => window.ClockseedCode.decodeTown(c), bCode); ok(d.ok && d.version === 2 && d.id === 'FRND01', 'D 町のコードに町のIDが入る（版2）', bCode, JSON.stringify(d));
+    { const c = await H(pg, 'towerCenter'); await pg.mouse.click(c.x, c.y); await pg.waitForTimeout(300);
+      const st = await pg.evaluate(() => { const e = document.querySelector('#drillPanel .dstat span'); return e ? e.textContent.trim() : null; });
+      ok(st === '16:40 / 12時間', 'D 上限の表示は「/ 12時間」（ストック量は分:秒のまま）', st); }
     await pg.context().close(); }
   // 自分（A）が見学してドリル
   const SA = town(999999, s => { s.trade.uid = 'HELPR1'; s.drill.stock = 500; s.drill.shards = 10; });

@@ -257,7 +257,7 @@ log('--- チュートリアル：タイトル画面から通し ---');
     for(const row of await pg.locator('#skipList .srow').all()){const bm=row.locator('button',{hasText:'最大まで'});if(await bm.isEnabled().catch(()=>false)){await calm();await bm.click();await pg.waitForTimeout(120);}}
     await closeOver(null);}
   async function until(step,max=24){for(let k=0;k<max;k++){const t=await tut();if(t.done||t.step>=step)return;
-    if(/5問に答えよう/.test(t.text)){await answer5();continue;}
+    if(/5問に答え(よう|てみて)/.test(t.text)){await answer5();continue;}
     if(t.step===7&&!t.dom&&!t.world){await follow();continue;}   // Ver. 1.45：製粉所の場所選び中（follow が置く）
     if(!t.dom&&!t.world){await skipAll();continue;}
     await follow();}log('   （手順'+(await tut()).step+'で止まった：'+(await tut()).text+'）');}

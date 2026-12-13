@@ -57,7 +57,7 @@ const fs = require('fs');
     const n = (html.match(/var GAME_ID='clockseed';/g) || []).length;
     ok(n === 1, '① 集計ビーコン（GAME_ID=\'clockseed\'）がちょうど1回ある', n);
     const pg = await boot(null);
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.65', '① タイトルは Ver. 1.57');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.66', '① タイトルは Ver. 1.57');
     const s = await save(pg);
     ok(s.saveVersion === 26, '① セーブは v26 のまま', s.saveVersion);
     const need = await pg.evaluate(() => Array.from({ length: 25 }, (_, i) => window.__clockseed.expNeed(i + 1)));
@@ -84,7 +84,7 @@ const fs = require('fs');
     const want = { A: [90, 4], B: [120, 5], C: [150, 6], D: [180, 8], E: [210, 10], F: [240, 12] };
     ok(Object.entries(want).every(([L, [sec, sh]]) => C.DRILL_REWARD[L].sec === sec && C.DRILL_REWARD[L].shards === sh), '⑤ DRILL_REWARD が表どおり', JSON.stringify(C.DRILL_REWARD));
     ok(C.SPECIAL_SHARDS.S4 === 5 && C.SPECIAL_SHARDS.S5 === 15 && C.FXF_CLEAR_SHARDS === 25 && C.SPECIAL_REWARD.hi.sec === 180 && C.SPECIAL_REWARD.lo.sec === 60, '⑤ 特殊ドリル：FXF 1問5（クリア+25）・テンパズル 1問15・秒は 180/60 のまま');
-    ok(C.DRILL_STOCK_MAX === 10800 && C.GACHA_COST === 20, '⑤ ストック上限 10800・ガチャ 20 は変えない');
+    ok(C.DRILL_STOCK_MAX === 43200 && C.GACHA_COST === 20, '⑤ ストック上限 43200（Ver. 1.66 で12時間に）・ガチャ 20 は変えない');
     await pg.context().close();
   }
 

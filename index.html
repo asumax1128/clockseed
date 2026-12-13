@@ -727,6 +727,13 @@
   #fxLayer .seed{position:absolute;left:0;top:0;width:5px;height:5px;margin:-2px 0 0 -2px;border-radius:50%;background:#7a4a22;box-shadow:0 0 2px #3a2414;will-change:transform,opacity}
   #fxLayer .puff{position:absolute;left:0;top:0;width:26px;height:12px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(201,160,106,.55),rgba(201,160,106,0) 70%);will-change:transform,opacity}
   #fxLayer .pring{position:absolute;left:0;top:0;width:34px;height:16px;border-radius:50%;border:2px solid rgba(165,113,61,.8);will-change:transform,opacity}
+  /* Ver. 1.66：収穫の手応え（ポンッと抜けて跳ねる作物・土のはね・葉・変種の金色） */
+  #fxLayer .hvpop{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;image-rendering:pixelated;will-change:transform,opacity}
+  #fxLayer .hvpop.gold{filter:drop-shadow(0 0 2px #fff3b0) drop-shadow(0 0 5px #ffc83a)}
+  #fxLayer .dirt{position:absolute;left:0;top:0;width:4px;height:4px;margin:-2px 0 0 -2px;background:#8a5a2e;box-shadow:0 0 1px #3a2414;will-change:transform,opacity}
+  #fxLayer .leaf{position:absolute;left:0;top:0;width:5px;height:3px;margin:-1px 0 0 -2px;border-radius:50% 0;background:#6fbf4a;box-shadow:0 0 1px #2e5a1e;will-change:transform,opacity}
+  #fxLayer .hvglow{position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,140,.95),rgba(255,200,60,.55) 40%,rgba(255,200,60,0) 70%);will-change:transform,opacity}
+  #fxLayer .spk.gold{background:#ffe47a;box-shadow:0 0 6px #ffb300}
   #fxLayer .hring{position:absolute;left:0;top:0;width:120px;height:120px;margin:-60px 0 0 -60px}
   #fxLayer .hring path{fill:none;stroke:#e0483a;stroke-width:6;stroke-linecap:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:hanadraw .6s ease-out forwards}
   #fxLayer .hring path.petal{animation-delay:.25s}
@@ -781,7 +788,7 @@
   </div>
 <div id="buffLine" class="pix" style="display:none"></div>
 <span id="topBrk" aria-hidden="true"></span>
-<div id="visitBar" class="pix" style="display:none"><span id="visitText"></span><button class="tool pix act" id="visitEnd">見学を終わる</button></div>
+<div id="visitBar" class="pix" style="display:none"><span id="visitText"></span><button class="tool pix" id="visitHelp">お手伝いドリル</button><button class="tool pix act" id="visitEnd">見学を終わる</button></div>
 <div id="moveBar" class="pix" role="status" aria-live="polite" style="display:none"><span class="rbt"><b id="moveBarTitle">引越しモード中</b><small id="moveBarTip"></small></span><span id="moveBarGold" class="rbg"></span><button id="moveFence" class="tool pix" style="display:none">柵を買う（10G）</button><button id="moveStow" class="tool pix" style="display:none">しまう（無料）</button><button id="movePlotOk" class="tool pix act" style="display:none">ここに作る</button><button id="moveCancel" class="tool pix" style="display:none">やめる</button><button id="moveExit" class="tool pix act">引越しを終わる</button></div>
 </div>
 <canvas id="world" aria-label="みんなのときまきタウンの町（畑と時計塔）"></canvas>
@@ -950,7 +957,7 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.65</div>
+  <div class="tver">Ver. 1.66</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button><button id="titleOpening" class="pix sndbtn" style="display:none">▶ オープニング</button><button id="titleCeremony" class="pix sndbtn" style="display:none">▶ 式典をもう一度見る</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -2502,11 +2509,15 @@
    - 読みやすいように4文字ごとに「-」で区切る。入力は小文字・空白・区切りの有無を問わない。
    町のコード（版1）：版・町Lv（1〜8）・世界樹の段階（0〜4、なし＝0）・飾り14種の個数（各0〜35、それ以上は35）
    ギフトコード（版1）：版・変種の番号（0〜15＝sd01〜sd16）・ギフトID（8文字）・発行したセーブのID（6文字）
+   Ver. 1.66：町のコード（版2）＝版1の中身＋町のID（6文字）。版1のコードもそのまま読める
+   お手伝いコード TOKI-HELP-（版1）：版・あて先の町のID（6文字。000000＝あて先なし）・手伝った人のID（6文字）・お手伝いID（8文字）
+     ・時短の秒数（5文字）・解いた問題数（3文字）・日付（3文字）・名前（1文字を3文字で。最大8文字。長さは名前の分だけ変わる）
    =================================================================== */
 (function (root) {
   'use strict';
   const A = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ', P = 1291;              // P：チェック用の素数（36² 未満）
-  const KIND = { TOWN: { prefix: 'TOKI-TOWN-', salt: 7, len: 17 }, SEED: { prefix: 'TOKI-SEED-', salt: 13, len: 16 } };
+  const KIND = { TOWN: { prefix: 'TOKI-TOWN-', salt: 7, len: 17, lens: [17, 23] }, SEED: { prefix: 'TOKI-SEED-', salt: 13, len: 16 },
+    HELP: { prefix: 'TOKI-HELP-', salt: 19, len: 32, step: 3, max: 8 } };   // Ver. 1.66：町のコードは版2（町のID入り）も、お手伝いコードは名前の分だけ長い
   const val = c => A.indexOf(c);
   function check(body, salt) {                                          // 位置の重み（1〜）×値 の和
     let s = salt * 31;
@@ -2526,27 +2537,29 @@
     if (!t.startsWith(bare(kind))) return { ok: false, error: 'prefix' };
     const raw = t.slice(bare(kind).length);
     if (!/^[0-9A-Z]*$/.test(raw)) return { ok: false, error: 'chars' };
-    if (raw.length !== K.len + 2) return { ok: false, error: 'length' };
-    const body = raw.slice(0, K.len);
-    if (check(body, K.salt) !== raw.slice(K.len)) return { ok: false, error: 'check' };
+    const n = raw.length - 2;
+    const lenOk = K.step ? n >= K.len && (n - K.len) % K.step === 0 && (n - K.len) / K.step <= K.max : (K.lens || [K.len]).includes(n);
+    if (!lenOk) return { ok: false, error: 'length' };
+    const body = raw.slice(0, n);
+    if (check(body, K.salt) !== raw.slice(n)) return { ok: false, error: 'check' };
     return { ok: true, body };
   }
   // ---- 町のコード ----
   const DECOR = ['dc01', 'dc02', 'dc03', 'dc04', 'dc05', 'dc06', 'dc07', 'dc08', 'dc09', 'dc10', 'dc11', 'dc12', 'dc13', 'dc14'];
   function encodeTown(t) {
-    const lv = Math.max(1, Math.min(8, t.lv | 0)), tree = Math.max(0, Math.min(4, t.tree | 0));
-    const body = '1' + A[lv] + A[tree] + DECOR.map(id => A[Math.max(0, Math.min(35, (t.decor && t.decor[id]) | 0))]).join('');
+    const lv = Math.max(1, Math.min(8, t.lv | 0)), tree = Math.max(0, Math.min(4, t.tree | 0)), id = okId(t.id, 6) ? t.id : null;
+    const body = (id ? '2' : '1') + A[lv] + A[tree] + DECOR.map(d => A[Math.max(0, Math.min(35, (t.decor && t.decor[d]) | 0))]).join('') + (id || '');
     return wrap('TOWN', body);
   }
   function decodeTown(text) {
     const u = unwrap('TOWN', text); if (!u.ok) return u;
     const b = u.body;
-    if (b[0] !== '1') return { ok: false, error: 'version', version: b[0] };
+    if (!(b[0] === '1' && b.length === 17) && !(b[0] === '2' && b.length === 23)) return { ok: false, error: b[0] === '1' || b[0] === '2' ? 'length' : 'version', version: b[0] };
     const lv = val(b[1]), tree = val(b[2]);
     if (lv < 1 || lv > 8 || tree < 0 || tree > 4) return { ok: false, error: 'range' };
     const decor = {}; DECOR.forEach((id, i) => { decor[id] = val(b[3 + i]); });
     if (tree > 0 && !decor.dc14) return { ok: false, error: 'range' };              // 世界樹を持っていないのに段階がある
-    return { ok: true, version: 1, lv, tree, decor };
+    return b[0] === '2' ? { ok: true, version: 2, lv, tree, decor, id: b.slice(17, 23) } : { ok: true, version: 1, lv, tree, decor };
   }
   // ---- ギフトコード ----
   const SEEDS = ['sd01', 'sd02', 'sd03', 'sd04', 'sd05', 'sd06', 'sd07', 'sd08', 'sd09', 'sd10', 'sd11', 'sd12', 'sd13', 'sd14', 'sd15', 'sd16'];
@@ -2563,11 +2576,29 @@
     const i = val(b[1]); if (i < 0 || i >= SEEDS.length) return { ok: false, error: 'range' };
     return { ok: true, version: 1, seed: SEEDS[i], giftId: b.slice(2, 10), from: b.slice(10, 16) };
   }
+  // ---- お手伝いコード（Ver. 1.66）----
+  const num = (v, w) => { let x = Math.max(0, Math.floor(v) || 0), o = ''; for (let i = 0; i < w; i++) { o = A[x % 36] + o; x = Math.floor(x / 36); } return o; };
+  const unnum = s => [...s].reduce((a, c) => a * 36 + val(c), 0);
+  const NAME_MAX = 8;
+  const cleanName = s => [...String(s == null ? '' : s).replace(/[\s　]+/g, ' ').trim()].filter(c => { const k = c.codePointAt(0); return k >= 32 && k < 46656 && !/[<>&"'`\\]/.test(c); }).slice(0, NAME_MAX).join('');
+  function encodeHelp(h) {
+    if (!okId(h.to, 6) || !okId(h.from, 6) || !okId(h.helpId, 8)) throw new Error('encodeHelp: bad input');
+    const nm = cleanName(h.name);
+    return wrap('HELP', '1' + h.to + h.from + h.helpId + num(Math.min(h.sec, 36 ** 5 - 1), 5) + num(Math.min(h.n, 36 ** 3 - 1), 3) + num(h.day, 3) + [...nm].map(c => num(c.codePointAt(0), 3)).join(''));
+  }
+  function decodeHelp(text) {
+    const u = unwrap('HELP', text); if (!u.ok) return u;
+    const b = u.body;
+    if (b[0] !== '1') return { ok: false, error: 'version', version: b[0] };
+    let name = ''; for (let i = 32; i < b.length; i += 3) name += String.fromCodePoint(unnum(b.slice(i, i + 3)));
+    if (cleanName(name) !== name) return { ok: false, error: 'range' };
+    return { ok: true, version: 1, to: b.slice(1, 7), from: b.slice(7, 13), helpId: b.slice(13, 21), sec: unnum(b.slice(21, 26)), n: unnum(b.slice(26, 29)), day: unnum(b.slice(29, 32)), name };
+  }
   const randomId = (n, rng) => Array.from({ length: n }, () => A[Math.floor((rng || Math.random)() * 36)]).join('');
   const ERROR_TEXT = { empty: 'コードを入力してください', prefix: 'コードの形式が違います（先頭が合いません）', chars: '使えない文字が入っています',
     length: 'コードの長さが合いません', check: 'コードが壊れています（書き間違いがないか確かめてください）', version: 'このコードの版には対応していません',
     range: 'コードの中身が正しくありません', kind: '種類の違うコードです' };
-  root.ClockseedCode = { KIND, DECOR, SEEDS, encodeTown, decodeTown, encodeGift, decodeGift, randomId, ERROR_TEXT, check, unwrap };
+  root.ClockseedCode = { KIND, DECOR, SEEDS, encodeTown, decodeTown, encodeGift, decodeGift, encodeHelp, decodeHelp, cleanName, NAME_MAX, randomId, ERROR_TEXT, check, unwrap };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 
@@ -2857,7 +2888,7 @@
   const SPECIAL_REWARD = { hi: { sec: 180, shards: 5 }, lo: { sec: 60, shards: 2 }, perDay: 5 };
   // Ver. 1.52：特殊ドリルのカケラは種類ごとの固定値（秒は上の hi/lo のまま）。FXF は15問クリアでさらに +25
   const SPECIAL_SHARDS = { S4: 5, S5: 15 }, FXF_CLEAR_SHARDS = 25;
-  const DRILL_STOCK_MAX = 10800;       // 時短ストックの上限（秒）＝180分。超えた分は切り捨て
+  const DRILL_STOCK_MAX = 43200;       // 時短ストックの上限（秒）＝12時間。超えた分は切り捨て（Ver. 1.66：10,800秒から引き上げ。自分のドリル・お手伝いで受け取る分の両方）
   const DRILL_DAY_SOFTCAP = 120;       // その日の累計がこれを超えた分から、カケラは半分
   const DRILL_TICKET_STREAK = 10;      // 連続正解がこの数に達するごとに即完了チケット1枚
   const SKIP_RUSH = 0.25;              // 残りが元の所要時間の25%を切ると追い込み区間（ストック2秒＝1秒短縮）
@@ -3908,7 +3939,7 @@
     const st = { saveVersion: SAVE_VERSION, seed: rollSeed(), terrainV: 3, mtn: { stage: 0, until: 0, startedAt: 0, skipMs: 0 }, plots: Array(MAX_PLOTS).fill(null),
                  storage: {}, gold: 0, townExp: 0, orders: [], orderIds: [], nextOrder: null, buildings: {}, drill: freshDrill(), gacha: window.ClockseedGacha.freshState(),
                  buffs: freshBuffs(), helpers: freshHelpers(), decor: { treeAt: 0 }, roads: [], bridges: [], trees: [], cutTrees: [], sapStock: {}, facPos: {}, housePos: {}, treePos: {}, plotPos: {}, fences: null,
-                 trade: { uid: window.ClockseedCode.randomId(6), stock: {}, received: [] },
+                 trade: { uid: window.ClockseedCode.randomId(6), name: '', helpIn: [], helpNews: [], helpOut: [], stock: {}, received: [] },
                  plotWip: {}, lvNote: null,
                  mine: freshMine(),
                  fish: freshFish(),
@@ -4084,6 +4115,11 @@
       if (typeof dt.uid === 'string' && /^[0-9A-Z]{6}$/.test(dt.uid)) s.trade.uid = dt.uid;
       if (dt.stock && typeof dt.stock === 'object') for (const sd of VARIANT_KEYS) { const n = nat(dt.stock[sd]); if (n) s.trade.stock[sd] = Math.min(999, n); }
       s.trade.received = Array.isArray(dt.received) ? dt.received.filter(x => typeof x === 'string' && /^[0-9A-Z]{8}$/.test(x)).slice(-GIFT_KEEP) : [];
+      // Ver. 1.66：お手伝いドリル（無いセーブは空）。name：お手伝いコードに入れる名前／helpIn：受け取ったお手伝いID／helpNews：カナタが伝える知らせ／helpOut：発行できるお手伝い
+      s.trade.name = typeof dt.name === 'string' ? window.ClockseedCode.cleanName(dt.name) : '';
+      s.trade.helpIn = Array.isArray(dt.helpIn) ? dt.helpIn.filter(x => typeof x === 'string' && /^[0-9A-Z]{8}$/.test(x)).slice(-GIFT_KEEP) : [];
+      s.trade.helpNews = Array.isArray(dt.helpNews) ? dt.helpNews.filter(x => x && typeof x === 'object').slice(-20).map(x => ({ name: window.ClockseedCode.cleanName(x.name), sec: nat(x.sec), got: nat(x.got), n: nat(x.n), at: isFinite(x.at) ? +x.at : 0 })) : [];
+      s.trade.helpOut = Array.isArray(dt.helpOut) ? dt.helpOut.filter(x => x && /^[0-9A-Z]{8}$/.test(x.id) && /^[0-9A-Z]{6}$/.test(x.to)).slice(-10).map(x => ({ id: x.id, to: x.to, sec: nat(x.sec), n: nat(x.n), day: nat(x.day), at: isFinite(x.at) ? +x.at : 0 })) : [];
       // 拡張44：岩山の整備（version 25〜）。段階 0〜3 と、整備中の完了時刻 until（0＝整備していない）。古いセーブは未整備から
       { const dq = d.mtn || {}, st = Number.isInteger(dq.stage) ? Math.max(0, Math.min(3, dq.stage)) : 0, un = isFinite(dq.until) && dq.until > 0 && st < 3 ? dq.until : 0;
         s.mtn = { stage: st, until: un, startedAt: un && isFinite(dq.startedAt) && dq.startedAt > 0 ? dq.startedAt : 0, skipMs: un && isFinite(dq.skipMs) && dq.skipMs > 0 ? dq.skipMs : 0 }; }
@@ -4340,7 +4376,19 @@
   // ---------- ドリルの報酬 ----------
   // 正解1問ごとに時短ストックとカケラ。ストックは上限で切り捨て。カケラはその日の累計120問を超えた分から半分
   // （半分にして端数0.5が出たら shardHalf に繰り越す）。連続正解10ごとに即完了チケット1枚。不正解は連続正解が0に戻るだけ
+  // Ver. 1.66：お手伝いドリル（見学先の町で解く）。カケラ・連続正解・問題の記録は自分のセーブへ、時短はストックではなく「とどける分」へ（上限なし）
+  let helpCore = false;
+  function helpAnswer(level, typeId, correct) {
+    const real = visit.real, fake = state, H = visit.help, D = real.drill, keep = D.stock, kDay = D.day, kCount = D.dayCount;
+    let res; D.stock = 0; D.dayCount = 0; state = real; helpCore = true;   // お手伝いは1日の上限なし（自分の日数カウントにも入れない）
+    try { res = drillAnswer(level, typeId, correct); } finally { const got = D.stock; D.stock = keep; D.dayCount = D.day === kDay ? kCount : 0; state = fake; helpCore = false; if (res) res.sec = got; }
+    H.n += 1; if (correct) { H.ok += 1; H.sec += res.sec; H.shards += res.shards; }
+    res.help = true; res.capped = false;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(real)); } catch (e) {}   // 見学中も、自分のカケラはすぐ保存する（save() は見学中は書かない）
+    return res;
+  }
   function drillAnswer(level, typeId, correct) {
+    if (visit && !helpCore) return helpAnswer(level, typeId, correct);
     const D = state.drill, day = localDay();
     if (D.day !== day) { D.day = day; D.dayCount = 0; }       // 日付が変わったら累計をリセット
     D.dayCount += 1;
@@ -4749,6 +4797,10 @@
     SE.towerbell = t => {                               // Ver. 1.56：式典の時計塔の鐘。低い鐘を3つ、長くのばして、こだま（遅れて小さく重なる音）で長い残響に（今までの効果音の定義は変えない）
       [[0, 64, .5], [1.7, 67, .45], [3.4, 60, .55]].forEach(([d, m, v]) => { bellLong(t + d, hz(m), v, 6.5); for (let e = 1; e <= 4; e++) bellLong(t + d + e * .23, hz(m), v * .32 / e, 6.5 - e * .6); });
     };
+    SE.hpop = (t, k = 0) => {                           // Ver. 1.66：収穫で抜ける瞬間の「ポン」。続けて収穫するほど半音ずつ高く（最大1オクターブ半）
+      const f = 360 * Math.pow(2, Math.min(18, k || 0) / 12);
+      tone(seBus, 'sine', f, t, .1, .42, f * 2.1, .003); tone(seBus, 'triangle', f * 2, t + .012, .06, .1, null, .002); noise(t, .035, .05, 3200);
+    };
     // Ver. 1.65：オープニングの場面の効果音（今までの効果音の定義は変えない）
     SE.wind = t => { noise(t, 2.6, .07, 500); noise(t + .4, 2.2, .05, 1400); tone(seBus, 'sawtooth', 90, t, 2.4, .035, 160, .8); };   // 嵐が来る：風のうなり
     SE.clockstop = t => { [0, .22, .5, .86, 1.32, 1.9].forEach((d, i) => tone(seBus, 'square', i % 2 ? 1500 : 1900, t + d, .03, .06 - i * .006)); tone(seBus, 'sine', 110, t + 2.5, .9, .35, 55); };   // 塔が止まる：カチ…カチ……と遅くなって、ゴトン
@@ -4947,7 +4999,7 @@
   // 記録：作物の完成・加工の完成・建設／進化の完成・納品できる注文が出た・町のレベルアップ。ログ自体はセーブしない。
   // 起動時：前回最後に開いていた時刻（state.seenAt）より後に終わっていた作物・加工・建設・進化を「留守中」としてまとめて出す
   const LOG_MAX = 30, LOG = [];
-  const GOAL_EV_MS = 4000; let goalEvUntil = 0, goalMode = 'event';   // Ver. 1.64：出来事は4秒だけ見せて、つぎの目標に戻す
+  const GOAL_EV_MS = 2000; let goalEvUntil = 0, goalMode = 'event';   // Ver. 1.64：出来事は数秒だけ見せて、つぎの目標に戻す（Ver. 1.66：4秒 → 2秒）
   const hhmm = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   function logEvent(text, at, away) {
     LOG.push({ text, at: at || now(), away: !!away });
@@ -23949,6 +24001,7 @@
   // ---------- HUD（ゴールド・町Lv・経験値ゲージ・倉庫） ----------
   let hudSig = '';
   const fmtStock = sec => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');   // 時短ストック（分:秒。上限は180:00）
+  const fmtStockMax = () => (DRILL_STOCK_MAX % 3600 ? fmtStock(DRILL_STOCK_MAX) : DRILL_STOCK_MAX / 3600 + '時間');   // Ver. 1.66：上限の表示は「12時間」（ストック量は分:秒のまま）
   const stockEls = {};                  // 倉庫表示（品目定義から生成。旧テスト互換のID：sWheat / stockPotato など）
   for (const k of ITEM_KEYS) {
     const cap = k[0].toUpperCase() + k.slice(1), wrap = document.createElement('span');
@@ -24333,17 +24386,17 @@
   const drillOpen = () => $('drillPanel').style.display === 'flex';
   function statusHtml() {
     const D = state.drill;
-    return '<div class="dstat"><span title="時短ストック">' + icon('ic_hourglass') + fmtStock(D.stock) + ' / ' + fmtStock(DRILL_STOCK_MAX) + '</span>' +
+    return '<div class="dstat"><span title="時短ストック">' + icon('ic_hourglass') + fmtStock(D.stock) + ' / ' + fmtStockMax() + '</span>' +
       '<span title="ガチャのカケラ">' + icon('ic_shard') + 'カケラ ' + D.shards + '</span>' +
       '<span title="即完了チケット">' + icon('ic_ticket') + 'チケット ' + D.tickets + '枚</span>' +
       '<span>連続正解 ' + D.streak + '</span><span>今日 ' + (D.day === localDay() ? D.dayCount : 0) + '問</span></div>';
   }
   function renderDrillMenu() {
     ds = null;
-    $('drillTitle').textContent = '時計塔のドリル';
+    $('drillTitle').textContent = visit ? 'お手伝いドリル' : '時計塔のドリル';
     const root = $('drillBody'); root.innerHTML = '';
     const body = document.createElement('div'); body.className = 'dmenu'; root.appendChild(body);   // メニューだけの入れ物（スマホ縦では、説明文をこの中だけ隠す）
-    body.innerHTML = statusHtml();
+    body.innerHTML = visit ? helpStatusHtml() : statusHtml();
     const backN = skipBackNeed();
     if (skipBack) body.insertAdjacentHTML('beforeend', '<div class="dback" id="drillBackNote">' + (!backN ? '時短したかったものは、もうできています。閉じると町へ戻ります'
       : backN.short > 0 ? '時短まで あと ' + fmtTime(backN.short * 1000) + 'ぶん。セットを終えるか閉じると、時短の画面にもどります' : 'ストックがたまりました！ 閉じると時短の画面にもどります') + '</div>');
@@ -24367,11 +24420,18 @@
     body.appendChild(ts);
     const acts = document.createElement('div'); acts.className = 'dacts';
     const sb_ = mkBtn('5問セットを始める', false, startDrillSet); sb_.id = 'drillStartBtn'; acts.appendChild(sb_);
+    if (!visit) {                                       // Ver. 1.66：お手伝いドリル（見学中）は5問セットだけ
     const kb_ = mkBtn('時短を使う', false, () => openSkip()); kb_.id = 'drillSkipBtn'; acts.appendChild(kb_);
     acts.appendChild(mkBtn('図鑑', false, openDex));
+    }
     body.appendChild(acts);
     body.insertAdjacentHTML('beforeend', '<div class="setnote">5問＝通常3問＋復習1問（この難度で間違えたタイプ）＋挑戦1問（' + (drillLevel === 'F' ? 'Fの基本タイプ' : String.fromCharCode(drillLevel.charCodeAt(0) + 1) + 'の易しいタイプ') + '）</div>');
-    body.appendChild(specialBox());
+    if (!visit) body.appendChild(specialBox());
+  }
+  function helpStatusHtml() {                           // Ver. 1.66：お手伝いドリルの成果（時短は相手の町へ・カケラは自分へ）
+    const H = visit.help;
+    return '<div class="dstat dhelp" id="helpStat"><span>この町にとどける時短 <b>' + fmtStock(H.sec) + '</b></span><span>自分のカケラ +' + fmtShard(H.shards) + '</span><span>' + H.n + '問</span></div>' +
+      '<div class="setnote">お手伝いで解いた時短は、見学を終えるとできる「お手伝いコード」で相手の町にとどきます。カケラは自分に入ります（1日の上限なし）。</div>';
   }
   // 復習の候補：その難度のタイプのうち、間違えた回数（出題数−正解数）が1以上のもの
   const missedTypes = L => DRILL.LEVELS[L].types.map(id => { const r = state.drill.stats[id] || { ok: 0, n: 0 }; return [id, r.n - r.ok]; }).filter(([, w]) => w > 0);
@@ -24523,7 +24583,7 @@
     });
     const fb = $('dqFb'), cur = ds;
     if (ok) {
-      fb.innerHTML = '<span class="fly">せいかい！ +' + res.sec + '秒　カケラ+' + fmtShard(res.shards) + (res.ticket ? '　チケット+1' : '') + '</span>' +
+      fb.innerHTML = '<span class="fly">せいかい！ +' + res.sec + '秒' + (res.help ? '（とどける）' : '') + '　カケラ+' + fmtShard(res.shards) + (res.ticket ? '　チケット+1' : '') + '</span>' +
         (res.spHigh === false ? '<br><small>今日の高効率（' + SPECIAL_REWARD.perDay + '問）は終わりました</small>' : '');
       sparkle(fb);
       sfx('correct');
@@ -24550,7 +24610,7 @@
     $('drillTitle').textContent = 'けっか';
     const body = $('drillBody');
     body.innerHTML = '<div class="dres"><span class="big">' + ds.set.length + '問中 ' + okN + '問 正解</span><br>' +
-      icon('ic_hourglass') + ' 時短ストック +' + fmtStock(sec) + (r.some(x => x.capped) ? '（上限180分で頭打ち）' : '') + '<br>' +
+      icon('ic_hourglass') + ' 時短ストック +' + fmtStock(sec) + (r.some(x => x.capped) ? '（上限12時間で頭打ち）' : '') + '<br>' +
       icon('ic_shard') + ' カケラ +' + fmtShard(sh) + (r.some(x => x.halved) ? '（今日は120問をこえたので半分）' : '') + '<br>' +
       (tk ? icon('ic_ticket') + ' 即完了チケット +' + tk + '枚<br>' : '') +
       '連続正解 ' + state.drill.streak + '問</div>' + statusHtml();
@@ -24711,13 +24771,13 @@
   // ---------- 交換掲示板（町Lv16で解放。Ver. 1.52 で Lv8 から移動）：町のコード TOKI-TOWN- と 変種のギフト TOKI-SEED- の文字列交換だけ ----------
   const CODE = window.ClockseedCode, TRADE_LV = 16, TREE_DAYS = [0, 7, 15, 23, 30];
   const tradeOpen = () => $('tradePanel').style.display === 'flex';
-  let tradeUi = { townCode: '', giftSeed: null, giftCode: '', visitMsg: '', giftMsg: '', giftMsgKind: '' };
-  const codeError = r => (r.error === 'kind' ? (r.kind === 'SEED' ? 'これはギフトコード（TOKI-SEED-）です。下の「ギフトを受け取る」に入力してください' : 'これは町のコード（TOKI-TOWN-）です。上の「町を見学する」に入力してください') : CODE.ERROR_TEXT[r.error] || 'コードを読めません');
+  let tradeUi = { townCode: '', giftSeed: null, giftCode: '', visitMsg: '', giftMsg: '', giftMsgKind: '', helpMsg: '', helpMsgKind: '' };
+  const codeError = r => (r.error === 'kind' && r.kind === 'HELP' ? 'これはお手伝いコード（TOKI-HELP-）です。「お手伝いを受け取る」に入力してください' : r.error === 'kind' ? (r.kind === 'SEED' ? 'これはギフトコード（TOKI-SEED-）です。下の「ギフトを受け取る」に入力してください' : 'これは町のコード（TOKI-TOWN-）です。上の「町を見学する」に入力してください') : CODE.ERROR_TEXT[r.error] || 'コードを読めません');
   // いまの町をコードに：町のLv・飾りの所持（種類と個数）・世界樹の成長段階・形式の版
   function myTownCode() {
     const decor = {}; for (const id of CODE.DECOR) decor[id] = state.gacha.items[id] || 0;
     return CODE.encodeTown({ lv: Math.min(8, townLevel()), tree:   // 町のコード（版1）は Lv1〜8 まで。Lv9 以降の町は Lv8 として見せる
-       state.gacha.items.dc14 ? treeStage() : 0, decor });
+       state.gacha.items.dc14 ? treeStage() : 0, decor, id: state.trade.uid });   // Ver. 1.66：版2（町のID入り。お手伝いのあて先）
   }
   function copyText(text, inputId) {
     try { const el = $(inputId); el.focus(); el.select(); } catch (e) {}
@@ -24738,7 +24798,8 @@
         : '<div class="tnote">まだ変種の種を解放していません（ガチャで手に入ります）</div>') + '</section>' +
       '<section class="tsec"><h3>ギフトを受け取る</h3><div class="trow"><input id="giftInput" placeholder="TOKI-SEED- からはじまるコード"><button class="tool pix act" id="giftRecv">受け取る</button></div>' +
       '<div class="tmsg ' + U.giftMsgKind + '" id="giftMsg">' + U.giftMsg + '</div>' +
-      '<div class="tnote" id="giftStocks">植え付けストック：' + (stocks.length ? stocks.map(sd => ITEMS['v_' + sd].name + ' ×' + variantStock(sd)).join('・') : 'なし') + '</div></section>';
+      '<div class="tnote" id="giftStocks">植え付けストック：' + (stocks.length ? stocks.map(sd => ITEMS['v_' + sd].name + ' ×' + variantStock(sd)).join('・') : 'なし') + '</div></section>' +
+      helpTradeHtml();
     $('townIssue').onclick = () => { U.townCode = myTownCode(); renderTrade(); };
     $('townCopy').onclick = () => copyText(U.townCode, 'townCode');
     $('visitGo').onclick = () => { const r = CODE.decodeTown($('visitInput').value); if (!r.ok) { U.visitMsg = codeError(r); renderTrade(); return; } U.visitMsg = ''; enterVisit(r); };
@@ -24746,6 +24807,46 @@
     const gi = $('giftIssue'); if (gi) gi.onclick = () => { U.giftCode = issueGift(U.giftSeed); renderTrade(); };
     const gc = $('giftCopy'); if (gc) gc.onclick = () => copyText(U.giftCode, 'giftCode');
     $('giftRecv').onclick = () => { const r = receiveGift($('giftInput').value); U.giftMsg = r.msg; U.giftMsgKind = r.ok ? 'ok' : 'ng'; renderTrade(); if (r.ok) toast(r.msg); };
+    const hn = $('helpName'); if (hn) hn.onchange = () => { state.trade.name = CODE.cleanName(hn.value); save(); renderTrade(); };
+    const hc = $('helpCopy'); if (hc) hc.onclick = () => copyText($('helpCode').value, 'helpCode');
+    $('helpRecv').onclick = () => { const r = receiveHelp($('helpInput').value); U.helpMsg = r.msg; U.helpMsgKind = r.ok ? 'ok' : 'ng'; renderTrade(); if (r.ok) toast(r.msg); };
+  }
+  // ---------- Ver. 1.66：お手伝いドリル（交換掲示板と同じ、文字列のコードで友だちどうし。サーバーなし・リアルタイムではない） ----------
+  //   見学先でドリル → 見学を終えると「お手伝いコード」（あて先の町のID・自分の名前・時短の秒数・問題数）→ 相手が受け取ると相手のストックに入り、
+  //   相手が次に町を開いたとき、カナタが「○○が手伝ってくれたよ」と伝える
+  const BOOT_AT = Date.now();
+  const helpCodeOf = o => CODE.encodeHelp({ to: o.to, from: state.trade.uid, helpId: o.id, sec: o.sec, n: o.n, day: o.day, name: state.trade.name });
+  function helpTradeHtml() {
+    const T = state.trade, last = T.helpOut[T.helpOut.length - 1], U = tradeUi;
+    const out = last ? '<section class="tsec"><h3>お手伝いをとどける</h3><p class="tnote">さっきのお手伝い：' + last.n + '問・時短 ' + fmtStock(last.sec) + (last.to === '000000' ? '（古い町のコードだったので、あて先なし）' : '') + '。名前を入れると、とどけるコードができます。</p>' +
+      '<div class="trow"><input id="helpName" maxlength="' + CODE.NAME_MAX + '" placeholder="あなたの名前（' + CODE.NAME_MAX + '文字まで）" value="' + T.name.replace(/"/g, '') + '"></div>' +
+      '<div class="trow"><input id="helpCode" readonly value="' + (T.name ? helpCodeOf(last) : '') + '" placeholder="TOKI-HELP-…"><button class="tool pix" id="helpCopy"' + (T.name ? '' : ' disabled') + '>コピー</button></div></section>' : '';
+    return out + '<section class="tsec"><h3>お手伝いを受け取る</h3><div class="trow"><input id="helpInput" placeholder="TOKI-HELP- からはじまるコード"><button class="tool pix act" id="helpRecv">受け取る</button></div>' +
+      '<div class="tmsg ' + U.helpMsgKind + '" id="helpMsg">' + U.helpMsg + '</div></section>';
+  }
+  function receiveHelp(text) {
+    const r = CODE.decodeHelp(text);
+    if (!r.ok) return { ok: false, msg: codeError(r) };
+    const T = state.trade, D = state.drill;
+    if (r.from === T.uid) return { ok: false, msg: '自分のお手伝いは受け取れません' };
+    if (r.to !== '000000' && r.to !== T.uid) return { ok: false, msg: 'このお手伝いは、ほかの町あてです' };
+    if (T.helpIn.includes(r.helpId)) return { ok: false, msg: 'このお手伝いはもう受け取っています' };
+    T.helpIn = T.helpIn.concat(r.helpId).slice(-GIFT_KEEP);
+    const b = D.stock; D.stock = Math.min(DRILL_STOCK_MAX, D.stock + r.sec); const got = D.stock - b;
+    const name = r.name || 'ともだち';
+    T.helpNews = T.helpNews.concat({ name, sec: r.sec, got, n: r.n, at: now() }).slice(-20);
+    save(); hudSig = '';
+    return { ok: true, msg: name + 'さんのお手伝いを受け取りました（時短 +' + fmtStock(got) + (got < r.sec ? '・ストックがいっぱいで一部だけ' : '') + '）。つぎに町を開いたとき、' + GUIDE_NAME + 'が伝えてくれます', got, name };
+  }
+  const helpNewsLine = x => x.name + 'が手伝ってくれたよ！ ドリルを' + x.n + '問といて、時短を' + fmtStock(x.sec) + 'ぶん とどけてくれたんだ' + (x.got < x.sec ? '（ストックがいっぱいで、' + fmtStock(x.got) + 'だけ受け取れたよ）' : '');
+  function helpNewsCheck() {                            // 前に町を開いていたあいだに受け取ったお手伝いを、今回はじめて開いたときに伝える
+    if (visit || !state.trade) return false;
+    const T = state.trade, hn = T.helpNews.filter(x => x.at < BOOT_AT);
+    if (!hn.length) return false;
+    T.helpNews = T.helpNews.filter(x => x.at >= BOOT_AT); save();
+    if (STORY && state.guide && state.guide.met) guideTalk({ id: 'help', title: GUIDE_NAME, lines: hn.map(x => G_(helpNewsLine(x))), tap: hn.length > 1, btns: [['ありがとう！', null, 'gOk']] });
+    else for (const x of hn) logEvent(GUIDE_NAME + '：' + helpNewsLine(x));
+    return true;
   }
   // ギフトの発行：変種と使い捨てのギフトID・発行したセーブのIDを入れる（自分のギフトは自分では受け取れない）
   function issueGift(sd) {
@@ -24795,7 +24896,7 @@
     for (const id of ['tradePanel', 'menuPanel', 'popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'decorStorePanel', 'matShopPanel', 'buildPanel', 'questPanel', 'qlogPanel', 'towerPanel']) $(id).style.display = 'none';
     setRoadMode(false); setMoveMode(false);
     ds = null; selected = null; selectedV = null; mode = null;
-    visit = { real: state, data: d, cam: Object.assign({}, cam) };
+    visit = { real: state, data: d, cam: Object.assign({}, cam), help: { to: d.id || '000000', n: 0, ok: 0, sec: 0, shards: 0 } };   // Ver. 1.66：お手伝いドリルの成果
     state = visitState(d);
     rebuildWorld(); camTarget = null; initialCamera(); hudSig = '';
     document.body.classList.add('visiting');
@@ -24804,12 +24905,17 @@
   }
   function exitVisit() {
     if (!visit) return;
+    const H = visit.help;
+    if (H.n > 0 && H.sec > 0) { const T = visit.real.trade;   // Ver. 1.66：お手伝いの成果を、とどけるコードの元として残す
+      T.helpOut = T.helpOut.concat({ id: CODE.randomId(8), to: H.to, sec: H.sec, n: H.n, day: Math.floor(now() / 864e5), at: now() }).slice(-10); tradeUi.helpMsg = ''; }
+    $('drillPanel').style.display = 'none'; ds = null;
     state = visit.real; const c = visit.cam; visit = null; save();   // 見学中に変えた音の設定も保存
     rebuildWorld(); camTarget = null; Object.assign(cam, c); clampCam(); hudSig = '';
     document.body.classList.remove('visiting'); $('visitBar').style.display = 'none';
     buildPalette(); renderTrade(); $('tradePanel').style.display = 'flex';   // 掲示板に戻る
   }
   $('visitEnd').onclick = exitVisit;
+  $('visitHelp').onclick = () => { if (visit) openDrill(); };   // Ver. 1.66：見学先の町でドリル（お手伝い）
 
   // ---------- チュートリアル：1行の案内＋次に触る場所の目印。実際の操作で条件を満たすと次へ。いつでもスキップ ----------
   const TUT_STEPS = 9;
@@ -24831,48 +24937,48 @@
     let i = -1; for (let j = 0; j < activePlots(); j++) if (plotBuiltAt(j) && !state.plots[j]) { i = j; break; }
     if (i >= 0) return { text, world: plotPt(i) };
     // 拡張41：作ってある空き畑が無いときは、畑づくりへ案内する（更地は「空き」に数えない）
-    if (moveSel && moveSel.build && moveSel.t === 'plot') return { text: '好きな草地をタップして、畑の場所を決めよう', buildPlot: true };
-    if (state.plotWip && Object.keys(state.plotWip).length) return { text: '畑を作っています。できたら植えよう', buildPlot: true };
+    if (moveSel && moveSel.build && moveSel.t === 'plot') return { text: '好きな草地をタップして、畑の場所を決めてね', buildPlot: true };
+    if (state.plotWip && Object.keys(state.plotWip).length) return { text: 'いま畑を作ってるよ。できたら植えようね', buildPlot: true };
     if (firstUnbuiltPlot() >= 0) {
-      if ($('buildPanel').style.display === 'flex') return { text: '「畑」の「場所を選ぶ」を押そう', dom: '#buildPlotBtn', buildPlot: true };
-      if (state.gold < PLOT_BUILD_COST) return { text: '畑を作るには' + PLOT_BUILD_COST + 'Gいる。注文を納品してお金をためよう', buildPlot: true };
-      return { text: '畑がいっぱい！「つくる」の「建設」から畑を作ろう', dom: buildDom(), buildPlot: true };
+      if ($('buildPanel').style.display === 'flex') return { text: '「畑」の「場所を選ぶ」を押してみて', dom: '#buildPlotBtn', buildPlot: true };
+      if (state.gold < PLOT_BUILD_COST) return { text: '畑を作るには' + PLOT_BUILD_COST + 'Gいるんだ。注文に納品して、お金をためようよ', buildPlot: true };
+      return { text: '畑がいっぱいだね！「つくる」の「建設」から畑を作ってみて', dom: buildDom(), buildPlot: true };
     }
-    return { text: '畑がいっぱい。どれか収穫できるまで待とう' };
+    return { text: '畑がいっぱいだね。どれか収穫できるまで、ちょっと待とう' };
   };
   // ドリルの案内：時計塔 → 5問セットを始める
-  const drillGuide = text => (ds && ds.i < ds.set.length ? { text: '5問に答えよう（' + (ds.i + 1) + '/5）' } : panelOpen('drillPanel') ? { text, dom: isCompact() ? '.lvbtn[data-lv="A"]' : '#drillStartBtn' } : { text, world: towerPt() });
+  const drillGuide = text => (ds && ds.i < ds.set.length ? { text: '5問に答えてみて（' + (ds.i + 1) + '/5）' } : panelOpen('drillPanel') ? { text, dom: isCompact() ? '.lvbtn[data-lv="A"]' : '#drillStartBtn' } : { text, world: towerPt() });
   const buildDom = () => $('editBar').style.display === 'flex' ? '#buildHud' : '#editHud';   // Ver. 1.64：建設は「つくる」の中。閉じていればまず「つくる」を光らせる
   function tutGuide() {
     const T = state.tutorial, st = state.storage, mill = state.buildings.mill;
     switch (T.step) {
-      case 1: return plantGuide('wheat', '小麦をえらんで、畑に植えよう');
-      case 2: return drillGuide('時計塔でドリル5問（難度A）に挑戦しよう');
-      case 3: { const i = firstPlot(p => p && p.crop === 'wheat'), text = '時計塔の「時短を使う」で、小麦を「最大まで」進めよう';
+      case 1: return plantGuide('wheat', '下の作物から小麦をえらんで、畑に植えてみて！');
+      case 2: return drillGuide('時計塔をタップして、ドリル5問（難度A）に挑戦してみて！');
+      case 3: { const i = firstPlot(p => p && p.crop === 'wheat'), text = '時計塔の「時短を使う」で、小麦を「最大まで」進めてみて！';
         if (panelOpen('skipPanel')) return { text, dom: '#skipList .srow[data-id="plot:' + i + '"] .bmax' };
         return panelOpen('drillPanel') && (!ds || ds.i >= ds.set.length) ? { text, dom: '#drillSkipBtn' } : { text, world: towerPt() }; }
       case 4: {
         const r = readyPlot('wheat');
-        if (!T.flags.d1 && st.wheat < 3 && r >= 0) return { text: '育った小麦をタップして収穫しよう', world: plotPt(r) };
-        if (!T.flags.d1) return panelOpen('ordersPanel') ? { text: '小麦の注文を納品しよう', dom: deliverSel('wheat') } : { text: '注文掲示板で、小麦の注文を納品しよう', world: boardPt() };
-        return plantGuide('carrot', '次は にんじん を植えよう'); }
-      case 5: if (panelOpen('gachaPanel')) return { text: 'ガチャが解放！ チュートリアルチケットで引いてみよう', dom: '#gachaTicketBtn' };
-        if (panelOpen('drillPanel')) return { text: 'ガチャが解放！ パネルを閉じて、上のメニューの「ガチャ」を開いてみよう', dom: '#drillClose' };
-        return { text: 'ガチャが解放！ 上のメニューの「ガチャ」から、チケットで引いてみよう', dom: '#gachaHud' };
+        if (!T.flags.d1 && st.wheat < 3 && r >= 0) return { text: '小麦が実ったよ！ タップして収穫してみて', world: plotPt(r) };
+        if (!T.flags.d1) return panelOpen('ordersPanel') ? { text: '小麦の注文に納品してあげて！', dom: deliverSel('wheat') } : { text: '注文掲示板で、小麦の注文に納品してあげて！', world: boardPt() };
+        return plantGuide('carrot', 'つぎは にんじん を植えてみようよ'); }
+      case 5: if (panelOpen('gachaPanel')) return { text: 'ガチャが開いたよ！ チュートリアルチケットで引いてみて', dom: '#gachaTicketBtn' };
+        if (panelOpen('drillPanel')) return { text: 'ガチャが開いたよ！ パネルを閉じて、上のメニューの「ガチャ」を開いてみて', dom: '#drillClose' };
+        return { text: 'ガチャが開いたよ！ 上のメニューの「ガチャ」から、チケットで引いてみて', dom: '#gachaHud' };
       case 6: {
-        if (st.carrot >= 3) return panelOpen('ordersPanel') ? { text: 'にんじんの注文を納品すると、町Lv2に！', dom: deliverSel('carrot') } : { text: 'にんじんの注文を納品すると、町Lv2に！', world: boardPt() };
-        const r = readyPlot('carrot'); if (r >= 0) return { text: '育った にんじん を収穫しよう', world: plotPt(r) };
-        if (!hasCrop('carrot')) return plantGuide('carrot', 'にんじんを植えよう');
-        return { text: 'にんじんが育つのを待とう（時計塔の「時短を使う」でも進められます）' }; }
+        if (st.carrot >= 3) return panelOpen('ordersPanel') ? { text: 'にんじんの注文に納品したら、町Lv2になるよ！', dom: deliverSel('carrot') } : { text: 'にんじんの注文に納品したら、町Lv2になるよ！', world: boardPt() };
+        const r = readyPlot('carrot'); if (r >= 0) return { text: 'にんじんが実ったよ！ 収穫してみて', world: plotPt(r) };
+        if (!hasCrop('carrot')) return plantGuide('carrot', 'にんじんを植えてみようよ');
+        return { text: 'にんじんが育つのを、いっしょに待とう（時計塔の「時短を使う」でも進められるよ）' }; }
       case 7: return millGuide();
-      case 8: return drillGuide('もう1セット、ドリル5問に挑戦しよう');
+      case 8: return drillGuide('もう1セット、ドリル5問に挑戦してみて！');
       case 9: {
         const r = readyPlot('wheat');
-        if (st.wheat < 2 && r >= 0) return { text: '育った小麦を収穫しよう（小麦粉の材料）', world: plotPt(r) };
-        if (st.wheat < 2 && !hasCrop('wheat')) return plantGuide('wheat', '小麦粉の材料に、小麦を植えよう');
-        if (st.wheat < 2) return { text: '小麦が育つのを待とう（時短でも進められます）' };
-        if (bState('mill') !== 'built') return { text: '製粉所の完成を待とう（時計塔の「時短を使う」で早められます）' };
-        return panelOpen('facPanel') ? { text: '製粉所で小麦粉を作ろう', dom: '#facJob_flour' } : { text: '製粉所をタップして、小麦粉を作ろう', world: millPt() }; }
+        if (st.wheat < 2 && r >= 0) return { text: '小麦が実ったよ！ 収穫してね（小麦粉の材料になるんだ）', world: plotPt(r) };
+        if (st.wheat < 2 && !hasCrop('wheat')) return plantGuide('wheat', '小麦粉の材料に、小麦を植えてみようよ');
+        if (st.wheat < 2) return { text: '小麦が育つのを、いっしょに待とう（時短でも進められるよ）' };
+        if (bState('mill') !== 'built') return { text: '製粉所ができるのを待とう（時計塔の「時短を使う」で早められるよ）' };
+        return panelOpen('facPanel') ? { text: '製粉所で、小麦粉を作ってみて！', dom: '#facJob_flour' } : { text: '製粉所をタップして、小麦粉を作ってみて！', world: millPt() }; }
     }
     return { text: '' };
   }
@@ -24897,26 +25003,27 @@
   }
   // 製粉所を建てる案内（チュートリアルの手順7と、Lv2の建設のおねがいで共通）。Ver. 1.45：場所を選んで建てる
   function millGuide() {
-    return moveMode && moveSel && moveSel.build && moveSel.id === 'mill' ? { text: '製粉所を建てる場所のマスをタップしよう（好きな草地に建てられます）', buildFac: true, fac: 'mill' }
-      : panelOpen('buildPanel') ? { text: '製粉所の「場所を選ぶ」を押して、建てる場所を決めよう', dom: '#brow_mill', buildFac: true, fac: 'mill' } : { text: '町Lv2で製粉所が建てられる！ 下の「つくる」→「建設」から場所を選んで建てよう', dom: buildDom(), buildFac: true, fac: 'mill' };
+    return moveMode && moveSel && moveSel.build && moveSel.id === 'mill' ? { text: '製粉所を建てたいマスをタップしてね（好きな草地に建てられるよ）', buildFac: true, fac: 'mill' }
+      : panelOpen('buildPanel') ? { text: '製粉所の「場所を選ぶ」を押して、建てる場所を決めてね', dom: '#brow_mill', buildFac: true, fac: 'mill' } : { text: '町Lv2になったから、製粉所が建てられるよ！ 下の「つくる」→「建設」から場所を選んで建ててみて', dom: buildDom(), buildFac: true, fac: 'mill' };
   }
 
   // ---------- Ver. 1.53：案内役（ハルの孫）のおねがい ----------
   // 主人公（町長）は話さない。案内役がいつもそばにいて、困りごとを「おねがい」として頼む。
   // 進み具合と守り（ガチャのロック・道づくりの封鎖など）は従来のチュートリアルの手順（state.tutorial）をそのまま使い、見せ方だけを案内役の頼みごとにした。
   // type は住人のおねがいの5種類（deliver／riddle／show／stat／letter）に合わせた分類（おねがい帳の書式・報告用）。
+  // Ver. 1.66：goal＝目標バーに出すカナタの声（title はおねがいの見出し）
   const GUIDE_REQS = {
-    1: { type: 'show', title: '畑に小麦を', offer: ['まずは畑からだね。下の作物から小麦をえらんで、畑をタップして植えてみて！'], done: ['芽が出た！ この町に、畑が帰ってきたよ'] },
-    2: { type: 'stat', title: '時計塔のドリル', offer: ['じいちゃんが言ってた。時計塔の中でドリルを解くと、歯車が回って「時短」の力がたまるんだって', '時計塔をタップして、ドリル5問（難度A）に挑戦してみて！'], done: ['いま、塔の中で歯車がカチッて鳴った！ 時短の力がたまったよ'] },
-    3: { type: 'stat', title: '時短で育てる', offer: ['たまった時短で、作物を一気に育てられるんだ。時計塔の「時短を使う」で、小麦を「最大まで」進めてみて！'], done: ['もう実った！ 時計塔の力って、やっぱりすごいや'] },
-    4: { type: 'deliver', title: '小麦をとどけて', offer: ['実った小麦をタップして収穫しよう。それから注文掲示板で、小麦の注文に納品してね', '町に残ってる人たちが、待ってるんだ'], done: ['とどいた！ お礼のお金ももらえたね', 'つぎは にんじん も植えておこう'] },
-    5: { type: 'show', title: 'ガチャを引いて', offer: ['ガチャが開いたよ！ チュートリアルチケットを3枚もらったから、上の「ガチャ」で引いてみて'], done: ['なにが出たかな？ 種や肥料は、町づくりの助けになるよ'] },
-    6: { type: 'deliver', title: 'にんじんで町Lv2', offer: ['にんじんを育てて、注文に納品しよう。そうしたら町Lv2になるはず！'], done: ['町Lv2になった！ 町が、ちょっとだけにぎやかになったね'] },
-    7: { type: 'stat', title: '製粉所を建てて', offer: ['町Lv2で製粉所が建てられる！ じいちゃんは「粉ひき小屋」って呼んでた', '下の「つくる」→「建設」をひらいて、製粉所の「場所を選ぶ」→ 建てる場所をタップしてね'], done: ['工事がはじまった！ 町に、新しい建物がふえるんだ'] },
-    8: { type: 'stat', title: 'もう1セットのドリル', offer: ['工事を早めるのにも時短が役に立つよ。もう1セット、ドリル5問に挑戦しよう！'], done: ['また歯車が回った！ 塔が、すこしずつ目をさましてる'] },
-    9: { type: 'deliver', title: '小麦粉づくり', offer: ['製粉所ができたら、小麦から小麦粉を作ってみよう。小麦が足りなければ、また植えてね'], done: ['小麦粉ができた！ これでパンが焼ける……じいちゃん、よろこぶだろうな', 'あとは町長さんの思うように、町を育てていこう。ぼく、ずっとそばにいるからね'] },
+    1: { type: 'show', goal: '畑に小麦を植えてみよう！', title: '畑に小麦を', offer: ['まずは畑からだね。下の作物から小麦をえらんで、畑をタップして植えてみて！'], done: ['芽が出た！ この町に、畑が帰ってきたよ'] },
+    2: { type: 'stat', goal: '時計塔で、ドリル5問に挑戦してみよう！', title: '時計塔のドリル', offer: ['じいちゃんが言ってた。時計塔の中でドリルを解くと、歯車が回って「時短」の力がたまるんだって', '時計塔をタップして、ドリル5問（難度A）に挑戦してみて！'], done: ['いま、塔の中で歯車がカチッて鳴った！ 時短の力がたまったよ'] },
+    3: { type: 'stat', goal: '時短の力で、小麦を一気に育ててみよう！', title: '時短で育てる', offer: ['たまった時短で、作物を一気に育てられるんだ。時計塔の「時短を使う」で、小麦を「最大まで」進めてみて！'], done: ['もう実った！ 時計塔の力って、やっぱりすごいや'] },
+    4: { type: 'deliver', goal: '小麦を収穫して、注文にとどけよう！', title: '小麦をとどけて', offer: ['実った小麦をタップして収穫しよう。それから注文掲示板で、小麦の注文に納品してね', '町に残ってる人たちが、待ってるんだ'], done: ['とどいた！ お礼のお金ももらえたね', 'つぎは にんじん も植えておこう'] },
+    5: { type: 'show', goal: 'ガチャを引いてみよう！', title: 'ガチャを引いて', offer: ['ガチャが開いたよ！ チュートリアルチケットを3枚もらったから、上の「ガチャ」で引いてみて'], done: ['なにが出たかな？ 種や肥料は、町づくりの助けになるよ'] },
+    6: { type: 'deliver', goal: 'にんじんを育てて、町をLv2にしよう！', title: 'にんじんで町Lv2', offer: ['にんじんを育てて、注文に納品しよう。そうしたら町Lv2になるはず！'], done: ['町Lv2になった！ 町が、ちょっとだけにぎやかになったね'] },
+    7: { type: 'stat', goal: '製粉所を建ててみよう！', title: '製粉所を建てて', offer: ['町Lv2で製粉所が建てられる！ じいちゃんは「粉ひき小屋」って呼んでた', '下の「つくる」→「建設」をひらいて、製粉所の「場所を選ぶ」→ 建てる場所をタップしてね'], done: ['工事がはじまった！ 町に、新しい建物がふえるんだ'] },
+    8: { type: 'stat', goal: 'もう1セット、ドリルに挑戦しよう！', title: 'もう1セットのドリル', offer: ['工事を早めるのにも時短が役に立つよ。もう1セット、ドリル5問に挑戦しよう！'], done: ['また歯車が回った！ 塔が、すこしずつ目をさましてる'] },
+    9: { type: 'deliver', goal: '製粉所で、小麦粉を作ってみよう！', title: '小麦粉づくり', offer: ['製粉所ができたら、小麦から小麦粉を作ってみよう。小麦が足りなければ、また植えてね'], done: ['小麦粉ができた！ これでパンが焼ける……じいちゃん、よろこぶだろうな', 'あとは町長さんの思うように、町を育てていこう。ぼく、ずっとそばにいるからね'] },
   };
-  const GUIDE_MILL = { type: 'stat', title: '製粉所を建てて',
+  const GUIDE_MILL = { type: 'stat', title: '製粉所を建てて', goal: '町に製粉所を建ててみよう！',
     offer: ['町長さん、ちょっといい？ この町には、まだ加工の建物がひとつもないんだ', '町Lv2なら製粉所が建てられる。じいちゃんは「粉ひき小屋」って呼んでた。小麦を粉にできれば、町の人もパンが焼けるよ', '建てる手順は、ぼくが教えるね。下の「つくる」→「建設」→ 製粉所の「場所を選ぶ」→ 建てる場所をタップ、だよ'],
     done: ['工事がはじまった！ 小麦粉ができたら、パン屋もきっと戻ってくるね'] };
   const guideLog = [];
@@ -25006,6 +25113,7 @@
     if ((typeof titleUp !== 'undefined' && titleUp) || opOn || guideCur || overlayOpen() || (fxf && fxfOpen()) || (tpz && tpOpen()) || moveMode) return;
     const g = state.guide;
     if (!g.met) { guideMeet(); return; }
+    if (helpNewsCheck()) return;                        // Ver. 1.66：お手伝いの知らせ
     if (tutActive()) { if (g.seen < state.tutorial.step) guideOffer(state.tutorial.step); return; }
     if (state.tutorial.done && g.seen === TUT_STEPS) { guideFinish(); return; }
     guideBuildCheck();
@@ -25586,7 +25694,7 @@
     const rows = drillRates().map(r => '<span>' + r.name + ' あと' + qLeft(n.short, r.sec) + '問</span>').join('');
     return '<div class="sguide" id="skipGuide"><b>ドリルで ' + fmtTime(n.short * 1000) + 'ぶん かせげるよ</b>' +
       '<small>' + (g.cut === 'max' ? '完了' : '−' + fmtTime(n.ms)) + 'まで ストック ' + fmtStock(n.cost) + '（いま ' + fmtStock(D.stock) + '）。足りない分は ドリル' + qLeft(n.short, DRILL_REWARD[drillLevel] ? DRILL_REWARD[drillLevel].sec : DRILL_REWARD.A.sec) + '問ぶん（' + (DRILL_REWARD[drillLevel] ? drillLevel : 'A') + '）</small>' +
-      '<div class="sgq">' + rows + '</div>' + (big ? '<small>稼げる分だけ進められます（ストックは最大' + fmtStock(DRILL_STOCK_MAX) + '）</small>' : '') +
+      '<div class="sgq">' + rows + '</div>' + (big ? '<small>稼げる分だけ進められます（ストックは最大' + fmtStockMax() + '）</small>' : '') +
       '<div class="sgbtns"><button class="tool pix act" id="sgDrill">ドリルへ</button><button class="tool pix" id="sgClose">あとで</button></div></div>';
   }
   function showSkipGuide(panel, id, cut, extra) {   // extra：{ i, fac }
@@ -25744,7 +25852,7 @@
     if (!force && t - skipTickAt < 250) return;
     skipTickAt = t;
     const D = state.drill, stockMs = D.stock * 1000;
-    $('skipHead').innerHTML = '<div class="shead"><span>' + icon('ic_hourglass') + 'ストック ' + fmtStock(D.stock) + ' / ' + fmtStock(DRILL_STOCK_MAX) + '</span>' +
+    $('skipHead').innerHTML = '<div class="shead"><span>' + icon('ic_hourglass') + 'ストック ' + fmtStock(D.stock) + ' / ' + fmtStockMax() + '</span>' +
       '<span>' + icon('ic_ticket') + '即完了チケット ' + D.tickets + '枚</span></div>';
     for (const tm of list) {
       const r = skipRows[tm.id]; if (!r) continue;
@@ -25928,12 +26036,15 @@
     }
     else if (mode === 'harvest' && p) {
       const r = harvest(i);
-      if (r) { if (!stroke) stroke = { n: 0, items: 0, x: 0, y: 0 }; stroke.n++; stroke.items += r.n; sfx('harvest', stroke.n - 1); harvestFx(i, r, stroke); }   // 判定・量はそのまま。演出だけ（段階9）
+      if (r) { if (!stroke) stroke = { n: 0, items: 0, x: 0, y: 0 }; stroke.n++; stroke.items += r.n;
+        const tn = performance.now(); hvCombo = tn - hvComboAt < HV_COMBO_GAP ? hvCombo + 1 : 0; hvComboAt = tn;   // Ver. 1.66：間が空いたらリセット（なぞりをまたいでも続く）
+        sfx('hpop', hvCombo); sfx('harvest', stroke.n - 1); harvestFx(i, r, stroke); }   // 判定・量はそのまま。演出だけ（段階9・Ver. 1.66）
       if (r && r.fx.length) toast(ITEMS[r.key].name + ' ×' + r.n + '（' + r.fx.join('・') + '）');
     }
   }
   // ---------- 収穫の演出（段階9）：作物が弾けて倉庫へ飛ぶ・「+3」・連続数・きらめき ----------
   let stroke = null;                                       // 1回のなぞりで続けて収穫した数（区画の数 n・作物の数 items）
+  const HV_COMBO_GAP = 1200; let hvCombo = 0, hvComboAt = -1e9;   // Ver. 1.66：続けて収穫した回数（「ポン」の音程）。1.2秒あいたら0に戻す
   const hvLog = [];                                        // 検品用：収穫の演出の記録
   const fxLayer = $('fxLayer'), comboTip = $('comboTip');
   const anim = (el, kf, o) => { try { const a = el.animate(kf, o); a.onfinish = () => el.remove(); return a; } catch (e) { setTimeout(() => el.remove(), o.duration + (o.delay || 0)); return null; } };
@@ -25954,6 +26065,25 @@
         { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(.6)', opacity: .85 }], { duration: 720 + k * 90, easing: 'cubic-bezier(.45,0,.75,.5)' });
       if (a && k === 0) a.addEventListener('finish', () => { const wh = $('warehouse'); wh.classList.remove('got'); void wh.offsetWidth; wh.classList.add('got'); });
     }
+    const gold = /^v_/.test(r.key);                       // Ver. 1.66：変種（レア）は金色に光って抜ける
+    {                                                      // Ver. 1.66：作物がポンッと弧を描いて飛び出し、着地して少し跳ねてから消える
+      const im = document.createElement('img'); im.className = 'hvpop px' + (gold ? ' gold' : ''); im.src = src; im.alt = ''; fxLayer.appendChild(im);
+      const side = (i % 2 ? 1 : -1) * (12 + Math.random() * 6), gy = y + 6, T = (u, dx, dy, sc = 1, op = 1) => ({ transform: 'translate(' + Math.round(x + dx) + 'px,' + Math.round(gy + dy) + 'px) scale(' + sc + ')', opacity: op, offset: u });
+      anim(im, [T(0, 0, -2, .6), T(.18, side * .35, -30, 1.2), T(.34, side * .7, -22, 1.1), T(.46, side, 0, 1), T(.58, side * 1.1, -7, 1), T(.68, side * 1.18, 0, 1), T(.86, side * 1.2, 0, 1), T(1, side * 1.2, -2, .8, 0)], { duration: 900, easing: 'linear' });
+      if (gold) { const gl = fxEl('hvglow', x, y); anim(gl, [{ transform: 'translate(' + x + 'px,' + y + 'px) scale(.3)', opacity: 1 }, { transform: 'translate(' + x + 'px,' + y + 'px) scale(1.6)', opacity: 0 }], { duration: 650, easing: 'ease-out' });
+        for (let k = 0; k < 8; k++) { const an = k / 8 * Math.PI * 2, d = 20 + Math.random() * 10, e = fxEl('spk gold', x, y);
+          anim(e, [{ transform: 'translate(' + x + 'px,' + y + 'px) rotate(45deg) scale(1.2)', opacity: 1 }, { transform: 'translate(' + Math.round(x + Math.cos(an) * d) + 'px,' + Math.round(y + Math.sin(an) * d) + 'px) rotate(45deg) scale(.3)', opacity: 0 }], { duration: 700, easing: 'ease-out' }); } }
+    }
+    const NDIRT = 6, NLEAF = 4;
+    for (let k = 0; k < NDIRT; k++) {                      // Ver. 1.66：抜けた穴から土がはねる（放物線）
+      const e = fxEl('dirt', x, y + 6), dx = (Math.random() - .5) * 26, up = 10 + Math.random() * 10;
+      anim(e, [{ transform: 'translate(' + x + 'px,' + (y + 6) + 'px)', opacity: 1 }, { transform: 'translate(' + Math.round(x + dx * .6) + 'px,' + Math.round(y + 6 - up) + 'px)', opacity: 1, offset: .4 }, { transform: 'translate(' + Math.round(x + dx) + 'px,' + (y + 10) + 'px)', opacity: 0 }], { duration: 480 + Math.random() * 120, easing: 'ease-out' });
+    }
+    for (let k = 0; k < NLEAF; k++) {                      // Ver. 1.66：周りの葉が揺れて、ひらひら散る
+      const sx = x + (k - 1.5) * 9, e = fxEl('leaf', sx, y);
+      anim(e, [{ transform: 'translate(' + sx + 'px,' + y + 'px) rotate(0deg)', opacity: 1 }, { transform: 'translate(' + (sx + 4) + 'px,' + (y - 6) + 'px) rotate(35deg)', opacity: 1, offset: .3 },
+        { transform: 'translate(' + (sx - 3) + 'px,' + (y - 3) + 'px) rotate(-30deg)', opacity: .9, offset: .6 }, { transform: 'translate(' + (sx + 2) + 'px,' + (y + 4) + 'px) rotate(20deg)', opacity: 0 }], { duration: 700, easing: 'ease-in-out', delay: k * 40 });
+    }
     const lb = fxEl('hvn', x, y); lb.textContent = '+' + r.n;   // 「+3」
     anim(lb, [{ transform: 'translate(' + x + 'px,' + (y - 8) + 'px) translate(-50%,-50%) scale(.7)', opacity: 0 }, { transform: 'translate(' + x + 'px,' + (y - 22) + 'px) translate(-50%,-50%) scale(1.15)', opacity: 1, offset: .2 },
       { transform: 'translate(' + x + 'px,' + (y - 44) + 'px) translate(-50%,-50%) scale(1)', opacity: 0 }], { duration: 950, easing: 'ease-out' });
@@ -25961,7 +26091,8 @@
       comboTip.textContent = S.items + '個！'; comboTip.style.left = x + 'px'; comboTip.style.top = (y - 24) + 'px'; comboTip.style.display = 'block';
       comboTip.classList.remove('bump'); void comboTip.offsetWidth; comboTip.classList.add('bump');
     }
-    hvLog.push({ plot: i, key: r.key, n: r.n, combo: S.n, items: S.items, from: { x, y }, to: { x: tx, y: ty }, fly: nFly, tip: S.n >= 2 ? comboTip.textContent : null }); if (hvLog.length > 60) hvLog.shift();
+    hvLog.push({ plot: i, key: r.key, n: r.n, combo: S.n, items: S.items, from: { x, y }, to: { x: tx, y: ty }, fly: nFly, tip: S.n >= 2 ? comboTip.textContent : null,
+      pop: true, gold, pitch: hvCombo, dirt: NDIRT, leaf: NLEAF }); if (hvLog.length > 60) hvLog.shift();   // Ver. 1.66：飛び出し・金色・音程・土・葉
   }
   // ---------- 植える演出（拡張7）：種の粒が落ちる → 土のけむりと輪 → 芽が弾む（描画側）。なぞりはコンボ表示も ----------
   let pStroke = null;                                      // 1回のなぞりで続けて植えた数
@@ -27547,19 +27678,19 @@
   function goalTowerOk() { return questOn() && $('towerHud').style.display !== 'none'; }
   function goalText() {
     if (visit) return null;
-    if (tutActive()) { const R = GUIDE_REQS[state.tutorial.step]; return R ? GUIDE_NAME + 'のおねがい：' + R.title : null; }
-    if (guideBuildOn()) return GUIDE_NAME + 'のおねがい：' + GUIDE_MILL.title;
+    if (tutActive()) { const R = GUIDE_REQS[state.tutorial.step]; return R ? (R.goal || GUIDE_NAME + 'のおねがい：' + R.title) : null; }
+    if (guideBuildOn()) return GUIDE_MILL.goal;
     if (!questOn()) return null;
     const D = towerPanelData();
     if (D.next) {
       const N = D.next, S = N.short, k = N.k;
-      if (N.met || D.canRepair) return '時計塔を段階' + k + 'に修復できる！（タップで見る）';
+      if (N.met || D.canRepair) return '時計塔を段階' + k + 'に直せるよ！ タップして見てみて';
       const c = [['bundles', S.bundles, N.bundles], ['residents', S.residents, N.residents], ['lv', S.lv, N.lv]].filter(x => x[1] > 0)
         .sort((a, b) => a[1] / Math.max(1, a[2]) - b[1] / Math.max(1, b[2]))[0];
-      if (c) return c[0] === 'bundles' ? 'あと束' + c[1] + 'つで塔が段階' + k + 'にすすむ' : c[0] === 'residents' ? 'あと住人' + c[1] + '人の幸せで塔が段階' + k + 'にすすむ' : 'あと町Lvを' + c[1] + 'つ上げると塔が段階' + k + 'にすすむ';
-    } else if (D.ceremonyReady) return '時計塔の式典をひらける！（タップで見る）';
+      if (c) return c[0] === 'bundles' ? 'あと束' + c[1] + 'つで、塔が段階' + k + 'にすすむよ！' : c[0] === 'residents' ? 'あと住人' + c[1] + '人を幸せにしたら、塔が段階' + k + 'にすすむよ！' : 'あと町Lvを' + c[1] + 'つ上げたら、塔が段階' + k + 'にすすむよ！';
+    } else if (D.ceremonyReady) return '時計塔の式典がひらけるよ！ タップして見てみて';
     const rid = state.quests.order.find(r => QUEST_DATA[r] && questMark(r) === 'new');
-    if (rid) return QUEST_DATA[rid].name + 'が話したそう（家の上の「！」）';
+    if (rid) return QUEST_DATA[rid].name + 'が、なにか話したそうにしてるよ（家の上の「！」）';
     return null;
   }
   let goalTickAt = 0, goalCur = null;
@@ -28261,6 +28392,11 @@
     constants: () => JSON.parse(JSON.stringify({ CROPS, RECIPES, BUILDINGS, VARIANTS, VARIANT_KEYS, TOWN_LV_EXP, PLOTS_BY_LV, DRILL_REWARD, SPECIAL_REWARD, DRILL_STOCK_MAX, DRILL_DAY_SOFTCAP, SKIP_RUSH, ORDER_COUNT,
       ITEMS: Object.fromEntries(ITEM_KEYS.filter(k => !ITEMS[k].seed).map(k => [k, { price: ITEMS[k].price, orderExp: ITEMS[k].orderExp, orderQty: ITEMS[k].orderQty, recipe: ITEMS[k].recipe || null, unlockLv: ITEMS[k].unlockLv }])),
       GACHA_COST: GA.COST, ADJ_RATE, FISH_MS, FISH_TABLE, FISH_SHARE, FISH_RARE_PCT, MINE_TABLE, SPECIAL_SHARDS, FXF_CLEAR_SHARDS, EXP_BUILD, EXP_HARVEST, EXP_DRILL, EXP_PLOT, TRADE_LV, MTN_LV, FEST_LV: LAYOUT.festLv, ROAD_LV: ROAD_TYPES.map(r => r.unlockLv) })),   // Ver. 1.52 の値も
+    help: () => { const R = visit ? visit.real : state, T = R.trade;   // Ver. 1.66：お手伝いドリル
+      return { visiting: !!visit, cur: visit ? Object.assign({}, visit.help) : null, uid: T.uid, name: T.name, stock: R.drill.stock, shards: R.drill.shards, max: DRILL_STOCK_MAX,
+        out: T.helpOut.slice(), inn: T.helpIn.slice(), news: T.helpNews.slice(), code: T.helpOut.length && T.name ? helpCodeOf(T.helpOut[T.helpOut.length - 1]) : '', myTown: visit ? '' : myTownCode() }; },
+    helpReceive: text => receiveHelp(text),
+    helpName: n => { state.trade.name = CODE.cleanName(n); save(); return state.trade.name; },
     trade: () => ({ visiting: !!visit, visit: visit ? visit.data : null, level: townLevel(), uid: state.trade.uid, stock: Object.assign({}, state.trade.stock), received: state.trade.received.slice(),
       decor: Object.fromEntries(CODE.DECOR.map(id => [id, state.gacha.items[id] || 0])), treeStage: treeStage(), charm: charmPoints(), myCode: myTownCode(),
       buildings: BUILDING_KEYS.filter(k => state.buildings[k]), plots: activePlots(), houses: visStatics.filter(o => o.house).length }),

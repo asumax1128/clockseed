@@ -3,7 +3,7 @@
 //   ① 町では町の曲（のどかな村）が鳴る
 //   ② FACTOR を開くと「えんかうんとっ」に切り替わる（長さ約71.6秒・ループ点 14.33→71.65秒）
 //   ③ 正解すると fxkira（ド派手なキラキラ音）が鳴る
-//   ④ FACTOR を閉じると町の曲に戻る
+//   ④ FACTOR を閉じるとドリルのメニュー（Ver. 1.65：ドリルの曲）、ドリルも閉じると町の曲に戻る
 //  file:// では：fx 曲は failed になり、生成BGMで代用され、落ちない
 const {chromium}=require('playwright');
 const {spawn}=require('child_process');
@@ -51,10 +51,13 @@ const openFx=async pg=>{const c=await pg.evaluate(()=>window.__clockseed.towerCe
   await pg.waitForTimeout(300);
   s=await snd(pg);
   ok(s.log.some(e=>e.name==='fxkira'&&e.played),'[正解音] fxkira が鳴った',JSON.stringify(s.log.slice(-4)));
-  // 閉じると町の曲へ
+  // 閉じるとドリルのメニュー（Ver. 1.65：ドリルの曲）→ ドリルも閉じると町の曲へ
   await pg.locator('#fxfClose').click();await pg.waitForTimeout(700);
   s=await snd(pg);
-  ok(s.bgmTrack==='town'&&s.bgmFile.playing&&!s.bgmFx.playing,'[閉じる] 町の曲に戻る',s.bgmTrack);
+  ok(s.bgmTrack==='drill'&&!s.bgmFx.playing&&!s.bgmFile.playing&&s.gen==='drill','[閉じる] ドリルのメニューに戻り、ドリルの曲（Ver. 1.65）',s.bgmTrack,s.gen);
+  await pg.locator('#drillClose').click();await pg.waitForTimeout(700);
+  s=await snd(pg);
+  ok(s.bgmTrack==='town'&&s.bgmFile.playing&&!s.bgmFx.playing,'[閉じる] ドリルも閉じると町の曲に戻る',s.bgmTrack);
   await ctx.close();
 }
 // ===== file://：読めない環境では生成BGMで代用 =====
@@ -65,8 +68,9 @@ const openFx=async pg=>{const c=await pg.evaluate(()=>window.__clockseed.towerCe
   const s=await snd(pg);
   ok(s.bgmTrack==='fx'&&s.bgmFx.state==='failed'&&s.bgm,'[file] fx曲は failed・生成BGMで代用',s.bgmTrack,s.bgmFx.state,s.bgm);
   await pg.locator('#fxfClose').click();await pg.waitForTimeout(300);
+  await pg.locator('#drillClose').click();await pg.waitForTimeout(300);
   const s2=await snd(pg);
-  ok(s2.bgmTrack==='town'&&s2.bgm,'[file] 閉じると町の曲（生成BGM）のまま');
+  ok(s2.bgmTrack==='town'&&s2.bgm,'[file] ドリルまで閉じると町の曲（生成BGM）');
   await ctx.close();
 }
 ok(errs.length===0,'[JS エラー] 0件',errs.slice(0,3));

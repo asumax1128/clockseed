@@ -950,7 +950,7 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.64</div>
+  <div class="tver">Ver. 1.65</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button><button id="titleOpening" class="pix sndbtn" style="display:none">▶ オープニング</button><button id="titleCeremony" class="pix sndbtn" style="display:none">▶ 式典をもう一度見る</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -4680,7 +4680,11 @@
     const BGM_TRACKS = {   // st：idle→loading→ready／failed（failed のときは生成BGM）
       town: { files: ['bgm-nodokana-mura.ogg', 'bgm-nodokana-mura.m4a'], loopStart: BGM_LOOP_START, loopEnd: BGM_LOOP_END, st: 'idle', buf: null },
       fx: { files: ['bgm-encount.ogg', 'bgm-encount.m4a'], loopStart: FX_LOOP_START, loopEnd: FX_LOOP_END, st: 'idle', buf: null },
+      op: { files: null, st: 'failed', buf: null },       // Ver. 1.65：オープニングの曲（生成BGMだけ。場面ごとに曲を変える）
+      drill: { files: null, st: 'failed', buf: null },    // Ver. 1.65：ドリルの曲（生成BGMだけ）
     };
+    let opForce = false;                                // Ver. 1.65：オープニング中はタイトル画面からの見直しでも曲を鳴らす
+    const trackLog = [];                                // 検品用：曲の切り替えの記録（直近50件）
     let bgmTrack = 'town';                              // いま鳴らす曲（FACTOR を開くと 'fx'、閉じると 'town'）
     let fileSrc = null;                                 // 再生中の曲ファイルのソース
     const log = [];                                       // 検品用：鳴らした効果音の記録（直近50件）
@@ -4707,12 +4711,12 @@
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + 0.02);
     }
-    function noise(t, dur, vol, hp = 1500) {             // ガチャの「ガラガラ」用の短い雑音
+    function noise(t, dur, vol, hp = 1500, bus = seBus, flat = false) {   // ガチャの「ガラガラ」用の短い雑音（Ver. 1.65：雨の音は BGM の側に、flat で減衰なし）
       const n = Math.max(1, Math.floor(ac.sampleRate * dur)), buf = ac.createBuffer(1, n, ac.sampleRate), a = buf.getChannelData(0);
-      for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / n);
+      for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (flat ? 1 : 1 - i / n);
       const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
       s.buffer = buf; f.type = 'highpass'; f.frequency.value = hp; g.gain.value = vol;
-      s.connect(f); f.connect(g); g.connect(seBus); s.start(t);
+      s.connect(f); f.connect(g); g.connect(bus); s.start(t);
     }
     const arp = (ms, t, gap, dur, vol, type = 'triangle') => ms.forEach((m, i) => tone(seBus, type, hz(m), t + i * gap, dur, vol));
     function bellLong(t, f, vol, len) { [[1, 1], [2.76, .4], [5.4, .18], [8.9, .06]].forEach(([k, v]) => tone(seBus, 'sine', f * k, t, len / Math.sqrt(k), vol * v, null, 0.004)); }   // Ver. 1.56：余韻の長い鐘
@@ -4745,6 +4749,12 @@
     SE.towerbell = t => {                               // Ver. 1.56：式典の時計塔の鐘。低い鐘を3つ、長くのばして、こだま（遅れて小さく重なる音）で長い残響に（今までの効果音の定義は変えない）
       [[0, 64, .5], [1.7, 67, .45], [3.4, 60, .55]].forEach(([d, m, v]) => { bellLong(t + d, hz(m), v, 6.5); for (let e = 1; e <= 4; e++) bellLong(t + d + e * .23, hz(m), v * .32 / e, 6.5 - e * .6); });
     };
+    // Ver. 1.65：オープニングの場面の効果音（今までの効果音の定義は変えない）
+    SE.wind = t => { noise(t, 2.6, .07, 500); noise(t + .4, 2.2, .05, 1400); tone(seBus, 'sawtooth', 90, t, 2.4, .035, 160, .8); };   // 嵐が来る：風のうなり
+    SE.clockstop = t => { [0, .22, .5, .86, 1.32, 1.9].forEach((d, i) => tone(seBus, 'square', i % 2 ? 1500 : 1900, t + d, .03, .06 - i * .006)); tone(seBus, 'sine', 110, t + 2.5, .9, .35, 55); };   // 塔が止まる：カチ…カチ……と遅くなって、ゴトン
+    SE.steps = t => { for (let i = 0; i < 6; i++) { tone(seBus, 'sine', 140 - i * 4, t + i * .34, .09, .16, 80); noise(t + i * .34, .05, .03, 900); } };   // 足音（去っていく・歩いてくる）
+    SE.card = t => { tone(seBus, 'sine', hz(84), t, 1.2, .08, null, .02); tone(seBus, 'sine', hz(91), t + .12, 1.4, .06, null, .02); };   // 文字の札：やわらかいチャイム
+    SE.dawn = t => { arp([72, 76, 79, 84, 88], t, .18, 1.4, .1, 'sine'); bellAt(t + 1, hz(84), .18); };   // 夜明け
     function play(name, arg) {
       let ok = false;
       if (conf().se && unlocked && SE[name] && ensure()) { try { SE[name](ac.currentTime + 0.01, arg); ok = true; } catch (e) {} }
@@ -4800,18 +4810,51 @@
       { chord: 'Dm',   root: 50, arp: [57, 62, 65], mel: [65, 69, 74] },            // ファ ラ レ(高)
       { chord: 'G',    root: 43, arp: [55, 59, 62], mel: [74, 71, 67] },            // レ(高) シ ソ（→ 1小節目へ戻る）
     ];
+    // Ver. 1.65：生成BGMの曲を増やす（オープニングの場面ごとの曲・ドリルの曲）。町の曲（SCORE）はそのまま
+    //   bars：1小節1コード（root：低音、arp：分散和音の3音、mel：旋律、at：旋律の位置。省略は町の曲と同じ）
+    const GEN_SCORES = {
+      lively: { bpm: 108, vol: 1, bars: [   // にぎわう町：明るく弾む
+        { root: 48, arp: [60, 64, 67], mel: [72, 76, 79, 76] }, { root: 41, arp: [60, 65, 69], mel: [77, 76, 74] },
+        { root: 43, arp: [59, 62, 67], mel: [74, 71, 67, 71] }, { root: 48, arp: [60, 64, 67], mel: [72, 79, 84] }] },
+      storm: { bpm: 72, vol: .8, rain: true, arpPat: [0, 2, 1, 2, 0, 2, 1, 2], bars: [   // 嵐：低い短調と雨
+        { root: 33, arp: [45, 48, 52], mel: [] }, { root: 29, arp: [45, 48, 53], mel: [] },
+        { root: 26, arp: [45, 50, 53], mel: [] }, { root: 28, arp: [44, 47, 52], mel: [64], at: [0] }] },
+      stop: { bpm: 60, vol: .7, arpEvery: 4, bars: [   // 塔が止まる：ほとんど音のない低い持続
+        { root: 33, arp: [57, 57, 57], mel: [] }, { root: 33, arp: [56, 56, 56], mel: [] }] },
+      leave: { bpm: 66, vol: .85, bars: [   // 人が去る：さびしい短調
+        { root: 45, arp: [57, 60, 64], mel: [76, 74, 72] }, { root: 40, arp: [55, 59, 64], mel: [71] , at: [0] },
+        { root: 41, arp: [57, 60, 65], mel: [72, 71, 69] }, { root: 36, arp: [55, 60, 64], mel: [67], at: [0] },
+        { root: 38, arp: [57, 62, 65], mel: [69, 72, 74] }, { root: 45, arp: [57, 60, 64], mel: [72], at: [0] },
+        { root: 40, arp: [56, 59, 64], mel: [71, 68, 64] }, { root: 40, arp: [56, 59, 64], mel: [] }] },
+      night: { bpm: 56, vol: .6, arpEvery: 2, bars: [   // 文字の札：静かな夜
+        { root: 41, arp: [65, 69, 76], mel: [] }, { root: 36, arp: [64, 67, 72], mel: [] },
+        { root: 38, arp: [65, 69, 74], mel: [] }, { root: 43, arp: [62, 67, 71], mel: [] }] },
+      dawn: { bpm: 84, vol: .95, bars: [   // 到着：夜明けの希望
+        { root: 41, arp: [57, 60, 65], mel: [69, 72] , at: [0, 4] }, { root: 43, arp: [59, 62, 67], mel: [71, 74], at: [0, 4] },
+        { root: 40, arp: [55, 59, 64], mel: [76, 74, 71] }, { root: 45, arp: [57, 60, 64], mel: [72, 69], at: [0, 4] },
+        { root: 41, arp: [57, 60, 65], mel: [69, 72, 77] }, { root: 43, arp: [59, 62, 67], mel: [79, 77, 74] },
+        { root: 48, arp: [60, 64, 67], mel: [76, 79, 84] }, { root: 48, arp: [60, 64, 67], mel: [84], at: [0] }] },
+      drill: { bpm: 126, vol: .8, wave: 'triangle', arpPat: [0, 1, 2, 1, 2, 1, 0, 1], bars: [   // ドリル：軽やかで集中できる曲（ヘ長調）
+        { root: 41, arp: [60, 65, 69], mel: [72, 74, 76, 77] }, { root: 38, arp: [62, 65, 69], mel: [76, 74, 69] },
+        { root: 46, arp: [58, 62, 65], mel: [70, 72, 74, 72] }, { root: 36, arp: [60, 64, 67], mel: [72, 67, 64] },
+        { root: 41, arp: [60, 65, 69], mel: [77, 76, 74, 72] }, { root: 45, arp: [60, 64, 69], mel: [69, 72, 76] },
+        { root: 46, arp: [58, 62, 65], mel: [74, 72, 70, 69] }, { root: 36, arp: [60, 64, 67], mel: [72, 67] , at: [0, 4] }] },
+    };
+    let genKey = 'town', opScene = 'lively';                // いま鳴らす生成BGMの曲（町の曲は 'town'）
+    const genWant = () => (bgmTrack === 'op' ? opScene : bgmTrack === 'drill' ? 'drill' : 'town');
     const MEL_AT = n => (n === 4 ? [0, 2, 4, 6] : [0, 2, 4]);   // 旋律の位置（8分音符のステップ）。4分音符どうし（余韻は櫛の歯の響きに任せる）
     const ARP_PAT = [0, 1, 2, 1, 0, 1, 2, 1];                   // 分散和音：和音の3音を 下→中→上→中 と8分音符で
     const bgmLog = [];                                    // 検品用（?debug=1 のときだけ）：鳴らした音の記録
-    function boxNote(m, t, vol, part, bar, st) {          // 櫛の歯をはじいたような減衰音
+    function boxNote(m, t, vol, part, bar, st, wave = 'sine') {   // 櫛の歯をはじいたような減衰音
       const f = hz(m);
-      tone(bgmBus, 'sine', f, t, part === 'arp' ? 1.0 : 1.6, vol, null, 0.004);
+      tone(bgmBus, wave, f, t, part === 'arp' ? 1.0 : 1.6, vol, null, 0.004);
       tone(bgmBus, 'sine', f * 2, t, part === 'arp' ? .4 : .7, vol * .35, null, 0.003);
       if (part !== 'arp') tone(bgmBus, 'sine', f * 3.01, t, .3, vol * .12, null, 0.002);
-      if (DEBUG) { bgmLog.push({ part, bar, st, m, t, vol }); if (bgmLog.length > 4000) bgmLog.splice(0, 1000); }
+      if (DEBUG) { bgmLog.push(genKey === 'town' ? { part, bar, st, m, t, vol } : { part, bar, st, m, t, vol, sc: genKey }); if (bgmLog.length > 4000) bgmLog.splice(0, 1000); }
     }
     function schedule() {
       if (!ac) return;
+      if (genKey !== 'town') { scheduleGen(GEN_SCORES[genKey]); return; }
       while (nextT < ac.currentTime + 0.5) {
         const i = step % (SCORE.length * 8), bar = i >> 3, st = i & 7, B = SCORE[bar];
         const mi = MEL_AT(B.mel.length).indexOf(st);
@@ -4821,28 +4864,53 @@
         nextT += STEP; step++;
       }
     }
-    function startGenBgm() {                              // 生成BGM（曲ファイルが読めないときの予備）
+    function scheduleGen(S) {                             // Ver. 1.65：オープニング・ドリルの生成BGM
+      const st8 = 60 / S.bpm / 2, pat = S.arpPat || ARP_PAT, ev = S.arpEvery || 1, v = S.vol, wave = S.wave || 'sine';
+      while (nextT < ac.currentTime + 0.5) {
+        const i = step % (S.bars.length * 8), bar = i >> 3, st = i & 7, B = S.bars[bar];
+        const mi = (B.at || MEL_AT(B.mel.length)).indexOf(st);
+        if (mi >= 0 && B.mel[mi]) boxNote(B.mel[mi], nextT, .17 * v, 'melody', bar, st, wave);
+        if (st === 0) boxNote(B.root, nextT, .1 * v, 'bass', bar, st); else if (st === 4 && ev === 1) boxNote(B.root, nextT, .06 * v, 'bass', bar, st);
+        if (st % ev === 0) boxNote(B.arp[pat[st]], nextT, .045 * v, 'arp', bar, st, wave);
+        if (S.rain) noise(nextT, st8 * 1.1, .035, 2200, bgmBus, true);
+        nextT += st8; step++;
+      }
+    }
+    function startGenBgm() {                              // 生成BGM（曲ファイルが読めないときの予備。Ver. 1.65：オープニング・ドリルの曲も）
       if (timer || !ac) return;
+      genKey = genWant();
       nextT = ac.currentTime + 0.1; step = 0;
       bgmBus.gain.cancelScheduledValues(ac.currentTime); bgmBus.gain.setValueAtTime(0.0001, ac.currentTime); bgmBus.gain.exponentialRampToValueAtTime(0.5, ac.currentTime + 1.5);
       schedule(); timer = setInterval(schedule, 150);
     }
     function bgmOn() {
-      if (titleUp || !conf().bgm || !unlocked || !ensure() || timer || fileSrc) return;   // タイトル画面のあいだは鳴らさない（「タップではじめる」で鳴り始める）
+      if ((titleUp && !opForce) || !conf().bgm || !unlocked || !ensure() || timer || fileSrc) return;   // タイトル画面のあいだは鳴らさない（「タップではじめる」で鳴り始める）
       const T = BGM_TRACKS[bgmTrack];
       if (T.st === 'ready') startFileBgm();
       else if (T.st === 'failed') startGenBgm();
       else { loadTrack(bgmTrack); if (BGM_TRACKS[bgmTrack].st === 'failed') startGenBgm(); }   // 読み込み中：終われば loadTrack 側が鳴らし始める
     }
-    function setTrack(key) {                              // FACTOR の開閉で呼ぶ。BGMオフ・タイトル表示中は「希望」だけが記録される
+    function setTrack(key) {                              // FACTOR の開閉で呼ぶ。BGMオフ・タイトル表示中は「希望」だけが記録される（Ver. 1.65：ドリル・オープニングも）
       if (bgmTrack === key) { loadTrack(key); return; }
-      bgmTrack = key;
+      bgmTrack = key; trackLog.push({ track: key, scene: key === 'op' ? opScene : undefined, at: Date.now() }); if (trackLog.length > 50) trackLog.shift();
       if (fileSrc) stopFileBgm();
       loadTrack(key);
-      if (!unlocked || titleUp || !conf().bgm) return;
+      if (!unlocked || (titleUp && !opForce) || !conf().bgm) { if (timer) { clearInterval(timer); timer = null; } return; }
       const T = BGM_TRACKS[key];
+      if (timer && genKey !== genWant()) { clearInterval(timer); timer = null; }   // 別の生成曲に替える
       if (T.st === 'ready') startFileBgm();
       else if (T.st === 'failed' && !timer) startGenBgm();
+    }
+    function setScene(k) {                                // Ver. 1.65：オープニングの場面が変わったら曲も変える
+      if (!GEN_SCORES[k] || opScene === k) return false;
+      opScene = k;
+      if (bgmTrack === 'op') { trackLog.push({ track: 'op', scene: k, at: Date.now() }); if (trackLog.length > 50) trackLog.shift(); if (timer) { clearInterval(timer); timer = null; startGenBgm(); } }
+      return true;
+    }
+    function opening(on, scene) {                         // Ver. 1.65：オープニングの始まり・終わり（スキップを含む）
+      if (on) { opForce = true; opScene = scene || 'lively'; setTrack('op'); return; }
+      opForce = false; setTrack('town');
+      if (titleUp) bgmOff();                              // タイトルから見直したときは、タイトル画面にもどる（タイトルでは曲を鳴らさない）
     }
     function bgmOff() {
       if (timer) { clearInterval(timer); timer = null; }
@@ -4872,7 +4940,7 @@
     $('seBtn').onclick = () => set('se', !conf().se);
     $('tBgm').onclick = () => set('bgm', !conf().bgm); $('tSe').onclick = () => set('se', !conf().se);   // タイトル画面でも切り替えられる
     syncButtons();
-    return { play, set, syncButtons, setTrack, start: () => bgmOn(), info: () => ({ unlocked, ctx: ac ? ac.state : null, bgm: !!timer || !!fileSrc, bgmTrack, bgmFile: { state: BGM_TRACKS.town.st, playing: bgmTrack === 'town' && !!fileSrc, dur: BGM_TRACKS.town.buf ? BGM_TRACKS.town.buf.duration : 0, loopStart: BGM_LOOP_START, loopEnd: BGM_LOOP_END }, bgmFx: { state: BGM_TRACKS.fx.st, playing: bgmTrack === 'fx' && !!fileSrc, dur: BGM_TRACKS.fx.buf ? BGM_TRACKS.fx.buf.duration : 0, loopStart: FX_LOOP_START, loopEnd: FX_LOOP_END }, settings: Object.assign({}, conf()), log: log.slice(), bpm: BPM, step: STEP, score: JSON.parse(JSON.stringify(SCORE)), bgmLog: bgmLog.slice() }) };
+    return { play, set, syncButtons, setTrack, setScene, opening, track: () => bgmTrack, start: () => bgmOn(), info: () => ({ unlocked, ctx: ac ? ac.state : null, bgm: !!timer || !!fileSrc, bgmTrack, bgmFile: { state: BGM_TRACKS.town.st, playing: bgmTrack === 'town' && !!fileSrc, dur: BGM_TRACKS.town.buf ? BGM_TRACKS.town.buf.duration : 0, loopStart: BGM_LOOP_START, loopEnd: BGM_LOOP_END }, bgmFx: { state: BGM_TRACKS.fx.st, playing: bgmTrack === 'fx' && !!fileSrc, dur: BGM_TRACKS.fx.buf ? BGM_TRACKS.fx.buf.duration : 0, loopStart: FX_LOOP_START, loopEnd: FX_LOOP_END }, settings: Object.assign({}, conf()), log: log.slice(), bpm: BPM, step: STEP, score: JSON.parse(JSON.stringify(SCORE)), bgmLog: bgmLog.slice(), gen: timer ? genKey : null, opScene, trackLog: trackLog.slice(), file: fileSrc ? bgmTrack : null }) };
   })();
   const sfx = (name, arg) => SND.play(name, arg);
   // ---------- 出来事のログ（段階8a）：最新の1行を上の帯に流し、タップで直近30件 ----------
@@ -22698,12 +22766,15 @@
     for (let y = y0 + 1; y < y1; y++) { if (y !== 7) out.push([x0, y]); if (!(F.gates && F.gates.e) || y !== 7) out.push([x1, y]); }
     return out;
   }
+  // Ver. 1.65：町の道が通るマスの柵は「門」として開けておく（はじめに作った外周の柵を、あとで延びた道が通るとき）。セーブの柵はそのまま
+  const fenceGate = (tx, ty, lv) => roadNet(lv).main.has(tkey(tx, ty));
   function buildFencePieces() {
     if (!state.fences) { state.fences = genFences(townLevel()); if (!visit) save(); }
     FENCESET = new Set(state.fences.map(([x, y]) => fenceKey(x, y)));
-    const P = SPR.post, RH = SPR.railH, RV = SPR.railV, out = [];
+    const P = SPR.post, RH = SPR.railH, RV = SPR.railV, out = [], glv = townLevel(), shown = k => FENCESET.has(k) && !fenceGate(...k.split(',').map(Number), glv);
     for (const [tx, ty] of state.fences) {
-      const fx = tx * T + 8, fy = ty * T + 14, k = fenceKey(tx, ty), R = FENCESET.has(fenceKey(tx + 1, ty)), D = FENCESET.has(fenceKey(tx, ty + 1));
+      if (fenceGate(tx, ty, glv)) continue;
+      const fx = tx * T + 8, fy = ty * T + 14, k = fenceKey(tx, ty), R = shown(fenceKey(tx + 1, ty)), D = shown(fenceKey(tx, ty + 1));
       out.push({ y: fy, fk: k, shadow: [fx, fy - 1, 3, 1], draw: c => { c.save(); if (liftedFence === k) c.globalAlpha = .35; if (R) c.drawImage(RH, fx + 2, fy - 9, T - 4, 7); if (D) c.drawImage(RV, fx - 2, fy - 2, 4, T - 8); c.drawImage(P, fx - (P.width >> 1), fy - P.height); c.restore(); } });
     }
     return out;
@@ -23408,6 +23479,19 @@
   }
   // 金の鐘：鳴らすと揺れて、町の人が広場に集まる（演出のみ）
   let bell = null;
+  const folkFreeC = {}; function folkFree(x, y) { const k = x + ',' + y + '|' + navSig; if (folkFreeC[k]) return folkFreeC[k]; let r = { x, y }; if (solidAt(x, y)) { const p = navPath(x, y, x, y), e = p[p.length - 1]; if (e) r = e; } return (folkFreeC[k] = r); }
+  // Ver. 1.65：道の途中に柵・塔などがあるとき（門のない柵を道が通るなど）は、そこから先を物をよけた道すじにする
+  const folkRouteC = {};
+  function folkRoute(k, poly, E) {
+    const key = k + '|' + JSON.stringify(poly) + '|' + navSig; if (folkRouteC[key]) return folkRouteC[key];
+    const pts = []; for (let i = 1; i < poly.length; i++) { const [ax, ay] = poly[i - 1], [bx, by] = poly[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 2)); for (let j = 0; j < n; j++) pts.push([ax + (bx - ax) * j / n, ay + (by - ay) * j / n, i]); }
+    let f = pts.findIndex(q => !solidAt(q[0], q[1])), out = poly;
+    if (f >= 0 && pts.slice(f).some(q => solidAt(q[0], q[1]))) {
+      const st = pts[f], p = navPath(st[0], st[1], E.x, E.y);
+      if (p.length) out = poly.slice(0, st[2]).concat([[st[0], st[1]]], p.map(q => [q.x, q.y]));
+    }
+    return (folkRouteC[key] = out);
+  }
   const FOLK_PATH = [[[-6, 150], [34, 140]], [[112, 96], [76, 112]], [[-6, 100], [22, 120]], [[116, 160], [70, 148]]];
   const bellPos = () => ({ x: LAYOUT.tower.x, y: LAYOUT.tower.y - Math.round(SPR.tower.hp || SPR.tower.height) - 9 });   // Ver. 1.60：新しい塔は平らな屋上。鐘は屋上の縁に載る
   let gather = null;                                     // 町の人が広場に集まる（鐘・町のレベルアップ・チュートリアル完了）。飾りの鐘がなくても集まる（段階9）
@@ -23455,7 +23539,7 @@
     {
       if (gather && gel < 6) FOLK_PATH.forEach(([[sx0, sy0], [tx, ty]], k) => { const el = gel;
         const nD = openDistrictCount(builtLevel), far = k < nD ? district(k).far : null, sx = far ? far[0] * T + T / 2 : sx0, sy = far ? far[1] * T + T / 2 : sy0;   // 拡張3：新区画の住人は、区画の道の奥から広場へ   // 町の人が集まる（約6秒）。道の上だけを歩く（町の外から来る人は、最寄りの道のマスに現れる）
-        const net = roadNet(builtLevel), poly = roadPolyline(net, [sx, sy], [tx, ty]);
+        const E = folkFree(tx, ty), net = roadNet(builtLevel), poly = folkRoute(k, roadPolyline(net, [sx, sy], [E.x, E.y]), E);   // Ver. 1.65：集まる場所が看板・塔などに重なるなら、いちばん近い空き
         const u = Math.min(1, Math.max(0, (el - k * .25) / 2.2)), pos = polyAt(poly, u), x = Math.round(pos.x), y = Math.round(pos.y);
         walkLogPush('folk' + k, x, y, { u });
         const hop = u >= 1 ? Math.round(Math.abs(Math.sin(el * 6 + k)) * 2) : (Math.floor(el * 8) % 2), a = (el > 5 ? 6 - el : 1) * Math.min(1, Math.max(0, el - k * .25) / .3), who = crowdId(k), fr = walkFrame(u < 1, el, 8), dir = u < 1 ? Math.sign(tx - sx) : 0;   // Ver. 1.55：町に住む住人（足りなければ町の人）
@@ -23511,6 +23595,12 @@
   function heroInit() {
     const x = LAYOUT.tower.x + 16, y = LAYOUT.tower.y + 12;
     Object.assign(hero, { x, y, tx: x, ty: y, init: true }); Object.assign(buddy, { x: x - FOLLOW_GAP, y: y + 1 });
+    hero.path = []; buddy.path = [];                   // Ver. 1.65：出る場所が看板などに重なっていたら、近くの空きから（案内役は町長の左、塞がっていれば右）
+    const free = (x, y) => { if (!solidAt(x, y)) return { x, y }; const p = navPath(x, y, x, y), e = p[p.length - 1]; return e || { x, y }; };
+    Object.assign(hero, free(hero.x, hero.y));
+    const L = { x: hero.x - FOLLOW_GAP, y: hero.y + 1 }, Rr = { x: hero.x + FOLLOW_GAP, y: hero.y + 1 };
+    Object.assign(buddy, !solidAt(L.x, L.y) ? L : !solidAt(Rr.x, Rr.y) ? Rr : free(L.x, L.y));
+    hero.tx = hero.x; hero.ty = hero.y;
   }
   // Ver. 1.60：町長と案内役は、作ってある畑（区画 PLOT_PX 四方。更地は対象外）を歩かない・その上で止まらない。足もとの点で判定する
   const PLOT_PAD = 1;
@@ -23529,25 +23619,101 @@
     if (Math.abs(dy) > .5) { const y = o.y + Math.sign(dy) * Math.min(Math.abs(dy), s); if (!plotHit(o.x, y)) { o.y = y; return true; } }
     return false;
   }
-  function heroGo(wx, wy) { if (!followOn()) return; if (!hero.init) heroInit(); const B = curBounds(); hero.tx = Math.max(B.x0 * T + 6, Math.min(B.x1 * T - 6, wx)); hero.ty = Math.max(B.y0 * T + 14, Math.min(B.y1 * T - 2, wy + 6));
-    const o = outOfPlot(hero.tx, hero.ty); hero.tx = o.x; hero.ty = o.y; }   // Ver. 1.60：畑をタップしたら、畑の縁の外まで（植える・収穫はタップの処理のまま）
+  // ---------- Ver. 1.65：町長・案内役は「物」（畑・柵・施設・家・看板・時計塔・木・飾り・牧場・鉱山）に重ならない ----------
+  //  足もとの点が物の絵の範囲（左右と下に少し余白）に入らないよう、8px の格子で道を探して歩く。目的地が物の場所なら、いちばん近い空きまで（近くに行くだけ）
+  const NAV = 8; let navG = null, navSig = '';
+  const NAV_IN = 2;
+  function charSolids() {
+    const out = [], PX = 3, PB = 3; let K = ''; const add = (x, y, w, h) => out.push({ x, y, w, h, k: K });
+    const spr = (cx, fy, w, h) => add(cx - w / 2 - PX, fy - h, w + PX * 2, h + PB);
+    K = 'tower'; { const sp = SPR.tower; spr(LAYOUT.tower.x, LAYOUT.tower.y, sp.width, sp.height); }
+    K = 'board'; add(BOARD.x, BOARD.y, BOARD.w, BOARD.h + 1);
+    K = 'fac'; for (const k of BUILDING_KEYS) { if (!state.buildings[k]) continue; const f = FAC[k]; add(f.left - PX, f.top, SPR[k].width + PX * 2, f.y - f.top + PB + 2); }
+    for (const o of visStatics) if (o.fx !== undefined && o.w && o.h && (o.house || o.tree || o.nat)) { K = o.house ? 'house' : o.tree ? 'tree' : 'nat'; spr(o.fx, o.fy, o.w, o.h); }
+    K = 'fence'; for (const [tx, ty] of state.fences || []) if (!fenceGate(tx, ty, builtLevel)) add(tx * T, ty * T, T, T);   // 道の通る門は通れる
+    K = 'pasture'; if (state.buildings.ranch) { const P = LAYOUT.pasture; add(P.x0 - 4, P.y0 - 10, P.x1 - P.x0 + 8, P.y1 - P.y0 + 14); }
+    K = 'decor'; for (const dq of decorList()) { if (DECOR_FLAT[dq.id]) continue; const sp = decorMaxSpr(dq.id); spr(dq.x, dq.y, sp.width, sp.height); }
+    K = 'mine'; { const MF = mineFoot(), mx = Math.floor(MF.x / T), my = Math.floor(MF.y / T); add((mx - 1) * T, (my - 2) * T, 3 * T, 3 * T); }
+    K = 'plot'; for (let i = 0, n = activePlots(); i < n; i++) if (plotBuiltAt(i)) { const R = plotRect(i); add(R.x - PLOT_PAD, R.y - PLOT_PAD, R.w + PLOT_PAD * 2, R.h + PLOT_PAD * 2); }
+    return out;
+  }
+  function navGrid() {
+    const B = curBounds(), sig = [B.x0, B.y0, B.x1, B.y1, moveGen, builtLevel, (state.fences || []).length, decorGen, visStatics.length, activePlots(), (state.trees || []).length,
+      BUILDING_KEYS.map(k => state.buildings[k] ? 1 : 0).join(''), Array.from({ length: activePlots() }, (_, i) => plotBuiltAt(i) ? 1 : 0).join('')].join('|');
+    if (navG && navSig === sig) return navG;
+    const x0 = B.x0, y0 = B.y0, W = Math.ceil((B.x1 - B.x0) / NAV), H = Math.ceil((B.y1 - B.y0) / NAV), solid = new Uint8Array(W * H);
+    for (const r of charSolids()) {                    // マスに四角が 2px より深く入りこんでいたら塞ぐ（足もとが物に重なるのは 2px まで）
+      const i0 = Math.max(0, Math.floor((r.x - x0 + NAV_IN) / NAV)), i1 = Math.min(W - 1, Math.ceil((r.x + r.w - x0 - NAV_IN) / NAV) - 1);
+      const j0 = Math.max(0, Math.floor((r.y - y0 + NAV_IN) / NAV)), j1 = Math.min(H - 1, Math.ceil((r.y + r.h - y0 - NAV_IN) / NAV) - 1);
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) solid[j * W + i] = 1;
+    }
+    navSig = sig; return (navG = { x0, y0, W, H, solid });
+  }
+  function navCell(g, x, y) { const i = Math.floor((x - g.x0) / NAV), j = Math.floor((y - g.y0) / NAV); return i < 0 || j < 0 || i >= g.W || j >= g.H ? -1 : j * g.W + i; }
+  function solidAt(x, y) { const g = navGrid(), c = navCell(g, x, y); return c < 0 || !!g.solid[c]; }
+  const navCtr = (g, c) => ({ x: g.x0 + (c % g.W) * NAV + NAV / 2, y: g.y0 + Math.floor(c / g.W) * NAV + NAV / 2 });
+  function navLos(g, a, b) {                          // a→b の線が物を通らないか
+    const d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.ceil(d / 2);
+    for (let k = 1; k <= n; k++) { const c = navCell(g, a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n); if (c < 0 || g.solid[c]) return false; }
+    return true;
+  }
+  function navBfs(g, s, through) {                     // s からの幅優先。through＝物の中も通る（めり込んだ所から出るときだけ）
+    const W = g.W, prev = new Int32Array(W * g.H).fill(-2), q = [s]; prev[s] = -1;
+    for (let h = 0; h < q.length; h++) {
+      const c = q[h], i = c % W, j = (c / W) | 0;
+      if (through && !g.solid[c]) return { prev, q, hit: c };   // 最初に見つかった空き
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        if (!di && !dj) continue; const ni = i + di, nj = j + dj; if (ni < 0 || nj < 0 || ni >= W || nj >= g.H) continue;
+        const n = nj * W + ni; if (prev[n] !== -2) continue;
+        if (!through && (g.solid[n] || (di && dj && (g.solid[j * W + ni] || g.solid[nj * W + i])))) continue;   // 物に入らない・角をかすめない
+        prev[n] = c; q.push(n);
+      }
+    }
+    return { prev, q, hit: -1 };
+  }
+  function navPath(sx, sy, tx, ty) {                   // 戻り値：通る点の列（最後が止まる場所）。行けなければ []
+    const g = navGrid(); let s = navCell(g, sx, sy); if (s < 0) return [];
+    const pre = [];
+    if (g.solid[s]) {                                  // めり込んでいる：いちばん近い空きまで、物の中を通って出る
+      const E = navBfs(g, s, true); if (E.hit < 0) return [];
+      for (let c = E.hit; c !== -1; c = E.prev[c]) pre.unshift(navCtr(g, c)); pre.shift(); s = E.hit;
+    }
+    const R = navBfs(g, s, false), tc = navCell(g, tx, ty);
+    let best = s, bd = Infinity;
+    for (const c of R.q) { if (c === tc) { best = c; break; } const p = navCtr(g, c), dd = Math.hypot(p.x - tx, p.y - ty); if (dd < bd - 1e-6) { bd = dd; best = c; } }
+    const cells = []; for (let c = best; c !== -1; c = R.prev[c]) cells.unshift(c);
+    const end = best === tc ? { x: tx, y: ty } : navCtr(g, best);
+    const pts = cells.slice(1).map(c => navCtr(g, c));
+    if (pts.length) pts[pts.length - 1] = end; else if (Math.hypot(end.x - (pre.length ? pre[pre.length - 1].x : sx), end.y - (pre.length ? pre[pre.length - 1].y : sy)) > .5) pts.push(end);
+    const out = pre.slice(); let cur = pre.length ? pre[pre.length - 1] : { x: sx, y: sy }, k = 0;   // 見通しの利く点まで一気に（ぎざぎざを減らす）
+    while (k < pts.length) { let far = k; for (let m = pts.length - 1; m > k; m--) if (navLos(g, cur, pts[m])) { far = m; break; } out.push(pts[far]); cur = pts[far]; k = far + 1; }
+    return out;
+  }
+  const navLog = [];                                   // 検品用：町長と案内役が実際に立った点
+  function walkPath(o, path, s) {                      // path に沿って s だけ進む。戻り値：動いた向き dx
+    let left = s, dx = 0;
+    while (left > 1e-6 && path.length) { const p = path[0], ex = p.x - o.x, ey = p.y - o.y, e = Math.hypot(ex, ey);
+      if (e <= left) { o.x = p.x; o.y = p.y; left -= e; dx += ex; path.shift(); } else { o.x += ex * left / e; o.y += ey * left / e; dx += ex * left / e; left = 0; } }
+    return dx;
+  }
+  function heroGo(wx, wy) { if (!followOn()) return; if (!hero.init) heroInit(); const B = curBounds(); const tx = Math.max(B.x0 + 6, Math.min(B.x1 - 6, wx)), ty = Math.max(B.y0 + 14, Math.min(B.y1 - 2, wy + 6));
+    hero.path = navPath(hero.x, hero.y, tx, ty); const e = hero.path[hero.path.length - 1] || { x: hero.x, y: hero.y }; hero.tx = e.x; hero.ty = e.y; }   // Ver. 1.65：物の場所をタップしたら、いちばん近い空きまで
+  let buddyPlanAt = 0, buddyPlanFor = null;
   function stepFollow(ts) {
     if (!hero.init) heroInit();
     const dt = Math.min(.1, Math.max(0, ts - (followTs || ts))); followTs = ts;
-    if (Math.hypot(hero.tx - hero.x, hero.ty - hero.y) <= .8 && plotHit(hero.x, hero.y, 0)) { const o = outOfPlot(hero.x, hero.y); hero.tx = o.x; hero.ty = o.y; }   // 畑の上で止まっていたら縁の外へ
-    let dx = hero.tx - hero.x, dy = hero.ty - hero.y, d = Math.hypot(dx, dy);
-    hero.moving = d > .8;
-    if (hero.moving) { const x0 = hero.x;
-      if (!stepAvoid(hero, dx, dy, HERO_SPD * dt)) { hero.tx = hero.x; hero.ty = hero.y; hero.moving = false; }   // 正面が畑：縁で止まる（越えない）
-      else if (Math.abs(hero.x - x0) > 1e-3 && Math.abs(dx) > .5) hero.dir = dx > 0 ? 1 : -1; }
-    dx = hero.x - buddy.x; dy = hero.y - buddy.y; d = Math.hypot(dx, dy);             // 案内役は、町長から FOLLOW_GAP だけ離れたところまで追いかける（＝いつもうしろにいる）
-    buddy.moving = d > FOLLOW_GAP + .8;
-    if (buddy.moving) { const s = Math.min(d - FOLLOW_GAP, BUDDY_SPD * dt);
-      if (!stepAvoid(buddy, dx * (d - FOLLOW_GAP) / d, dy * (d - FOLLOW_GAP) / d, s)) buddy.moving = false;   // Ver. 1.60：案内役も畑を歩かない
-      else if (Math.abs(dx) > .5) buddy.dir = dx > 0 ? 1 : -1; }
-    else if (plotHit(buddy.x, buddy.y, 0)) { const o = outOfPlot(buddy.x, buddy.y), ex = o.x - buddy.x, ey = o.y - buddy.y, e = Math.hypot(ex, ey), k = Math.min(1, BUDDY_SPD * dt / Math.max(e, 1e-6));   // 止まる場所が畑なら、縁の外まで歩く
-      buddy.x += ex * k; buddy.y += ey * k; buddy.moving = e > .8; if (Math.abs(ex) > .5) buddy.dir = ex > 0 ? 1 : -1; }
-    else if (!hero.moving && Math.abs(hero.x - buddy.x) > 2) buddy.dir = hero.x > buddy.x ? 1 : -1;   // 止まったら町長の方を向く
+    if (!hero.path) hero.path = [];
+    if (!hero.path.length && solidAt(hero.x, hero.y)) heroGo(hero.x, hero.y - 6);   // 止まっている所に物ができたら、近くの空きへ
+    hero.moving = hero.path.length > 0;
+    if (hero.moving) { const dx = walkPath(hero, hero.path, HERO_SPD * dt); if (Math.abs(dx) > 1e-3) hero.dir = dx > 0 ? 1 : -1; hero.moving = hero.path.length > 0; }
+    if (!buddy.path) buddy.path = [];
+    const d = Math.hypot(hero.x - buddy.x, hero.y - buddy.y), stuck = solidAt(buddy.x, buddy.y);
+    if ((d > FOLLOW_GAP + .8 || stuck) && (ts - buddyPlanAt > .25 || !buddy.path.length) && (!buddyPlanFor || Math.hypot(buddyPlanFor.x - hero.x, buddyPlanFor.y - hero.y) > 3 || !buddy.path.length)) {
+      buddyPlanAt = ts; buddyPlanFor = { x: hero.x, y: hero.y }; buddy.path = navPath(buddy.x, buddy.y, hero.x, hero.y); }   // 案内役も同じ道探しで、町長のうしろへ
+    buddy.moving = buddy.path.length > 0 && (d > FOLLOW_GAP + .8 || stuck);
+    if (buddy.moving) { const dx = walkPath(buddy, buddy.path, Math.min(BUDDY_SPD * dt, stuck ? 99 : Math.max(0, d - FOLLOW_GAP))); if (Math.abs(dx) > .05) buddy.dir = dx > 0 ? 1 : -1; }
+    else { buddy.path.length = 0; if (!hero.moving && Math.abs(hero.x - buddy.x) > 2) buddy.dir = hero.x > buddy.x ? 1 : -1; }   // 止まったら町長の方を向く
+    if (navLog.length < 4000 && (hero.moving || buddy.moving)) navLog.push([Math.round(hero.x * 10) / 10, Math.round(hero.y * 10) / 10, Math.round(buddy.x * 10) / 10, Math.round(buddy.y * 10) / 10]);
   }
   function pushFollow(objs, ts) {
     stepFollow(ts);
@@ -23588,6 +23754,7 @@
     const dt = Math.min(.1, (tms - lastT) / 1000); lastT = tms;
     if (!bootFramed) { bootFramed = true; if (!camUser && !camTarget) initialCamera(); }
     const t = now(), ts = tms / 1000;
+    musicSync();                                        // Ver. 1.65：ドリル・FACTOR・町で曲を切り替える
     if (state.roads !== ownRoadsRef) { syncOwnRoads(); roadsDirty = true; }      // 見学から戻った・セーブを読み直した
     if (state.bridges !== bridgesRef) { syncBridges(); roadsDirty = true; }
     reconcileDecor();                                                              // 飾りの置き場（初めて手に入れた飾りを置く・持っている数より多い置き場を減らす）
@@ -24411,14 +24578,14 @@
     $('drillPanel').style.display = 'none'; ds = null;
     fxf = { stage: 'intro', g: null, earned: { sec: 0, shards: 0, ok: 0, n: 0, tickets: 0 } };
     fxfEl().style.display = 'flex'; renderFxf();
-    SND.setTrack('fx');                                 // FACTOR の曲に切り替え
+    musicSync();                                        // FACTOR の曲に切り替え
   }
   function closeFxf() {
     if (fxf && fxf.raf) cancelAnimationFrame(fxf.raf);
     fxfEndDrag(true);
     fxf = null; fxfEl().style.display = 'none'; hudSig = '';
-    SND.setTrack('town');                               // 町の曲に戻す
     openDrill();                                    // ドリルのメニューへ戻る（今日の残り問題数も更新される）
+    musicSync();                                        // ドリルの曲に戻す（Ver. 1.65。以前は町の曲）
   }
   function startFxf() {
     fxf.stage = 'count'; fxf.count = 3; fxf.countAt = now(); fxf.earned = { sec: 0, shards: 0, ok: 0, n: 0, tickets: 0 }; fxf.g = null;
@@ -24475,6 +24642,7 @@
   }
   function fxfShow(ev, r) {
     if (ev.ok) sfx('fxkira');                           // 正解：ド派手なキラキラ音
+    else sfx('wrong');                                  // Ver. 1.65：まちがい・時間切れ：不正解の音
     const pop = $('fxfPop'); if (!pop) return;
     const j = ev.judge || FXF.JUDGE_BAD;
     pop.innerHTML = '<b style="color:' + j.color + '">' + (ev.type === 'timeout' ? '時間切れ' : j.label) + '</b>' +
@@ -24764,7 +24932,7 @@
     guideCur = guideQ.shift() || null; const P = $('guidePanel');
     if (!guideCur) { P.style.display = 'none'; return; }
     $('guideTitle').textContent = guideCur.title || GUIDE_NAME;
-    guideCur.i = guideCur.tap ? 0 : guideCur.lines.length - 1;   // Ver. 1.59：tap＝1つずつ出してタップで送る（チュートリアルのおねがい）。ほかは従来どおり全部まとめて
+    guideCur.i = guideCur.tap ? 0 : guideCur.lines.length - 1;   // Ver. 1.65：出会い・製粉所のおねがい・最後のお礼も tap（出会いだけ全部まとめて出ていた実機の指摘）。Ver. 1.59：tap＝1つずつ出してタップで送る（チュートリアルのおねがい）。ほかは従来どおり全部まとめて
     guideRender();
     guideLog.push({ id: guideCur.id || '', title: guideCur.title || '', n: guideCur.lines.length, tap: !!guideCur.tap });
     P.style.display = 'flex'; sfx('pop');
@@ -24800,7 +24968,7 @@
       G_(lv >= 3 ? 'じいちゃんも町に帰ってきてくれた。町長さんが畑を耕して、町をにぎやかにしてくれたおかげだよ' : '町長さんが来てから、畑に緑が戻ってきた。ぼく、ずっと見てたんだ'),
       G_('ぼく、じいちゃんにもう一度、あの鐘の音を聞かせたい。これからは、ぼくもいっしょに町をまわるね！'),
     ];
-    guideTalk({ id: 'meet', title: GUIDE_NAME, lines, btns: [['よろしく！', () => { g.met = true; guideLog.push({ id: 'met' }); }, 'gMeet']] });
+    guideTalk({ id: 'meet', title: GUIDE_NAME, lines, tap: true, btns: [['よろしく！', () => { g.met = true; guideLog.push({ id: 'met' }); }, 'gMeet']] });
   }
   const lv0Progress = () => (state.townExp || 0) > 0 || state.plots.some(Boolean);
   function guideOffer(step) {                         // 手順に入ったときの「おねがい」（前の手順のお礼＋つぎの頼みごと）
@@ -24811,7 +24979,7 @@
   }
   function guideFinish() {                            // 最後のおねがいのお礼（チュートリアル完了の直後）
     const g = state.guide; if (g.seen > TUT_STEPS) return; g.seen = TUT_STEPS + 1;
-    guideTalk({ id: 'fin', title: GUIDE_NAME, lines: GUIDE_REQS[TUT_STEPS].done.map(G_), btns: [['うん', null, 'gOk']] });
+    guideTalk({ id: 'fin', title: GUIDE_NAME, lines: GUIDE_REQS[TUT_STEPS].done.map(G_), tap: true, btns: [['うん', null, 'gOk']] });
   }
   // Lv2の建設のおねがい：町Lv2以上・施設を一度も建てていない・まだ出していない・100G払える（足りなければ、お金が増えたら判定し直す）
   const anyBuilt = () => BUILDING_KEYS.some(k => !!state.buildings[k]);
@@ -24825,7 +24993,7 @@
     }
     if (g.build !== 0 || !state.tutorial.done || townLevel() < BUILDINGS.mill.unlockLv || anyBuilt() || state.gold < BUILDINGS.mill.cost) return null;
     if (millAsked) return null; millAsked = true;   // 返事をするまでは記録しない（「まかせて」＝1・「あとで」＝3。3は読み込み直しても二度と出さない）
-    guideTalk({ id: 'mill', title: 'おねがい：' + GUIDE_MILL.title, lines: GUIDE_MILL.offer.map(G_),
+    guideTalk({ id: 'mill', title: 'おねがい：' + GUIDE_MILL.title, lines: GUIDE_MILL.offer.map(G_), tap: true,
       btns: [['まかせて', () => { g.build = 1; guideLog.push({ id: 'mill-accept' }); }, 'gAccept'], ['あとで', () => { g.build = 3; guideLog.push({ id: 'mill-later' }); }, 'gLater']] });
     return 'offered';
   }
@@ -24933,6 +25101,13 @@
   }
   function closeTp() { tpz = null; $('tpPanel').style.display = 'none'; hudSig = ''; openDrill(); }
   function closeTpTown() { tpz = null; $('tpPanel').style.display = 'none'; hudSig = ''; returnToSkip(); }   // 町へ直行（ドリルメニューは開かない）
+  // Ver. 1.65：画面に合わせて曲を選ぶ（FACTOR → その曲／ドリル・テンパズル → ドリルの曲／それ以外 → 町の曲）。オープニング中は SND.opening に任せる
+  //   ドリルの開き方・閉じ方（時短パネルから・ガチャへ・図鑑へ など）が多いので、毎フレームここで合わせる
+  function musicSync() {
+    if (opOn) return;
+    const want = fxfOpen() ? 'fx' : (drillOpen() || tpOpen()) ? 'drill' : 'town';
+    if (SND.track() !== want) SND.setTrack(want);
+  }
   function tpNew() {
     const e = TPZ.pick(null, Math.random, tpz.recent);
     tpz.recent = tpz.recent.concat(e.key).slice(-8);
@@ -24993,7 +25168,7 @@
     on('tpSwap', () => { if (A ? TPZ.aFlip(tpz.inA) : (tpz.selB.reverse(), true)) { tpz.msg = ''; renderTp(); } });
     on('tpUndo', () => { if (TPZ.undo(b)) { tpz.selB = []; TPZ.clearInputA(tpz.inA); tpz.msg = ''; renderTp(); } });
     on('tpReset', () => { TPZ.reset(b, e.digits); tpz.selB = []; TPZ.clearInputA(tpz.inA); tpz.msg = ''; renderTp(); });
-    on('tpGive', () => { tpz.done = 'gaveup'; tpPay(false); renderTp(); });
+    on('tpGive', () => { sfx('wrong'); tpz.done = 'gaveup'; tpPay(false); renderTp(); });   // Ver. 1.65：ギブアップも不正解の音
     on('tpSkip', () => tpNew());
     on('tpNext', () => tpNew());
     on('tpTown', closeTpTown);
@@ -25002,8 +25177,8 @@
     const b = tpz.board;
     if (TPZ.isFinished(b)) {
       const j = TPZ.judge(b.cards[0].e, tpz.entry.digits);                 // 4つの数を1回ずつ・0で割らない・ちょうど10
-      if (j.ok) { const r = tpPay(true); tpz.done = 'solved'; tpz.result = '+' + r.sec + '秒・カケラ+' + fmtShard(r.shards) + (r.ticket ? '・チケット+1' : ''); tpz.msg = ''; }
-      else { tpz.msg = TPZ.fracStr(b.cards[0].v) + ' になりました。1手戻すかリセットしよう'; tpz.msgKind = 'ng'; }
+      if (j.ok) { sfx('correct'); const r = tpPay(true); tpz.done = 'solved'; tpz.result = '+' + r.sec + '秒・カケラ+' + fmtShard(r.shards) + (r.ticket ? '・チケット+1' : ''); tpz.msg = ''; }
+      else { sfx('wrong'); tpz.msg = TPZ.fracStr(b.cards[0].v) + ' になりました。1手戻すかリセットしよう'; tpz.msgKind = 'ng'; }   // Ver. 1.65：10にならなかった → 不正解の音
     } else tpz.msg = '';
     renderTp();
   }
@@ -28120,6 +28295,8 @@
   ];
   const OP_CROWD = ['R03', 'R04', 'R09', 'R12', 'R16', 'R07'];   // Ver. 1.55：オープニングの、にぎわっていたころの町の人（住人の姿）
   const OP_SCENES = [[0, 'にぎわう町'], [14, '嵐'], [26, '塔が止まる'], [34, '人が去る'], [48, '文字の札'], [68, '到着']];
+  const OP_MUSIC = ['lively', 'storm', 'stop', 'leave', 'night', 'dawn'];   // Ver. 1.65：OP_SCENES の順に、その場面の生成BGM
+  let opSceneI = 0;
   let opOn = false, opT0 = 0, opRaf = 0, opDone = null, opSpeed = 1, opFired = {}, opCard = -2, opWhy = '';
   const opLog = [];
   const opC = $('opCv').getContext('2d');
@@ -28132,11 +28309,13 @@
     opOn = true; opWhy = why; opT0 = performance.now(); opDone = onEnd || null; opFired = {}; opCard = -2;
     $('opText').style.opacity = '0'; $('opText').textContent = '';
     $('opening').style.display = 'flex'; opLog.push({ did: 'start', why, at: Date.now() });
+    opSceneI = 0; SND.opening(true, OP_MUSIC[0]);                // Ver. 1.65：オープニングの曲（場面ごと）
     opRaf = requestAnimationFrame(opFrame); return true;
   }
   function openingEnd(how) {
     if (!opOn) return false;
     opOn = false; cancelAnimationFrame(opRaf); $('opening').style.display = 'none';
+    SND.opening(false);                                 // Ver. 1.65：音も止めて町の曲へ（タイトルからの見直しはタイトルへ）
     opLog.push({ did: 'end', how, t: Math.round(opTime() * 10) / 10 });
     if (opWhy !== 'replay' && state.guide && !visit) { state.guide.opening = true; save(); }   // 見直し（タイトルから）はセーブを変えない
     const f = opDone; opDone = null; if (f) f(how); return true;
@@ -28147,6 +28326,8 @@
     if (!opOn) return;
     const t = opTime();
     if (t >= OP_LEN) { openingEnd('end'); return; }
+    let si = 0; while (si + 1 < OP_SCENES.length && t >= OP_SCENES[si + 1][0]) si++;
+    if (si !== opSceneI) { opSceneI = si; SND.setScene(OP_MUSIC[si]); opLog.push({ did: 'scene', scene: OP_SCENES[si][1], music: OP_MUSIC[si], t: Math.round(t * 10) / 10 }); }
     opDraw(t);
     opRaf = requestAnimationFrame(opFrame);
   }
@@ -28209,10 +28390,12 @@
     }
     if (t >= 26.5 && t < 31) {                          // 歯車が はじけ飛ぶ（部品がなくなる）
       opOnce('break', t, 26.6, () => sfx('whoosh'));
+      opOnce('clockstop', t, 27.2, () => sfx('clockstop'));   // Ver. 1.65：時計が止まる
       const u = t - 26.6;
       for (let k = 0; k < 3; k++) { const vx = [-38, 30, 52][k], vy = [-70, -84, -60][k], gx = FCX + vx * u, gy = FCY + vy * u + 90 * u * u; if (gy > OP_H + 8) continue; opGear(c, Math.round(gx), Math.round(gy), u * 9 + k); }
     }
     // 町の人：にぎわい（部品を持って塔へ）→ 去っていく → 夜明けには誰もいない
+    opOnce('leave', t, 35, () => sfx('steps'));            // Ver. 1.65：町の人が去っていく足音
     if (!card && t < 48) for (let k = 0; k < 6; k++) {
       const who = OP_CROWD[k];                          // Ver. 1.55：昔の町の住人（等倍の新しい姿）
       let x, carry = false, bag = false, dir = 1;
@@ -28237,6 +28420,8 @@
       }
       c.restore();
       opOnce('meet', t, 76, () => sfx('pop'));
+      opOnce('dawn', t, 68.2, () => sfx('dawn'));         // Ver. 1.65：夜明け
+      opOnce('arrive', t, 69.2, () => sfx('steps'));      // Ver. 1.65：主人公が歩いてくる
     }
     // 嵐：雨と稲妻
     if (t >= 14 && t < 34) {
@@ -28244,6 +28429,7 @@
       c.strokeStyle = 'rgba(200,214,236,' + (.55 * a).toFixed(2) + ')'; c.lineWidth = 1; c.beginPath();
       for (const [x0, y0, v] of opRain) { const x = (x0 - t * 70 * v) % 340, y = (y0 + t * 260 * v) % 200; const X = x < 0 ? x + 340 : x; c.moveTo(X, y - 10); c.lineTo(X - 3, y); }
       c.stroke();
+      opOnce('wind', t, 14.2, () => sfx('wind'));         // Ver. 1.65：嵐が来る
       for (const at of [18, 22, 26.5]) {
         opOnce('thunder' + at, t, at, () => sfx('thud'));
         const u = t - at; if (u >= 0 && u < .5) {
@@ -28257,7 +28443,7 @@
     if (t >= 68 && t < 80) { const u = opClamp((t - 68) / 2) * opClamp((80 - t) / 4); c.fillStyle = 'rgba(255,214,150,' + (u * .18).toFixed(2) + ')'; c.fillRect(0, 0, OP_W, OP_H); }   // 朝の光
     // 文字の札（後半だけ）
     const ci = card ? Math.floor((t - 48) / 5) : -1, cu = card ? (t - 48) % 5 : 0, show = ci >= 0 && cu > .3 && cu < 4.3;
-    if (ci !== opCard) { opCard = ci; $('opText').textContent = ci >= 0 ? OP_CARDS[ci] : ''; }
+    if (ci !== opCard) { opCard = ci; $('opText').textContent = ci >= 0 ? OP_CARDS[ci] : ''; if (ci >= 0 && cu < 1.5) sfx('card'); }   // Ver. 1.65：札が出るたびにチャイム
     const op = show ? '1' : '0'; if ($('opText').style.opacity !== op) $('opText').style.opacity = op;
     // 最後に白くフェードして町へ
     if (t > OP_LEN - 1.5) { c.fillStyle = 'rgba(255,250,235,' + opClamp((t - (OP_LEN - 1.5)) / 1.5).toFixed(2) + ')'; c.fillRect(0, 0, OP_W, OP_H); }
@@ -28402,8 +28588,9 @@
     guideMap: () => ({ on: followOn(), hero: { x: hero.x, y: hero.y, tx: hero.tx, ty: hero.ty, moving: hero.moving, dir: hero.dir }, buddy: { x: buddy.x, y: buddy.y, moving: buddy.moving, dir: buddy.dir }, gap: FOLLOW_GAP,
       dist: Math.hypot(hero.x - buddy.x, hero.y - buddy.y), heroScr: scr(hero.x, hero.y), buddyScr: scr(buddy.x, buddy.y) }),
     heroGo: (x, y) => heroGo(x, y),
-    followPlace: (hx, hy, bx, by) => { if (!hero.init) heroInit(); Object.assign(hero, { x: hx, y: hy, tx: hx, ty: hy }); if (bx !== undefined) Object.assign(buddy, { x: bx, y: by }); },   // Ver. 1.60：検品用（町長・案内役を置き直す）
+    followPlace: (hx, hy, bx, by) => { if (!hero.init) heroInit(); Object.assign(hero, { x: hx, y: hy, tx: hx, ty: hy, path: [] }); buddy.path = []; if (bx !== undefined) Object.assign(buddy, { x: bx, y: by }); },   // Ver. 1.60：検品用（町長・案内役を置き直す）
     onPlot: (x, y, pad = 0) => !!plotHit(x, y, pad),
+    nav: { solidAt: (x, y) => solidAt(x, y), path: (sx, sy, tx, ty) => navPath(sx, sy, tx, ty), solids: () => charSolids(), log: () => navLog.slice(), clearLog: () => { navLog.length = 0; }, grid: () => { const g = navGrid(); return { x0: g.x0, y0: g.y0, W: g.W, H: g.H, n: g.solid.reduce((a, b) => a + b, 0) }; } },   // Ver. 1.65：検品用
     plotWorld: i => Object.assign({ built: plotBuiltAt(i) }, plotRect(i)), builtPlots: () => Array.from({ length: activePlots() }, (_, i) => i).filter(i => plotBuiltAt(i)),   // Ver. 1.60：畑の世界座標（検品用）                                                                                                     // Ver. 1.60：その足もとが作ってある畑の上か
     icons161: { keys: () => Object.keys(ICONS161), orig: k => buildSprite(SPR_SRC[k]), used: () => IC161_USED.slice(), art: k => ic161(k), url: k => iconURL(k), w161: k => w161(k), w161keys: () => Object.keys(WORLD161), chimney: () => Object.assign({}, CHIMNEY.bakery), chimneyAt: () => ({ x: FAC.bakery.left + CHIMNEY.bakery.x, y: FAC.bakery.top + CHIMNEY.bakery.y }), smokeN: () => smokeCalls },   // Ver. 1.61：検品用
     world160: { keys: () => Object.keys(WORLD160), target: k => w160Target(k), spr: k => SPR[k], art: k => w160(k), tower: () => ({ cx: TOWER.faceCx, cy: TOWER.faceCy, R: TOWER.faceR, pend: TOWER.pend, winX: TOWER.winX, winTop: TOWER.winTop, roofTop: TOWER.roofTop, Q: TOWER.faceQ, U: TOWER.faceU, gearY: TOWER.gearY, bell: Object.assign({}, TOWER.bell), top: TOWER.top }),   // Ver. 1.60：検品用（ページ内で使う）

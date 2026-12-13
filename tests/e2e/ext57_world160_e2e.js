@@ -43,7 +43,7 @@ const fs = require('fs');
   // ---------- ① 版・セーブ・ビーコン ----------
   const html = fs.readFileSync('/home/user/clockseed/index.html', 'utf8');
   const pg0 = await boot();
-  ok((await pg0.textContent('.tver')).trim() === 'Ver. 1.64', '① タイトルの版が Ver. 1.64', await pg0.textContent('.tver'));
+  ok((await pg0.textContent('.tver')).trim() === 'Ver. 1.65', '① タイトルの版が Ver. 1.65', await pg0.textContent('.tver'));
   ok((await pg0.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).saveVersion)) === 26, '① セーブは v26 のまま');
   ok(html.split("var GAME_ID='clockseed';").length - 1 === 1, '① 集計ビーコン（GAME_ID）がちょうど1回');
   console.log('参考 読み込み（スクリプト実行完了まで）', pg0.loadMs, 'ms');
@@ -159,15 +159,15 @@ const fs = require('fs');
   // (b) 畑の向こう（真下）をタップ → 越えない
   await H(pg, 'followPlace', R.x + R.w / 2, R.y - 8, R.x + R.w / 2, R.y - 22);
   await H(pg, 'heroGo', R.x + R.w / 2, R.y + R.h + 14);
-  tr = await track(2200); m = await H(pg, 'guideMap');
-  ok(tr.every(p => !p.on) && m.hero.y < R.y, '⑦ 畑の向こうをタップしても畑を越えない（縁で止まる）', JSON.stringify({ y: m.hero.y, top: R.y }), tr.filter(p => p.on).length);
-  ok(!m.hero.moving, '⑦ 越えられないときは縁で止まる（足踏みしない）');
+  tr = await track(7000); m = await H(pg, 'guideMap');   // Ver. 1.65：畑は越えずに、まわり道をして向こう側の近くまで行く（1.60 は縁で止まっていた）
+  ok(tr.every(p => !p.on), '⑦ 畑の向こうをタップしても畑の上は通らない（まわり道）', JSON.stringify({ x: m.hero.x, y: m.hero.y, top: R.y }), tr.filter(p => p.on).length);
+  ok(!m.hero.moving && !(await pg.evaluate(([x, y]) => window.__clockseed.nav.solidAt(x, y), [m.hero.x, m.hero.y])), '⑦ 着いたら止まる（物の上でない所で・足踏みしない）', JSON.stringify(m.hero));
   // (c) ななめ：畑に入る軸だけ止めて縁に沿ってすべる
   await H(pg, 'followPlace', R.x + 6, R.y - 6, R.x - 8, R.y - 10);
   await H(pg, 'heroGo', R.x + R.w + 20, R.y + 8);
-  tr = await track(2500); m = await H(pg, 'guideMap');
-  ok(tr.every(p => !p.on), '⑦ ななめに畑をかすめても畑の上に入らない（縁に沿ってすべる）', tr.filter(p => p.on).length);
-  ok(m.hero.x > R.x + R.w, '⑦ すべったあと、畑の向こう側までたどり着く', JSON.stringify({ x: m.hero.x, y: m.hero.y }));
+  tr = await track(7000); m = await H(pg, 'guideMap');
+  ok(tr.every(p => !p.on), '⑦ ななめに畑をかすめても畑の上に入らない', tr.filter(p => p.on).length);
+  { const goal = await pg.evaluate(([a, b, c, d]) => window.__clockseed.nav.path(a, b, c, d), [m.hero.x, m.hero.y, R.x + R.w + 20, R.y + 8]); ok(!m.hero.moving && goal.length === 0, '⑦ 畑の向こう側の、目的地にいちばん近い空きまでたどり着く', JSON.stringify({ x: m.hero.x, y: m.hero.y })); }
   // (d) 案内役：畑をはさんで追いかけても畑の上を歩かない
   await H(pg, 'followPlace', R.x + R.w / 2, R.y + R.h + 6, R.x + R.w / 2, R.y - 8);
   await H(pg, 'heroGo', R.x + R.w / 2, R.y + R.h + 40);

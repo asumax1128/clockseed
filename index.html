@@ -727,6 +727,13 @@
   #fxLayer .seed{position:absolute;left:0;top:0;width:5px;height:5px;margin:-2px 0 0 -2px;border-radius:50%;background:#7a4a22;box-shadow:0 0 2px #3a2414;will-change:transform,opacity}
   #fxLayer .puff{position:absolute;left:0;top:0;width:26px;height:12px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(201,160,106,.55),rgba(201,160,106,0) 70%);will-change:transform,opacity}
   #fxLayer .pring{position:absolute;left:0;top:0;width:34px;height:16px;border-radius:50%;border:2px solid rgba(165,113,61,.8);will-change:transform,opacity}
+  /* Ver. 1.66：収穫の手応え（ポンッと抜けて跳ねる作物・土のはね・葉・変種の金色） */
+  #fxLayer .hvpop{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;image-rendering:pixelated;will-change:transform,opacity}
+  #fxLayer .hvpop.gold{filter:drop-shadow(0 0 2px #fff3b0) drop-shadow(0 0 5px #ffc83a)}
+  #fxLayer .dirt{position:absolute;left:0;top:0;width:4px;height:4px;margin:-2px 0 0 -2px;background:#8a5a2e;box-shadow:0 0 1px #3a2414;will-change:transform,opacity}
+  #fxLayer .leaf{position:absolute;left:0;top:0;width:5px;height:3px;margin:-1px 0 0 -2px;border-radius:50% 0;background:#6fbf4a;box-shadow:0 0 1px #2e5a1e;will-change:transform,opacity}
+  #fxLayer .hvglow{position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,140,.95),rgba(255,200,60,.55) 40%,rgba(255,200,60,0) 70%);will-change:transform,opacity}
+  #fxLayer .spk.gold{background:#ffe47a;box-shadow:0 0 6px #ffb300}
   #fxLayer .hring{position:absolute;left:0;top:0;width:120px;height:120px;margin:-60px 0 0 -60px}
   #fxLayer .hring path{fill:none;stroke:#e0483a;stroke-width:6;stroke-linecap:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:hanadraw .6s ease-out forwards}
   #fxLayer .hring path.petal{animation-delay:.25s}
@@ -4748,6 +4755,10 @@
     };
     SE.towerbell = t => {                               // Ver. 1.56：式典の時計塔の鐘。低い鐘を3つ、長くのばして、こだま（遅れて小さく重なる音）で長い残響に（今までの効果音の定義は変えない）
       [[0, 64, .5], [1.7, 67, .45], [3.4, 60, .55]].forEach(([d, m, v]) => { bellLong(t + d, hz(m), v, 6.5); for (let e = 1; e <= 4; e++) bellLong(t + d + e * .23, hz(m), v * .32 / e, 6.5 - e * .6); });
+    };
+    SE.hpop = (t, k = 0) => {                           // Ver. 1.66：収穫で抜ける瞬間の「ポン」。続けて収穫するほど半音ずつ高く（最大1オクターブ半）
+      const f = 360 * Math.pow(2, Math.min(18, k || 0) / 12);
+      tone(seBus, 'sine', f, t, .1, .42, f * 2.1, .003); tone(seBus, 'triangle', f * 2, t + .012, .06, .1, null, .002); noise(t, .035, .05, 3200);
     };
     // Ver. 1.65：オープニングの場面の効果音（今までの効果音の定義は変えない）
     SE.wind = t => { noise(t, 2.6, .07, 500); noise(t + .4, 2.2, .05, 1400); tone(seBus, 'sawtooth', 90, t, 2.4, .035, 160, .8); };   // 嵐が来る：風のうなり
@@ -25928,12 +25939,15 @@
     }
     else if (mode === 'harvest' && p) {
       const r = harvest(i);
-      if (r) { if (!stroke) stroke = { n: 0, items: 0, x: 0, y: 0 }; stroke.n++; stroke.items += r.n; sfx('harvest', stroke.n - 1); harvestFx(i, r, stroke); }   // 判定・量はそのまま。演出だけ（段階9）
+      if (r) { if (!stroke) stroke = { n: 0, items: 0, x: 0, y: 0 }; stroke.n++; stroke.items += r.n;
+        const tn = performance.now(); hvCombo = tn - hvComboAt < HV_COMBO_GAP ? hvCombo + 1 : 0; hvComboAt = tn;   // Ver. 1.66：間が空いたらリセット（なぞりをまたいでも続く）
+        sfx('hpop', hvCombo); sfx('harvest', stroke.n - 1); harvestFx(i, r, stroke); }   // 判定・量はそのまま。演出だけ（段階9・Ver. 1.66）
       if (r && r.fx.length) toast(ITEMS[r.key].name + ' ×' + r.n + '（' + r.fx.join('・') + '）');
     }
   }
   // ---------- 収穫の演出（段階9）：作物が弾けて倉庫へ飛ぶ・「+3」・連続数・きらめき ----------
   let stroke = null;                                       // 1回のなぞりで続けて収穫した数（区画の数 n・作物の数 items）
+  const HV_COMBO_GAP = 1200; let hvCombo = 0, hvComboAt = -1e9;   // Ver. 1.66：続けて収穫した回数（「ポン」の音程）。1.2秒あいたら0に戻す
   const hvLog = [];                                        // 検品用：収穫の演出の記録
   const fxLayer = $('fxLayer'), comboTip = $('comboTip');
   const anim = (el, kf, o) => { try { const a = el.animate(kf, o); a.onfinish = () => el.remove(); return a; } catch (e) { setTimeout(() => el.remove(), o.duration + (o.delay || 0)); return null; } };
@@ -25954,6 +25968,25 @@
         { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(.6)', opacity: .85 }], { duration: 720 + k * 90, easing: 'cubic-bezier(.45,0,.75,.5)' });
       if (a && k === 0) a.addEventListener('finish', () => { const wh = $('warehouse'); wh.classList.remove('got'); void wh.offsetWidth; wh.classList.add('got'); });
     }
+    const gold = /^v_/.test(r.key);                       // Ver. 1.66：変種（レア）は金色に光って抜ける
+    {                                                      // Ver. 1.66：作物がポンッと弧を描いて飛び出し、着地して少し跳ねてから消える
+      const im = document.createElement('img'); im.className = 'hvpop px' + (gold ? ' gold' : ''); im.src = src; im.alt = ''; fxLayer.appendChild(im);
+      const side = (i % 2 ? 1 : -1) * (12 + Math.random() * 6), gy = y + 6, T = (u, dx, dy, sc = 1, op = 1) => ({ transform: 'translate(' + Math.round(x + dx) + 'px,' + Math.round(gy + dy) + 'px) scale(' + sc + ')', opacity: op, offset: u });
+      anim(im, [T(0, 0, -2, .6), T(.18, side * .35, -30, 1.2), T(.34, side * .7, -22, 1.1), T(.46, side, 0, 1), T(.58, side * 1.1, -7, 1), T(.68, side * 1.18, 0, 1), T(.86, side * 1.2, 0, 1), T(1, side * 1.2, -2, .8, 0)], { duration: 900, easing: 'linear' });
+      if (gold) { const gl = fxEl('hvglow', x, y); anim(gl, [{ transform: 'translate(' + x + 'px,' + y + 'px) scale(.3)', opacity: 1 }, { transform: 'translate(' + x + 'px,' + y + 'px) scale(1.6)', opacity: 0 }], { duration: 650, easing: 'ease-out' });
+        for (let k = 0; k < 8; k++) { const an = k / 8 * Math.PI * 2, d = 20 + Math.random() * 10, e = fxEl('spk gold', x, y);
+          anim(e, [{ transform: 'translate(' + x + 'px,' + y + 'px) rotate(45deg) scale(1.2)', opacity: 1 }, { transform: 'translate(' + Math.round(x + Math.cos(an) * d) + 'px,' + Math.round(y + Math.sin(an) * d) + 'px) rotate(45deg) scale(.3)', opacity: 0 }], { duration: 700, easing: 'ease-out' }); } }
+    }
+    const NDIRT = 6, NLEAF = 4;
+    for (let k = 0; k < NDIRT; k++) {                      // Ver. 1.66：抜けた穴から土がはねる（放物線）
+      const e = fxEl('dirt', x, y + 6), dx = (Math.random() - .5) * 26, up = 10 + Math.random() * 10;
+      anim(e, [{ transform: 'translate(' + x + 'px,' + (y + 6) + 'px)', opacity: 1 }, { transform: 'translate(' + Math.round(x + dx * .6) + 'px,' + Math.round(y + 6 - up) + 'px)', opacity: 1, offset: .4 }, { transform: 'translate(' + Math.round(x + dx) + 'px,' + (y + 10) + 'px)', opacity: 0 }], { duration: 480 + Math.random() * 120, easing: 'ease-out' });
+    }
+    for (let k = 0; k < NLEAF; k++) {                      // Ver. 1.66：周りの葉が揺れて、ひらひら散る
+      const sx = x + (k - 1.5) * 9, e = fxEl('leaf', sx, y);
+      anim(e, [{ transform: 'translate(' + sx + 'px,' + y + 'px) rotate(0deg)', opacity: 1 }, { transform: 'translate(' + (sx + 4) + 'px,' + (y - 6) + 'px) rotate(35deg)', opacity: 1, offset: .3 },
+        { transform: 'translate(' + (sx - 3) + 'px,' + (y - 3) + 'px) rotate(-30deg)', opacity: .9, offset: .6 }, { transform: 'translate(' + (sx + 2) + 'px,' + (y + 4) + 'px) rotate(20deg)', opacity: 0 }], { duration: 700, easing: 'ease-in-out', delay: k * 40 });
+    }
     const lb = fxEl('hvn', x, y); lb.textContent = '+' + r.n;   // 「+3」
     anim(lb, [{ transform: 'translate(' + x + 'px,' + (y - 8) + 'px) translate(-50%,-50%) scale(.7)', opacity: 0 }, { transform: 'translate(' + x + 'px,' + (y - 22) + 'px) translate(-50%,-50%) scale(1.15)', opacity: 1, offset: .2 },
       { transform: 'translate(' + x + 'px,' + (y - 44) + 'px) translate(-50%,-50%) scale(1)', opacity: 0 }], { duration: 950, easing: 'ease-out' });
@@ -25961,7 +25994,8 @@
       comboTip.textContent = S.items + '個！'; comboTip.style.left = x + 'px'; comboTip.style.top = (y - 24) + 'px'; comboTip.style.display = 'block';
       comboTip.classList.remove('bump'); void comboTip.offsetWidth; comboTip.classList.add('bump');
     }
-    hvLog.push({ plot: i, key: r.key, n: r.n, combo: S.n, items: S.items, from: { x, y }, to: { x: tx, y: ty }, fly: nFly, tip: S.n >= 2 ? comboTip.textContent : null }); if (hvLog.length > 60) hvLog.shift();
+    hvLog.push({ plot: i, key: r.key, n: r.n, combo: S.n, items: S.items, from: { x, y }, to: { x: tx, y: ty }, fly: nFly, tip: S.n >= 2 ? comboTip.textContent : null,
+      pop: true, gold, pitch: hvCombo, dirt: NDIRT, leaf: NLEAF }); if (hvLog.length > 60) hvLog.shift();   // Ver. 1.66：飛び出し・金色・音程・土・葉
   }
   // ---------- 植える演出（拡張7）：種の粒が落ちる → 土のけむりと輪 → 芽が弾む（描画側）。なぞりはコンボ表示も ----------
   let pStroke = null;                                      // 1回のなぞりで続けて植えた数

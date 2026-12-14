@@ -23591,7 +23591,7 @@
     return (folkRouteC[key] = out);
   }
   const FOLK_PATH = [[[-6, 150], [34, 140]], [[112, 96], [76, 112]], [[-6, 100], [22, 120]], [[116, 160], [70, 148]]];
-  const bellPos = () => ({ x: LAYOUT.tower.x, y: LAYOUT.tower.y - Math.round(SPR.tower.hp || SPR.tower.height) - 9 });   // Ver. 1.60：新しい塔は平らな屋上。鐘は屋上の縁に載る
+  const bellPos = () => ({ x: LAYOUT.tower.x, y: Math.max(8, LAYOUT.tower.y - Math.round(SPR.tower.hp || SPR.tower.height) - 9) });   // Ver. 1.67：塔が2倍になり屋根の上は地図の上端より外（y＜0）になるので、鐘とそのタップ範囲（上8・下13）が地図の内側に収まる高さで止める   // Ver. 1.60：新しい塔は平らな屋上。鐘は屋上の縁に載る
   let gather = null;                                     // 町の人が広場に集まる（鐘・町のレベルアップ・チュートリアル完了）。飾りの鐘がなくても集まる（段階9）
   function ringBell() { bell = { t0: performance.now() / 1000 }; gather = { t0: bell.t0, why: 'bell' }; sfx('bell'); }
   function pushDecor(objs, ts, t) {

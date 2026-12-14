@@ -40,7 +40,7 @@ const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(
   // ===== ① 新しい町は v23 =====
   {
     const pg = await boot('2');
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.66', '① タイトルは Ver. 1.41');
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.67', '① タイトルは Ver. 1.41');
     const s = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
     ok(s.saveVersion === 26 && s.seed === 2 && s.terrainV === 3, '① セーブv25・seed=2・terrainV=3（Ver. 1.47：全面地形）', s.saveVersion, s.seed, s.terrainV);
     await pg.context().close();

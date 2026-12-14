@@ -97,7 +97,7 @@ const fs = require('fs');
     return { T, onFace: [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join(''), sig };
   });
   ok(tw.onFace === 'f5ecd9', '④ 文字盤の中心は新しい絵の無地の文字盤（Ver. 1.62 の塔は #f5ecd9）の上', JSON.stringify(tw.T), tw.onFace);
-  ok(tw.T.R >= 3 && tw.T.R <= 4, '④ 文字盤の半径（表示の枠で3〜4ドット。Ver. 1.62 の塔は文字盤が小さく、上の絵は半ドットで描く）', tw.T.R);
+  ok(tw.T.R >= 6 && tw.T.R <= 8, '④ 文字盤の半径（表示の枠で6〜8ドット。Ver. 1.62 の塔は文字盤が小さく、上の絵は半ドットで描く。Ver. 1.67 で塔の枠を2倍にしたので半径も2倍）', tw.T.R);
   const S = tw.sig;
   ok(S[0].face !== S[1].face, '④ 段階0（汚れ）と段階1（目盛り）で文字盤が変わる');
   ok(S[1].pend !== S[2].pend, '④ 段階2で振り子が描かれる');
@@ -127,9 +127,9 @@ const fs = require('fs');
 
   // ---------- ⑥ 枠と足もと（抜き取り） ----------
   const sizes = await H(pg0, 'spriteSizes');
-  const OLD = { mill: [36, 44], kitchen: [36, 40], bakery: [36, 40], ranch: [36, 40], museum: [46, 42], tower: [30, 77], mine: [40, 44], house0: [32, 32], board: [24, 24], stall0: [24, 22], fishspot: [20, 18], wheat3: [11, 15], corn2: [9, 17], oak: [20, 22], pine: [14, 20], d_dc14_4: [42, 54], d_dc14_0: [12, 14], d_dc07: [40, 48], d_qd09: [12, 14], d_bell: [10, 10] };
+  const OLD = { mill: [36, 44], kitchen: [36, 40], bakery: [36, 40], ranch: [36, 40], museum: [46, 42], tower: [60, 154], mine: [40, 44], house0: [32, 32], board: [24, 24], stall0: [24, 22], fishspot: [20, 18], wheat3: [11, 15], corn2: [9, 17], oak: [20, 22], pine: [14, 20], d_dc14_4: [42, 54], d_dc14_0: [12, 14], d_dc07: [40, 48], d_qd09: [12, 14], d_bell: [10, 10] };
   const badB = Object.entries(OLD).filter(([k, v]) => !sizes[k] || sizes[k][0] !== v[0] || sizes[k][1] !== v[1]).map(([k]) => k + ':' + JSON.stringify(sizes[k]));
-  ok(badB.length === 0, '⑥ 表示の枠（幅・高さ）が Ver. 1.59 と同じ（施設・塔・家・作物・木・飾りの抜き取り）', badB.join(' '));
+  ok(badB.length === 0, '⑥ 表示の枠（幅・高さ）が Ver. 1.59 と同じ（施設・塔・家・作物・木・飾りの抜き取り。塔だけは Ver. 1.67 で 30×77 → 60×154）', badB.join(' '));
   const foot = await pg0.evaluate(() => { const W = window.__clockseed.world160, out = {};
     for (const k of ['mill', 'kitchen', 'museum', 'house0', 'tower', 'wheat3', 'oak', 'd_dc14_4']) { const sp = W.spr(k), c = document.createElement('canvas'); c.width = sp.width; c.height = sp.height + 40; const g = c.getContext('2d'); g.drawImage(sp, 0, 40);
       const d = g.getImageData(0, 0, c.width, c.height).data; let bottom = -1, l = 1e9, r = -1; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3]) { bottom = y; l = Math.min(l, x); r = Math.max(r, x); }

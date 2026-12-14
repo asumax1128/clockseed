@@ -6,8 +6,10 @@
 //  ④ 版 Ver. 1.67・セーブ v26・GAME_ID はちょうど1回・JS エラー 0
 //  ⑤ 住人のおねがいは上位互換品でもOK：作物のお届けは変種で、加工品のお届けは特上版で達成できる。通常品があるときは通常品から消費（足りない分だけ上位品）。
 //     必要品の表示に「（変種でも可）」「（特上でも可）」。サブクエのお届けでも同じ
+//     （補足）「見せて」型も合計で達成（消費なし）・進み具合の分子は合計・なぞなぞは変種／特上版だけでも正解・混ざった所持は通常品から
 //  ⑥ 畑を続けて作れる：確定したあとも次の未建設の畑の配置が続く（帯に「続けて次の畑の場所を選べます（あと○区画・所持○G）」）。
 //     「やめる」で通常に戻る。ゴールドが尽きる／上限に達すると自動で終わり、理由を伝える。チュートリアル中は1つで終わる
+//     （補足）上限＝いまの町Lvの区画数（activePlots）。「あと○区画」は未建設かつ工事中でない区画の数
 const { chromium } = require('playwright');
 const fs = require('fs');
 (async () => {
@@ -188,6 +190,62 @@ const fs = require('fs');
       await run(c, { [c.k]: c.n, [c.v]: c.n }, '加工品：通常品があるときは通常品から消費（特上版は減らない）', { [c.k]: 0, [c.v]: c.n });
     }
     ok(!(await Q('accepts', 'flour', 'v_sd01')) && !(await Q('accepts', 'wheat', 'pr_flour')) && !(await Q('accepts', 'tomato', 'v_sd01')), '⑤ 別の品の変種・特上版では代わりにならない');
+    // ---- 補足：見せて型・進み具合・なぞなぞ・混ざった所持 ----
+    if (pick.crop && pick.prod) {
+      const C = pick.crop, P = pick.prod;
+      // 進み具合（お届け）：通常0・変種だけで「n/n」
+      await Q('setEp', C.rid, C.i); await Q('accept', C.rid); await Q('store', { [C.k]: 0, [C.v]: C.n });
+      const nt = await Q('needText', C.rid);
+      ok(nt.includes(C.n + '/' + C.n) && await Q('ready', C.rid), '⑤ 進み具合（お届け）：通常0・変種' + C.n + 'で「' + C.n + '/' + C.n + '」、達成できる状態と一致', nt);
+      await Q('store', { [C.k]: 1, [C.v]: 0 });
+      const nt1 = await Q('needText', C.rid);
+      ok(nt1.includes(Math.min(1, C.n) + '/' + C.n), '⑤ 進み具合（お届け）：通常1・変種0なら「1/' + C.n + '」', nt1);
+      await Q('quit', C.rid);
+      // 混ざった所持（加工品）：通常2＋特上2で3つ必要 → 通常2＋特上1を消費、特上1が残る
+      if (P.n === 3) {
+        await Q('setEp', P.rid, P.i); await Q('accept', P.rid); await Q('store', { [P.k]: 2, [P.v]: 2 });
+        const nt2 = await Q('needText', P.rid), r = await Q('complete', P.rid, {}), left = await Q('store', null, [P.k, P.v]);
+        ok(nt2.includes('3/3') && !!r && left[P.k] === 0 && left[P.v] === 1, '⑤ 混ざった所持（' + P.k + '×3・通常2＋特上2）：通常2＋特上1を消費し、特上1が残る', JSON.stringify({ nt2, left }));
+      }
+      // 見せて型（サブクエ）：通常＋上位品の合計で達成・消費なし
+      const sr = pick.rids.find(r => r !== C.rid && r !== P.rid);
+      for (const [c, n, have] of [[C, 5, { [C.k]: 2, [C.v]: 3 }], [C, 3, { [C.k]: 0, [C.v]: 3 }], [P, 4, { [P.k]: 1, [P.v]: 3 }]]) {
+        await Q('setEp', sr, 3); await Q('sub.setQ', sr, { type: 'show', k: c.k, n }); await Q('store', Object.assign({ [c.k]: 0, [c.v]: 0 }, have));
+        const need = await Q('subNeedText', sr), ready = await Q('sub.ready', sr), r = await Q('sub.complete', sr, {}), left = await Q('store', null, [c.k, c.v]);
+        ok(ready && !!r && need.includes(n + '/' + n) && JSON.stringify(left) === JSON.stringify(Object.assign({ [c.k]: 0, [c.v]: 0 }, have)), '⑤ サブクエ「見せて」（' + c.k + '×' + n + '・' + JSON.stringify(have) + '）：合計で達成・進み具合「' + n + '/' + n + '」・消費なし', JSON.stringify({ need, left }));
+      }
+      await Q('setEp', sr, 3); await Q('sub.setQ', sr, { type: 'show', k: C.k, n: 5 }); await Q('store', { [C.k]: 1, [C.v]: 3 });
+      ok(!(await Q('sub.ready', sr)) && (await Q('subNeedText', sr)).includes('4/5') && (await Q('sub.complete', sr, {})) === null, '⑤ サブクエ「見せて」：合計が足りなければ「4/5」で未達成', await Q('subNeedText', sr));
+      await Q('sub.quit', sr);
+      // 見せて型（本編）：町の住人の本編に「見せて（品）」があれば、上位品だけで達成・消費なし
+      const show = await pg.evaluate(() => { const Q = window.__clockseed.quests, D = Q.data(); for (const rid of Q.houses().map(h => h.rid).filter(Boolean)) for (let i = 0; i < 3; i++) { const q = D[rid].eps[i]; if (q.type === 'show' && q.have) { const [k, n] = Object.entries(q.have)[0], v = Q.variantsOf(k)[0] || (Q.accepts(k, 'pr_' + k) ? 'pr_' + k : null); if (v) return { rid, i, k, n, v }; } } return null; });
+      if (show) {
+        await Q('setEp', show.rid, show.i); await Q('accept', show.rid); await Q('store', { [show.k]: 0, [show.v]: show.n });
+        const need = await Q('needText', show.rid), r = await Q('complete', show.rid, {}), left = await Q('store', null, [show.k, show.v]);
+        ok(!!r && need.includes(show.n + '/' + show.n) && left[show.v] === show.n, '⑤ 本編「見せて」（' + show.rid + ' ' + show.k + '×' + show.n + '）：上位品（' + show.v + '）だけで達成・消費なし', JSON.stringify({ need, left }));
+      } else console.log('（本編に品の「見せて」型が無いので、本編の見せては省略）');
+      // なぞなぞ（サブクエ）：答えの変種・特上版しか持っていなくても、倉庫から選んで正解
+      for (const [k, v] of [['tomato', C.k === 'tomato' ? C.v : (await Q('variantsOf', 'tomato'))[0]], ['flour', 'pr_flour']]) {
+        await Q('setEp', sr, 3); await Q('sub.setQ', sr, { type: 'riddle', k }); await Q('store', { [k]: 0, [v]: 1 });
+        const hid = (await Q('houses')).find(h => h.rid === sr).hid; await Q('tapHouse', hid); await pg.waitForTimeout(150);
+        const btn = pg.locator('#questBody [data-qans="' + v + '"]'), shown = await btn.count();
+        if (shown) await btn.first().click(); await pg.waitForTimeout(150);
+        const st = await Q('sub.st', sr), left = await Q('store', null, [k, v]);
+        ok(shown === 1 && !st.act && left[v] === 1, '⑤ サブクエのなぞなぞ（答え ' + k + '）：' + v + ' しか無くても倉庫の品から選べて正解（品は減らない）', JSON.stringify({ shown, act: st.act, left }));
+        await pg.evaluate(() => { const p = document.getElementById('questPanel'); if (p) p.style.display = 'none'; });
+      }
+      // なぞなぞ（本編）：町の住人の本編のなぞなぞで、答えの上位品だけで正解
+      const rq = await pg.evaluate(() => { const Q = window.__clockseed.quests, D = Q.data(); for (const rid of Q.houses().map(h => h.rid).filter(Boolean)) for (let i = 0; i < 3; i++) { const q = D[rid].eps[i]; if (q.type === 'riddle') { const k = q.answer, v = Q.variantsOf(k)[0] || (Q.accepts(k, 'pr_' + k) ? 'pr_' + k : null); if (v) return { rid, i, k, v }; } } return null; });
+      if (rq) {
+        await Q('setEp', rq.rid, rq.i); await Q('accept', rq.rid); await Q('store', { [rq.k]: 0, [rq.v]: 1 });
+        const hid = (await Q('houses')).find(h => h.rid === rq.rid).hid; await Q('tapHouse', hid); await pg.waitForTimeout(150);
+        const btn = pg.locator('#questBody [data-qans="' + rq.v + '"]'), shown = await btn.count();
+        if (shown) await btn.first().click(); await pg.waitForTimeout(150);
+        const ep = (await Q('state')).quests.res[rq.rid].ep;
+        ok(shown === 1 && ep === rq.i + 1, '⑤ 本編のなぞなぞ（' + rq.rid + ' 答え ' + rq.k + '）：' + rq.v + ' だけで選べて正解', JSON.stringify({ shown, ep }));
+        await pg.evaluate(() => { const p = document.getElementById('questPanel'); if (p) p.style.display = 'none'; });
+      } else console.log('（本編に上位品のあるなぞなぞが無いので、本編のなぞなぞは省略）');
+    }
     // サブクエのお届け（3話目を終えた住人に、お届けのお願いを直接置く）
     if (pick.crop && pick.prod) {
       for (const c of [pick.crop, pick.prod]) {
@@ -248,6 +306,17 @@ const fs = require('fs');
       ok(n >= 2 && !u.mode && left === null && u.toast.includes('畑が上限に達したので、畑づくりを終えました'), '⑥ 上限まで作ったら終わる（' + n + '区画を続けて作成）', u && u.toast);
       ok(await R(pg, 'enterPlot') === false, '⑥ 上限のあとは畑づくりに入れない（今までどおり）');
       await pg.context().close();
+    }
+    { // 補足：上限＝いまの町Lvの区画数。「あと○区画」は未建設・工事中でない区画（工事中は数えない）
+      for (const [lv, last] of [[3, 11], [6, 17]]) {   // 工事中の区画を、上限の内側の最後の区画に置く（作ってある区画ではない）
+        const sv = town(1000, lv), t = Date.now(); sv.plotWip = { [last]: { startedAt: t, readyAt: t + 3600e3 } };
+        const pg = await boot(sv);
+        const cap = await H(pg, 'plotCap'), built = await pg.evaluate(c => { let n = 0; for (let i = 0; i < c; i++) if (window.__clockseed.plotBuiltAt(i)) n++; return n; }, cap);
+        await R(pg, 'enterPlot'); await pg.waitForTimeout(200); await buildOne(pg);
+        const u = await ui(pg), wip = Object.keys(await H(pg, 'plotWip')).filter(i => +i < cap).length, exp = cap - built - wip, m = u.tip.match(/あと(\d+)区画/);
+        ok(u.mode && m && +m[1] === exp && wip === 2, '⑥ 町Lv' + lv + '：上限 ' + cap + '区画・作った ' + built + '・工事中 ' + wip + ' →「あと' + exp + '区画」', u.tip.slice(0, 40));
+        await pg.context().close();
+      }
     }
     { // チュートリアル中は今までどおり1つで終わる（ext41 ⑦ と同じ「畑がいっぱい」の案内。お金は十分にある）
       const sv = JSON.parse(JSON.stringify(FRESH)), past = Date.now() - 60000, future = Date.now() + 3600000;

@@ -27185,7 +27185,7 @@
   function questNeedText(q, base) {                   // 進み具合の一言（おねがい帳と台詞パネル）。Ver. 1.59：base を渡すと体験型の控えにそれを使う（サブクエ）
     if (q.type === 'deliver') return Object.entries(q.need).map(([k, n]) => ITEMS[k].name + questOkLabel(k) + ' ' + Math.min(n, haveFor(k)) + '/' + n).join('・');
     if (q.type === 'stat') { const r = base ? { base } : state.quests.res[state.quests.order.find(rid => curEp(rid) === q)] || { base: {} }; return '進み具合 ' + Math.min(q.n, Math.max(0, statVal(q.stat) - (r.base[q.stat] || 0))) + '/' + q.n; }
-    if (q.type === 'show' && q.have) return Object.entries(q.have).map(([k, n]) => ITEMS[k].name + ' ' + Math.min(n, state.storage[k] || 0) + '/' + n).join('・') + '（見せるだけ。減りません）';
+    if (q.type === 'show' && q.have) return Object.entries(q.have).map(([k, n]) => ITEMS[k].name + questOkLabel(k) + ' ' + Math.min(n, haveFor(k)) + '/' + n).join('・') + '（見せるだけ。減りません）';   // Ver. 1.67：変種・特上版も合わせて数える
     if (q.type === 'show' && q.donated) return '博物館の寄贈 ' + Math.min(q.donated, museumCount()) + '/' + q.donated;
     if (q.type === 'show') { const b = MUSEUM_BUNDLES.find(x => x.id === q.museum); return b.name + 'の寄贈 ' + Math.min(q.n, b.items.filter(museumDonated).length) + '/' + q.n; }
     if (q.type === 'letter') return QUEST_DATA[q.to].name + 'の家をタップして手紙をとどける';
@@ -27309,7 +27309,7 @@
     if (q.type === 'deliver') return Object.entries(q.need).every(([k, n]) => haveFor(k) >= n);   // Ver. 1.67：変種・特上版も数える
     if (q.type === 'riddle') return true;
     if (q.type === 'stat') return statVal(q.stat) - ((base || {})[q.stat] || 0) >= q.n;
-    if (q.type === 'show' && q.have) return Object.entries(q.have).every(([k, n]) => (state.storage[k] || 0) >= n);
+    if (q.type === 'show' && q.have) return Object.entries(q.have).every(([k, n]) => haveFor(k) >= n);   // Ver. 1.67：見せても変種・特上版を数える（減らさない）
     if (q.type === 'show' && q.donated) return museumCount() >= q.donated;
     if (q.type === 'show') { const b = MUSEUM_BUNDLES.find(x => x.id === q.museum); return b.items.filter(museumDonated).length >= q.n; }
     return false;

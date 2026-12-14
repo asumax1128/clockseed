@@ -4,6 +4,8 @@
 //  ② ガチャ演出のキャンバス：内部解像度が論理（200×176）の2倍（400×352）。月が描かれる（論理の座標のまま）
 //  ③ 柵：杭・横板・縦板の絵は2倍の格子（8×20・32×14・8×20）。表示の枠は今までどおり（4×10・16×7・4×10）
 //  ④ 版 Ver. 1.67・セーブ v26・GAME_ID はちょうど1回・JS エラー 0
+//  ⑤ 住人のおねがいは上位互換品でもOK：作物のお届けは変種で、加工品のお届けは特上版で達成できる。通常品があるときは通常品から消費（足りない分だけ上位品）。
+//     必要品の表示に「（変種でも可）」「（特上でも可）」。サブクエのお届けでも同じ
 const { chromium } = require('playwright');
 const fs = require('fs');
 (async () => {
@@ -129,6 +131,75 @@ const fs = require('fs');
     await H(pg, 'camSet', 150, 70, 4); await pg.waitForTimeout(400);
     await pg.screenshot({ path: '/home/user/clockseed/screenshots/ext64_fence.png' });
     await pg.context().close();
+  }
+
+  // ---------- ⑤ おねがいは上位互換品でもOK ----------
+  {
+    const ctx = await b.newContext({ viewport: { width: 1180, height: 820 } });
+    await ctx.addInitScript(() => localStorage.setItem('clockseed.seedwish', '1'));
+    const pg = await ctx.newPage();
+    pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+    await pg.goto(URL); await pg.waitForTimeout(600);
+    const s = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
+    const K = await pg.evaluate(() => ({ B: Object.fromEntries(Object.entries(window.__clockseed.constants().BUILDINGS).map(([k, v]) => [k, v.unlockLv])), need: Array.from({ length: 21 }, (_, i) => window.__clockseed.expNeed(i + 1)) }));
+    s.tutorial.done = true; s.tutorial.step = 10; s.gold = 5000; s.townExp = K.need[14];
+    for (const [k, u] of Object.entries(K.B)) if (u <= 15) s.buildings[k] = { startedAt: 1000, builtAt: 1000, jobs: [], lv: 1 };
+    await ctx.addInitScript(v => { if (sessionStorage.getItem('__mut') !== '1') { sessionStorage.setItem('__mut', '1'); localStorage.setItem('clockseed.save', v); } }, JSON.stringify(s));
+    await pg.goto(URL);
+    await pg.waitForFunction(() => { try { const q = window.__clockseed && window.__clockseed.quests; return !!(q && q.state() && q.state().quests); } catch (e) { return false; } }, null, { timeout: 20000 });
+    await pg.waitForTimeout(600);
+    const Q = (m, ...a) => pg.evaluate(([m, a]) => m.split('.').reduce((o, p) => o[p], window.__clockseed.quests)(...a), [m, a]);
+    // 町にいる住人の本編から「作物1品のお届け（変種がある）」と「加工品1品のお届け（特上版がある）」をさがす
+    const pick = await pg.evaluate(() => { const Q = window.__clockseed.quests, D = Q.data(), rids = Q.houses().map(h => h.rid).filter(Boolean); let crop = null, prod = null;
+      for (const rid of rids) D[rid].eps.forEach((q, i) => { if (q.type !== 'deliver' || i > 2) return; const ks = Object.keys(q.need); if (ks.length !== 1) return; const k = ks[0];
+        if (!crop && Q.variantsOf(k).length) crop = { rid, i, k, n: q.need[k], v: Q.variantsOf(k)[0] };
+        if (!prod && !Q.variantsOf(k).length && Q.accepts(k, 'pr_' + k)) prod = { rid, i, k, n: q.need[k], v: 'pr_' + k }; });
+      return { crop, prod, rids }; });
+    ok(!!pick.crop && !!pick.prod, '⑤ 作物のお届け・加工品のお届けの話が町にある', JSON.stringify(pick));
+    const run = async (c, have, label, expect) => {          // 話 c を引き受け、倉庫を have にして完了 → 残りが expect か
+      await Q('setEp', c.rid, c.i); const acc = await Q('accept', c.rid);
+      await Q('store', Object.assign({ [c.k]: 0, [c.v]: 0 }, have));
+      const ready = await Q('ready', c.rid), need = await Q('needText', c.rid);
+      const r = await Q('complete', c.rid, {}), left = await Q('store', null, [c.k, c.v]);
+      ok(acc === 'ok' && ready && !!r && JSON.stringify(left) === JSON.stringify(expect), '⑤ ' + label, JSON.stringify({ acc, ready, done: !!r, have, left, need }));
+      return need;
+    };
+    if (pick.crop) { const c = pick.crop;
+      const need = await run(c, { [c.v]: c.n }, '作物のおねがい（' + c.k + '×' + c.n + '）が変種（' + c.v + '）だけで達成でき、変種が減る', { [c.k]: 0, [c.v]: 0 });
+      ok(need.includes('（変種でも可）'), '⑤ 作物の必要品に「（変種でも可）」', need);
+      await run(c, { [c.k]: c.n, [c.v]: c.n }, '通常品と変種が両方あるときは通常品から消費（変種は減らない）', { [c.k]: 0, [c.v]: c.n });
+      await run(c, { [c.k]: c.n - 1, [c.v]: c.n }, '通常品が1つ足りないときは、足りない1つだけ変種から', { [c.k]: 0, [c.v]: c.n - 1 });
+      await Q('setEp', c.rid, c.i); await Q('accept', c.rid); await Q('store', { [c.k]: c.n - 1, [c.v]: 0 });
+      ok(!(await Q('ready', c.rid)) && (await Q('complete', c.rid, {})) === null, '⑤ 通常品も変種も足りなければ達成できない');
+      await Q('quit', c.rid);
+      // 台詞パネル（家のタップ）にも出る
+      await Q('setEp', c.rid, c.i); await Q('accept', c.rid); await Q('store', { [c.v]: c.n });
+      const hid = (await Q('houses')).find(h => h.rid === c.rid).hid, tap = await Q('tapHouse', hid);
+      ok(tap.text.includes('（変種でも可）'), '⑤ 家のタップの台詞パネルにも「（変種でも可）」', tap.text.replace(/\n/g, ' ').slice(0, 160));
+      await pg.screenshot({ path: '/home/user/clockseed/screenshots/ext64_quest_variant.png' });
+      await pg.evaluate(() => { const p = document.getElementById('questPanel'); if (p) p.style.display = 'none'; });
+      await Q('quit', c.rid);
+    }
+    if (pick.prod) { const c = pick.prod;
+      const need = await run(c, { [c.v]: c.n }, '加工品のおねがい（' + c.k + '×' + c.n + '）が特上版（' + c.v + '）だけで達成でき、特上版が減る', { [c.k]: 0, [c.v]: 0 });
+      ok(need.includes('（特上でも可）'), '⑤ 加工品の必要品に「（特上でも可）」', need);
+      await run(c, { [c.k]: c.n, [c.v]: c.n }, '加工品：通常品があるときは通常品から消費（特上版は減らない）', { [c.k]: 0, [c.v]: c.n });
+    }
+    ok(!(await Q('accepts', 'flour', 'v_sd01')) && !(await Q('accepts', 'wheat', 'pr_flour')) && !(await Q('accepts', 'tomato', 'v_sd01')), '⑤ 別の品の変種・特上版では代わりにならない');
+    // サブクエのお届け（3話目を終えた住人に、お届けのお願いを直接置く）
+    if (pick.crop && pick.prod) {
+      for (const c of [pick.crop, pick.prod]) {
+        const rid = pick.rids.find(r => r !== c.rid) || c.rid; await Q('setEp', rid, 3);
+        const tag = c === pick.crop ? '変種' : '特上版';
+        await Q('sub.setQ', rid, { type: 'deliver', k: c.k, n: 2 }); await Q('store', { [c.k]: 0, [c.v]: 2 });
+        const need = await Q('subNeedText', rid), ready = await Q('sub.ready', rid), r = await Q('sub.complete', rid, {}), left = await Q('store', null, [c.k, c.v]);
+        ok(ready && !!r && left[c.v] === 0 && need.includes(c === pick.crop ? '（変種でも可）' : '（特上でも可）'), '⑤ サブクエのお届け（' + c.k + '×2）が' + tag + 'だけで達成でき、表示に「でも可」', JSON.stringify({ ready, done: !!r, left, need }));
+        await Q('setEp', rid, 3); await Q('sub.setQ', rid, { type: 'deliver', k: c.k, n: 2 }); await Q('store', { [c.k]: 2, [c.v]: 2 });
+        const r2 = await Q('sub.complete', rid, {}), left2 = await Q('store', null, [c.k, c.v]);
+        ok(!!r2 && left2[c.k] === 0 && left2[c.v] === 2, '⑤ サブクエ：通常品があるときは通常品から消費（' + tag + 'は減らない）', JSON.stringify(left2));
+      }
+    }
+    await ctx.close();
   }
 
   ok(errs.length === 0, '④ JS エラー 0', errs.slice(0, 5));

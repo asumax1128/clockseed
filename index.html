@@ -27177,8 +27177,12 @@
     if (townLevel() < (o.minLv || 1) + r.ep) return false;             // 2話目は家のLv＋1、3話目は家のLv＋2
     return questReqOk(q.req, q);
   }
+  // Ver. 1.67：住人のおねがい（お届け・なぞなぞ。本編とサブクエ）は上位互換品でも達成できる：作物 → その作物の変種／加工品 → その特上版。
+  //   数え方・使う順番は加工の材料と同じ（haveFor・consumeInput：通常品を先に使い、上位品は通常品が足りない分だけ）。注文掲示板・加工の材料チェックは今までどおり
+  const questAccepts = (want, got) => got === want || (!!CROPS[want] && !!ITEMS[got] && ITEMS[got].variantOf === want) || (!!premiumOf(want) && premiumOf(want) === got);
+  const questOkLabel = k => (variantKnown(k) ? '（変種でも可）' : '') + (premiumStockOf(k) > 0 ? '（特上でも可）' : '');   // 加工の材料の表記に倣う（変種を解放済み・持っている作物／特上品を持っている加工品）
   function questNeedText(q, base) {                   // 進み具合の一言（おねがい帳と台詞パネル）。Ver. 1.59：base を渡すと体験型の控えにそれを使う（サブクエ）
-    if (q.type === 'deliver') return Object.entries(q.need).map(([k, n]) => ITEMS[k].name + ' ' + Math.min(n, state.storage[k] || 0) + '/' + n).join('・');
+    if (q.type === 'deliver') return Object.entries(q.need).map(([k, n]) => ITEMS[k].name + questOkLabel(k) + ' ' + Math.min(n, haveFor(k)) + '/' + n).join('・');
     if (q.type === 'stat') { const r = base ? { base } : state.quests.res[state.quests.order.find(rid => curEp(rid) === q)] || { base: {} }; return '進み具合 ' + Math.min(q.n, Math.max(0, statVal(q.stat) - (r.base[q.stat] || 0))) + '/' + q.n; }
     if (q.type === 'show' && q.have) return Object.entries(q.have).map(([k, n]) => ITEMS[k].name + ' ' + Math.min(n, state.storage[k] || 0) + '/' + n).join('・') + '（見せるだけ。減りません）';
     if (q.type === 'show' && q.donated) return '博物館の寄贈 ' + Math.min(q.donated, museumCount()) + '/' + q.donated;
@@ -27220,10 +27224,10 @@
     const r = state.quests.res[rid], q = curEp(rid); if (!r || !q || !r.act) return null;
     if (q.type === 'letter') { if (opt.letterAt !== q.to) return null; }
     else if (!questReady(rid)) return null;
-    if (q.type === 'riddle' && !(opt.answer === q.answer && (state.storage[q.answer] || 0) > 0)) return null;
+    if (q.type === 'riddle' && !(questAccepts(q.answer, opt.answer) && (state.storage[opt.answer] || 0) > 0)) return null;   // Ver. 1.67：変種・特上版でも正解
     const epi = r.ep, rw = questRewardOf(rid, epi);
     if (rw.seed === 'pick' && seedPickList().length && !seedPickList().includes(opt.pick)) return null;
-    if (q.type === 'deliver') for (const [k, n] of Object.entries(q.need)) state.storage[k] -= n;
+    if (q.type === 'deliver') for (const [k, n] of Object.entries(q.need)) consumeInput(k, n);   // Ver. 1.67：通常品が先、足りない分だけ変種・特上版
     r.ep += 1; r.act = 0; r.base = {}; r.day = questDay();
     const got = [];
     if (rw.shards) { state.drill.shards += rw.shards; got.push('カケラ+' + rw.shards); }
@@ -27301,7 +27305,7 @@
     return !!s.q;
   }
   function qReadyOf(q, base) {                          // 条件がそろったか（本編・サブクエ共通。手紙は相手の家で終わるので false）
-    if (q.type === 'deliver') return Object.entries(q.need).every(([k, n]) => (state.storage[k] || 0) >= n);
+    if (q.type === 'deliver') return Object.entries(q.need).every(([k, n]) => haveFor(k) >= n);   // Ver. 1.67：変種・特上版も数える
     if (q.type === 'riddle') return true;
     if (q.type === 'stat') return statVal(q.stat) - ((base || {})[q.stat] || 0) >= q.n;
     if (q.type === 'show' && q.have) return Object.entries(q.have).every(([k, n]) => (state.storage[k] || 0) >= n);
@@ -27326,10 +27330,10 @@
     if (!questOn()) return null;
     const s = sqOf(rid), q = sqCur(rid); if (!s || !q) return null;
     if (q.type === 'letter') { if (opt.letterAt !== q.to) return null; } else if (!qReadyOf(q, s.base)) return null;
-    if (q.type === 'riddle' && !(opt.answer === q.answer && (state.storage[q.answer] || 0) > 0)) return null;
+    if (q.type === 'riddle' && !(questAccepts(q.answer, opt.answer) && (state.storage[opt.answer] || 0) > 0)) return null;   // Ver. 1.67：変種・特上版でも正解
     const n1 = s.n + 1, bonus = n1 % SUBQ_REWARD.every === 0, seed = QUEST_DATA[rid].ep3.seed;
     if (bonus && sqNeedPick(rid) && !seedPickList().includes(opt.pick)) return null;
-    if (q.type === 'deliver') for (const [k, n] of Object.entries(q.need)) state.storage[k] -= n;
+    if (q.type === 'deliver') for (const [k, n] of Object.entries(q.need)) consumeInput(k, n);   // Ver. 1.67：通常品が先、足りない分だけ変種・特上版
     s.n = n1; s.act = 0; s.base = {}; s.lt = q.type; s.q = null; s.day = questDay();
     state.drill.shards += SUBQ_REWARD.shards;
     const got = ['町経験値+' + SUBQ_REWARD.exp, 'カケラ+' + SUBQ_REWARD.shards];
@@ -27422,7 +27426,7 @@
             seedPickList().map(sd => '<button class="tool pix' + (qPick === sd ? ' act' : '') + '" data-qseed="' + sd + '">' + iconImg('v_' + sd) + '<span>' + ITEMS['v_' + sd].name + '</span></button>').join('') + '</div>';
           if (sq.type === 'deliver' && rd && (!np || qPick)) btns.push(['わたす', 'qGive', () => { const res = sqComplete(rid, { pick: qPick }); if (res) { qPanelMsg = { done: true, res }; qPick = null; questDoneFx(res); renderResident(); } }]);
           if (sq.type === 'riddle' && (!np || qPick)) {
-            const own = Object.keys(state.storage).filter(k => state.storage[k] > 0 && ITEMS[k] && !ITEMS[k].premium);
+            const own = Object.keys(state.storage).filter(k => state.storage[k] > 0 && ITEMS[k] && (!ITEMS[k].premium || questAccepts(sq.answer, k)));   // Ver. 1.67：答えの特上版を持っていれば、それも選べる
             h += '<div class="qpick">' + (own.length ? own.map(k => '<button class="tool pix" data-qans="' + k + '">' + iconImg(k) + '<span>' + ITEMS[k].name + '</span></button>').join('') : '<span class="tnote">倉庫に品がありません</span>') + '</div>';
           }
           btns.push(['やめる', 'qQuit', () => { sqQuit(rid); qPanelMsg = null; qPick = null; renderResident(); }]);
@@ -27441,7 +27445,7 @@
         if (nt) h += '<p class="tnote">' + nt + '</p>';
         if (q.type === 'deliver' && questReady(rid)) btns.push(['わたす', 'qGive', () => { const res = completeEp(rid); if (res) { qPanelMsg = { done: true, res }; questDoneFx(res); renderResident(); } }]);
         if (q.type === 'riddle') {
-          const own = Object.keys(state.storage).filter(k => state.storage[k] > 0 && ITEMS[k] && !ITEMS[k].premium);
+          const own = Object.keys(state.storage).filter(k => state.storage[k] > 0 && ITEMS[k] && (!ITEMS[k].premium || questAccepts(q.answer, k)));   // Ver. 1.67：答えの特上版を持っていれば、それも選べる
           h += '<div class="qpick">' + (own.length ? own.map(k => '<button class="tool pix" data-qans="' + k + '">' + iconImg(k) + '<span>' + ITEMS[k].name + '</span></button>').join('') : '<span class="tnote">倉庫に品がありません</span>') + '</div>';
         }
         if (r.ep === 2 && D.ep3.seed === 'pick' && questReady(rid) && seedPickList().length)
@@ -28355,10 +28359,13 @@
           lines: [].concat(q.offer, q.wait, q.done, q.wrong || []) })) }])),   // Ver. 1.50：検品用（全員の話の型・使う品・報酬）
       setEp: (rid, ep, day) => { const r = state.quests && state.quests.res[rid]; if (!r) return false; r.ep = ep; r.act = 0; r.base = {}; r.day = day || ''; hudSig = ''; return true; },   // Ver. 1.59：day＝その話を終えた日（サブクエの「翌日以降」の検品用）   // 検品専用：話の進み具合を直接置く（保存しない）
       reqOk: rid => { const q = curEp(rid); return q ? questReqOk(q.req, q) : null; },
+      store: (o, keys) => { if (o) for (const [k, n] of Object.entries(o)) state.storage[k] = n; hudSig = ''; return Object.fromEntries((keys || Object.keys(o || {})).map(k => [k, state.storage[k] || 0])); },   // Ver. 1.67：検品専用：倉庫の数を直接置く・読む（保存しない）
+      accepts: (want, got) => questAccepts(want, got), variantsOf: k => variantsOf(k).map(sd => 'v_' + sd), needText: rid => { const q = curEp(rid); return q ? questNeedText(q) : null; }, subNeedText: rid => { const q = sqCur(rid); return q ? questNeedText(q, sqOf(rid).base) : null; },
       sub: {   // Ver. 1.59：住人のサブクエ（読み取り・操作・型の配分の実測）
         st: rid => { const r = state.quests && state.quests.res[rid]; return r && r.sq ? JSON.parse(JSON.stringify(r.sq)) : null; },
         q: rid => { const s = sqOf(rid); return s && s.q ? JSON.parse(JSON.stringify(Object.assign({ raw: s.q }, sqQuest(rid, s.q), { items: questItemsOf(sqQuest(rid, s.q)) }))) : null; },
         eligible: rid => sqEligible(rid), ready: rid => sqReady(rid), needPick: rid => sqNeedPick(rid), mark: rid => questMark(rid),
+        setQ: (rid, raw) => { const s = sqOf(rid); if (!s) return false; s.q = Object.assign({ v: s.n, day: questDay() }, raw); s.act = 1; s.base = {}; hudSig = ''; return true; },   // Ver. 1.67：検品専用：引き受け中のお願いの中身を直接置く（保存しない）
         accept: rid => sqAccept(rid), quit: rid => sqQuit(rid), complete: (rid, opt) => sqComplete(rid, opt), letterFor: rid => subLetterFor(rid),
         sample: (rids, N = 200) => {                    // いまの町で、住人ごとに N 回ぶん（前の型をつないで）お願いを作り、型の数と「用意できない品」を数える
           const cnt = Object.fromEntries(Object.keys(SUBQ_W).map(t => [t, 0])), bad = [], lines = new Set();

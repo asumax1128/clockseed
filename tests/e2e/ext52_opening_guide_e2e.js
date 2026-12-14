@@ -202,7 +202,8 @@ const fs = require('fs');
     await pg.locator('#movePlotOk').click(); await pg.waitForTimeout(200);
     const s = await save(pg);
     ok(s.gold === g0 - 100 && s.plotWip && Object.keys(s.plotWip).length === 1, '⑥ 「ここに作る」で確定（100G・工事が始まる）', s.gold);
-    // 畑の引越しの案内（引越しの帯・畑のパネル）
+    // 畑の引越しの案内（引越しの帯・畑のパネル）。Ver. 1.67：確定のあとも次の畑の配置が続くので、いったん終えてから引越しモードに入る
+    await R('set', false); await pg.waitForTimeout(100);
     await R('set', true); await pg.waitForTimeout(150);
     ok((await pg.locator('#moveBarTip').innerText()).includes('畑も動かせます'), '⑥ 引越しの帯に「畑も動かせます（10G）」', (await pg.locator('#moveBarTip').innerText()).slice(0, 30));
     await R('set', false); await pg.waitForTimeout(150);

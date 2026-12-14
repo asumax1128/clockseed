@@ -4212,6 +4212,7 @@
   const townLevel = () => townLevelOf(state.townExp);
   const activePlots = () => plotsForLevel(townLevel());
   const plotBuiltAt = i => i >= 0 && i < activePlots() && !!(state.plotBuilt && state.plotBuilt[i]);   // 拡張28：作ってある畑か（上限の内側だけ）
+  const unbuiltPlotsN = () => { let n = 0; for (let i = 0; i < activePlots(); i++) if (!plotBuiltAt(i) && !plotWipAt(i)) n++; return n; };   // Ver. 1.67：まだ作れる畑の区画数（工事中は数えない）
   const firstUnbuiltPlot = () => { for (let i = 0; i < activePlots(); i++) if (!plotBuiltAt(i) && !plotWipAt(i)) return i; return -1; };   // 拡張41：次に作れる畑の番号（無ければ −1）
   const plotWipAt = i => (state.plotWip && state.plotWip[i]) || null;                                  // 拡張28：工事中なら工事データ、でなければ null
   function progress(p, t) {           // 0..1
@@ -26619,7 +26620,7 @@
   const facMoveCost = k => Math.ceil(BUILDINGS[k].cost * MOVE_RATE / 10) * 10;
   let moveMode = false, moveBtnOff = false, moveSel = null, moveHover = null, moveHoverObj = null;   // moveSel：持ち上げ中 { t:'fac'|'house'|'tree', id, o?（家・木の描く物） }、moveHover：置き場所 { tx, ty }
   let buildPlace = null;   // 拡張35：建設の配置中は、その施設のキー（moveSel は { t:'fac', id, build:true }）
-  let plotBuild = null, plotBuildTut = false;   // 拡張41：畑づくりの配置中は、その畑の番号。plotBuildTut はチュートリアル中の例外許可
+  let plotBuild = null, plotBuildTut = false, plotChain = 0;   // Ver. 1.67：plotChain＝この畑づくりで続けて作った区画数（0＝最初の1つ）   // 拡張41：畑づくりの配置中は、その畑の番号。plotBuildTut はチュートリアル中の例外許可
   const moveLog = [];                                       // 検品用：持ち上げた・置いた・やめた・断った記録
   const movable = k => facUnlocked(k) && bState(k) === 'built';
   const hitRect = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -26743,7 +26744,7 @@
     $('moveBarTitle').textContent = bk === 'fac' ? '建設の場所えらび中' : bk === 'plot' ? '畑の場所えらび中' : '引越しモード中';
     $('moveExit').textContent = bk === 'fac' ? '建設をやめる' : bk === 'plot' ? '畑づくりをやめる' : '引越しを終わる';
     $('moveBarTip').textContent = s
-      ? (s.build ? (s.t === 'plot' ? (s.pend ? '畑を仮置きしています：「ここに作る（' + PLOT_BUILD_COST + 'G）」で確定（お金はその時に払います）／ほかのマスをタップで置き直し／やめるなら「やめる」' : '畑を作る場所を決めます：費用 ' + PLOT_BUILD_COST + 'G／置きたい場所のマスをタップして仮置き（そのマスが左上になります）→「ここに作る」で確定／やめるなら「やめる」') : selName(s) + 'の建設場所を決めます：建設費 ' + BUILDINGS[s.id].cost + 'G' + (BUILDINGS[s.id].wood ? '＋木材×' + BUILDINGS[s.id].wood : '') + '（置いた時に払います）／置きたい場所のマスをタップ（そのマスが左上になります）／やめるなら「やめる」')
+      ? (s.build ? (s.t === 'plot' ? (s.pend ? '畑を仮置きしています：「ここに作る（' + PLOT_BUILD_COST + 'G）」で確定（お金はその時に払います）／ほかのマスをタップで置き直し／やめるなら「やめる」' : plotChain ? plotChainTip() : '畑を作る場所を決めます：費用 ' + PLOT_BUILD_COST + 'G／置きたい場所のマスをタップして仮置き（そのマスが左上になります）→「ここに作る」で確定／やめるなら「やめる」') : selName(s) + 'の建設場所を決めます：建設費 ' + BUILDINGS[s.id].cost + 'G' + (BUILDINGS[s.id].wood ? '＋木材×' + BUILDINGS[s.id].wood : '') + '（置いた時に払います）／置きたい場所のマスをタップ（そのマスが左上になります）／やめるなら「やめる」')
         : s.t === 'decor' && s.k < 0 ? selName(s) + '（飾りの倉庫から）を置きます：無料／置きたい場所のマスをタップ（そのマスが左はしになります）／やめるなら「やめる」'
         : selName(s) + 'を持ち上げ中：引越し費 ' + selCost(s) + 'G（置いた時に払います）／置きたい場所のマスをタップ（そのマスが左上になります）／' + (s.t === 'decor' ? 'しまうなら「しまう」（無料）／' : '') + 'やめるなら「やめる」')
       : fenceBuy ? '柵を買っています：草地のマスをタップ（なぞる）で、1マス木材×1で置きます／終わるなら「買うのをやめる」'
@@ -26756,16 +26757,16 @@
     on = !!on && !visit && (!tutActive() || plotBuildTut);   // 拡張41：チュートリアルの「畑を作ろう」案内の間だけ、畑づくりの配置を許可する
     if (on === moveMode) return moveMode;
     if (on) { setRoadMode(false); setFenceMode(false); setBridgeMode(false); setPlantMode(null); }
-    const wasBuild = moveSel && moveSel.build ? (moveSel.t === 'plot' ? 'plot' : 'fac') : null;   // Ver. 1.45：終わるときの案内を、建設・畑づくりの言葉にする
+    const wasBuild = moveSel && moveSel.build ? (moveSel.t === 'plot' ? 'plot' : 'fac') : null; const wasChain = plotChain;   // Ver. 1.45：終わるときの案内を、建設・畑づくりの言葉にする
     if (!on || fenceBuy) pendDrop();
-    moveMode = on; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null; liftedDecor = null; liftedFence = null; fenceBuy = false; fenceStroke = null; buildPlace = null; plotBuild = null; if (!on) plotBuildTut = false;
+    moveMode = on; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null; liftedDecor = null; liftedFence = null; fenceBuy = false; fenceStroke = null; buildPlace = null; plotBuild = null; plotChain = 0; if (!on) plotBuildTut = false;
     if (on) setEditBar(false);
     document.body.classList.toggle('movemode', on); $('moveBar').style.display = on ? 'flex' : 'none'; $('moveHud').setAttribute('aria-pressed', String(on));
     if (on) {
       for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'menuPanel', 'decorStorePanel', 'matShopPanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
       barSay('move', '動かしたい加工施設・家・木・飾り・畑・柵をタップしてください');
-    } else toast(wasBuild === 'fac' ? '建設をやめました（お金は減っていません）' : wasBuild === 'plot' ? '畑づくりをやめました（お金は減っていません）' : '引越しモードを終わりました', 1800);
+    } else toast(wasBuild === 'fac' ? '建設をやめました（お金は減っていません）' : wasBuild === 'plot' ? (wasChain ? '畑づくりを終えました（続けて作った畑：' + wasChain + '区画）' : '畑づくりをやめました（お金は減っていません）') : '引越しモードを終わりました', 1800);
     moveBarUpdate(); return on;
   }
   function hitMove(sx, sy) {                                // タップしたもの：施設 → 家 → 木 の順（なければ null）
@@ -27860,7 +27861,7 @@
   function moveCancel() {
     if (!moveSel) return false;
     const s = moveSel;
-    if (s.build && s.t === 'plot') { plotBuild = null; moveSel = null; moveHover = null; moveLog.push({ did: 'cancel', t: 'plot', id: s.id, build: true, gold: state.gold }); setMoveMode(false); toast('畑づくりをやめました（お金は払っていません）', 2600); return true; }   // 拡張41
+    if (s.build && s.t === 'plot') { plotBuild = null; moveSel = null; moveHover = null; moveLog.push({ did: 'cancel', t: 'plot', id: s.id, build: true, gold: state.gold }); const nb = plotChain; setMoveMode(false); toast(nb ? '畑づくりを終えました（続けて作った畑：' + nb + '区画）' : '畑づくりをやめました（お金は払っていません）', 2600); return true; }   // 拡張41／Ver. 1.67：続けて作っていたときは、作った数を伝える
     if (s.build) { buildPlace = null; moveSel = null; moveHover = null; moveLog.push({ did: 'cancel', t: 'fac', id: s.id, build: true, gold: state.gold }); setMoveMode(false); toast(selName(s) + 'の建設をやめました（お金は払っていません）', 2600); return true; }
     moveSel = null; moveHover = null; liftedStatic = null; liftedDecor = null; liftedFence = null; moveLog.push({ did: 'cancel', t: s.t, id: s.id, gold: state.gold }); moveBarUpdate();
     barSay('move', s.t === 'decor' && s.k < 0 ? selName(s) + 'は倉庫のままです' : selName(s) + 'は元の場所のままです（お金は払っていません）'); return true;
@@ -27871,11 +27872,27 @@
     if (whyP) { s.pend = null; moveBarUpdate(); barSay('move', whyP + '（ほかの場所を選べます）', 'warn'); return false; }
     if (state.gold < PLOT_BUILD_COST) { barSay('move', 'ゴールドが足りません（畑は ' + PLOT_BUILD_COST + 'G・いま ' + state.gold + 'G）', 'warn'); return false; }
     state.plotPos = Object.assign({}, state.plotPos, { [s.id]: { tx, ty } });
-    const pi = s.id; plotBuild = null; moveSel = null; moveHover = null; moveHoverObj = null;
-    setMoveMode(false);
-    if (startPlotBuild(pi)) { moveLog.push({ did: 'built-place', t: 'plot', id: pi, to: { tx, ty }, cost: PLOT_BUILD_COST, gold: state.gold }); toast(plotName(pi) + 'の畑を作り始めました（−' + PLOT_BUILD_COST + 'G）', 3000); return true; }
-    return false;
+    const pi = s.id, chain = !plotBuildTut && !tutActive(), nb = plotChain + 1; plotBuild = null; moveSel = null; moveHover = null; moveHoverObj = null;
+    if (!chain) {   // チュートリアル中は今までどおり1つで終わる
+      setMoveMode(false);
+      if (startPlotBuild(pi)) { moveLog.push({ did: 'built-place', t: 'plot', id: pi, to: { tx, ty }, cost: PLOT_BUILD_COST, gold: state.gold }); toast(plotName(pi) + 'の畑を作り始めました（−' + PLOT_BUILD_COST + 'G）', 3000); return true; }
+      return false;
+    }
+    // Ver. 1.67：配置モードを終えずに、次の未建設の畑の配置へ続く（未建設の畑が残っていて、所持ゴールドが畑1つ分以上あるとき）
+    if (!startPlotBuild(pi)) { setMoveMode(false); return false; }
+    moveLog.push({ did: 'built-place', t: 'plot', id: pi, to: { tx, ty }, cost: PLOT_BUILD_COST, gold: state.gold, chain: nb });
+    const made = plotName(pi) + 'の畑を作り始めました（−' + PLOT_BUILD_COST + 'G）', nx = firstUnbuiltPlot();
+    const end = nx < 0 ? '畑が上限に達したので、畑づくりを終えました（いま ' + activePlots() + '区画）' : state.gold < PLOT_BUILD_COST ? 'ゴールドが足りないので畑づくりを終えました（畑は ' + PLOT_BUILD_COST + 'G・いま ' + state.gold + 'G）' : '';
+    if (end) { plotChainEnd = end; setMoveMode(false); moveLog.push({ did: 'chain-end', why: nx < 0 ? 'max' : 'gold', n: nb, gold: state.gold }); toast(made + '。' + end, 4200); return true; }
+    plotChain = nb; plotBuild = nx; moveSel = { t: 'plot', id: nx, build: true };
+    const hp = plotTileHome(nx); moveHover = { tx: hp[0], ty: hp[1] };
+    moveBarUpdate(); sfx('plant');
+    barSay('move', made + '。次の畑の場所をタップしてください');
+    toast(made, 2200);
+    return true;
   }
+  let plotChainEnd = '';   // Ver. 1.67：続けての畑づくりが自動で終わった理由（検品用）
+  const plotChainTip = () => '続けて次の畑の場所を選べます（あと' + unbuiltPlotsN() + '区画作れます・所持' + state.gold + 'G）：マスをタップして仮置き →「ここに作る（' + PLOT_BUILD_COST + 'G）」で確定／終わるなら「やめる」';
   $('movePlotOk').onclick = () => plotPendCommit();
   function movePlace(tx, ty) {                              // 持ち上げ中のものを (tx,ty)（左上のマス）に置く。戻り値：'moved' | 'refused'
     const s = moveSel; if (!s) return 'refused';
@@ -28071,7 +28088,8 @@
     for (const s of list) {
       const cost = selCost(s), wp = s.t === 'fac' ? { x: FAC[s.id].x, y: FAC[s.id].y + 3 } : s.t === 'decor' ? (s.k >= 0 && decorInst(s.id, s.k) ? (([x, y]) => ({ x, y: y + 3 }))(decorXY(s.id, decorInst(s.id, s.k))) : null) : s.t === 'plot' ? ((R) => ({ x: R.x + PLOT_PX / 2, y: R.y + PLOT_PX + 3 }))(plotRect(s.id)) : s.t === 'fence' ? (([fx2, fy2]) => ({ x: fx2 * T + 8, y: (fy2 + 1) * T + 3 }))(s.id.split(',').map(Number)) : { x: s.o.fx, y: s.o.fy + 3 };
       if (!wp) continue;                                     // 倉庫から置くときは町にまだ無いので札なし
-      const p = toScreen(wp.x, wp.y), txt = (moveSel ? '持ち上げ中 ' : '引越し ') + cost + 'G', w = c.measureText(txt).width + 12, x = p.x - w / 2, y = p.y;
+      // Ver. 1.67：畑づくり・建設の場所えらびでは、札にその費用を出す（引越し費ではない）
+      const p = toScreen(wp.x, wp.y), txt = s.build ? (s.t === 'plot' ? '畑づくり ' + PLOT_BUILD_COST : '建設 ' + BUILDINGS[s.id].cost) + 'G' : (moveSel ? '持ち上げ中 ' : '引越し ') + cost + 'G', w = c.measureText(txt).width + 12, x = p.x - w / 2, y = p.y;
       if (x > VW || x + w < 0 || y > VH || y < -20) continue;
       const afford = state.gold >= cost;
       rrect(c, x - 1, y - 1, w + 2, 20, 6); c.fillStyle = '#3a2414'; c.fill();

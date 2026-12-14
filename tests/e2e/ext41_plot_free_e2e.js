@@ -67,7 +67,9 @@ const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(
     ok(sv.gold === g0 - 100, '② 置いた時に100G払う', sv.gold);
     ok(sv.plotWip && sv.plotWip[6], '② 工事が始まる');
     ok(sv.plotPos && sv.plotPos[6] && sv.plotPos[6].tx === tile.tx && sv.plotPos[6].ty === tile.ty, '② 選んだ位置が記録される', JSON.stringify(sv.plotPos && sv.plotPos[6]));
-    ok(!(await R(pg, 'mode')), '② 置いたらモードを抜ける');
+    ok(await R(pg, 'mode') && (await R(pg, 'plotBuild')) !== 6 && (await R(pg, 'plotBuild')) !== null, '② 置いたら、次の未建設の畑の配置へ続く（Ver. 1.67：続けて作れる）', await R(pg, 'plotBuild'));
+    await pg.locator('#moveCancel').click(); await pg.waitForTimeout(120);
+    ok(!(await R(pg, 'mode')), '② 「やめる」でモードを抜ける');
     // 工事を終える
     await setSave(pg, s => { s.plotWip[6].readyAt = Date.now() - 1000; });
     await reload(pg);

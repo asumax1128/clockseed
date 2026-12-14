@@ -6,6 +6,8 @@
 //  ④ 版 Ver. 1.67・セーブ v26・GAME_ID はちょうど1回・JS エラー 0
 //  ⑤ 住人のおねがいは上位互換品でもOK：作物のお届けは変種で、加工品のお届けは特上版で達成できる。通常品があるときは通常品から消費（足りない分だけ上位品）。
 //     必要品の表示に「（変種でも可）」「（特上でも可）」。サブクエのお届けでも同じ
+//  ⑥ 畑を続けて作れる：確定したあとも次の未建設の畑の配置が続く（帯に「続けて次の畑の場所を選べます（あと○区画・所持○G）」）。
+//     「やめる」で通常に戻る。ゴールドが尽きる／上限に達すると自動で終わり、理由を伝える。チュートリアル中は1つで終わる
 const { chromium } = require('playwright');
 const fs = require('fs');
 (async () => {
@@ -200,6 +202,65 @@ const fs = require('fs');
       }
     }
     await ctx.close();
+  }
+
+  // ---------- ⑥ 畑を続けて作れる ----------
+  {
+    const NEED = await (async () => { const pg = await boot(null); const n = await pg.evaluate(() => Array.from({ length: 21 }, (_, i) => window.__clockseed.expNeed(i + 1))); await pg.context().close(); return n; })();
+    const town = (gold, lv = 6) => { const s = JSON.parse(JSON.stringify(FRESH)); s.tutorial.done = true; s.tutorial.step = 10; s.gold = gold; s.townExp = NEED[lv - 1]; return s; };
+    const R = (pg, m, ...a) => pg.evaluate(([m, a]) => window.__clockseed.reloc[m](...a), [m, a]);
+    const ui = pg => pg.evaluate(() => ({ mode: window.__clockseed.reloc.mode(), pb: window.__clockseed.reloc.plotBuild(), tip: document.getElementById('moveBarTip').textContent, title: document.getElementById('moveBarTitle').textContent,
+      toast: document.getElementById('toast').style.display !== 'none' ? document.getElementById('toast').textContent : '', gold: JSON.parse(localStorage.getItem('clockseed.save')).gold }));
+    const buildOne = async pg => {                     // いま配置中の畑を、置ける場所に仮置きして「ここに作る」で確定
+      const id = await R(pg, 'plotBuild'), list = (await R(pg, 'ok', 'plot', id)).map(k => k.split(',').map(Number));
+      for (const [x, y] of list) { if ((await R(pg, 'place', x, y)) !== 'pending') continue; await pg.click('#movePlotOk'); await pg.waitForTimeout(150); return id; }
+      return null;
+    };
+    { // 続く → 「やめる」
+      const pg = await boot(town(1000));
+      await R(pg, 'enterPlot'); await pg.waitForTimeout(200);
+      const u0 = await ui(pg), a = await buildOne(pg), u1 = await ui(pg);
+      ok(u0.mode && a !== null && u1.mode && u1.pb !== null && u1.pb !== a && u1.title === '畑の場所えらび中', '⑥ 畑を確定したあとも、次の未建設の畑の配置モードが続く', JSON.stringify({ a, next: u1.pb, gold: u1.gold }));
+      ok(/続けて次の畑の場所を選べます（あと\d+区画作れます・所持\d+G）/.test(u1.tip) && u1.tip.includes('所持' + u1.gold + 'G'), '⑥ 帯の案内が「続けて次の畑の場所を選べます（あと○区画作れます・所持○G）」', u1.tip.slice(0, 80));
+      const b2 = await buildOne(pg), u2 = await ui(pg);
+      ok(b2 === u1.pb && u2.mode && u2.gold === u1.gold - 100, '⑥ 2つ目も同じ流れ（仮置き →「ここに作る」・100G）で作れて、まだ続く', JSON.stringify({ b2, gold: u2.gold }));
+      await pg.screenshot({ path: '/home/user/clockseed/screenshots/ext64_plot_chain.png' });
+      await pg.click('#moveCancel'); await pg.waitForTimeout(200);
+      const u3 = await ui(pg), sv = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
+      ok(!u3.mode && u3.pb === null && !(await pg.isVisible('#moveBar')) && u3.toast.includes('畑づくりを終えました'), '⑥「やめる」で通常の状態に戻る（作った数を伝える）', u3.toast);
+      ok(Object.keys(sv.plotWip || {}).length === 2 && sv.gold === 800, '⑥ 工事は2件同時に進み、払ったのは 200G だけ', JSON.stringify({ wip: Object.keys(sv.plotWip || {}), gold: sv.gold }));
+      await pg.context().close();
+    }
+    { // ゴールドが尽きたら自動で終わる
+      const pg = await boot(town(250));
+      await R(pg, 'enterPlot'); await pg.waitForTimeout(200);
+      await buildOne(pg); const u1 = await ui(pg);
+      await buildOne(pg); const u2 = await ui(pg);
+      ok(u1.mode && !u2.mode && u2.gold === 50 && u2.toast.includes('ゴールドが足りないので畑づくりを終えました'), '⑥ ゴールドが 100G 未満になると自動で終わり、その旨を表示', JSON.stringify({ mid: u1.mode, gold: u2.gold, toast: u2.toast }));
+      await pg.context().close();
+    }
+    { // 上限まで作ったら終わる
+      const pg = await boot(town(9000));
+      const n0 = await pg.evaluate(() => { const p = JSON.parse(localStorage.getItem('clockseed.save')); return p; });
+      await R(pg, 'enterPlot'); await pg.waitForTimeout(200);
+      let n = 0, u; for (; n < 40; n++) { if ((await buildOne(pg)) === null) break; u = await ui(pg); if (!u.mode) { n++; break; } }
+      const left = await pg.evaluate(() => { const S = window.__clockseed; return S.reloc.plotBuild(); });
+      ok(n >= 2 && !u.mode && left === null && u.toast.includes('畑が上限に達したので、畑づくりを終えました'), '⑥ 上限まで作ったら終わる（' + n + '区画を続けて作成）', u && u.toast);
+      ok(await R(pg, 'enterPlot') === false, '⑥ 上限のあとは畑づくりに入れない（今までどおり）');
+      await pg.context().close();
+    }
+    { // チュートリアル中は今までどおり1つで終わる（ext41 ⑦ と同じ「畑がいっぱい」の案内。お金は十分にある）
+      const sv = JSON.parse(JSON.stringify(FRESH)), past = Date.now() - 60000, future = Date.now() + 3600000;
+      sv.townExp = 40; sv.gold = 1000; sv.tutorial.done = false; sv.tutorial.step = 9; sv.buildings.mill = { builtAt: past, jobs: [] };
+      for (let i = 0; i < 6; i++) sv.plots[i] = { crop: 'carrot', plantedAt: past, readyAt: future };
+      sv.storage.wheat = 0; sv.storage.flour = 0;
+      const pg = await boot(sv);
+      await pg.locator('#palette [data-crop="wheat"]').click(); await pg.waitForTimeout(700);
+      const entered = await R(pg, 'enterPlot'); await pg.waitForTimeout(200);
+      const a = entered ? await buildOne(pg) : null, u = await ui(pg);
+      ok(entered && a === 6 && !u.mode && u.gold === 900, '⑥ チュートリアル中は今までどおり1つ作ったら終わる', JSON.stringify({ entered, a, mode: u.mode, gold: u.gold }));
+      await pg.context().close();
+    }
   }
 
   ok(errs.length === 0, '④ JS エラー 0', errs.slice(0, 5));

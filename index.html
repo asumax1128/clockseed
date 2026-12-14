@@ -5614,28 +5614,68 @@
     fl2: ['.2.', '232', '.g.'],
     fl3: ['.4.', '434', '.g.'],
     tuft: ['g.h.g', '.gGg.'],
-    post: [
-      '.XX.',
-      'XWWX',
-      'XWVX',
-      'XWVX',
-      'XWVX',
-      'XWVX',
-      'XWVX',
-      'XWVX',
-      'XVVX',
-      '.XX.',
+    // Ver. 1.67：柵の3つの絵を2倍の格子で描き直し（杭 4×10 → 8×20・横板 16×7 → 32×14・縦板 4×10 → 8×20）。木目（M・d）・板の継ぎ目（X）・釘（~ m）・上の明るい縁（N）と下の陰（V O）。
+    //   表示の大きさは今までどおり（下の hiSprite で元の枠に収め、細かい絵は拡大して描くときに使う）
+    post: [   // 杭：上の丸い頭・左の光・右の陰・横板の釘2か所
+      '..XXXX..',
+      '.XNNWWX.',
+      'XNNWWVVX',
+      'XNWWWWVX',
+      'XN~MW~VX',
+      'XNmMWmVX',
+      'XNWMWMVX',
+      'XNWMWMVX',
+      'XNWMWWVX',
+      'XNWWWWVX',
+      'XNWWMWVX',
+      'XNWdMWVX',
+      'XN~WM~VX',
+      'XNmWMmVX',
+      'XNMWWOVX',
+      'XNMWWOVX',
+      'XNMWWOVX',
+      'XNVVVOOX',
+      'XNVVVOOX',
+      '.XXXXXX.',
     ],
-    railH: [
-      'XXXXXXXXXXXXXXXX',
-      'WWWWWWWWWWWWWWWW',
-      'VVVVVVVVVVVVVVVV',
-      '................',
-      'XXXXXXXXXXXXXXXX',
-      'WWWWWWWWWWWWWWWW',
-      'VVVVVVVVVVVVVVVV',
+    railH: [   // 横板2枚：継ぎ目と両側の釘・木目
+      'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+      'ONNNNNNNNNNWNNNXNNNNNNWNNNNNNNNO',
+      'OWddMMWWWWWWW~MXM~WWWWWWMMMMWWWO',
+      'OWWWWWWWWWWMMmMXWmWWWWWWWWdWWWWO',
+      'OVVVVVVVVVVVVVVXVVVVVVVVVVVVVVVO',
+      'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+      '................................',
+      '................................',
+      'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+      'ONNNNNNNNNNWNNNNXNNNNNWNNNNNNNNO',
+      'OMMWWWWWWWMMdW~WXM~MMWWWWWWWWWWO',
+      'OWWdWWMMWWWWWWmWXWmWWdWWWWWWWWWO',
+      'OVVVVVVVVVVVVVVVXVVVVVVVVVVVVVVO',
+      'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
     ],
-    railV: Array(10).fill('XWVX').map((r, k) => k % 5 === 4 ? 'XVVX' : r),
+    railV: [   // 縦板：継ぎ目1か所・釘2本・木目
+      'XXXXXXXX',
+      'XNWWWWVX',
+      'XNWMWWVX',
+      'XNWMWWVX',
+      'XNWMWWVX',
+      'XNWMWWVX',
+      'XNWMWWVX',
+      'XNW~mWVX',
+      'XNWWWWVX',
+      'XXXXXXXX',
+      'XNWWWWVX',
+      'XNWWWWVX',
+      'XNW~mWVX',
+      'XNMWMWVX',
+      'XNMWMWVX',
+      'XNMWMWVX',
+      'XNWWMWVX',
+      'XNWWWWVX',
+      'XNWWWOVX',
+      'XOVVVVOX',
+    ],
     // UI アイコン
     ic_wheat: [
       '..w...w..w..',
@@ -6817,6 +6857,7 @@
   SPR.bakery = hiSprite(w161('bakery'), SPR.bakery.width, SPR.bakery.height);   // Ver. 1.61：パン屋は煙突つきの絵（world161）に作り直し。敷地・足もと・縮小の方式は 1.60 と同じ（幅基準・下端そろえ）
   const IC161_USED = Object.keys(ICONS161).concat(Object.keys(ICONS162)).filter(k => /^ic_/.test(k) && SPR[k]);   // Ver. 1.61：アイコン66点。Ver. 1.62：残りの27点（ICONS162）も同じ方式で。これでゲームの ic_* 93点すべてが新しい絵
   for (const k of IC161_USED) SPR[k] = hiSprite(ic161(k), SPR[k].width, SPR[k].height, true);   // 表示の枠（12×12）は今までどおり。縦横比を保って収め、中央に
+  for (const [k, w, h] of [['post', 4, 10], ['railH', 16, 7], ['railV', 4, 10]]) SPR[k] = hiSprite(SPR[k], w, h);   // Ver. 1.67：柵は2倍の格子の絵を、今までの枠（杭 4×10・横板 16×7・縦板 4×10）で表示
   const TOWER_FOOT = { w: SPR.tower.width, h: SPR.tower.height };   // Ver. 1.67：足もと・物を置かない範囲・歩く障害物は、今までの枠（30×77）のまま
   SPR.tower = hiSprite(w162('tower'), TOWER_FOOT.w * 2, TOWER_FOOT.h * 2);   // Ver. 1.67：表示の枠を縦横2倍（30×77 → 60×154）。絵（120×240）の潰れを半分に。幅基準・下端そろえは同じ   // Ver. 1.62：時計塔を world162 の絵（尖塔＋鐘楼＋無地の文字盤・120×240）に。枠 30×77・足もとは今までどおり。幅基準で縮め、下端そろえ（1.60 と同じ方式）
   {  // Ver. 1.62：新しい塔の絵（world162 の tower・120×240）から実測した位置。1.60 と同じ手順（無地の文字盤の地の色 #f5ecd9（'D'）の連結した塊を数える）：
@@ -23222,6 +23263,7 @@
         x1 = F.x1 + 10, y1 = F.y1 + 6;
     for (const k of BUILDING_KEYS) if (facUnlocked(k)) { const f = FAC[k]; x0 = Math.min(x0, f.left - 4); x1 = Math.max(x1, f.left + 40); y0 = Math.min(y0, f.top - 6); y1 = Math.max(y1, f.y + 8); }
     for (let i = 0, n = plotsForLevel(lv); i < n; i++) { const R = plotRect(i); x0 = Math.min(x0, R.x - 6); x1 = Math.max(x1, R.x + R.w + 6); y0 = Math.min(y0, R.y - 8); y1 = Math.max(y1, R.y + R.h + 8); }
+    y0 = Math.max(y0, curBounds().y0);                // Ver. 1.67：大きくなった塔の先は地図の上端を少しこえる。地図より上はカメラが行けないので、上端で止める
     return { x0, y0, x1, y1 };
   }
   const initialCamera = () => Object.assign(cam, framing());
@@ -23263,7 +23305,6 @@
     o.y = o.fy; o.shadow[1] = o.fy - 1;
   }
   function syncFacPos() {
-    y0 = Math.max(y0, curBounds().y0);                // Ver. 1.67：大きくなった塔の先は地図の上端を少しこえる。地図より上はカメラが行けないので、上端で止める
     for (const o of statics) if (o.house || o.tree) applyMovedStatic(o);
     housePosRef = state.housePos; treePosRef = state.treePos; moveGen++;
     const fp = state.facPos || {};
@@ -25466,8 +25507,10 @@
     function star(c, x, y, s, col) { c.fillStyle = col; c.fillRect(x - s, y, s * 2 + 1, 1); c.fillRect(x, y - s, 1, s * 2 + 1); if (s > 1) c.fillRect(x - 1, y - 1, 3, 3); }
     const mix = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
     const rgb = a => 'rgb(' + a[0] + ',' + a[1] + ',' + a[2] + ')';
+    let moonLog = null;                                 // 検品用：最後に描いた月（相・夜の濃さ・時刻）
     function drawMoon(c, ph, nightF) {
       if (nightF <= 0) return;
+      moonLog = { ph, nightF, at: performance.now(), x: 176, y: 22, r: 9 };
       const x = 176, y = 22, r = 9;
       c.save(); c.globalAlpha = nightF;
       if (ph === 3) { c.strokeStyle = 'rgba(200,210,235,.55)'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, r, 0, 6.29); c.stroke(); }
@@ -25507,10 +25550,8 @@
       c.drawImage(SPR.tower, TWX, TWY, SPR.tower.width * TWS, SPR.tower.height * TWS);
       drawSignHands(c, sg, tt);
       for (const p of fx.people) {
-    let moonLog = null;                                 // 検品用：最後に描いた月（相・夜の濃さ・時刻）
         const walking = fx.phase === 'gather' && !p.arrived;
         const hop = walking ? Math.round(Math.abs(Math.sin(tt * 9 + p.tx)) * 2) : (fx.phase !== 'gather' && sg.excite >= 2 ? Math.round(Math.abs(Math.sin(tt * 5 + p.tx * .7)) * 2) : 0);
-      moonLog = { ph, nightF, at: performance.now(), x: 176, y: 22, r: 9 };
         drawChar(c, p.who || (p.who = crowdId(p.k)), p.x, p.ty - hop, walking ? Math.sign(p.tx - p.x) : 0, walkFrame(walking, tt + p.k * .13, 9));   // Ver. 1.55：住人（足りなければ町の人）。等倍で、足もとは今までと同じ p.ty
       }
     }

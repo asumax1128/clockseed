@@ -23263,6 +23263,7 @@
     o.y = o.fy; o.shadow[1] = o.fy - 1;
   }
   function syncFacPos() {
+    y0 = Math.max(y0, curBounds().y0);                // Ver. 1.67：大きくなった塔の先は地図の上端を少しこえる。地図より上はカメラが行けないので、上端で止める
     for (const o of statics) if (o.house || o.tree) applyMovedStatic(o);
     housePosRef = state.housePos; treePosRef = state.treePos; moveGen++;
     const fp = state.facPos || {};

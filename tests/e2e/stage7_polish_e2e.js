@@ -20,6 +20,8 @@ let pg=await page(undefined,2);
 const st=()=>pg.evaluate(()=>JSON.parse(localStorage.getItem('clockseed.save')));
 const put=s=>pg.evaluate(s=>localStorage.setItem('clockseed.save',JSON.stringify(s)),s);
 const H=(f,...a)=>pg.evaluate(([f,a])=>window.__clockseed[f](...a),[f,a]);
+// Ver. 1.67：はじめの構図が地図の上端からになり、左上のタップ（音の解放用。どこを押してもよい）が町の家に当たることがある。開いた家・物のパネルは閉じる
+const closeTapPanels=async()=>{for(const [p,c] of [['#questPanel','#questClose'],['#objPanel','#objClose']])if(await pg.isVisible(p)){await pg.locator(c).click();await pg.waitForTimeout(100);}};
 let FRESH=null;
 const fresh=async()=>{await pg.goto(url);await pg.evaluate(()=>localStorage.clear());await pg.reload();await pg.waitForTimeout(400);FRESH=await st();return FRESH;};
 const load=async s=>{await pg.goto(url);await pg.evaluate(()=>localStorage.clear());await put(s);await pg.reload();await pg.waitForTimeout(450);};
@@ -76,7 +78,7 @@ async function scene(name,act,wait=350){const a0=await au(),l0=(await snd()).log
    R.gacha={played:L.some(x=>['whoosh','thud','pop','rare','sr','ur','gliss','bell'].includes(x.name)&&x.played),starts:a1.starts-a0.starts};}   // 拡張8：ガチャは専用パネル・新演出の音で鳴る
   await pg.mouse.click(590,410);await pg.waitForTimeout(100);await pg.mouse.click(590,410);await pg.waitForTimeout(150);await pg.locator('#gachaClose').click().catch(()=>{});
   // 建設完了：開いている間に建設が終わる（完成は「読み込み＋音の解放」より十分あとにする。起動直後の最初のフレームは、できているものを「留守中の出来事」として音なしで記録する決まりなので、完成が起動に食い込むと音は鳴らない＝仕様どおり。2026-12-03 切り分け）
-  {const s2=await st();s2.buildings.mill={startedAt:Date.now()-5000,builtAt:Date.now()+9000,job:null};await load(s2);await pg.mouse.click(5,(await H('viewport')).top+5);await pg.waitForTimeout(200);
+  {const s2=await st();s2.buildings.mill={startedAt:Date.now()-5000,builtAt:Date.now()+9000,job:null};await load(s2);await pg.mouse.click(5,(await H('viewport')).top+5);await pg.waitForTimeout(200);await closeTapPanels();
    ok((await snd()).unlocked,'[効果音] 建設が終わる前に、タップで音が解放されている');}
   R.build=await scene('build',async()=>{},8600);   // Ver. 1.52：完成まで +9秒（読み込みに5秒以上かかっても、記録を始めてから完成する）
   for(const k of ['correct','wrong','plant','harvest','deliver','coin','build','levelup','gacha','bell'])ok(R[k].played&&(R[k].starts==='(納品と同時)'||R[k].starts>0),'[効果音] '+k,JSON.stringify(R[k]));}
@@ -90,7 +92,7 @@ async function scene(name,act,wait=350){const a0=await au(),l0=(await snd()).log
   {const a0=await au();await pg.waitForTimeout(1200);const a1=await au();ok(s.settings.bgm===false&&i.bgm===false&&a1.starts-a0.starts===0,'[切替] BGM もオフ → 音源の start が止まる',a1.starts-a0.starts);}
   await pg.reload();await pg.waitForTimeout(400);s=await st();
   ok(s.settings.bgm===false&&s.settings.se===false&&await pg.getAttribute('#bgmBtn','aria-pressed')==='false'&&await pg.getAttribute('#seBtn','aria-pressed')==='false','[保存] 読み込み直しても両方オフのまま（ボタンの表示も）');
-  await pg.mouse.click(5,(await H('viewport')).top+5);await pg.waitForTimeout(200);i=await snd();ok(i.bgm===false,'[保存] BGM オフならタップしても鳴らさない');
+  await pg.mouse.click(5,(await H('viewport')).top+5);await pg.waitForTimeout(200);await closeTapPanels();i=await snd();ok(i.bgm===false,'[保存] BGM オフならタップしても鳴らさない');
   await pg.locator('#bgmBtn').click();await pg.waitForTimeout(300);s=await st();i=await snd();ok(s.settings.bgm===true&&s.settings.se===false&&i.bgm===true,'[切替] BGM だけオンに戻す（効果音はオフのまま）',JSON.stringify(s.settings));
   await pg.locator('#seBtn').click();await pg.reload();await pg.waitForTimeout(300);s=await st();ok(s.settings.bgm===true&&s.settings.se===true,'[保存] 両方オンに戻して読み込み直し',JSON.stringify(s.settings));}
 

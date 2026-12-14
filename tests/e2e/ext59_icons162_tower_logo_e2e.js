@@ -58,7 +58,7 @@ const fs = require('fs');
   // ---------- ① 版・セーブ・ビーコン ----------
   const html = fs.readFileSync('/home/user/clockseed/index.html', 'utf8');
   const pg0 = await boot();
-  ok((await pg0.textContent('.tver')).trim() === 'Ver. 1.66', '① タイトルの版が Ver. 1.66', await pg0.textContent('.tver'));
+  ok((await pg0.textContent('.tver')).trim() === 'Ver. 1.67', '① タイトルの版が Ver. 1.67', await pg0.textContent('.tver'));
   ok((await pg0.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).saveVersion)) === 26, '① セーブは v26 のまま');
   ok(html.split("var GAME_ID='clockseed';").length - 1 === 1, '① 集計ビーコン（GAME_ID）がちょうど1回');
 
@@ -85,7 +85,7 @@ const fs = require('fs');
     const kx = hi.width / s.width, ky = hi.height / s.hp, top = s.height - s.hp, d = hi.getContext('2d').getImageData(Math.floor(T.cx * kx), Math.floor((T.cy - top) * ky), 1, 1).data;
     return { px: cmp(hi, a), box: [s.width, s.height], hp: s.hp, T, onFace: [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('') }; }, [W162.tower, CMP]);
   ok(tw.px === 0, '③ 時計塔の絵が docs/world162.json の tower と画素単位で一致', tw.px);
-  ok(tw.box[0] === 30 && tw.box[1] === 77, '③ 時計塔の枠（敷地・足もと）は 30×77 のまま', JSON.stringify(tw.box));
+  ok(tw.box[0] === 60 && tw.box[1] === 154, '③ 時計塔の表示の枠は 60×154（Ver. 1.67 で 30×77 から縦横2倍。足もと・障害物は ext64 で確認）', JSON.stringify(tw.box));
   ok(tw.onFace === 'f5ecd9', '③ 文字盤の中心は新しい絵の無地の文字盤（#f5ecd9）の上', tw.onFace, JSON.stringify(tw.T));
   // 段階ごとの絵（4倍）を、上の絵のない塔と比べる
   const st = await pg0.evaluate(async () => {
@@ -93,9 +93,9 @@ const fs = require('fs');
     const plainCv = document.createElement('canvas'); plainCv.width = w; plainCv.height = h; { const c = plainCv.getContext('2d'); c.imageSmoothingEnabled = false; c.scale(S4, S4); c.drawImage(s, 0, 0); }
     const plain = plainCv.getContext('2d').getImageData(0, 0, w, h).data;
     const load = u => new Promise(r => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); r(g.getImageData(0, 0, im.width, im.height).data); }; im.src = u; });
-    const B = T.bell, P = T.pend, m = .5;
-    const inFace = (x, y) => Math.hypot(x - T.cx, y - T.cy) <= T.R + m, inPend = (x, y) => x >= P.x - .75 && x <= P.x + P.w + .75 && y >= P.y - .75 && y <= P.y + P.h + .75;   // 窓の枠（半ドット1つ分）を含む
-    const inGear = (x, y) => T.winX.some(wx => Math.abs(x - wx) <= 2.25 + m && Math.abs(y - T.gearY) <= 2.25 + m), inBell = (x, y) => x >= 12 && x <= 18 && y >= 30 && y <= 40;
+    const F = s.width / 30, B = T.bell, P = T.pend, m = .5 * F;   // Ver. 1.67：枠が縦横2倍（F＝2）。枠の座標の物差しも F 倍
+    const inFace = (x, y) => Math.hypot(x - T.cx, y - T.cy) <= T.R + m, inPend = (x, y) => x >= P.x - .75 * F && x <= P.x + P.w + .75 * F && y >= P.y - .75 * F && y <= P.y + P.h + .75 * F;   // 窓の枠（半ドット1つ分）を含む
+    const inGear = (x, y) => T.winX.some(wx => Math.abs(x - wx) <= 2.25 * F + m && Math.abs(y - T.gearY) <= 2.25 * F + m), inBell = (x, y) => x >= 12 * F && x <= 18 * F && y >= 30 * F && y <= 40 * F;
     const out = [];
     for (let k = 0; k <= 5; k++) {
       const d = await load(Qs.towerPicURL(k, S4)); const r = { k, face: 0, pend: 0, gear: 0, bell: 0, other: 0, fx: 0, fy: 0, bb: [99, 99, -1, -1] };
@@ -113,12 +113,12 @@ const fs = require('fs');
       out.push(r);
     }
     const hk = s.hi.getContext('2d').getImageData(58, 65, 4, 1).data, beam = s.hi.getContext('2d').getImageData(56, 63, 8, 1).data;
-    return { out, T, hook: [hk[3], hk[7], hk[11], hk[15]], beamA: Array.from(beam).filter((v, i) => i % 4 === 3) };
+    return { out, T, F, hook: [hk[3], hk[7], hk[11], hk[15]], beamA: Array.from(beam).filter((v, i) => i % 4 === 3) };
   });
   const S = st.out;
   ok(S.every(r => r.other === 0), '③ 段階0〜5の上の絵は、文字盤・振り子の窓・歯車の小窓・鐘楼の中にだけ描かれる（ほかの場所は塔の絵のまま）', JSON.stringify(S.map(r => r.other)));
   ok(S.every(r => r.face > 0), '③ 段階0〜5のすべてで文字盤の上に絵がある（汚れ・目盛り・針・赤と金）', JSON.stringify(S.map(r => r.face)));
-  ok(Math.abs(S[5].fx - st.T.cx) < .4 && Math.abs(S[5].fy - st.T.cy) < .4, '③ 段階5の文字盤（赤と金）の中心が新しい文字盤の中心', S[5].fx.toFixed(2), S[5].fy.toFixed(2), st.T.cx, st.T.cy);
+  ok(Math.abs(S[5].fx - st.T.cx) < .4 * st.F && Math.abs(S[5].fy - st.T.cy) < .4 * st.F, '③ 段階5の文字盤（赤と金）の中心が新しい文字盤の中心', S[5].fx.toFixed(2), S[5].fy.toFixed(2), st.T.cx, st.T.cy);
   ok(S[5].cream[1] > 0 && S[5].cream[0] / S[5].cream[1] < .03, '③ 段階5：無地の文字盤（クリーム色）がほぼすべて赤と金に塗りかわる（文字盤の大きさに合っている）', JSON.stringify(S[5].cream));
   ok(S[5].rim[0] > 200 && S[5].rim[1] > 150 && S[5].rim[2] < 140, '③ 段階5：文字盤の縁が金', JSON.stringify(S[5].rim));
   ok(S[5].red.some(c => c[0] > 170 && c[1] < 110), '③ 段階5：文字盤の地が赤', JSON.stringify(S[5].red));
@@ -126,9 +126,9 @@ const fs = require('fs');
   ok(S[0].pend === 0 && S[1].pend === 0 && S.slice(2).every(r => r.pend > 0), '③ 振り子は段階2から、文字盤の真下の窓に描かれる', JSON.stringify(S.map(r => r.pend)));
   ok(S.slice(0, 3).every(r => r.gear === 0) && S.slice(3).every(r => r.gear > 0), '③ 歯車は段階3から、振り子の左右の小窓に描かれる', JSON.stringify(S.map(r => r.gear)));
   ok(S.slice(0, 5).every(r => r.bell === 0) && S[5].bell > 0, '③ 金の鐘は段階5でだけ描かれる（段階0〜4では描かない）', JSON.stringify(S.map(r => r.bell)));
-  const bb = S[5].bb, B = st.T.bell;
-  ok(bb[0] >= 13.5 && bb[2] <= 16.5 && bb[1] >= 33.5 - .3 && bb[3] <= 36.25 + .3, '③ 金の鐘は鐘楼の開口部（絵の x 54〜65・y 66〜76）の中', JSON.stringify(bb.map(v => +v.toFixed(2))));
-  ok(Math.abs(bb[1] - B.y) < .5 && Math.abs((bb[0] + bb[2]) / 2 - B.x) < .5 && st.hook.every(a => a === 255) && st.beamA.every(a => a === 255), '③ 鐘のいちばん上は梁の金具の真下（金具 x 58〜61・y 65 と梁 y 63 は絵にある）', JSON.stringify({ top: +bb[1].toFixed(2), cx: +((bb[0] + bb[2]) / 2).toFixed(2), hookY: B.y, hookX: B.x }));
+  const bb = S[5].bb, B = st.T.bell, F = st.F;
+  ok(bb[0] >= 13.5 * F && bb[2] <= 16.5 * F && bb[1] >= (33.5 - .3) * F && bb[3] <= (36.25 + .3) * F, '③ 金の鐘は鐘楼の開口部（絵の x 54〜65・y 66〜76）の中', JSON.stringify(bb.map(v => +v.toFixed(2))));
+  ok(Math.abs(bb[1] - B.y) < .5 * F && Math.abs((bb[0] + bb[2]) / 2 - B.x) < .5 * F && st.hook.every(a => a === 255) && st.beamA.every(a => a === 255), '③ 鐘のいちばん上は梁の金具の真下（金具 x 58〜61・y 65 と梁 y 63 は絵にある）', JSON.stringify({ top: +bb[1].toFixed(2), cx: +((bb[0] + bb[2]) / 2).toFixed(2), hookY: B.y, hookX: B.x }));
   { const urls = await pg0.evaluate(() => [0, 1, 2, 3, 4, 5].map(k => window.__clockseed.quests.towerPicURL(k, 6)));
     const p2 = await pg0.context().newPage(); await p2.setViewportSize({ width: 1200, height: 520 });
     await p2.setContent('<body style="background:#5a8c5a;margin:0;display:flex;gap:6px;align-items:flex-end">' + urls.map(u => '<img src="' + u + '">').join('') + '</body>'); await p2.waitForTimeout(300);

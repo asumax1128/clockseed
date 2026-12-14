@@ -44,7 +44,7 @@ const fs = require('fs');
   {
     const html = fs.readFileSync('/home/user/clockseed/index.html', 'utf8');
     ok((html.match(/var GAME_ID='clockseed';/g) || []).length === 1, '① 集計ビーコン（GAME_ID）がちょうど1回');
-    ok(html.includes('<div class="tver">Ver. 1.66</div>'), '① タイトルの版が Ver. 1.57（Ver. 1.57 で更新）');
+    ok(html.includes('<div class="tver">Ver. 1.67</div>'), '① タイトルの版が Ver. 1.57（Ver. 1.57 で更新）');
     const pg = await boot(URL);
     const s = await save(pg);
     ok(s.saveVersion === 26, '① セーブは v26 のまま', s.saveVersion);
@@ -69,7 +69,7 @@ const fs = require('fs');
     const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     await pg.goto(BASE); await pg.evaluate(() => localStorage.clear()); await pg.goto(BASE); await pg.waitForTimeout(700);
     const O = (m, ...a) => pg.evaluate(([m, a]) => window.__clockseed.opening[m](...a), [m, a]);
-    ok(await pg.locator('.tver').innerText() === 'Ver. 1.66' && await pg.locator('#titleOpening').isVisible(), '② タイトル：Ver. 1.57・「オープニング」ボタン');
+    ok(await pg.locator('.tver').innerText() === 'Ver. 1.67' && await pg.locator('#titleOpening').isVisible(), '② タイトル：Ver. 1.57・「オープニング」ボタン');
     await pg.locator('#titleNew').click({ force: true }); await pg.waitForTimeout(400);
     let o = await O('info');
     ok(o.on && o.why === 'new' && await pg.locator('#opening').isVisible(), '② 「はじめから」でオープニングが始まる', JSON.stringify(o.log));
@@ -202,7 +202,8 @@ const fs = require('fs');
     await pg.locator('#movePlotOk').click(); await pg.waitForTimeout(200);
     const s = await save(pg);
     ok(s.gold === g0 - 100 && s.plotWip && Object.keys(s.plotWip).length === 1, '⑥ 「ここに作る」で確定（100G・工事が始まる）', s.gold);
-    // 畑の引越しの案内（引越しの帯・畑のパネル）
+    // 畑の引越しの案内（引越しの帯・畑のパネル）。Ver. 1.67：確定のあとも次の畑の配置が続くので、いったん終えてから引越しモードに入る
+    await R('set', false); await pg.waitForTimeout(100);
     await R('set', true); await pg.waitForTimeout(150);
     ok((await pg.locator('#moveBarTip').innerText()).includes('畑も動かせます'), '⑥ 引越しの帯に「畑も動かせます（10G）」', (await pg.locator('#moveBarTip').innerText()).slice(0, 30));
     await R('set', false); await pg.waitForTimeout(150);

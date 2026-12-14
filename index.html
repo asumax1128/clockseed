@@ -957,7 +957,7 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.66</div>
+  <div class="tver">Ver. 1.67</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button><button id="titleOpening" class="pix sndbtn" style="display:none">▶ オープニング</button><button id="titleCeremony" class="pix sndbtn" style="display:none">▶ 式典をもう一度見る</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -4212,6 +4212,7 @@
   const townLevel = () => townLevelOf(state.townExp);
   const activePlots = () => plotsForLevel(townLevel());
   const plotBuiltAt = i => i >= 0 && i < activePlots() && !!(state.plotBuilt && state.plotBuilt[i]);   // 拡張28：作ってある畑か（上限の内側だけ）
+  const unbuiltPlotsN = () => { let n = 0; for (let i = 0; i < activePlots(); i++) if (!plotBuiltAt(i) && !plotWipAt(i)) n++; return n; };   // Ver. 1.67：まだ作れる畑の区画数（工事中は数えない）
   const firstUnbuiltPlot = () => { for (let i = 0; i < activePlots(); i++) if (!plotBuiltAt(i) && !plotWipAt(i)) return i; return -1; };   // 拡張41：次に作れる畑の番号（無ければ −1）
   const plotWipAt = i => (state.plotWip && state.plotWip[i]) || null;                                  // 拡張28：工事中なら工事データ、でなければ null
   function progress(p, t) {           // 0..1
@@ -5614,28 +5615,68 @@
     fl2: ['.2.', '232', '.g.'],
     fl3: ['.4.', '434', '.g.'],
     tuft: ['g.h.g', '.gGg.'],
-    post: [
-      '.XX.',
-      'XWWX',
-      'XWVX',
-      'XWVX',
-      'XWVX',
-      'XWVX',
-      'XWVX',
-      'XWVX',
-      'XVVX',
-      '.XX.',
+    // Ver. 1.67：柵の3つの絵を2倍の格子で描き直し（杭 4×10 → 8×20・横板 16×7 → 32×14・縦板 4×10 → 8×20）。木目（M・d）・板の継ぎ目（X）・釘（~ m）・上の明るい縁（N）と下の陰（V O）。
+    //   表示の大きさは今までどおり（下の hiSprite で元の枠に収め、細かい絵は拡大して描くときに使う）
+    post: [   // 杭：上の丸い頭・左の光・右の陰・横板の釘2か所
+      '..XXXX..',
+      '.XNNWWX.',
+      'XNNWWVVX',
+      'XNWWWWVX',
+      'XN~MW~VX',
+      'XNmMWmVX',
+      'XNWMWMVX',
+      'XNWMWMVX',
+      'XNWMWWVX',
+      'XNWWWWVX',
+      'XNWWMWVX',
+      'XNWdMWVX',
+      'XN~WM~VX',
+      'XNmWMmVX',
+      'XNMWWOVX',
+      'XNMWWOVX',
+      'XNMWWOVX',
+      'XNVVVOOX',
+      'XNVVVOOX',
+      '.XXXXXX.',
     ],
-    railH: [
-      'XXXXXXXXXXXXXXXX',
-      'WWWWWWWWWWWWWWWW',
-      'VVVVVVVVVVVVVVVV',
-      '................',
-      'XXXXXXXXXXXXXXXX',
-      'WWWWWWWWWWWWWWWW',
-      'VVVVVVVVVVVVVVVV',
+    railH: [   // 横板2枚：継ぎ目と両側の釘・木目
+      'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+      'ONNNNNNNNNNWNNNXNNNNNNWNNNNNNNNO',
+      'OWddMMWWWWWWW~MXM~WWWWWWMMMMWWWO',
+      'OWWWWWWWWWWMMmMXWmWWWWWWWWdWWWWO',
+      'OVVVVVVVVVVVVVVXVVVVVVVVVVVVVVVO',
+      'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+      '................................',
+      '................................',
+      'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+      'ONNNNNNNNNNWNNNNXNNNNNWNNNNNNNNO',
+      'OMMWWWWWWWMMdW~WXM~MMWWWWWWWWWWO',
+      'OWWdWWMMWWWWWWmWXWmWWdWWWWWWWWWO',
+      'OVVVVVVVVVVVVVVVXVVVVVVVVVVVVVVO',
+      'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
     ],
-    railV: Array(10).fill('XWVX').map((r, k) => k % 5 === 4 ? 'XVVX' : r),
+    railV: [   // 縦板：継ぎ目1か所・釘2本・木目
+      'XXXXXXXX',
+      'XNWWWWVX',
+      'XNWMWWVX',
+      'XNWMWWVX',
+      'XNWMWWVX',
+      'XNWMWWVX',
+      'XNWMWWVX',
+      'XNW~mWVX',
+      'XNWWWWVX',
+      'XXXXXXXX',
+      'XNWWWWVX',
+      'XNWWWWVX',
+      'XNW~mWVX',
+      'XNMWMWVX',
+      'XNMWMWVX',
+      'XNMWMWVX',
+      'XNWWMWVX',
+      'XNWWWWVX',
+      'XNWWWOVX',
+      'XOVVVVOX',
+    ],
     // UI アイコン
     ic_wheat: [
       '..w...w..w..',
@@ -6817,13 +6858,15 @@
   SPR.bakery = hiSprite(w161('bakery'), SPR.bakery.width, SPR.bakery.height);   // Ver. 1.61：パン屋は煙突つきの絵（world161）に作り直し。敷地・足もと・縮小の方式は 1.60 と同じ（幅基準・下端そろえ）
   const IC161_USED = Object.keys(ICONS161).concat(Object.keys(ICONS162)).filter(k => /^ic_/.test(k) && SPR[k]);   // Ver. 1.61：アイコン66点。Ver. 1.62：残りの27点（ICONS162）も同じ方式で。これでゲームの ic_* 93点すべてが新しい絵
   for (const k of IC161_USED) SPR[k] = hiSprite(ic161(k), SPR[k].width, SPR[k].height, true);   // 表示の枠（12×12）は今までどおり。縦横比を保って収め、中央に
-  SPR.tower = hiSprite(w162('tower'), SPR.tower.width, SPR.tower.height);   // Ver. 1.62：時計塔を world162 の絵（尖塔＋鐘楼＋無地の文字盤・120×240）に。枠 30×77・足もとは今までどおり。幅基準で縮め、下端そろえ（1.60 と同じ方式）
+  for (const [k, w, h] of [['post', 4, 10], ['railH', 16, 7], ['railV', 4, 10]]) SPR[k] = hiSprite(SPR[k], w, h);   // Ver. 1.67：柵は2倍の格子の絵を、今までの枠（杭 4×10・横板 16×7・縦板 4×10）で表示
+  const TOWER_FOOT = { w: SPR.tower.width, h: SPR.tower.height };   // Ver. 1.67：足もと・物を置かない範囲・歩く障害物は、今までの枠（30×77）のまま
+  SPR.tower = hiSprite(w162('tower'), TOWER_FOOT.w * 2, TOWER_FOOT.h * 2);   // Ver. 1.67：表示の枠を縦横2倍（30×77 → 60×154）。絵（120×240）の潰れを半分に。幅基準・下端そろえは同じ   // Ver. 1.62：時計塔を world162 の絵（尖塔＋鐘楼＋無地の文字盤・120×240）に。枠 30×77・足もとは今までどおり。幅基準で縮め、下端そろえ（1.60 と同じ方式）
   {  // Ver. 1.62：新しい塔の絵（world162 の tower・120×240）から実測した位置。1.60 と同じ手順（無地の文字盤の地の色 #f5ecd9（'D'）の連結した塊を数える）：
      // 文字盤：塊（580ドット・外接の箱 x 46〜73／y 111〜136）の重心（60.39, 124.13）、半径＝√(580/π)≈13.6（箱の半分 14／13 ともほぼ一致）
      // 鐘楼：中央の開口部 x 54〜65・y 66〜76（透明）。梁は y 62〜64、梁から下がる吊り金具 x 58〜61・y 65 → 鐘は金具の下（x 60・y 66）に吊るす（開口部 12×11 に収まる、高さ10ドット）
      // 中段：帯（y 153〜159）と帯（y 189〜195）のあいだの壁（y 160〜188）に、振り子の縦長の窓（文字盤の真下）と、左右に歯車の小窓（x 38／82・y 172）
     const s = SPR.tower, kx = s.width / s.hi.width, ky = s.hp / s.hi.height, top = s.height - s.hp, X = v => v * kx, Y = v => top + v * ky;
-    const Q = .5, U = 7, cx = X(60.39), cy = Y(124.13);   // 文字盤の上の絵は、半ドット（0.5）の細かさで描く（新しい文字盤は枠の上で半径 3.4 と小さいので）。半径 U＝7（×0.5＝3.5＝絵の14ドット。地 13.6 を覆う）
+    const Q = 2 * kx, U = 7, cx = X(60.39), cy = Y(124.13);   // Ver. 1.67：文字盤の上の格子は、絵の2ドット（枠 60 で 1、枠 30 で 0.5）。枠が2倍になっても同じ見た目で大きくなる   // 文字盤の上の絵は、半ドット（0.5）の細かさで描く（新しい文字盤は枠の上で半径 3.4 と小さいので）。半径 U＝7（×0.5＝3.5＝絵の14ドット。地 13.6 を覆う）
     Object.assign(TOWER, { faceQ: Q, faceU: U, faceCx: cx, faceCy: cy, faceR: U * Q, faceX: cx - U * Q, faceTop: cy - U * Q, top,
       pend: { x: cx - 1.5 * Q, y: Y(163), w: 3 * Q, h: 12 * Q },   // 振り子の窓（枠の座標）。中は半ドットで 3×12
       winX: [X(38), X(82)], winTop: Y(172) - 3.5 * Q, gearY: Y(172),   // 歯車の小窓の中心（枠の座標）。小窓は半ドットで 7×7
@@ -22698,7 +22741,7 @@
   // 時計塔
   {
     const s = SPR.tower, x = LAYOUT.tower.x - (s.width >> 1), y = LAYOUT.tower.y - s.height;
-    statics.push({ y: LAYOUT.tower.y, shadow: [LAYOUT.tower.x + 3, LAYOUT.tower.y - 1, 19, 5],
+    statics.push({ y: LAYOUT.tower.y, shadow: [LAYOUT.tower.x + 3, LAYOUT.tower.y - 1, 19 * s.width / TOWER_FOOT.w, 5],   // Ver. 1.67：影の幅も絵に合わせる
       draw: c => { const k = towerStage(); c.drawImage(s, x, y); drawTowerStage(c, x, y, k); drawTowerGears(c, x + TOWER.faceCx, y + TOWER.faceCy); if (k >= 4) drawClockHands(c, x + TOWER.faceCx, y + TOWER.faceCy, k < 5, true); drawTowerFx(c, x, y); } });   // Ver. 1.56：段階5 で針が動きだす（実時刻）   // Ver. 1.51：修復の段階で見た目が変わる（針は段階4から・止まったまま）
   }
   // 鉱山（Ver. 1.47：最初から岩山の麓。丘の鉱山・引っ越しは廃止）。主役は小さな坑口＋櫓小屋＋線路（人の営み）。整備で見た目が育つ：
@@ -22889,7 +22932,7 @@
       if (hillAt(tx, ty)) return false;                                                    // Ver. 1.47：丘には生やさない
       { const M = TERRAIN.mtn, nr = (p, m) => Math.abs(p[0] - tx) <= m && Math.abs(p[1] - ty) <= m; if (nr(M.mouth, 1) || nr(M.cave, 1) || nr(M.apron, 1) || M.hut.some(p => nr(p, 1))) return false; }   // 鉱山の麓の敷地（＋まわり1マス）・坑口・洞窟の口
       if (decorBlocks({ fx: tx * T + 8, fy: ty * T + 14, w: 24, h: 22 })) return false;
-      { const tw = SPR.tower, fx = tx * T + 8, fy = ty * T + 14; if (fx + 12 > LAYOUT.tower.x - tw.width / 2 && fx - 12 < LAYOUT.tower.x + tw.width / 2 && fy > LAYOUT.tower.y - tw.height && fy - 22 < LAYOUT.tower.y + 4) return false; }   // 時計塔の絵の後ろにも置かない（タップが塔に当たる）   // Ver. 1.44：飾りの場所に重なる木は表示されないので、最初から置かない
+      { const tw = { width: TOWER_FOOT.w, height: TOWER_FOOT.h }, fx = tx * T + 8, fy = ty * T + 14; if (fx + 12 > LAYOUT.tower.x - tw.width / 2 && fx - 12 < LAYOUT.tower.x + tw.width / 2 && fy > LAYOUT.tower.y - tw.height && fy - 22 < LAYOUT.tower.y + 4) return false; }   // 時計塔の絵の後ろにも置かない（タップが塔に当たる）   // Ver. 1.44：飾りの場所に重なる木は表示されないので、最初から置かない
       if (tx >= WORLD.x0 && tx < WORLD.x1 && ty >= WORLD.y0 && ty < WORLD.y1) { const t = tileAt(tx, ty); return (t === TILE.GRASS || t === TILE.HILL) && !reserved(tx, ty, 0); }
       return distFree(tx, ty);
     };
@@ -23027,6 +23070,7 @@
   function drawTowerGears(c, cx, cy) {
     const p = spinP(); if (p < 0) return;
     const e = spinEase(p), a = Math.min(1, p * 6, (1 - p) * 5), rot = e * Math.PI * 2 * (towerSpin.turns + 1);
+    const fs = SPR.tower.width / TOWER_FOOT.w; c.save(); c.translate(cx, cy); c.scale(fs, fs); c.translate(-cx, -cy);   // Ver. 1.67：塔の絵が2倍になったので、時短の歯車も同じ割合で大きく
     c.save(); c.globalAlpha = a * .5; c.globalCompositeOperation = 'lighter';
     const g = c.createRadialGradient(cx, cy, 0, cx, cy, 14); g.addColorStop(0, 'rgba(255,236,150,.9)'); g.addColorStop(1, 'rgba(255,236,150,0)');
     c.fillStyle = g; c.fillRect(cx - 14, cy - 14, 28, 28); c.restore();
@@ -23047,7 +23091,7 @@
     gear(cx + 11, cy - 3, Math.round(4 * pop), 7, -rot * 1.5 + .3);
     gear(cx + 12, cy + 7, Math.round(3 * pop), 6, rot * 2);
     for (let k = 0; k < 6; k++) { const an = rot * .4 + k * 1.05, rr = 13 + 4 * Math.sin(p * 9 + k); if (Math.sin(p * 24 + k * 2) > 0) { c.fillStyle = '#fff6c8'; const X = Math.round(cx + Math.cos(an) * rr), Y = Math.round(cy + Math.sin(an) * rr); c.fillRect(X - 1, Y, 3, 1); c.fillRect(X, Y - 1, 1, 3); } }
-    c.globalAlpha = 1;
+    c.globalAlpha = 1; c.restore();
   }
   // Ver. 1.51：時計塔の修復の段階（state.quests.tower）。段階0：文字盤が汚れて数字が読めない・針なし／1：汚れが落ちて目盛りが読める／2：振り子が戻る（揺れない）／3：窓から歯車が見える／4：長針と短針が戻る（止まったまま）
   const towerStage = () => (state.quests && !visit ? state.quests.tower || 0 : 0);
@@ -23216,9 +23260,11 @@
   }
   function contentBox() {
     const lv = Math.min(8, townLevel()), F = LAYOUT.fence(lv);     // 拡張3：自動の構図は、今までどおり町（Lv8 までの範囲）だけを見る（新区画は手で縮小・移動して見る）
-    let x0 = LAYOUT.tower.x - 26, y0 = LAYOUT.tower.y - SPR.tower.height - 4, x1 = F.x1 + 10, y1 = F.y1 + 6;
+    let x0 = LAYOUT.tower.x - 26, y0 = LAYOUT.tower.y - SPR.tower.hp - 4,   // Ver. 1.67：塔の絵の上端（枠の上の余白は数えない）
+        x1 = F.x1 + 10, y1 = F.y1 + 6;
     for (const k of BUILDING_KEYS) if (facUnlocked(k)) { const f = FAC[k]; x0 = Math.min(x0, f.left - 4); x1 = Math.max(x1, f.left + 40); y0 = Math.min(y0, f.top - 6); y1 = Math.max(y1, f.y + 8); }
     for (let i = 0, n = plotsForLevel(lv); i < n; i++) { const R = plotRect(i); x0 = Math.min(x0, R.x - 6); x1 = Math.max(x1, R.x + R.w + 6); y0 = Math.min(y0, R.y - 8); y1 = Math.max(y1, R.y + R.h + 8); }
+    y0 = Math.max(y0, curBounds().y0);                // Ver. 1.67：大きくなった塔の先は地図の上端を少しこえる。地図より上はカメラが行けないので、上端で止める
     return { x0, y0, x1, y1 };
   }
   const initialCamera = () => Object.assign(cam, framing());
@@ -23545,7 +23591,7 @@
     return (folkRouteC[key] = out);
   }
   const FOLK_PATH = [[[-6, 150], [34, 140]], [[112, 96], [76, 112]], [[-6, 100], [22, 120]], [[116, 160], [70, 148]]];
-  const bellPos = () => ({ x: LAYOUT.tower.x, y: LAYOUT.tower.y - Math.round(SPR.tower.hp || SPR.tower.height) - 9 });   // Ver. 1.60：新しい塔は平らな屋上。鐘は屋上の縁に載る
+  const bellPos = () => ({ x: LAYOUT.tower.x, y: Math.max(8, LAYOUT.tower.y - Math.round(SPR.tower.hp || SPR.tower.height) - 9) });   // Ver. 1.67：塔が2倍になり屋根の上は地図の上端より外（y＜0）になるので、鐘とそのタップ範囲（上8・下13）が地図の内側に収まる高さで止める   // Ver. 1.60：新しい塔は平らな屋上。鐘は屋上の縁に載る
   let gather = null;                                     // 町の人が広場に集まる（鐘・町のレベルアップ・チュートリアル完了）。飾りの鐘がなくても集まる（段階9）
   function ringBell() { bell = { t0: performance.now() / 1000 }; gather = { t0: bell.t0, why: 'bell' }; sfx('bell'); }
   function pushDecor(objs, ts, t) {
@@ -23678,7 +23724,7 @@
   function charSolids() {
     const out = [], PX = 3, PB = 3; let K = ''; const add = (x, y, w, h) => out.push({ x, y, w, h, k: K });
     const spr = (cx, fy, w, h) => add(cx - w / 2 - PX, fy - h, w + PX * 2, h + PB);
-    K = 'tower'; { const sp = SPR.tower; spr(LAYOUT.tower.x, LAYOUT.tower.y, sp.width, sp.height); }
+    K = 'tower'; spr(LAYOUT.tower.x, LAYOUT.tower.y, TOWER_FOOT.w, TOWER_FOOT.h);   // Ver. 1.67：歩く障害物は今までの枠のまま
     K = 'board'; add(BOARD.x, BOARD.y, BOARD.w, BOARD.h + 1);
     K = 'fac'; for (const k of BUILDING_KEYS) { if (!state.buildings[k]) continue; const f = FAC[k]; add(f.left - PX, f.top, SPR[k].width + PX * 2, f.y - f.top + PB + 2); }
     for (const o of visStatics) if (o.fx !== undefined && o.w && o.h && (o.house || o.tree || o.nat)) { K = o.house ? 'house' : o.tree ? 'tree' : 'nat'; spr(o.fx, o.fy, o.w, o.h); }
@@ -23889,7 +23935,7 @@
       if (Math.sin(ts * 2 + k) > .3) px(ctx, Math.round(x), y, '#d8f0ff', 2, 1);
     }
     if (state.drill.day !== localDay() || state.drill.dayCount === 0) {      // 時計塔：今日まだドリルをしていなければ砂時計の吹き出し
-      const bob = Math.round(Math.sin(ts * 3 + 1) * 1.5), bx = LAYOUT.tower.x + 16, by = 56 + bob;
+      const bob = Math.round(Math.sin(ts * 3 + 1) * 1.5), bx = LAYOUT.tower.x + (SPR.tower.width >> 1) + 1, by = 56 + bob;   // Ver. 1.67：塔の絵の右どなり
       px(ctx, bx, by, '#5a3a22', 16, 16); px(ctx, bx + 1, by + 1, '#fff6e0', 14, 14);
       ctx.drawImage(SPR.ic_hourglass, bx + 2, by + 2);
       px(ctx, bx, by + 16, '#5a3a22', 1, 3); px(ctx, bx - 1, by + 18, '#5a3a22', 2, 1);
@@ -24926,7 +24972,7 @@
   const hasCrop = c => state.plots.some((p, i) => i < activePlots() && p && p.crop === c);
   const readyPlot = c => firstPlot(p => p && p.crop === c && isReady(p, now()));
   const plotPt = i => { const R = plotRect(i); return { x: R.x + R.w / 2, y: R.y - 2 }; };
-  const towerPt = () => ({ x: LAYOUT.tower.x, y: LAYOUT.tower.y - SPR.tower.height - 6, below: LAYOUT.tower.y + 4 });
+  const towerPt = () => ({ x: LAYOUT.tower.x, y: LAYOUT.tower.y - SPR.tower.hp - 6, below: LAYOUT.tower.y + 4 });
   const boardPt = () => ({ x: BOARD.cx, y: BOARD.top - 4 });
   const millPt = () => ({ x: FAC.mill.x, y: FAC.mill.top - 4, below: FAC.mill.y + 6 });   // 画面の上端に近いときは下から指す
   // 納品できる注文の「納品」ボタン（同じ作物の注文が2件あっても、いま納品できる方）
@@ -25364,10 +25410,10 @@
     return s;
   }
   const GFX = (() => {
-    const LW = 200, LH = 176;
+    const LW = 200, LH = 176, GR = 2;   // Ver. 1.67：論理の座標は 200×176 のまま。キャンバスの内部解像度だけ2倍（400×352）にして ctx.scale で描く
     const CAP = { C: ['#8fd0a0', '#5aa070'], R: ['#7ab8ff', '#3f7fd0'], SR: ['#ffd85a', '#d8a020'], UR: null };
     const RANK = { C: 0, R: 1, SR: 2, UR: 3 };
-    const TWX = 10, TWY = 18, TWS = 2;                                        // 時計塔：本編の SPR.tower を2倍で描く
+    const TWX = 10, TWY = 18, TWS = 60 / SPR.tower.width;   // Ver. 1.67：表示の大きさは今までどおり（枠 60 を等倍）                                        // 時計塔：本編の SPR.tower を2倍で描く
     const FCX = Math.round(TWX + TOWER.faceCx * TWS), FCY = Math.round(TWY + TOWER.faceCy * TWS);     // 時計盤の中心（本編の drawClockHands と同じ位置）
     const GY = 172;                                                           // 人の足もと
     let fx = null;                                                            // { res, i, signs, phase, t0, people, parts, stars, grass, carded, popped, done, raf }
@@ -25442,7 +25488,8 @@
       d && d();
     }
     // ----- 描画（時計塔と草と人は本編の素材、そのほかは四角形の組み合わせでドット絵風に） -----
-    function disc(c, x, y, r, col) { c.fillStyle = col; for (let yy = -r; yy <= r; yy++) { const w = Math.round(Math.sqrt(r * r - yy * yy)); c.fillRect(Math.round(x - w), Math.round(y + yy), w * 2, 1); } }
+    const snap = v => Math.round(v * GR) / GR;          // 内部解像度の1画素（論理の 1/GR）にそろえる
+    function disc(c, x, y, r, col) { c.fillStyle = col; for (let i = -r * GR; i < r * GR; i++) { const yy = (i + .5) / GR, w = Math.sqrt(Math.max(0, r * r - yy * yy)); c.fillRect(snap(x - w), Math.round(y) + i / GR, snap(x + w) - snap(x - w), 1 / GR); } }   // Ver. 1.67：円は内部解像度の行ごとに（拡大しても丸く見える）
     function capsule(c, x, y, r, rar, t, split) {
       const top = rar === 'UR' ? 'hsl(' + ((t * 240) % 360) + ',85%,62%)' : CAP[rar][0], rim = rar === 'UR' ? 'hsl(' + ((t * 240 + 60) % 360) + ',80%,45%)' : CAP[rar][1];
       const s = split || 0;
@@ -25461,8 +25508,10 @@
     function star(c, x, y, s, col) { c.fillStyle = col; c.fillRect(x - s, y, s * 2 + 1, 1); c.fillRect(x, y - s, 1, s * 2 + 1); if (s > 1) c.fillRect(x - 1, y - 1, 3, 3); }
     const mix = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
     const rgb = a => 'rgb(' + a[0] + ',' + a[1] + ',' + a[2] + ')';
+    let moonLog = null;                                 // 検品用：最後に描いた月（相・夜の濃さ・時刻）
     function drawMoon(c, ph, nightF) {
       if (nightF <= 0) return;
+      moonLog = { ph, nightF, at: performance.now(), x: 176, y: 22, r: 9 };
       const x = 176, y = 22, r = 9;
       c.save(); c.globalAlpha = nightF;
       if (ph === 3) { c.strokeStyle = 'rgba(200,210,235,.55)'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, r, 0, 6.29); c.stroke(); }
@@ -25522,8 +25571,8 @@
     }
     function draw() {
       const C = cv(), c = C.getContext('2d'), t = phaseT(), sg = fx.signs;
-      if (C.width !== LW) { C.width = LW; C.height = LH; }
-      c.imageSmoothingEnabled = false;
+      if (C.width !== LW * GR) { C.width = LW * GR; C.height = LH * GR; }
+      c.setTransform(GR, 0, 0, GR, 0, 0); c.imageSmoothingEnabled = false;
       let nightF = 1;
       if (fx.phase === 'gather') {
         nightF = Math.min(1, t / 2);
@@ -25558,7 +25607,7 @@
     }
     $('gachaFx').addEventListener('pointerdown', e => { if (e.target.id === 'gachaAll') return; e.preventDefault(); tap(); });
     $('gachaAll').onclick = () => finish();
-    return { start, tap, finish, signsFor: gachaSignsFor, info: () => (fx ? { active: true, phase: fx.phase, signs: fx.signs, i: fx.i, n: fx.res.length, rarity: fx.res[fx.i].rarity, id: fx.res[fx.i].id, opened: fx.phase === 'burst' || fx.phase === 'card' || fx.phase === 'pop', carded: fx.carded, t: phaseT() } : { active: false }) };
+    return { start, tap, finish, signsFor: gachaSignsFor, info: () => Object.assign((fx ? { active: true, phase: fx.phase, signs: fx.signs, i: fx.i, n: fx.res.length, rarity: fx.res[fx.i].rarity, id: fx.res[fx.i].id, opened: fx.phase === 'burst' || fx.phase === 'card' || fx.phase === 'pop', carded: fx.carded, t: phaseT() } : { active: false }), { res: { lw: LW, lh: LH, gr: GR, w: $('gachaCv').width, h: $('gachaCv').height }, moon: moonLog }) };
   })();
   function doGacha(n) {
     const res = gachaPull(n);
@@ -26571,7 +26620,7 @@
   const facMoveCost = k => Math.ceil(BUILDINGS[k].cost * MOVE_RATE / 10) * 10;
   let moveMode = false, moveBtnOff = false, moveSel = null, moveHover = null, moveHoverObj = null;   // moveSel：持ち上げ中 { t:'fac'|'house'|'tree', id, o?（家・木の描く物） }、moveHover：置き場所 { tx, ty }
   let buildPlace = null;   // 拡張35：建設の配置中は、その施設のキー（moveSel は { t:'fac', id, build:true }）
-  let plotBuild = null, plotBuildTut = false;   // 拡張41：畑づくりの配置中は、その畑の番号。plotBuildTut はチュートリアル中の例外許可
+  let plotBuild = null, plotBuildTut = false, plotChain = 0;   // Ver. 1.67：plotChain＝この畑づくりで続けて作った区画数（0＝最初の1つ）   // 拡張41：畑づくりの配置中は、その畑の番号。plotBuildTut はチュートリアル中の例外許可
   const moveLog = [];                                       // 検品用：持ち上げた・置いた・やめた・断った記録
   const movable = k => facUnlocked(k) && bState(k) === 'built';
   const hitRect = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -26615,7 +26664,7 @@
     add('', '広場', true, LAYOUT.plaza.x * T, LAYOUT.plaza.y * T, LAYOUT.plaza.w * T, LAYOUT.plaza.h * T);
     for (const o of BUILDING_KEYS) { if (!state.buildings[o]) continue; const F = FACILITY_TILES[o], r = rectOf(F.tx, F.ty, 2, 2); add('fac:' + o, 'ほかの施設', true, r.x, r.y, r.w, r.h); }   // ほかの施設（拡張43：建っている・建設中だけ）
     add('', '注文掲示板', false, BOARD.x, BOARD.y, BOARD.w, BOARD.h);
-    add('', '時計塔', false, LAYOUT.tower.x - 16, LAYOUT.tower.y - SPR.tower.height, 32, SPR.tower.height);
+    add('', '時計塔', false, LAYOUT.tower.x - 16, LAYOUT.tower.y - TOWER_FOOT.h, 32, TOWER_FOOT.h);   // Ver. 1.67：占有は今までの枠のまま
     for (const [ftx, fty] of state.fences || []) add('fence:' + ftx + ',' + fty, '柵', true, ftx * T, fty * T, T, T);   // 柵（拡張7：パーツのあるマス。持ち上げ中の柵自身は除く）
     if (!(sel.t === 'fac' && sel.id === 'ranch')) { const P = LAYOUT.pasture; add('', '牧場の柵', true, P.x0 - 5, P.y0 - 9, P.x1 - P.x0 + 10, P.y1 - P.y0 + 18); }   // 牧場（柵と牛）。牧場そのものを動かすときは、新しい場所の柵で調べる
     for (const o of roadStatics()) if (o.nat) add('tree:' + o.id, '木や飾り', true, o.fx - 6, o.fy - 8, 12, 8);          // 木・草むら（持ち上げ中の木自身は除く）
@@ -26695,7 +26744,7 @@
     $('moveBarTitle').textContent = bk === 'fac' ? '建設の場所えらび中' : bk === 'plot' ? '畑の場所えらび中' : '引越しモード中';
     $('moveExit').textContent = bk === 'fac' ? '建設をやめる' : bk === 'plot' ? '畑づくりをやめる' : '引越しを終わる';
     $('moveBarTip').textContent = s
-      ? (s.build ? (s.t === 'plot' ? (s.pend ? '畑を仮置きしています：「ここに作る（' + PLOT_BUILD_COST + 'G）」で確定（お金はその時に払います）／ほかのマスをタップで置き直し／やめるなら「やめる」' : '畑を作る場所を決めます：費用 ' + PLOT_BUILD_COST + 'G／置きたい場所のマスをタップして仮置き（そのマスが左上になります）→「ここに作る」で確定／やめるなら「やめる」') : selName(s) + 'の建設場所を決めます：建設費 ' + BUILDINGS[s.id].cost + 'G' + (BUILDINGS[s.id].wood ? '＋木材×' + BUILDINGS[s.id].wood : '') + '（置いた時に払います）／置きたい場所のマスをタップ（そのマスが左上になります）／やめるなら「やめる」')
+      ? (s.build ? (s.t === 'plot' ? (s.pend ? '畑を仮置きしています：「ここに作る（' + PLOT_BUILD_COST + 'G）」で確定（お金はその時に払います）／ほかのマスをタップで置き直し／やめるなら「やめる」' : plotChain ? plotChainTip() : '畑を作る場所を決めます：費用 ' + PLOT_BUILD_COST + 'G／置きたい場所のマスをタップして仮置き（そのマスが左上になります）→「ここに作る」で確定／やめるなら「やめる」') : selName(s) + 'の建設場所を決めます：建設費 ' + BUILDINGS[s.id].cost + 'G' + (BUILDINGS[s.id].wood ? '＋木材×' + BUILDINGS[s.id].wood : '') + '（置いた時に払います）／置きたい場所のマスをタップ（そのマスが左上になります）／やめるなら「やめる」')
         : s.t === 'decor' && s.k < 0 ? selName(s) + '（飾りの倉庫から）を置きます：無料／置きたい場所のマスをタップ（そのマスが左はしになります）／やめるなら「やめる」'
         : selName(s) + 'を持ち上げ中：引越し費 ' + selCost(s) + 'G（置いた時に払います）／置きたい場所のマスをタップ（そのマスが左上になります）／' + (s.t === 'decor' ? 'しまうなら「しまう」（無料）／' : '') + 'やめるなら「やめる」')
       : fenceBuy ? '柵を買っています：草地のマスをタップ（なぞる）で、1マス木材×1で置きます／終わるなら「買うのをやめる」'
@@ -26708,16 +26757,16 @@
     on = !!on && !visit && (!tutActive() || plotBuildTut);   // 拡張41：チュートリアルの「畑を作ろう」案内の間だけ、畑づくりの配置を許可する
     if (on === moveMode) return moveMode;
     if (on) { setRoadMode(false); setFenceMode(false); setBridgeMode(false); setPlantMode(null); }
-    const wasBuild = moveSel && moveSel.build ? (moveSel.t === 'plot' ? 'plot' : 'fac') : null;   // Ver. 1.45：終わるときの案内を、建設・畑づくりの言葉にする
+    const wasBuild = moveSel && moveSel.build ? (moveSel.t === 'plot' ? 'plot' : 'fac') : null; const wasChain = plotChain;   // Ver. 1.45：終わるときの案内を、建設・畑づくりの言葉にする
     if (!on || fenceBuy) pendDrop();
-    moveMode = on; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null; liftedDecor = null; liftedFence = null; fenceBuy = false; fenceStroke = null; buildPlace = null; plotBuild = null; if (!on) plotBuildTut = false;
+    moveMode = on; moveSel = null; moveHover = null; moveHoverObj = null; liftedStatic = null; liftedDecor = null; liftedFence = null; fenceBuy = false; fenceStroke = null; buildPlace = null; plotBuild = null; plotChain = 0; if (!on) plotBuildTut = false;
     if (on) setEditBar(false);
     document.body.classList.toggle('movemode', on); $('moveBar').style.display = on ? 'flex' : 'none'; $('moveHud').setAttribute('aria-pressed', String(on));
     if (on) {
       for (const id of ['popup', 'ordersPanel', 'warehousePanel', 'facPanel', 'drillPanel', 'gachaPanel', 'growPanel', 'skipPanel', 'dexPanel', 'tradePanel', 'menuPanel', 'decorStorePanel', 'matShopPanel', 'objPanel', 'questPanel', 'qlogPanel', 'towerPanel', 'museumPanel']) { $(id).style.display = 'none'; }
       ds = null; selected = null; selectedV = null; mode = null; gesture = null; touched = new Set(); buildPalette();
       barSay('move', '動かしたい加工施設・家・木・飾り・畑・柵をタップしてください');
-    } else toast(wasBuild === 'fac' ? '建設をやめました（お金は減っていません）' : wasBuild === 'plot' ? '畑づくりをやめました（お金は減っていません）' : '引越しモードを終わりました', 1800);
+    } else toast(wasBuild === 'fac' ? '建設をやめました（お金は減っていません）' : wasBuild === 'plot' ? (wasChain ? '畑づくりを終えました（続けて作った畑：' + wasChain + '区画）' : '畑づくりをやめました（お金は減っていません）') : '引越しモードを終わりました', 1800);
     moveBarUpdate(); return on;
   }
   function hitMove(sx, sy) {                                // タップしたもの：施設 → 家 → 木 の順（なければ null）
@@ -27129,10 +27178,14 @@
     if (townLevel() < (o.minLv || 1) + r.ep) return false;             // 2話目は家のLv＋1、3話目は家のLv＋2
     return questReqOk(q.req, q);
   }
+  // Ver. 1.67：住人のおねがい（お届け・なぞなぞ。本編とサブクエ）は上位互換品でも達成できる：作物 → その作物の変種／加工品 → その特上版。
+  //   数え方・使う順番は加工の材料と同じ（haveFor・consumeInput：通常品を先に使い、上位品は通常品が足りない分だけ）。注文掲示板・加工の材料チェックは今までどおり
+  const questAccepts = (want, got) => got === want || (!!CROPS[want] && !!ITEMS[got] && ITEMS[got].variantOf === want) || (!!premiumOf(want) && premiumOf(want) === got);
+  const questOkLabel = k => (variantKnown(k) ? '（変種でも可）' : '') + (premiumStockOf(k) > 0 ? '（特上でも可）' : '');   // 加工の材料の表記に倣う（変種を解放済み・持っている作物／特上品を持っている加工品）
   function questNeedText(q, base) {                   // 進み具合の一言（おねがい帳と台詞パネル）。Ver. 1.59：base を渡すと体験型の控えにそれを使う（サブクエ）
-    if (q.type === 'deliver') return Object.entries(q.need).map(([k, n]) => ITEMS[k].name + ' ' + Math.min(n, state.storage[k] || 0) + '/' + n).join('・');
+    if (q.type === 'deliver') return Object.entries(q.need).map(([k, n]) => ITEMS[k].name + questOkLabel(k) + ' ' + Math.min(n, haveFor(k)) + '/' + n).join('・');
     if (q.type === 'stat') { const r = base ? { base } : state.quests.res[state.quests.order.find(rid => curEp(rid) === q)] || { base: {} }; return '進み具合 ' + Math.min(q.n, Math.max(0, statVal(q.stat) - (r.base[q.stat] || 0))) + '/' + q.n; }
-    if (q.type === 'show' && q.have) return Object.entries(q.have).map(([k, n]) => ITEMS[k].name + ' ' + Math.min(n, state.storage[k] || 0) + '/' + n).join('・') + '（見せるだけ。減りません）';
+    if (q.type === 'show' && q.have) return Object.entries(q.have).map(([k, n]) => ITEMS[k].name + questOkLabel(k) + ' ' + Math.min(n, haveFor(k)) + '/' + n).join('・') + '（見せるだけ。減りません）';   // Ver. 1.67：変種・特上版も合わせて数える
     if (q.type === 'show' && q.donated) return '博物館の寄贈 ' + Math.min(q.donated, museumCount()) + '/' + q.donated;
     if (q.type === 'show') { const b = MUSEUM_BUNDLES.find(x => x.id === q.museum); return b.name + 'の寄贈 ' + Math.min(q.n, b.items.filter(museumDonated).length) + '/' + q.n; }
     if (q.type === 'letter') return QUEST_DATA[q.to].name + 'の家をタップして手紙をとどける';
@@ -27172,10 +27225,10 @@
     const r = state.quests.res[rid], q = curEp(rid); if (!r || !q || !r.act) return null;
     if (q.type === 'letter') { if (opt.letterAt !== q.to) return null; }
     else if (!questReady(rid)) return null;
-    if (q.type === 'riddle' && !(opt.answer === q.answer && (state.storage[q.answer] || 0) > 0)) return null;
+    if (q.type === 'riddle' && !(questAccepts(q.answer, opt.answer) && (state.storage[opt.answer] || 0) > 0)) return null;   // Ver. 1.67：変種・特上版でも正解
     const epi = r.ep, rw = questRewardOf(rid, epi);
     if (rw.seed === 'pick' && seedPickList().length && !seedPickList().includes(opt.pick)) return null;
-    if (q.type === 'deliver') for (const [k, n] of Object.entries(q.need)) state.storage[k] -= n;
+    if (q.type === 'deliver') for (const [k, n] of Object.entries(q.need)) consumeInput(k, n);   // Ver. 1.67：通常品が先、足りない分だけ変種・特上版
     r.ep += 1; r.act = 0; r.base = {}; r.day = questDay();
     const got = [];
     if (rw.shards) { state.drill.shards += rw.shards; got.push('カケラ+' + rw.shards); }
@@ -27253,10 +27306,10 @@
     return !!s.q;
   }
   function qReadyOf(q, base) {                          // 条件がそろったか（本編・サブクエ共通。手紙は相手の家で終わるので false）
-    if (q.type === 'deliver') return Object.entries(q.need).every(([k, n]) => (state.storage[k] || 0) >= n);
+    if (q.type === 'deliver') return Object.entries(q.need).every(([k, n]) => haveFor(k) >= n);   // Ver. 1.67：変種・特上版も数える
     if (q.type === 'riddle') return true;
     if (q.type === 'stat') return statVal(q.stat) - ((base || {})[q.stat] || 0) >= q.n;
-    if (q.type === 'show' && q.have) return Object.entries(q.have).every(([k, n]) => (state.storage[k] || 0) >= n);
+    if (q.type === 'show' && q.have) return Object.entries(q.have).every(([k, n]) => haveFor(k) >= n);   // Ver. 1.67：見せても変種・特上版を数える（減らさない）
     if (q.type === 'show' && q.donated) return museumCount() >= q.donated;
     if (q.type === 'show') { const b = MUSEUM_BUNDLES.find(x => x.id === q.museum); return b.items.filter(museumDonated).length >= q.n; }
     return false;
@@ -27278,10 +27331,10 @@
     if (!questOn()) return null;
     const s = sqOf(rid), q = sqCur(rid); if (!s || !q) return null;
     if (q.type === 'letter') { if (opt.letterAt !== q.to) return null; } else if (!qReadyOf(q, s.base)) return null;
-    if (q.type === 'riddle' && !(opt.answer === q.answer && (state.storage[q.answer] || 0) > 0)) return null;
+    if (q.type === 'riddle' && !(questAccepts(q.answer, opt.answer) && (state.storage[opt.answer] || 0) > 0)) return null;   // Ver. 1.67：変種・特上版でも正解
     const n1 = s.n + 1, bonus = n1 % SUBQ_REWARD.every === 0, seed = QUEST_DATA[rid].ep3.seed;
     if (bonus && sqNeedPick(rid) && !seedPickList().includes(opt.pick)) return null;
-    if (q.type === 'deliver') for (const [k, n] of Object.entries(q.need)) state.storage[k] -= n;
+    if (q.type === 'deliver') for (const [k, n] of Object.entries(q.need)) consumeInput(k, n);   // Ver. 1.67：通常品が先、足りない分だけ変種・特上版
     s.n = n1; s.act = 0; s.base = {}; s.lt = q.type; s.q = null; s.day = questDay();
     state.drill.shards += SUBQ_REWARD.shards;
     const got = ['町経験値+' + SUBQ_REWARD.exp, 'カケラ+' + SUBQ_REWARD.shards];
@@ -27374,7 +27427,7 @@
             seedPickList().map(sd => '<button class="tool pix' + (qPick === sd ? ' act' : '') + '" data-qseed="' + sd + '">' + iconImg('v_' + sd) + '<span>' + ITEMS['v_' + sd].name + '</span></button>').join('') + '</div>';
           if (sq.type === 'deliver' && rd && (!np || qPick)) btns.push(['わたす', 'qGive', () => { const res = sqComplete(rid, { pick: qPick }); if (res) { qPanelMsg = { done: true, res }; qPick = null; questDoneFx(res); renderResident(); } }]);
           if (sq.type === 'riddle' && (!np || qPick)) {
-            const own = Object.keys(state.storage).filter(k => state.storage[k] > 0 && ITEMS[k] && !ITEMS[k].premium);
+            const own = Object.keys(state.storage).filter(k => state.storage[k] > 0 && ITEMS[k] && (!ITEMS[k].premium || questAccepts(sq.answer, k)));   // Ver. 1.67：答えの特上版を持っていれば、それも選べる
             h += '<div class="qpick">' + (own.length ? own.map(k => '<button class="tool pix" data-qans="' + k + '">' + iconImg(k) + '<span>' + ITEMS[k].name + '</span></button>').join('') : '<span class="tnote">倉庫に品がありません</span>') + '</div>';
           }
           btns.push(['やめる', 'qQuit', () => { sqQuit(rid); qPanelMsg = null; qPick = null; renderResident(); }]);
@@ -27393,7 +27446,7 @@
         if (nt) h += '<p class="tnote">' + nt + '</p>';
         if (q.type === 'deliver' && questReady(rid)) btns.push(['わたす', 'qGive', () => { const res = completeEp(rid); if (res) { qPanelMsg = { done: true, res }; questDoneFx(res); renderResident(); } }]);
         if (q.type === 'riddle') {
-          const own = Object.keys(state.storage).filter(k => state.storage[k] > 0 && ITEMS[k] && !ITEMS[k].premium);
+          const own = Object.keys(state.storage).filter(k => state.storage[k] > 0 && ITEMS[k] && (!ITEMS[k].premium || questAccepts(q.answer, k)));   // Ver. 1.67：答えの特上版を持っていれば、それも選べる
           h += '<div class="qpick">' + (own.length ? own.map(k => '<button class="tool pix" data-qans="' + k + '">' + iconImg(k) + '<span>' + ITEMS[k].name + '</span></button>').join('') : '<span class="tnote">倉庫に品がありません</span>') + '</div>';
         }
         if (r.ep === 2 && D.ep3.seed === 'pick' && questReady(rid) && seedPickList().length)
@@ -27605,7 +27658,7 @@
     c.fillStyle = '#c4ad80'; for (let yy = CER_GY + 10; yy < CER_H; yy += 6) for (let xx = (yy >> 1) % 12; xx < CER_W; xx += 12) c.fillRect(xx, yy, 7, 1);
     for (const [k, x] of [['oak', 22], ['pine', 300], ['oak', 270], ['pine', 52]]) { const s = SPR[k]; if (s) c.drawImage(s, x - (s.width >> 1), CER_GY + 2 - s.height); }
     // 時計塔（2倍）。鐘の場面で段階5（完成：赤と金の文字盤・揺れる振り子・動く針・屋根の鐘）へ
-    const S = SPR.tower, TS = 2, TX = 160 - (S.width * TS >> 1), TY = CER_GY + 4 - S.height * TS, k = C.towerAt ? 5 : 4;
+    const S = SPR.tower, TS = 60 / S.width, TX = 160 - (S.width * TS >> 1), TY = CER_GY + 4 - S.height * TS, k = C.towerAt ? 5 : 4;
     c.save(); c.translate(TX, TY); c.scale(TS, TS); const bel = C.bellAt ? now - C.bellAt : 99, ang = bel < 8 ? .5 * Math.sin(bel * 4.2) * Math.exp(-bel * .35) : 0;
     c.drawImage(S, 0, 0); drawTowerStage(c, 0, 0, k, { show: k >= 5 || !!(C.bellAt || ceremonyDone() || C.replay), ang }); drawClockHands(c, TOWER.faceCx, TOWER.faceCy, k < 5, true);   // Ver. 1.62：金の鐘（dc08 の絵）は鐘楼の梁に吊るして揺らす
     c.restore();
@@ -27808,7 +27861,7 @@
   function moveCancel() {
     if (!moveSel) return false;
     const s = moveSel;
-    if (s.build && s.t === 'plot') { plotBuild = null; moveSel = null; moveHover = null; moveLog.push({ did: 'cancel', t: 'plot', id: s.id, build: true, gold: state.gold }); setMoveMode(false); toast('畑づくりをやめました（お金は払っていません）', 2600); return true; }   // 拡張41
+    if (s.build && s.t === 'plot') { plotBuild = null; moveSel = null; moveHover = null; moveLog.push({ did: 'cancel', t: 'plot', id: s.id, build: true, gold: state.gold }); const nb = plotChain; setMoveMode(false); toast(nb ? '畑づくりを終えました（続けて作った畑：' + nb + '区画）' : '畑づくりをやめました（お金は払っていません）', 2600); return true; }   // 拡張41／Ver. 1.67：続けて作っていたときは、作った数を伝える
     if (s.build) { buildPlace = null; moveSel = null; moveHover = null; moveLog.push({ did: 'cancel', t: 'fac', id: s.id, build: true, gold: state.gold }); setMoveMode(false); toast(selName(s) + 'の建設をやめました（お金は払っていません）', 2600); return true; }
     moveSel = null; moveHover = null; liftedStatic = null; liftedDecor = null; liftedFence = null; moveLog.push({ did: 'cancel', t: s.t, id: s.id, gold: state.gold }); moveBarUpdate();
     barSay('move', s.t === 'decor' && s.k < 0 ? selName(s) + 'は倉庫のままです' : selName(s) + 'は元の場所のままです（お金は払っていません）'); return true;
@@ -27819,11 +27872,27 @@
     if (whyP) { s.pend = null; moveBarUpdate(); barSay('move', whyP + '（ほかの場所を選べます）', 'warn'); return false; }
     if (state.gold < PLOT_BUILD_COST) { barSay('move', 'ゴールドが足りません（畑は ' + PLOT_BUILD_COST + 'G・いま ' + state.gold + 'G）', 'warn'); return false; }
     state.plotPos = Object.assign({}, state.plotPos, { [s.id]: { tx, ty } });
-    const pi = s.id; plotBuild = null; moveSel = null; moveHover = null; moveHoverObj = null;
-    setMoveMode(false);
-    if (startPlotBuild(pi)) { moveLog.push({ did: 'built-place', t: 'plot', id: pi, to: { tx, ty }, cost: PLOT_BUILD_COST, gold: state.gold }); toast(plotName(pi) + 'の畑を作り始めました（−' + PLOT_BUILD_COST + 'G）', 3000); return true; }
-    return false;
+    const pi = s.id, chain = !plotBuildTut && !tutActive(), nb = plotChain + 1; plotBuild = null; moveSel = null; moveHover = null; moveHoverObj = null;
+    if (!chain) {   // チュートリアル中は今までどおり1つで終わる
+      setMoveMode(false);
+      if (startPlotBuild(pi)) { moveLog.push({ did: 'built-place', t: 'plot', id: pi, to: { tx, ty }, cost: PLOT_BUILD_COST, gold: state.gold }); toast(plotName(pi) + 'の畑を作り始めました（−' + PLOT_BUILD_COST + 'G）', 3000); return true; }
+      return false;
+    }
+    // Ver. 1.67：配置モードを終えずに、次の未建設の畑の配置へ続く（未建設の畑が残っていて、所持ゴールドが畑1つ分以上あるとき）
+    if (!startPlotBuild(pi)) { setMoveMode(false); return false; }
+    moveLog.push({ did: 'built-place', t: 'plot', id: pi, to: { tx, ty }, cost: PLOT_BUILD_COST, gold: state.gold, chain: nb });
+    const made = plotName(pi) + 'の畑を作り始めました（−' + PLOT_BUILD_COST + 'G）', nx = firstUnbuiltPlot();
+    const end = nx < 0 ? '畑が上限に達したので、畑づくりを終えました（いま ' + activePlots() + '区画）' : state.gold < PLOT_BUILD_COST ? 'ゴールドが足りないので畑づくりを終えました（畑は ' + PLOT_BUILD_COST + 'G・いま ' + state.gold + 'G）' : '';
+    if (end) { plotChainEnd = end; setMoveMode(false); moveLog.push({ did: 'chain-end', why: nx < 0 ? 'max' : 'gold', n: nb, gold: state.gold }); toast(made + '。' + end, 4200); return true; }
+    plotChain = nb; plotBuild = nx; moveSel = { t: 'plot', id: nx, build: true };
+    const hp = plotTileHome(nx); moveHover = { tx: hp[0], ty: hp[1] };
+    moveBarUpdate(); sfx('plant');
+    barSay('move', made + '。次の畑の場所をタップしてください');
+    toast(made, 2200);
+    return true;
   }
+  let plotChainEnd = '';   // Ver. 1.67：続けての畑づくりが自動で終わった理由（検品用）
+  const plotChainTip = () => '続けて次の畑の場所を選べます（あと' + unbuiltPlotsN() + '区画作れます・所持' + state.gold + 'G）：マスをタップして仮置き →「ここに作る（' + PLOT_BUILD_COST + 'G）」で確定／終わるなら「やめる」';
   $('movePlotOk').onclick = () => plotPendCommit();
   function movePlace(tx, ty) {                              // 持ち上げ中のものを (tx,ty)（左上のマス）に置く。戻り値：'moved' | 'refused'
     const s = moveSel; if (!s) return 'refused';
@@ -28019,7 +28088,8 @@
     for (const s of list) {
       const cost = selCost(s), wp = s.t === 'fac' ? { x: FAC[s.id].x, y: FAC[s.id].y + 3 } : s.t === 'decor' ? (s.k >= 0 && decorInst(s.id, s.k) ? (([x, y]) => ({ x, y: y + 3 }))(decorXY(s.id, decorInst(s.id, s.k))) : null) : s.t === 'plot' ? ((R) => ({ x: R.x + PLOT_PX / 2, y: R.y + PLOT_PX + 3 }))(plotRect(s.id)) : s.t === 'fence' ? (([fx2, fy2]) => ({ x: fx2 * T + 8, y: (fy2 + 1) * T + 3 }))(s.id.split(',').map(Number)) : { x: s.o.fx, y: s.o.fy + 3 };
       if (!wp) continue;                                     // 倉庫から置くときは町にまだ無いので札なし
-      const p = toScreen(wp.x, wp.y), txt = (moveSel ? '持ち上げ中 ' : '引越し ') + cost + 'G', w = c.measureText(txt).width + 12, x = p.x - w / 2, y = p.y;
+      // Ver. 1.67：畑づくり・建設の場所えらびでは、札にその費用を出す（引越し費ではない）
+      const p = toScreen(wp.x, wp.y), txt = s.build ? (s.t === 'plot' ? '畑づくり ' + PLOT_BUILD_COST : '建設 ' + BUILDINGS[s.id].cost) + 'G' : (moveSel ? '持ち上げ中 ' : '引越し ') + cost + 'G', w = c.measureText(txt).width + 12, x = p.x - w / 2, y = p.y;
       if (x > VW || x + w < 0 || y > VH || y < -20) continue;
       const afford = state.gold >= cost;
       rrect(c, x - 1, y - 1, w + 2, 20, 6); c.fillStyle = '#3a2414'; c.fill();
@@ -28034,7 +28104,7 @@
   const mid = () => { const a = [...ptrs.values()]; return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2, d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) }; };
   function startPan(x, y, tap = false) { gesture = 'pan'; pan = { sx: x, sy: y, cx: cam.x, cy: cam.y, moved: 0, tap }; canvas.classList.add('grabbing'); }
   function hitTower(sx, sy) {        // 時計塔（タップでドリル）
-    const w = toWorld(sx, sy), x0 = LAYOUT.tower.x - 16, y0 = LAYOUT.tower.y - SPR.tower.height - 3;
+    const w = toWorld(sx, sy), x0 = LAYOUT.tower.x - 16, y0 = LAYOUT.tower.y - SPR.tower.hp - 3;   // Ver. 1.67：塔の絵の上端まで（幅は今までどおり）
     return w.x >= x0 && w.x < x0 + 32 && w.y >= y0 && w.y < LAYOUT.tower.y + 2;
   }
   function hitMine(sx, sy) {         // 鉱山の入口（タップで採掘パネル。拡張18）
@@ -28307,10 +28377,13 @@
           lines: [].concat(q.offer, q.wait, q.done, q.wrong || []) })) }])),   // Ver. 1.50：検品用（全員の話の型・使う品・報酬）
       setEp: (rid, ep, day) => { const r = state.quests && state.quests.res[rid]; if (!r) return false; r.ep = ep; r.act = 0; r.base = {}; r.day = day || ''; hudSig = ''; return true; },   // Ver. 1.59：day＝その話を終えた日（サブクエの「翌日以降」の検品用）   // 検品専用：話の進み具合を直接置く（保存しない）
       reqOk: rid => { const q = curEp(rid); return q ? questReqOk(q.req, q) : null; },
+      store: (o, keys) => { if (o) for (const [k, n] of Object.entries(o)) state.storage[k] = n; hudSig = ''; return Object.fromEntries((keys || Object.keys(o || {})).map(k => [k, state.storage[k] || 0])); },   // Ver. 1.67：検品専用：倉庫の数を直接置く・読む（保存しない）
+      accepts: (want, got) => questAccepts(want, got), variantsOf: k => variantsOf(k).map(sd => 'v_' + sd), needText: rid => { const q = curEp(rid); return q ? questNeedText(q) : null; }, subNeedText: rid => { const q = sqCur(rid); return q ? questNeedText(q, sqOf(rid).base) : null; },
       sub: {   // Ver. 1.59：住人のサブクエ（読み取り・操作・型の配分の実測）
         st: rid => { const r = state.quests && state.quests.res[rid]; return r && r.sq ? JSON.parse(JSON.stringify(r.sq)) : null; },
         q: rid => { const s = sqOf(rid); return s && s.q ? JSON.parse(JSON.stringify(Object.assign({ raw: s.q }, sqQuest(rid, s.q), { items: questItemsOf(sqQuest(rid, s.q)) }))) : null; },
         eligible: rid => sqEligible(rid), ready: rid => sqReady(rid), needPick: rid => sqNeedPick(rid), mark: rid => questMark(rid),
+        setQ: (rid, raw) => { const s = sqOf(rid); if (!s) return false; s.q = Object.assign({ v: s.n, day: questDay() }, raw); s.act = 1; s.base = {}; hudSig = ''; return true; },   // Ver. 1.67：検品専用：引き受け中のお願いの中身を直接置く（保存しない）
         accept: rid => sqAccept(rid), quit: rid => sqQuit(rid), complete: (rid, opt) => sqComplete(rid, opt), letterFor: rid => subLetterFor(rid),
         sample: (rids, N = 200) => {                    // いまの町で、住人ごとに N 回ぶん（前の型をつないで）お願いを作り、型の数と「用意できない品」を数える
           const cnt = Object.fromEntries(Object.keys(SUBQ_W).map(t => [t, 0])), bad = [], lines = new Set();
@@ -28511,7 +28584,7 @@
       }
     });
     // 時計塔（ゲームの塔の絵を2倍）。鐘・針・こわれる歯車
-    const S = SPR.tower, TS = S.height * 2 <= 128 ? 2 : 1, TX = 120 - (S.width * TS >> 1), TY = OP_GY + 2 - S.height * TS;
+    const S = SPR.tower, TS = 30 / S.width, TX = 120 - (S.width * TS >> 1), TY = OP_GY + 2 - S.height * TS;
     c.drawImage(S, TX, TY, S.width * TS, S.height * TS);
     const FCX = Math.round(TX + TOWER.faceCx * TS), FCY = Math.round(TY + TOWER.faceCy * TS), stop = t >= 26.5;
     {
@@ -28729,6 +28802,8 @@
     nav: { solidAt: (x, y) => solidAt(x, y), path: (sx, sy, tx, ty) => navPath(sx, sy, tx, ty), solids: () => charSolids(), log: () => navLog.slice(), clearLog: () => { navLog.length = 0; }, grid: () => { const g = navGrid(); return { x0: g.x0, y0: g.y0, W: g.W, H: g.H, n: g.solid.reduce((a, b) => a + b, 0) }; } },   // Ver. 1.65：検品用
     plotWorld: i => Object.assign({ built: plotBuiltAt(i) }, plotRect(i)), builtPlots: () => Array.from({ length: activePlots() }, (_, i) => i).filter(i => plotBuiltAt(i)),   // Ver. 1.60：畑の世界座標（検品用）                                                                                                     // Ver. 1.60：その足もとが作ってある畑の上か
     icons161: { keys: () => Object.keys(ICONS161), orig: k => buildSprite(SPR_SRC[k]), used: () => IC161_USED.slice(), art: k => ic161(k), url: k => iconURL(k), w161: k => w161(k), w161keys: () => Object.keys(WORLD161), chimney: () => Object.assign({}, CHIMNEY.bakery), chimneyAt: () => ({ x: FAC.bakery.left + CHIMNEY.bakery.x, y: FAC.bakery.top + CHIMNEY.bakery.y }), smokeN: () => smokeCalls },   // Ver. 1.61：検品用
+    res167: () => ({ towerFrame: [SPR.tower.width, SPR.tower.height], towerHp: SPR.tower.hp, towerFoot: Object.assign({}, TOWER_FOOT), towerSolid: charSolids().filter(r => r.k === 'tower'),   // Ver. 1.67：塔の枠・足もと・障害物、柵の絵の格子
+      fence: Object.fromEntries(['post', 'railH', 'railV'].map(k => [k, { w: SPR[k].width, h: SPR[k].height, hw: SPR[k].hi.width, hh: SPR[k].hi.height }])) }),
     world160: { keys: () => Object.keys(WORLD160), target: k => w160Target(k), spr: k => SPR[k], art: k => w160(k), tower: () => ({ cx: TOWER.faceCx, cy: TOWER.faceCy, R: TOWER.faceR, pend: TOWER.pend, winX: TOWER.winX, winTop: TOWER.winTop, roofTop: TOWER.roofTop, Q: TOWER.faceQ, U: TOWER.faceU, gearY: TOWER.gearY, bell: Object.assign({}, TOWER.bell), top: TOWER.top }),   // Ver. 1.60：検品用（ページ内で使う）
       boxes: () => Object.fromEntries(Object.keys(SPR).filter(k => SPR[k] && SPR[k].hi).map(k => [k, [SPR[k].width, SPR[k].height, +SPR[k].hp.toFixed(2), SPR[k].hi.width, SPR[k].hi.height]])) },
     followBench: n => { const cv = document.createElement('canvas'); cv.width = cv.height = 512; const c = cv.getContext('2d'), objs = [], ts0 = followTs, t0 = performance.now();   // 案内役の描画の重さ（1フレームぶんの平均 ms）

@@ -25368,7 +25368,7 @@
     return s;
   }
   const GFX = (() => {
-    const LW = 200, LH = 176;
+    const LW = 200, LH = 176, GR = 2;   // Ver. 1.67：論理の座標は 200×176 のまま。キャンバスの内部解像度だけ2倍（400×352）にして ctx.scale で描く
     const CAP = { C: ['#8fd0a0', '#5aa070'], R: ['#7ab8ff', '#3f7fd0'], SR: ['#ffd85a', '#d8a020'], UR: null };
     const RANK = { C: 0, R: 1, SR: 2, UR: 3 };
     const TWX = 10, TWY = 18, TWS = 60 / SPR.tower.width;   // Ver. 1.67：表示の大きさは今までどおり（枠 60 を等倍）                                        // 時計塔：本編の SPR.tower を2倍で描く
@@ -25446,7 +25446,8 @@
       d && d();
     }
     // ----- 描画（時計塔と草と人は本編の素材、そのほかは四角形の組み合わせでドット絵風に） -----
-    function disc(c, x, y, r, col) { c.fillStyle = col; for (let yy = -r; yy <= r; yy++) { const w = Math.round(Math.sqrt(r * r - yy * yy)); c.fillRect(Math.round(x - w), Math.round(y + yy), w * 2, 1); } }
+    const snap = v => Math.round(v * GR) / GR;          // 内部解像度の1画素（論理の 1/GR）にそろえる
+    function disc(c, x, y, r, col) { c.fillStyle = col; for (let i = -r * GR; i < r * GR; i++) { const yy = (i + .5) / GR, w = Math.sqrt(Math.max(0, r * r - yy * yy)); c.fillRect(snap(x - w), Math.round(y) + i / GR, snap(x + w) - snap(x - w), 1 / GR); } }   // Ver. 1.67：円は内部解像度の行ごとに（拡大しても丸く見える）
     function capsule(c, x, y, r, rar, t, split) {
       const top = rar === 'UR' ? 'hsl(' + ((t * 240) % 360) + ',85%,62%)' : CAP[rar][0], rim = rar === 'UR' ? 'hsl(' + ((t * 240 + 60) % 360) + ',80%,45%)' : CAP[rar][1];
       const s = split || 0;
@@ -25506,8 +25507,10 @@
       c.drawImage(SPR.tower, TWX, TWY, SPR.tower.width * TWS, SPR.tower.height * TWS);
       drawSignHands(c, sg, tt);
       for (const p of fx.people) {
+    let moonLog = null;                                 // 検品用：最後に描いた月（相・夜の濃さ・時刻）
         const walking = fx.phase === 'gather' && !p.arrived;
         const hop = walking ? Math.round(Math.abs(Math.sin(tt * 9 + p.tx)) * 2) : (fx.phase !== 'gather' && sg.excite >= 2 ? Math.round(Math.abs(Math.sin(tt * 5 + p.tx * .7)) * 2) : 0);
+      moonLog = { ph, nightF, at: performance.now(), x: 176, y: 22, r: 9 };
         drawChar(c, p.who || (p.who = crowdId(p.k)), p.x, p.ty - hop, walking ? Math.sign(p.tx - p.x) : 0, walkFrame(walking, tt + p.k * .13, 9));   // Ver. 1.55：住人（足りなければ町の人）。等倍で、足もとは今までと同じ p.ty
       }
     }
@@ -25526,8 +25529,8 @@
     }
     function draw() {
       const C = cv(), c = C.getContext('2d'), t = phaseT(), sg = fx.signs;
-      if (C.width !== LW) { C.width = LW; C.height = LH; }
-      c.imageSmoothingEnabled = false;
+      if (C.width !== LW * GR) { C.width = LW * GR; C.height = LH * GR; }
+      c.setTransform(GR, 0, 0, GR, 0, 0); c.imageSmoothingEnabled = false;
       let nightF = 1;
       if (fx.phase === 'gather') {
         nightF = Math.min(1, t / 2);
@@ -25562,7 +25565,7 @@
     }
     $('gachaFx').addEventListener('pointerdown', e => { if (e.target.id === 'gachaAll') return; e.preventDefault(); tap(); });
     $('gachaAll').onclick = () => finish();
-    return { start, tap, finish, signsFor: gachaSignsFor, info: () => (fx ? { active: true, phase: fx.phase, signs: fx.signs, i: fx.i, n: fx.res.length, rarity: fx.res[fx.i].rarity, id: fx.res[fx.i].id, opened: fx.phase === 'burst' || fx.phase === 'card' || fx.phase === 'pop', carded: fx.carded, t: phaseT() } : { active: false }) };
+    return { start, tap, finish, signsFor: gachaSignsFor, info: () => Object.assign((fx ? { active: true, phase: fx.phase, signs: fx.signs, i: fx.i, n: fx.res.length, rarity: fx.res[fx.i].rarity, id: fx.res[fx.i].id, opened: fx.phase === 'burst' || fx.phase === 'card' || fx.phase === 'pop', carded: fx.carded, t: phaseT() } : { active: false }), { res: { lw: LW, lh: LH, gr: GR, w: $('gachaCv').width, h: $('gachaCv').height }, moon: moonLog }) };
   })();
   function doGacha(n) {
     const res = gachaPull(n);

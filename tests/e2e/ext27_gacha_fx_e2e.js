@@ -31,7 +31,7 @@ const UI164 = (pg, id) => pg.evaluate(id => { const e = document.getElementById(
   };
 
   let [ctx, pg] = await boot();
-  ok(await pg.locator('.tver').innerText() === 'Ver. 1.67', '① タイトルは Ver. 1.44');
+  ok(await pg.locator('.tver').innerText() === 'Ver. 1.68', '① タイトルは Ver. 1.44');
   await pg.evaluate(() => document.getElementById('gachaHud').click()); await pg.waitForTimeout(200);
 
   // ===== ② 集合は時間で進まない =====

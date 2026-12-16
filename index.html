@@ -957,7 +957,7 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.67</div>
+  <div class="tver">Ver. 1.68</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button><button id="titleOpening" class="pix sndbtn" style="display:none">▶ オープニング</button><button id="titleCeremony" class="pix sndbtn" style="display:none">▶ 式典をもう一度見る</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -3500,7 +3500,7 @@
       { title: 'なかよし', type: 'letter', to: 'R03',
         offer: ['トマおばさんに、チーズのつくり方をききたいの。手紙をとどけてくれる？'],
         wait: ['トマおばさんの家に、手紙をとどけてね'],
-        done: ['マキちゃんから。チーズはね、あせらずゆっくり、がこつなのよ'] },   // done は相手（トマおばさん）の台詞
+        done: ['マキちゃんから。チーズはね、あせらずゆっくり作るのが、こつなのよ'] },   // done は相手（トマおばさん）の台詞
       { title: 'ありがとう', type: 'deliver', need: { butter: 3 },
         offer: ['バターを3つ、おねがい。おばあちゃんにクッキーを焼くの'],
         wait: ['バターは、乳製品工房でつくれるよ'],
@@ -3695,7 +3695,7 @@
       riddle: ['歌うように、なぞなぞを。{q}', 'ひとつ、なぞなぞです。{q}'], wrong: ['ちがうみたいです。もういちど、耳をすませて'],
       stat: ['{task}ところの音を、聞かせてください', '{task}のを、おねがいできますか。そのリズムを歌にしたくて'],
       letter: ['{to}に、この楽譜をとどけてくれますか', '{to}へ、歌の歌詞を書いた手紙です'],
-      done: ['ありがとう。きょうの歌ができました', 'うれしい。町長さんの歌も、いつかつくりますね', 'ありがとうございます。いいメロディーが浮かびました'],
+      done: ['ありがとう。きょうの歌ができました', 'うれしい。町長さんの歌も、いつかつくりますね', 'ありがとうございます。いいメロディが浮かびました'],
       recv: ['{from}さんから？ ありがとう。歌にしてもいいかな'] },
     R09: { like: ['apple', 'melon', 'bread', 'onigiri', 'juice', 'egg'],
       deliver: ['{item}を{n}つ、おねがいします！ 配達のあいまに食べたくて！', '町長さん、{item}を{n}つ！ 走りまわると、おなかがすくんです！'],

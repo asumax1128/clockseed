@@ -44,7 +44,7 @@ const fs = require('fs');
   {
     const html = fs.readFileSync('/home/user/clockseed/index.html', 'utf8');
     ok((html.match(/var GAME_ID='clockseed';/g) || []).length === 1, '① 集計ビーコン（GAME_ID）がちょうど1回');
-    ok(html.includes('<div class="tver">Ver. 1.67</div>'), '① タイトルの版が Ver. 1.57（Ver. 1.57 で更新）');
+    ok(html.includes('<div class="tver">Ver. 1.68</div>'), '① タイトルの版が Ver. 1.57（Ver. 1.57 で更新）');
     const pg = await boot(URL);
     const s = await save(pg);
     ok(s.saveVersion === 26, '① セーブは v26 のまま', s.saveVersion);

@@ -10,9 +10,11 @@ const errs=[];
 // 音は AudioContext の start を数える（段階7と同じ）
 const AUDIO_SPY=()=>{const A=window.AudioContext;window.__audio={starts:0};if(!A)return;const P=A.prototype,co=P.createOscillator;
   P.createOscillator=function(){const o=co.call(this),s=o.start;o.start=function(...a){window.__audio.starts++;return s.apply(this,a);};return o;};};
+// Ver. 1.69：［完成］は、音を有効にするクリックのあとで完成させる（端末の時計を進める）。画面の時刻に足す分 __clk は最初は 0 なので、ほかの項目には影響しない
+const CLOCK=()=>{const r=Date.now.bind(Date);window.__clk=0;Date.now=()=>r()+window.__clk;};
 // セーブを「アプリを閉じていたあいだに置いた」形で入れる：ページのスクリプトより先に localStorage へ（最初の1回だけ）
 async function boot(save,vp={width:1180,height:820},dsf=1){
-  const ctx=await b.newContext({viewport:vp,deviceScaleFactor:dsf});await ctx.addInitScript(AUDIO_SPY);
+  const ctx=await b.newContext({viewport:vp,deviceScaleFactor:dsf});await ctx.addInitScript(AUDIO_SPY);await ctx.addInitScript(CLOCK);
   if(save)await ctx.addInitScript(s=>{if(!sessionStorage.getItem('__booted')){sessionStorage.setItem('__booted','1');localStorage.clear();localStorage.setItem('clockseed.save',s);}},JSON.stringify(save));
   const pg=await ctx.newPage();pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
   await pg.goto(url);await pg.waitForTimeout(500);return pg;}
@@ -27,6 +29,13 @@ const base=(o={})=>{const s=clone(FRESH);s.tutorial.done=true;s.tutorial.step=10
 const T0=()=>Date.now();
 const built=(o={})=>Object.assign({startedAt:T0()-9e6,builtAt:T0()-8e6,job:null,lv:1},o);
 const openFac=async(pg,k)=>{const c=await H(pg,'facCenter',k);await pg.mouse.click(c.x,c.y);await pg.waitForTimeout(250);};
+// 終わりが d ミリ秒より先の完成を、クリックのあとで起こす。ログが出たのと同じ瞬間の 演出・音・ログ をまとめて控える（演出は約1秒で消えるため、あとから別々に読まない）
+const finishAfterClick=async(pg,d,texts,facs)=>{await pg.mouse.click(5,(await H(pg,'viewport')).top+5);await pg.waitForFunction(()=>window.__clockseed.sound().unlocked,null,{timeout:8000});
+  const early=(await H(pg,'log')).map(e=>e.text).filter(t=>texts.some(x=>new RegExp(x).test(t)));
+  await pg.evaluate(ms=>{window.__clk+=ms;},d);
+  const h=await pg.waitForFunction(([texts,facs])=>{const C=window.__clockseed,L=C.log();if(!texts.every(x=>L.some(e=>new RegExp(x).test(e.text))))return null;
+    return{L,snd:C.sound().log.filter(x=>x.played).map(x=>x.name),pop:Object.fromEntries(facs.map(k=>[k,C.facInfo(k).pop]))};},[texts,facs],{timeout:8000});
+  return Object.assign(await h.jsonValue(),{early});};
 const sounds=async pg=>(await H(pg,'sound')).log.filter(x=>x.played).map(x=>x.name);
 
 // ===== 1. 移行：version 13 → 14（進化は Lv1、既存のデータはそのまま） =====
@@ -87,7 +96,7 @@ const sounds=async pg=>(await H(pg,'sound')).log.filter(x=>x.played).map(x=>x.na
 
 // ===== 4. 町の画面の進み具合（常に表示）と完成の演出 =====
 {const T=T0();const s=base({storage:Object.assign(clone(FRESH.storage),{wheat:20}),buildings:Object.assign(Object.fromEntries(BKEYS.map(k=>[k,null])),{
-    mill:built({lv:3,job:{recipe:'flour',startedAt:T-30000,readyAt:T+90000}}),kitchen:built({lv:2,job:{recipe:REC&&Object.keys(REC).find(r=>REC[r].building==='kitchen'),startedAt:T-1000,readyAt:T+2500}}),
+    mill:built({lv:3,job:{recipe:'flour',startedAt:T-30000,readyAt:T+90000}}),kitchen:built({lv:2,job:{recipe:REC&&Object.keys(REC).find(r=>REC[r].building==='kitchen'),startedAt:T-1000,readyAt:T+60000}}),
     bakery:built({up:{lv:2,startedAt:T-60000,readyAt:T+540000}}),ranch:{startedAt:T-100000,builtAt:T+800000,job:null,lv:1}})});
   pg=await boot(s);await pg.evaluate(()=>window.__clockseed.overview());await pg.waitForTimeout(300);
   const ch=await H(pg,'chips');const job=ch.find(c=>c.k==='mill'&&c.kind==='job'),evo=ch.find(c=>c.k==='bakery'&&c.kind==='evo'),bld=ch.find(c=>c.k==='ranch'&&c.kind==='build');
@@ -99,15 +108,15 @@ const sounds=async pg=>(await H(pg,'sound')).log.filter(x=>x.played).map(x=>x.na
   await pg.evaluate(()=>{const C=window.__clockseed,c=C.facPos('mill');C.lookAt(c.x+10,c.y-10,1.25);});await pg.waitForTimeout(300);
   await pg.screenshot({path:O+'64_progress_chips.png'});
   // 完成：キッチンの加工が終わる → 跳ねる＋光る、効果音、ログ
-  await pg.mouse.click(5,(await H(pg,'viewport')).top+5);await pg.waitForFunction(()=>window.__clockseed.log().some(e=>/^キッチンで/.test(e.text)),null,{timeout:8000});const f=await H(pg,'facInfo','kitchen');
+  const F1=await finishAfterClick(pg,60000,['^キッチンで'],['kitchen']);
   await pg.evaluate(()=>{const C=window.__clockseed,c=C.facPos('kitchen');C.lookAt(c.x,c.y-20,1.5);});await pg.waitForTimeout(250);await pg.screenshot({path:O+'65_done_glow.png'});
-  const L=await H(pg,'log'),snd=await sounds(pg);
-  ok(f.pop&&snd.includes('done')&&L.some(e=>/^キッチンで.+ができた$/.test(e.text)&&!e.away),'[完成] 加工が終わった瞬間：建物が跳ねて光る演出・効果音（done）・ログ',L.map(e=>e.text).join('／'));
+  const L=F1.L;
+  ok(!F1.early.length&&F1.pop.kitchen&&F1.snd.includes('done')&&L.some(e=>/^キッチンで.+ができた$/.test(e.text)&&!e.away),'[完成] 加工が終わった瞬間：建物が跳ねて光る演出・効果音（done）・ログ',L.map(e=>e.text).join('／'));
   await pg.context().close();
   // 建設・進化の完成も同じ演出と効果音
-  const T2=T0();const s2=base({buildings:Object.assign(Object.fromEntries(BKEYS.map(k=>[k,null])),{mill:built({up:{lv:2,startedAt:T2-170000,readyAt:T2+2000}}),kitchen:{startedAt:T2-290000,builtAt:T2+2500,job:null,lv:1}})});
-  pg=await boot(s2);await pg.mouse.click(5,(await H(pg,'viewport')).top+5);await pg.waitForTimeout(3300);const L2=(await H(pg,'log')).map(e=>e.text),sn2=await sounds(pg);
-  ok(L2.includes('製粉所がLv2に進化した')&&L2.includes('キッチンが完成した')&&sn2.filter(x=>x==='build').length>=2&&(await H(pg,'facInfo','mill')).lv===2,'[完成] 進化・建設の完成も演出と効果音（build）とログ',L2.join('／'));
+  const T2=T0();const s2=base({buildings:Object.assign(Object.fromEntries(BKEYS.map(k=>[k,null])),{mill:built({up:{lv:2,startedAt:T2-170000,readyAt:T2+60000}}),kitchen:{startedAt:T2-240000,builtAt:T2+60000,job:null,lv:1}})});
+  pg=await boot(s2);const F2=await finishAfterClick(pg,60000,['^製粉所がLv2に進化した$','^キッチンが完成した$'],['mill','kitchen']),L2=F2.L.map(e=>e.text),sn2=F2.snd;
+  ok(!F2.early.length&&F2.pop.mill&&F2.pop.kitchen&&L2.includes('製粉所がLv2に進化した')&&L2.includes('キッチンが完成した')&&sn2.filter(x=>x==='build').length>=2&&(await H(pg,'facInfo','mill')).lv===2,'[完成] 進化・建設の完成も演出と効果音（build）とログ',L2.join('／'));
   await pg.context().close();}
 
 // ===== 5. 区画の名前（位置と合っているか） =====

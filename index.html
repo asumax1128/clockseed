@@ -957,7 +957,7 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.68</div>
+  <div class="tver">Ver. 1.69</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button><button id="titleOpening" class="pix sndbtn" style="display:none">▶ オープニング</button><button id="titleCeremony" class="pix sndbtn" style="display:none">▶ 式典をもう一度見る</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -3090,7 +3090,7 @@
     oikawa:   { spots: null, seasons: null, bands: ['朝', '昼'], weathers: null, w: 22 },
     wakasagi: { spots: null, seasons: ['冬'], bands: null, weathers: null, w: 26 },
     koi:      { spots: null, seasons: null, bands: ['昼', '夕'], weathers: null, w: 20 },
-    ayu:      { spots: null, seasons: ['春', '夏'], bands: ['朝', '昼'], weathers: null, w: 25.3 },   // Ver. 1.52：春＋夏に。重み 20→25.3（1年通しで約1.9%→5.0%）
+    ayu:      { spots: null, seasons: ['春', '夏'], bands: ['朝', '昼', '夕'], weathers: null, w: 25.3 },   // Ver. 1.52：春＋夏に。重み 20→25.3（1年通しで約1.9%→5.0%）。Ver. 1.69：夕も（16時以降だけ遊ぶ町でも川の幸がそろう。重みはそのままで約5.0%→6.5%）
     namazu:   { spots: null, seasons: null, bands: ['夜'], weathers: null, w: 18 },
     bass:     { spots: [2], seasons: ['夏', '秋'], bands: null, weathers: null, w: 16 },
     nijimasu: { spots: [0], seasons: null, bands: null, weathers: ['くもり', '雨'], w: 16 },
@@ -5042,7 +5042,7 @@
       for (const e of away) logEvent(e.text, e.at, true);
       const awayBuilt = state.seenAt > 0 ? away.filter(e => e.kind === 'build' || e.kind === 'evo').length : 0;   // Ver. 1.52：留守中に完成した建設・進化も +10 ずつ（前回の時刻が分からない古いセーブでは、建ってある施設を全部数えてしまうので入れない）
       if (awayBuilt) { bonusExp(EXP_BUILD * awayBuilt); state.seenAt = Math.max(state.seenAt || 0, ...away.map(e => e.at)); save(); }   // 数えた分は「見た」ことにする（すぐ読み直しても二重に入らない）
-      if (away.length) toast('留守のあいだに ' + away.length + '件 できあがりました（上の帯の出来事をタップで履歴）', 6000);
+      if (away.length) toast('留守のあいだに ' + away.length + '件 できあがりました（「メニュー」の「出来事の履歴」で見られます）', 6000);
       return;
     }
     const cur = new Set();
@@ -25009,8 +25009,8 @@
         if (!T.flags.d1) return panelOpen('ordersPanel') ? { text: '小麦の注文に納品してあげて！', dom: deliverSel('wheat') } : { text: '注文掲示板で、小麦の注文に納品してあげて！', world: boardPt() };
         return plantGuide('carrot', 'つぎは にんじん を植えてみようよ'); }
       case 5: if (panelOpen('gachaPanel')) return { text: 'ガチャが開いたよ！ チュートリアルチケットで引いてみて', dom: '#gachaTicketBtn' };
-        if (panelOpen('drillPanel')) return { text: 'ガチャが開いたよ！ パネルを閉じて、上のメニューの「ガチャ」を開いてみて', dom: '#drillClose' };
-        return { text: 'ガチャが開いたよ！ 上のメニューの「ガチャ」から、チケットで引いてみて', dom: '#gachaHud' };
+        if (panelOpen('drillPanel')) return { text: 'ガチャが開いたよ！ パネルを閉じて、上の「ガチャ」を開いてみて', dom: '#drillClose' };
+        return { text: 'ガチャが開いたよ！ 上の「ガチャ」から、チケットで引いてみて', dom: '#gachaHud' };
       case 6: {
         if (st.carrot >= 3) return panelOpen('ordersPanel') ? { text: 'にんじんの注文に納品したら、町Lv2になるよ！', dom: deliverSel('carrot') } : { text: 'にんじんの注文に納品したら、町Lv2になるよ！', world: boardPt() };
         const r = readyPlot('carrot'); if (r >= 0) return { text: 'にんじんが実ったよ！ 収穫してみて', world: plotPt(r) };
@@ -25050,7 +25050,7 @@
   // 製粉所を建てる案内（チュートリアルの手順7と、Lv2の建設のおねがいで共通）。Ver. 1.45：場所を選んで建てる
   function millGuide() {
     return moveMode && moveSel && moveSel.build && moveSel.id === 'mill' ? { text: '製粉所を建てたいマスをタップしてね（好きな草地に建てられるよ）', buildFac: true, fac: 'mill' }
-      : panelOpen('buildPanel') ? { text: '製粉所の「場所を選ぶ」を押して、建てる場所を決めてね', dom: '#brow_mill', buildFac: true, fac: 'mill' } : { text: '町Lv2になったから、製粉所が建てられるよ！ 下の「つくる」→「建設」から場所を選んで建ててみて', dom: buildDom(), buildFac: true, fac: 'mill' };
+      : panelOpen('buildPanel') ? { text: '製粉所の「場所を選ぶ」を押して、建てる場所を決めてね', dom: '#brow_mill', buildFac: true, fac: 'mill' } : { text: '町Lv2になったから、製粉所が建てられるよ！ 上の「つくる」→「建設」から場所を選んで建ててみて', dom: buildDom(), buildFac: true, fac: 'mill' };
   }
 
   // ---------- Ver. 1.53：案内役（ハルの孫）のおねがい ----------
@@ -25065,12 +25065,12 @@
     4: { type: 'deliver', goal: '小麦を収穫して、注文にとどけよう！', title: '小麦をとどけて', offer: ['実った小麦をタップして収穫しよう。それから注文掲示板で、小麦の注文に納品してね', '町に残ってる人たちが、待ってるんだ'], done: ['とどいた！ お礼のお金ももらえたね', 'つぎは にんじん も植えておこう'] },
     5: { type: 'show', goal: 'ガチャを引いてみよう！', title: 'ガチャを引いて', offer: ['ガチャが開いたよ！ チュートリアルチケットを3枚もらったから、上の「ガチャ」で引いてみて'], done: ['なにが出たかな？ 種や肥料は、町づくりの助けになるよ'] },
     6: { type: 'deliver', goal: 'にんじんを育てて、町をLv2にしよう！', title: 'にんじんで町Lv2', offer: ['にんじんを育てて、注文に納品しよう。そうしたら町Lv2になるはず！'], done: ['町Lv2になった！ 町が、ちょっとだけにぎやかになったね'] },
-    7: { type: 'stat', goal: '製粉所を建ててみよう！', title: '製粉所を建てて', offer: ['町Lv2で製粉所が建てられる！ じいちゃんは「粉ひき小屋」って呼んでた', '下の「つくる」→「建設」をひらいて、製粉所の「場所を選ぶ」→ 建てる場所をタップしてね'], done: ['工事がはじまった！ 町に、新しい建物がふえるんだ'] },
+    7: { type: 'stat', goal: '製粉所を建ててみよう！', title: '製粉所を建てて', offer: ['町Lv2で製粉所が建てられる！ じいちゃんは「粉ひき小屋」って呼んでた', '上の「つくる」→「建設」をひらいて、製粉所の「場所を選ぶ」→ 建てる場所をタップしてね'], done: ['工事がはじまった！ 町に、新しい建物がふえるんだ'] },
     8: { type: 'stat', goal: 'もう1セット、ドリルに挑戦しよう！', title: 'もう1セットのドリル', offer: ['工事を早めるのにも時短が役に立つよ。もう1セット、ドリル5問に挑戦しよう！'], done: ['また歯車が回った！ 塔が、すこしずつ目をさましてる'] },
     9: { type: 'deliver', goal: '製粉所で、小麦粉を作ってみよう！', title: '小麦粉づくり', offer: ['製粉所ができたら、小麦から小麦粉を作ってみよう。小麦が足りなければ、また植えてね'], done: ['小麦粉ができた！ これでパンが焼ける……じいちゃん、よろこぶだろうな', 'あとは町長さんの思うように、町を育てていこう。ぼく、ずっとそばにいるからね'] },
   };
   const GUIDE_MILL = { type: 'stat', title: '製粉所を建てて', goal: '町に製粉所を建ててみよう！',
-    offer: ['町長さん、ちょっといい？ この町には、まだ加工の建物がひとつもないんだ', '町Lv2なら製粉所が建てられる。じいちゃんは「粉ひき小屋」って呼んでた。小麦を粉にできれば、町の人もパンが焼けるよ', '建てる手順は、ぼくが教えるね。下の「つくる」→「建設」→ 製粉所の「場所を選ぶ」→ 建てる場所をタップ、だよ'],
+    offer: ['町長さん、ちょっといい？ この町には、まだ加工の建物がひとつもないんだ', '町Lv2なら製粉所が建てられる。じいちゃんは「粉ひき小屋」って呼んでた。小麦を粉にできれば、町の人もパンが焼けるよ', '建てる手順は、ぼくが教えるね。上の「つくる」→「建設」→ 製粉所の「場所を選ぶ」→ 建てる場所をタップ、だよ'],
     done: ['工事がはじまった！ 小麦粉ができたら、パン屋もきっと戻ってくるね'] };
   const guideLog = [];
   const guideQ = []; let guideCur = null;
@@ -27534,10 +27534,10 @@
     let h = '<div class="twhead"><b>' + (D.stage ? '段階 ' + D.stage + '/' + D.max + '「' + D.name + '」' : 'まだ修復していません（段階 0/' + D.max + '）') + '</b>'
       + (D.done ? '<span class="twdone">★ 完成！ 時計塔がうごきだした</span>' : D.stage >= D.max - 1 ? '<span>あとは鐘だけ</span>' : '') + '</div><div id="twPicWrap"></div>';
     for (const b of D.bars) h += '<div class="twbar"><span>' + b.label + '</span><i><u style="width:' + pct(b.cur, b.goal) + '%"></u></i><em>'
-      + (b.key === 'lv' ? 'Lv' + b.cur + ' / ' + b.goal : b.key === 'bundles' ? b.cur + ' / ' + b.goal + ' 束' : b.cur + ' / ' + b.goal + ' 人') + '</em></div>';
+      + (b.key === 'lv' ? 'Lv' + b.cur + ' / ' + b.goal : b.key === 'bundles' ? b.cur + ' / ' + b.goal + ' バンドル' : b.cur + ' / ' + b.goal + ' 人') + '</em></div>';
     if (D.next) {
-      const N = D.next, S = N.short, lack = [S.lv ? 'Lv' + S.lv : '', S.bundles ? S.bundles + '束' : '', S.residents ? S.residents + '人' : ''].filter(Boolean);
-      h += '<div class="twnext">つぎの段階「' + N.name + '」：Lv' + N.lv + '・' + N.bundles + '束・' + (N.all ? '住人の全員（' + N.residents + '人）' : N.residents + '人')
+      const N = D.next, S = N.short, lack = [S.lv ? 'Lv' + S.lv : '', S.bundles ? 'バンドル' + S.bundles + 'つ' : '', S.residents ? S.residents + '人' : ''].filter(Boolean);
+      h += '<div class="twnext">つぎの段階「' + N.name + '」：Lv' + N.lv + '・バンドル' + N.bundles + 'つ・' + (N.all ? '住人の全員（' + N.residents + '人）' : N.residents + '人')
         + (lack.length ? ' ── <span class="short">あと ' + lack.join('・') + '</span>' : ' ── <span class="okk">そろいました</span>') + '</div>';
       h += D.ceremonyNext ? '<button id="twCeremony" class="tool pix' + (D.ceremonyReady ? ' act' : '') + '"' + (D.ceremonyReady ? '' : ' disabled') + '>式典を開く</button>'   // Ver. 1.56：段階5 は式典で修復する（条件がそろうまで押せない）
         : '<button id="twRepair" class="tool pix"' + (D.canRepair ? '' : ' disabled') + '>「' + N.name + '」を修復する</button>';
@@ -27727,8 +27727,37 @@
   }
   $('titleCeremony').onclick = e => { e.stopPropagation(); ceremonyOpen('replay'); };
   try { $('towerHudImg').src = SPR.tower.toDataURL(); } catch (e) {}
-  // ---------- Ver. 1.64：つぎの目標バー（出来事の行を共用）：①カナタのおねがい ②塔のつぎの段階でいちばん近い条件 ③住人の「！」 ----------
+  // ---------- Ver. 1.64：つぎの目標バー（出来事の行を共用）：①カナタのおねがい ②塔のつぎの段階でいちばん近い条件（Ver. 1.69：足りないのが住人だけなら、話せる住人の名前） ③住人の「！」 ----------
   function goalTowerOk() { return questOn() && $('towerHud').style.display !== 'none'; }
+  // Ver. 1.69：目標バーに収まる文をえらぶ（長い順の候補から、いまの幅に入る最初のもの。どれも入らなければ最後の候補）
+  let goalMeasure = null;
+  function goalPick(list) {
+    const line = $('logLine'), cs = getComputedStyle($('logText')), ls = getComputedStyle(line), mark = line.querySelector('.lgi');
+    const room = line.clientWidth - parseFloat(ls.paddingLeft) - parseFloat(ls.paddingRight) - (mark ? mark.offsetWidth : 0) - (parseFloat(ls.columnGap) || 0);
+    if (!goalMeasure) goalMeasure = document.createElement('canvas').getContext('2d');
+    goalMeasure.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    return list.find(t => goalMeasure.measureText(t).width <= room - 1) || list[list.length - 1];
+  }
+  function goalBundleText(n, k) {                       // バンドルが足りないとき：場所（博物館）と、つぎにすること（建てる／待つ／受け取る／寄贈する）
+    const b = state.buildings.museum, to = '塔が段階' + k;
+    if (!buildingBuilt(state.buildings, 'museum')) return b ? goalPick(['博物館ができたら、バンドルをあと' + n + 'つ寄贈しよう！ ' + to + 'にすすむよ', '博物館ができたら、あと' + n + 'バンドル寄贈しよう'])
+      : goalPick(['博物館を建てて、バンドルをあと' + n + 'つ寄贈しよう！ ' + to + 'にすすむよ', '博物館を建てて、あと' + n + 'バンドル寄贈しよう']);
+    if (MUSEUM_BUNDLES.some(x => bundleDone(x) && !state.museum.bundles[x.id])) return '博物館でバンドルのごほうびをもらおう！';   // そろっていても、受け取るまでは塔の数に入らない
+    return goalPick(['博物館に、バンドルをあと' + n + 'つ寄贈しよう！ ' + to + 'にすすむよ', '博物館にあと' + n + 'バンドル寄贈で' + to + 'に！']);
+  }
+  function goalResidentText(n) {                        // 足りないのが住人の話だけのとき：いま話しに行ける住人（3話目がまだの人だけ。サブクエの「！」は塔に数えないので出さない）
+    const Q = state.quests, mark = m => Q.order.filter(rid => Q.res[rid].ep < 3 && questMark(rid) === m);
+    const talk = [...mark('ready'), ...Q.order.filter(rid => letterFor(rid)), ...(questActiveN() < QUEST_ACTIVE_MAX ? mark('new') : [])].filter((r, i, a) => a.indexOf(r) === i);
+    const who = talk.length ? talk : mark('wait'); if (!who.length) return null;   // 話せる人も、おねがいの途中の人もいない（あしたになる・町Lvが要る など）→ 今までの文
+    const names = who.map(rid => QUEST_DATA[rid].name), head = 'あと' + n + '人と話そう', label = talk.length ? 'いま話せる' : 'おねがいの途中', list = [];
+    for (let m = Math.min(3, names.length); m >= 1; m--) {
+      const rest = names.length - m, a = names.slice(0, m).join('、');
+      list.push(head + '（' + label + '：' + a + (rest ? '、ほか' + rest + '人' : '') + '）');
+      if (talk.length) list.push(head + '：' + a + (rest ? ' ほか' + rest + '人' : ''));
+    }
+    list.push(talk.length ? names[0] + 'と話そう（あと' + n + '人）' : names[0] + 'のおねがいをかなえよう（あと' + n + '人）');   // とても狭い幅：名前を先に
+    return goalPick(list);
+  }
   function goalText() {
     if (visit) return null;
     if (tutActive()) { const R = GUIDE_REQS[state.tutorial.step]; return R ? (R.goal || GUIDE_NAME + 'のおねがい：' + R.title) : null; }
@@ -27738,9 +27767,10 @@
     if (D.next) {
       const N = D.next, S = N.short, k = N.k;
       if (N.met || D.canRepair) return '時計塔を段階' + k + 'に直せるよ！ タップして見てみて';
+      if (S.residents > 0 && !S.bundles && !S.lv) { const t = goalResidentText(S.residents); if (t) return t; }   // Ver. 1.69：住人の話だけが足りない
       const c = [['bundles', S.bundles, N.bundles], ['residents', S.residents, N.residents], ['lv', S.lv, N.lv]].filter(x => x[1] > 0)
         .sort((a, b) => a[1] / Math.max(1, a[2]) - b[1] / Math.max(1, b[2]))[0];
-      if (c) return c[0] === 'bundles' ? 'あと束' + c[1] + 'つで、塔が段階' + k + 'にすすむよ！' : c[0] === 'residents' ? 'あと住人' + c[1] + '人を幸せにしたら、塔が段階' + k + 'にすすむよ！' : 'あと町Lvを' + c[1] + 'つ上げたら、塔が段階' + k + 'にすすむよ！';
+      if (c) return c[0] === 'bundles' ? goalBundleText(c[1], k) : c[0] === 'residents' ? 'あと住人' + c[1] + '人を幸せにしたら、塔が段階' + k + 'にすすむよ！' : 'あと町Lvを' + c[1] + 'つ上げたら、塔が段階' + k + 'にすすむよ！';
     } else if (D.ceremonyReady) return '時計塔の式典がひらけるよ！ タップして見てみて';
     const rid = state.quests.order.find(r => QUEST_DATA[r] && questMark(r) === 'new');
     if (rid) return QUEST_DATA[rid].name + 'が、なにか話したそうにしてるよ（家の上の「！」）';

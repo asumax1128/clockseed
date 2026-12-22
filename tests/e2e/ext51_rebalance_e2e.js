@@ -8,7 +8,7 @@
 //  ⑦ 建設の完成 +10・進化の完成 +10・収穫 +1（倍率なし）
 //  ⑧ 採掘の表：各帯の合計が1。JS エラー 0
 // 直し回（Ver. 1.52 直し回プロンプト §5）
-//  ⑨ アユは春＋夏、ウナギは夏＋秋に釣れる（率表は 5.0%／4.0% のまま・季節の判定）
+//  ⑨ アユは春＋夏、ウナギは夏＋秋に釣れる（率表は 6.5%／4.0%。アユは Ver. 1.69 で夕を足して 5.0→6.5%・季節の判定）
 //  ⑩ 旧セーブ（移行未判定）の Lv10 の町は交換掲示板・道路・祭り広場がそのまま使える／新しい町の Lv10 では使えない／Lv16 のパネルで二重に出ない
 //  ⑪ 畑の完成で +2（倍率なし）・二重に入らない・留守中の完成も1回
 //  ⑫ 鉱山の整備の時短ではドリルの案内が出ない（時短そのものは使える）
@@ -57,7 +57,7 @@ const fs = require('fs');
     const n = (html.match(/var GAME_ID='clockseed';/g) || []).length;
     ok(n === 1, '① 集計ビーコン（GAME_ID=\'clockseed\'）がちょうど1回ある', n);
     const pg = await boot(null);
-    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.68', '① タイトルは Ver. 1.57');
+    ok((await pg.locator('#titleScreen .tver').innerText()) === 'Ver. 1.69', '① タイトルは Ver. 1.57');
     const s = await save(pg);
     ok(s.saveVersion === 26, '① セーブは v26 のまま', s.saveVersion);
     const need = await pg.evaluate(() => Array.from({ length: 25 }, (_, i) => window.__clockseed.expNeed(i + 1)));
@@ -75,7 +75,7 @@ const fs = require('fs');
     // ③ 釣りの表
     const sh = C.FISH_SHARE, tot = Object.values(sh).reduce((a, v) => a + v, 0);
     ok(Math.abs(tot - 100) <= 0.1, '③ 釣りの表（1年を通した割合）の合計が100%', tot.toFixed(3));
-    ok(sh.unagi > 1.1 && sh.ayu > 1.9 && Math.abs(sh.unagi - 4) < 0.3 && Math.abs(sh.ayu - 5) < 0.3 && Math.abs(sh.goldkoi - 0.4) < 0.1, '③ ウナギ・アユが前（1.1%・1.9%）より上がり、金のコイは0.4%のまま', sh.unagi.toFixed(2), sh.ayu.toFixed(2), sh.goldkoi.toFixed(2));
+    ok(sh.unagi > 1.1 && sh.ayu > 1.9 && Math.abs(sh.unagi - 4) < 0.3 && Math.abs(sh.ayu - 6.5) < 0.3 && Math.abs(sh.goldkoi - 0.4) < 0.1, '③ ウナギ・アユが前（1.1%・1.9%）より上がり、金のコイは0.4%のまま', sh.unagi.toFixed(2), sh.ayu.toFixed(2), sh.goldkoi.toFixed(2));
     ok(C.FISH_MS === 10 * 60 * 1000, '③ FISH_MS は10分', C.FISH_MS);
     // ⑧ 採掘の表
     const sums = Object.values(C.MINE_TABLE).map(t => t.reduce((a, [, p]) => a + p, 0));
@@ -223,7 +223,7 @@ const fs = require('fs');
     const pg = await boot(null);
     const K = await H(pg, 'constants');
     ok(JSON.stringify(K.FISH_TABLE.ayu.seasons) === '["春","夏"]' && JSON.stringify(K.FISH_TABLE.unagi.seasons) === '["夏","秋"]', '⑨ 表：アユは春・夏、ウナギは夏・秋', JSON.stringify(K.FISH_TABLE.ayu.seasons), JSON.stringify(K.FISH_TABLE.unagi.seasons));
-    ok(Math.abs(K.FISH_SHARE.ayu - 5.0) < 0.05 && Math.abs(K.FISH_SHARE.unagi - 4.0) < 0.05, '⑨ 1年通しの率はアユ 5.0%・ウナギ 4.0% のまま', K.FISH_SHARE.ayu.toFixed(2), K.FISH_SHARE.unagi.toFixed(2));
+    ok(Math.abs(K.FISH_SHARE.ayu - 6.52) < 0.05 && Math.abs(K.FISH_SHARE.unagi - 4.0) < 0.05, '⑨ 1年通しの率はアユ 6.5%（Ver. 1.69：夕を足した分。重みは同じ）・ウナギ 4.0% のまま', K.FISH_SHARE.ayu.toFixed(2), K.FISH_SHARE.unagi.toFixed(2));
     const tot = Object.values(K.FISH_SHARE).reduce((a, x) => a + x, 0); ok(Math.abs(tot - 100) < 0.1, '⑨ 率表の合計 100%', tot.toFixed(2));
     // 季節ごとの判定：週替わりの季節の各週から、朝（7時）と夜（23時）の時刻を探して候補を見る
     const res = await pg.evaluate(() => { const C = window.__clockseed, out = {}, day = 86400000; const t0 = Date.now();

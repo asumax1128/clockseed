@@ -1,6 +1,6 @@
 // ドリル問題文の「文字の収まり」テスト（スマホ縦・問題文の右端が切れた件の対策）
 //  ① 全48種の問題をスマホ幅（390・430）で表示し、まとまり（.ph）がパネルからはみ出さない
-//  ② 表示したあとで文字が広くなった場合（描画エンジンの計測のずれを letter-spacing で再現）、
+//  ② 表示したあとで文字が広くなった場合（描画エンジンの計測のずれを letter-spacing で再現。実際にはみ出すまで広げる）、
 //     resize の計り直しでフォントが下がって収まる
 //  ③ JS エラー 0
 const { chromium } = require('playwright');
@@ -28,13 +28,17 @@ const { chromium } = require('playwright');
     ok(bad === 0, `[${w}幅] 全48種×12問＝${n}問で問題文がはみ出さない（はみ出し ${bad} 件）`);
     await pg.evaluate(() => { window.__clockseed.drillShow('D1', 30); });
     await pg.waitForTimeout(120);
-    await pg.evaluate(() => { document.querySelector('.dq-prompt').style.letterSpacing = '.18em'; });
-    await pg.waitForTimeout(60);
-    const widened = await measure(pg);
+    // Ver. 1.69：固定の .18em では端末の文字幅によってはみ出さない（前提が成り立たない）ので、実際にはみ出すまで .03em ずつ広げる
+    const before = await measure(pg); let widened = before, em = .18;
+    for (; em <= .6 && !widened.over; em += .03) {
+      await pg.evaluate(v => { document.querySelector('.dq-prompt').style.letterSpacing = v + 'em'; }, em);
+      await pg.waitForTimeout(60); widened = await measure(pg);
+    }
+    ok(!before.over && widened.over && widened.fs === before.fs, `[${w}幅] 前提：広げる前は収まり、字間を広げると（計り直す前は）はみ出す（字間 ${(em - .03).toFixed(2)}em・fs ${widened.fs}）`);
     await pg.evaluate(() => window.dispatchEvent(new Event('resize')));
     await pg.waitForTimeout(120);
     const after = await measure(pg);
-    ok(widened.over && !after.over && after.fs < 28, `[${w}幅] 後から広くなっても計り直しで収まる（fs ${after.fs}）`);
+    ok(widened.over && !after.over && after.fs < widened.fs, `[${w}幅] 後から広くなっても計り直しで収まる（fs ${widened.fs} → ${after.fs}）`);
     ok(errs.length === 0, `[${w}幅] JS エラー 0 件`, errs.slice(0, 2).join(' / '));
     await ctx.close();
   }

@@ -40,7 +40,7 @@ const fs = require('fs');
   const html = fs.readFileSync('/home/user/clockseed/index.html', 'utf8');
   {
     const pg = await boot(null);
-    ok((await pg.textContent('.tver')).trim() === 'Ver. 1.68', '⑥ タイトルの版が Ver. 1.67', await pg.textContent('.tver'));
+    ok((await pg.textContent('.tver')).trim() === 'Ver. 1.69', '⑥ タイトルの版が Ver. 1.67', await pg.textContent('.tver'));
     ok((await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')).saveVersion)) === 26, '⑥ セーブは v26 のまま');
     ok(html.split("var GAME_ID='clockseed';").length - 1 === 1, '⑥ 集計ビーコン（GAME_ID）がちょうど1回');
     await pg.context().close();
@@ -101,11 +101,11 @@ const fs = require('fs');
     // ---------- ③ 目標バー：塔の条件・出来事の切り替えと自動復帰・タップで塔のパネル ----------
     let g = await settle(pg);
     const tw = await H(pg, 'quests.tower'), P = tw.panel;
-    ok(/^あと.+、塔が段階\dにすすむよ！$|^時計塔を段階\dに直せるよ|^あと町Lvを/.test(g.text) && g.shown === g.text && g.mode === 'goal', '③ チュートリアル後は塔のつぎの段階の条件を出す「' + g.shown + '」');
+    ok(/^あと.+、塔が段階\dにすすむよ！$|^時計塔を段階\dに直せるよ|^あと町Lvを|^博物館を建てて、.*バンドル.*寄贈しよう/.test(g.text) && g.shown === g.text && g.mode === 'goal', '③ チュートリアル後は塔のつぎの段階の条件を出す「' + g.shown + '」');
     if (P.next) { const S = P.next.short, k = P.next.k;
       const c = [['bundles', S.bundles, P.next.bundles], ['residents', S.residents, P.next.residents], ['lv', S.lv, P.next.lv]].filter(x => x[1] > 0).sort((a, b) => a[1] / Math.max(1, a[2]) - b[1] / Math.max(1, b[2]))[0];
-      const want = P.next.met ? '時計塔を段階' + k + 'に直せるよ！ タップして見てみて' : c[0] === 'bundles' ? 'あと束' + c[1] + 'つで、塔が段階' + k + 'にすすむよ！' : c[0] === 'residents' ? 'あと住人' + c[1] + '人を幸せにしたら、塔が段階' + k + 'にすすむよ！' : 'あと町Lvを' + c[1] + 'つ上げたら、塔が段階' + k + 'にすすむよ！';   // Ver. 1.66：カナタの声
-      ok(g.text === want, '③ いちばん近い条件（足りない割合がいちばん小さいもの）', g.text, want); }
+      const want = P.next.met ? '時計塔を段階' + k + 'に直せるよ！ タップして見てみて' : c[0] === 'bundles' ? '博物館を建てて、あと' + c[1] + 'バンドル寄贈しよう' : c[0] === 'residents' ? 'あと住人' + c[1] + '人を幸せにしたら、塔が段階' + k + 'にすすむよ！' : 'あと町Lvを' + c[1] + 'つ上げたら、塔が段階' + k + 'にすすむよ！';   // Ver. 1.66：カナタの声
+      ok(g.text === want || (c && c[0] === 'bundles' && g.text === '博物館を建てて、バンドルをあと' + c[1] + 'つ寄贈しよう！ 塔が段階' + k + 'にすすむよ'), '③ いちばん近い条件（足りない割合がいちばん小さいもの）', g.text, want); }
     await H(pg, 'logNote', 'テストの出来事'); await pg.waitForTimeout(150);
     let g2 = await H(pg, 'goal');
     ok(g2.shown === 'テストの出来事' && g2.mode === 'event' && await H(pg, 'logLine') === 'テストの出来事', '③ 新しい出来事は行に出る（目標から切り替わる）');

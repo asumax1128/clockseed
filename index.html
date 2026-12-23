@@ -957,7 +957,7 @@
     <div id="titleMode" class="tmode"></div>
     <div class="tseed"><label>町のseed <input id="titleSeed" type="text" size="16" placeholder="空ならランダム" autocomplete="off"></label><div id="titleSeedNow"></div></div>
   </div>
-  <div class="tver">Ver. 1.69</div>
+  <div class="tver">Ver. 1.70</div>
   <div class="tsnd"><button id="tBgm" class="pix sndbtn" aria-pressed="true">♪ BGM</button><button id="tSe" class="pix sndbtn" aria-pressed="true">♪ 効果音</button><button id="titleOpening" class="pix sndbtn" style="display:none">▶ オープニング</button><button id="titleCeremony" class="pix sndbtn" style="display:none">▶ 式典をもう一度見る</button></div>
 </div>
 <div id="titleConfirm" class="overlay" style="z-index:96"><div class="box pix" role="dialog" aria-modal="true" aria-labelledby="titleQ">
@@ -3878,7 +3878,7 @@
   const TITLE_SUB = ['とまった時計塔の小さな街', '時計塔がうごきだした街'];   // タイトル下の文（式典の前／後）
   let qDayOff = 0;                                      // テスト用の日付送り（__clockseed.quests.advanceDay だけが動かす。保存しない）
   const questDay = () => localDay(Date.now() + qDayOff);
-  const freshQuests = () => ({ order: [], res: {}, tower: 0, ceremony: 0, stats: { fish: 0, drill: 0, harvest: {}, craft: {} } });
+  const freshQuests = () => ({ order: [], res: {}, tower: 0, ceremony: 0, stats: { fish: 0, drill: 0, harvest: {}, craft: {} }, boost: '' });   // Ver. 1.70：boost＝ドリルのごほうび（つづきを今日話せる住人）を使った日。無いセーブは未使用
   function towerCounts(st) {                            // 3本柱の数（塔の判定用）。住人は割り当て済み＝町にいる人
     const Q = st.quests || freshQuests();
     return { lv: townLevelOf(st.townExp), bundles: MUSEUM_BUNDLES.filter(b => st.museum && st.museum.bundles[b.id]).length,
@@ -3900,11 +3900,13 @@
       const ep = Number.isInteger(r.ep) ? Math.max(0, Math.min(3, r.ep)) : 0, base = {};
       if (r.base && typeof r.base === 'object') for (const [k, v] of Object.entries(r.base)) if (typeof k === 'string' && k.length < 40) base[k] = nat(v);
       Q.res[rid] = { hid: r.hid, ep, act: r.act === 1 && ep < 3 && QUEST_DATA[rid] ? 1 : 0, base, day: isDay(r.day) ? r.day : '' };
+      if (ep > 0 && ep < 3 && isDay(r.early)) Q.res[rid].early = r.early;   // Ver. 1.70：ドリルのごほうびで、その日だけつづきを話せる印（無ければ付けない）
       if (ep >= 3 && r.sq && typeof r.sq === 'object') Q.res[rid].sq = sanitizeSq(r.sq, isDay);   // Ver. 1.59：サブクエ（無いセーブは、あとで初期値を作る）
       Q.order.push(rid);
     }
     let act = 0; for (const rid of Q.order) { const r = Q.res[rid]; if (r.act) { if (act >= QUEST_ACTIVE_MAX) { r.act = 0; r.base = {}; } else act++; } }
     for (const rid of Q.order) { const S = Q.res[rid].sq; if (S && S.act) { if (act >= QUEST_ACTIVE_MAX) { S.act = 0; S.base = {}; } else act++; } }   // Ver. 1.59：サブクエも合わせて3件まで
+    Q.boost = isDay(dq.boost) ? dq.boost : '';
     const ds = dq.stats || {};
     for (const k of QUEST_STAT_KEYS) Q.stats[k] = nat(ds[k]);
     for (const m of ['harvest', 'craft']) if (ds[m] && typeof ds[m] === 'object') for (const [k, v] of Object.entries(ds[m])) if (ITEMS[k] && nat(v)) Q.stats[m][k] = nat(v);
@@ -24649,7 +24651,7 @@
   }
   function renderDrillResult() {
     if (!state.tutorial.done) { state.tutorial.sets += 1; save(); }   // チュートリアル：ドリル5問のセットを終えた
-    questStat('drill'); save();   // Ver. 1.49：住人クエストの体験型（ドリルのセットを終えた数）
+    questStat('drill'); drillBoost(); save();   // Ver. 1.49：住人クエストの体験型（ドリルのセットを終えた数）。Ver. 1.70：ドリルのごほうび
     const r = ds.results, okN = r.filter(x => x.correct).length, sec = r.reduce((a, x) => a + x.sec, 0);
     fxHanamaru(okN === ds.set.length ? '全問正解！' : ds.set.length + '問クリア！');   // 5問を終えたら花丸
     const sh = r.reduce((a, x) => a + x.shards, 0), tk = r.filter(x => x.ticket).length;
@@ -27170,11 +27172,11 @@
     if (R.res && !residentHouse(R.res)) return false;
     return true;
   }
-  function questGate(rid) {                           // 「！」を出すか（設計書 §2-3 の1〜5）
+  function questGate(rid, anyDay) {                   // 「！」を出すか（設計書 §2-3 の1〜5）。Ver. 1.70：anyDay＝日にちの条件だけを見ない（ドリルのごほうびの相手さがし）
     if (!questOn()) return false;
     const r = state.quests.res[rid], q = curEp(rid); if (!q || r.act) return false;
     const o = residentHouse(rid); if (!o) return false;
-    if (r.ep > 0 && !(questDay() > r.day)) return false;               // 前の話を終えた翌日以降
+    if (!anyDay && r.ep > 0 && !(questDay() > r.day) && r.early !== questDay()) return false;   // 前の話を終えた翌日以降（Ver. 1.70：ドリルのごほうびの人は、その日だけ通す）
     if (townLevel() < (o.minLv || 1) + r.ep) return false;             // 2話目は家のLv＋1、3話目は家のLv＋2
     return questReqOk(q.req, q);
   }
@@ -27198,6 +27200,17 @@
     return qReadyOf(q, r.base);
   }
   function letterFor(rid) { return state.quests ? state.quests.order.find(s => { const q = curEp(s); return state.quests.res[s].act && q && q.type === 'letter' && q.to === rid; }) || null : null; }
+  // Ver. 1.70：ドリルのごほうび。5問セットを終えたとき、「翌日待ち」だけが理由で待っている住人を1人（並び順の最初）、その日のうちに話せるようにする。1日1回。
+  //   相手がいなければ使わない（つぎのセットでまた探す）。チュートリアル中・見学中（お手伝いドリル）は questOn が false なので動かない
+  function drillBoost() {
+    if (!questOn()) return null;
+    const Q = state.quests, day = questDay(); if (Q.boost === day) return null;
+    const rid = Q.order.find(id => Q.res[id].ep > 0 && !questGate(id) && questGate(id, true)); if (!rid) return null;
+    Q.boost = day; Q.res[rid].early = day; hudSig = '';
+    const nm = QUEST_DATA[rid].name;
+    logEvent('ドリルのごほうびだよ！ ' + nm + 'と話せるよ');   // カナタの知らせ。スマホ幅（360px）の目標バーで、いちばん長い名前でも切れない長さ
+    return rid;
+  }
   function questMark(rid) {                           // 家の上の記号：new（！）／wait（…）／ready（♪）／letter（✉：手紙の届け先）
     if (!questOn() || !residentHouse(rid)) return null;
     if (letterFor(rid) || subLetterFor(rid)) return 'letter';
@@ -27229,7 +27242,7 @@
     const epi = r.ep, rw = questRewardOf(rid, epi);
     if (rw.seed === 'pick' && seedPickList().length && !seedPickList().includes(opt.pick)) return null;
     if (q.type === 'deliver') for (const [k, n] of Object.entries(q.need)) consumeInput(k, n);   // Ver. 1.67：通常品が先、足りない分だけ変種・特上版
-    r.ep += 1; r.act = 0; r.base = {}; r.day = questDay();
+    r.ep += 1; r.act = 0; r.base = {}; r.day = questDay(); delete r.early;   // Ver. 1.70：ごほうびは1話ぶんだけ（同じ日に3話目までつづけて進まない）
     const got = [];
     if (rw.shards) { state.drill.shards += rw.shards; got.push('カケラ+' + rw.shards); }
     if (rw.decor) { state.qdecor[rw.decor] = Math.min(99, (state.qdecor[rw.decor] || 0) + 1); got.push('飾り「' + QD_NAMES[rw.decor] + '」（飾りの倉庫から置けます）'); }
@@ -28405,7 +28418,7 @@
       data: () => Object.fromEntries(Object.entries(QUEST_DATA).map(([rid, D]) => [rid, { name: D.name, face: D.face, ep2: D.ep2, ep3: D.ep3,
         eps: D.eps.map(q => ({ title: q.title, type: q.type, items: questItemsOf(q), need: q.need, answer: q.answer, stat: q.stat, n: q.n, museum: q.museum, have: q.have, donated: q.donated, to: q.to,
           lines: [].concat(q.offer, q.wait, q.done, q.wrong || []) })) }])),   // Ver. 1.50：検品用（全員の話の型・使う品・報酬）
-      setEp: (rid, ep, day) => { const r = state.quests && state.quests.res[rid]; if (!r) return false; r.ep = ep; r.act = 0; r.base = {}; r.day = day || ''; hudSig = ''; return true; },   // Ver. 1.59：day＝その話を終えた日（サブクエの「翌日以降」の検品用）   // 検品専用：話の進み具合を直接置く（保存しない）
+      setEp: (rid, ep, day) => { const r = state.quests && state.quests.res[rid]; if (!r) return false; r.ep = ep; r.act = 0; r.base = {}; r.day = day || ''; delete r.early; hudSig = ''; return true; },   // Ver. 1.59：day＝その話を終えた日（サブクエの「翌日以降」の検品用）   // 検品専用：話の進み具合を直接置く（保存しない）
       reqOk: rid => { const q = curEp(rid); return q ? questReqOk(q.req, q) : null; },
       store: (o, keys) => { if (o) for (const [k, n] of Object.entries(o)) state.storage[k] = n; hudSig = ''; return Object.fromEntries((keys || Object.keys(o || {})).map(k => [k, state.storage[k] || 0])); },   // Ver. 1.67：検品専用：倉庫の数を直接置く・読む（保存しない）
       accepts: (want, got) => questAccepts(want, got), variantsOf: k => variantsOf(k).map(sd => 'v_' + sd), needText: rid => { const q = curEp(rid); return q ? questNeedText(q) : null; }, subNeedText: rid => { const q = sqCur(rid); return q ? questNeedText(q, sqOf(rid).base) : null; },

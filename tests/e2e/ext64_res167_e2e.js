@@ -34,7 +34,7 @@ const fs = require('fs');
   let FRESH;
   {
     const pg = await boot(null);
-    ok((await pg.textContent('.tver')).trim() === 'Ver. 1.69', '④ タイトルの版が Ver. 1.67', await pg.textContent('.tver'));
+    ok((await pg.textContent('.tver')).trim() === 'Ver. 1.70', '④ タイトルの版が Ver. 1.67', await pg.textContent('.tver'));
     FRESH = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save')));
     ok(FRESH.saveVersion === 26, '④ セーブは v26 のまま', FRESH.saveVersion);
     ok(html.split("var GAME_ID='clockseed';").length - 1 === 1, '④ 集計ビーコン（GAME_ID）がちょうど1回');

@@ -24,7 +24,7 @@ const fs = require('fs');
     return pg.evaluate(() => { const e = document.getElementById('logText'); return { text: window.__clockseed.goal().text, shown: e.textContent, cut: e.scrollWidth > e.clientWidth }; }); };
   const Q = (pg, f, ...a) => pg.evaluate(([f, a]) => window.__clockseed.quests[f](...a), [f, a]);
   let FRESH, LVX; { const pg = await boot(null); FRESH = await pg.evaluate(() => JSON.parse(localStorage.getItem('clockseed.save'))); LVX = await pg.evaluate(() => [0, 1, 5, 6, 9].map(l => l && window.__clockseed.expNeed(l)));
-    ok((await pg.textContent('.tver')).trim() === 'Ver. 1.69', '⑤ タイトルの版が Ver. 1.69'); ok(FRESH.saveVersion === 26, '⑤ セーブは v26 のまま'); ok(html.split("var GAME_ID='clockseed';").length === 2, '⑤ 集計ビーコン（GAME_ID）がちょうど1回'); await pg.context().close(); }
+    ok((await pg.textContent('.tver')).trim() === 'Ver. 1.70', '⑤ タイトルの版が Ver. 1.70'); ok(FRESH.saveVersion === 26, '⑤ セーブは v26 のまま'); ok(html.split("var GAME_ID='clockseed';").length === 2, '⑤ 集計ビーコン（GAME_ID）がちょうど1回'); await pg.context().close(); }
   const built = () => ({ startedAt: 0, builtAt: 1, jobs: [], lv: 1 });
   const town = (exp, bundles = [], f) => { const s = JSON.parse(JSON.stringify(FRESH)); s.tutorial.done = true; s.tutorial.step = 10; s.seenAt = Date.now(); s.townExp = exp; s.gold = 5000; s.guide = { met: true, opening: true, seen: 10, build: 2, r01: false };
     for (const k of ['mill', 'kitchen', 'bakery', 'ranch', 'dairy', 'museum']) s.buildings[k] = built(); s.museum.bundles = Object.fromEntries(bundles.map(k => [k, true])); if (f) f(s); return s; };
